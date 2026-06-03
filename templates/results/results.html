@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados Globales{% endblock %}
+
+{% block styles %}
+<style>
+    .res-content-box { background-color: #ffffff; padding: 30px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%; }
+    .res-table-wrapper { border-radius: 15px; overflow: hidden; border: 1px solid #dee2e6; }
+    .res-table { width: 100%; border-collapse: collapse; margin-bottom: 0; }
+    .res-table.table-hover tbody tr:hover { background-color: rgba(0,0,0,0.075); }
+    .res-table-wrapper .res-table-header th { background: linear-gradient(135deg, #00768A 0%, #17a2b8 100%); color: #ffffff; font-weight: bold; text-align: center !important; vertical-align: middle; padding: 0.75rem; border: none; }
+    .res-table-wrapper .res-table tbody td { vertical-align: middle; text-align: center !important; padding: 0.75rem; border-top: 1px solid #dee2e6; font-weight: 500; }
+    .res-table-wrapper .res-table tbody tr:first-child td { border-top: none; }
+    .res-table-wrapper .res-table td:nth-child(3) { text-align: left !important; }
+    .res-table .btn { margin: 0 2px; }
+    .res-live-search-container { position: relative; }
+    .res-live-search-input { height: 50px; font-size: 1.1rem; padding-right: 40px; border-radius: 15px; }
+    .res-live-search-input::placeholder { color: #888; font-weight: 500; }
+    .res-live-search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #6c757d; pointer-events: none; }
+    .res-table td:last-child { white-space: nowrap; }
+    .modal-body pre { background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; max-height: 400px; overflow-y: auto; }
+    .plot-tabs-container { display: flex; flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 0px; background-color: rgb(216, 240, 240); width: 100%; overflow-x: auto; white-space: nowrap; }
+    .plot-tab-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; gap: 6px; min-width: 130px; max-width: 150px; height: 48px; padding: 12px 16px 14px; font-size: 14px; font-weight: 500; text-align: center; background-color: rgb(216, 240, 240); color: rgb(85, 85, 85); border: none; border-bottom: 1px solid rgb(163, 212, 218); border-radius: 0; transition: 0.2s ease-in-out; cursor: pointer; flex-shrink: 0; }
+    .plot-tab-btn.active { font-weight: 600; background-color: rgb(255, 255, 255); color: rgb(0, 118, 138); border-bottom: 3px solid rgb(0, 118, 138); border-radius: 4px 4px 0px 0px; z-index: 1; }
+    .plot-tab-btn:hover:not(.active) { background-color: rgb(200, 230, 230); }
+    .plot-tab-btn svg { flex-shrink: 0; width: 16px; height: 16px; }
+    .plot-content-area { background-color: white; border: 1px solid rgb(163, 212, 218); border-top: none; padding: 1.5rem; min-height: 500px; display: flex; flex-direction: column; overflow-x: auto; overflow-y: hidden; position: relative; }
+    .plot-placeholder { text-align: center; color: #666; display: flex; align-items: center; justify-content: center; flex-direction: column; height: 100%; width: 100%; position: absolute; top: 0; left: 0; padding: 20px; }
+    .plot-content { display: none; width: 100%; height: auto; flex-direction: column; min-width: 800px; }
+    .plot-content.active { display: flex; }
+    .tabs-horizontal-scroll { display: flex; overflow-x: auto; padding: 0px 20px; gap: 8px; min-height: 50px; align-items: center; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6; margin-bottom: 15px; scrollbar-width: thin; scrollbar-color: #00768A #f1f1f1; }
+    .unit-tab { flex-shrink: 0; display: flex; align-items: center; transition: all 0.2s; cursor: pointer; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 500; min-width: 120px; height: 40px; border: 1px solid; }
+    .unit-tab.active { background-color: rgb(0, 118, 138); color: rgb(255, 255, 255); border-color: rgb(0, 118, 138); }
+    .unit-tab.inactive { background-color: rgb(255, 255, 255); color: rgb(12, 46, 51); border-color: rgb(0, 118, 138); }
+    .unit-tab:hover:not(.active) { background-color: rgb(249, 250, 251); }
+    .unit-tab-content { flex: 1; min-width: 0; }
+    .unit-tab-header { display: flex; align-items: center; gap: 4px; }
+    .unit-tab-label { display: flex; align-items: center; gap: 2px; }
+    .unit-tab-name { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .unit-tab-edit { opacity: 0.6; transition: opacity 0.2s; cursor: pointer; padding: 2px; }
+    .unit-tab-edit:hover { opacity: 1; }
+    .unit-tab-count { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 8px; min-width: 20px; text-align: center; margin-left: 8px; }
+    .unit-tab.active .unit-tab-count { background-color: rgba(255, 255, 255, 0.2); color: rgb(255, 255, 255); }
+    .unit-tab.inactive .unit-tab-count { background-color: rgb(224, 242, 254); color: rgb(12, 74, 110); }
+    .unit-tab-eye { margin-left: auto; opacity: 0.7; }
+    .unit-content { display: none; width: 100%; height: auto; position: relative; }
+    .unit-content.active { display: block; }
+    .chart-container { width: 100%; min-width: 750px; height: 500px; position: relative; }
+    .combined-axis-selector-container { display: none; padding: 10px 20px; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6; gap: 0.5rem 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .combined-axis-selector-container label { margin-bottom: 0; font-size: 0.8rem; font-weight: 600; color: #495057; flex-shrink: 0; margin-right: 0.25rem; }
+    .combined-axis-selector-container select.form-select-sm { max-width: 200px; flex-grow: 1; border-color: #ced4da; box-shadow: inset 0 1px 2px rgba(0,0,0,.075); }
+    .combined-axis-selector-container select.form-select-sm:focus { border-color: #86b7fe; box-shadow: inset 0 1px 2px rgba(0,0,0,.075), 0 0 0 0.25rem rgba(13,110,253,.25); }
+    .editable-title-container { min-height: 0; margin-bottom: 0; display: none; }
+    #modal-content-serie-tiempo [data-unit-content="all-combined"] .editable-title-container { display: none; }
+    .correlation-selectors label { margin-bottom: 0; font-size: 0.9rem; font-weight: 500; flex-shrink: 0; margin-right: 0.25rem;}
+    .correlation-selectors select.form-select-sm { max-width: 250px; flex-grow: 1;}
+    .correlation-selectors select.form-select:focus { border-color: #014753; box-shadow: 0 0 0 0.25rem rgba(1, 71, 83, 0.25); }
+    .stacked-bar-controls { gap: 1rem; }
+    .stacked-bar-controls .form-check-label { cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <h1 class="text-left mb-4">Resultados Globales</h1>
+    <div class="res-content-box">
+        <div class="res-table-wrapper">
+            <div class="table-responsive">
+                <table class="table-hover res-table">
+                    <thead class="res-table-header">
+                        <tr>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Fecha de Creación</th>
+                            <th scope="col">Acumulación</th>
+                            <th scope="col">Frecuencia Actualización</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr class="res-data-row" data-item='{{ item | tojson | safe }}'>
+                            <td>{{ item.tipo }}</td>
+                            <td>{{ item.nombre_serie }}</td>
+                            <td>{{ item.descripcion }}</td>
+                            <td>{{ item.get('fecha_creacion', 'N/A') }}</td>
+                            <td>{{ item.config.acumulacion | capitalize if item.config.acumulacion else 'N/A' }}</td>
+                            <td>{{ item.config.tipo_actualizacion | capitalize }}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm view-details-btn" title="Ver Detalles" data-bs-toggle="modal" data-bs-target="#viewDetailModal"><i class="fas fa-eye"></i></button>
+                                <button class="btn btn-danger btn-sm" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="viewDetailModal" tabindex="-1" aria-labelledby="viewDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewDetailModalLabel">Detalles del Resultado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-plot-container" style="min-height: 500px;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="{{ url_for('static', filename='js/limites_predefinidos.js') }}"></script>
+
+{% include "results/serie_de_tiempo.html" %}
+{% include "results/histograma.html" %}
+{% include "results/boxplot.html" %}
+{% include "results/correlacion.html" %}
+{% include "results/barras_apiladas.html" %}
+{% include "results/tablas_dinamicas.html" %}
+
+<script>
+// --- GLOBAL VARIABLES (Crucial for cross-component access) ---
+window.modalItemData = null; 
+window.modalPlotData = null; // Also needs to be accessible for unit switching logic in components
+window.modalChartInstances = {}; 
+window.modalKpiColorMap = {};
+// -------------------------------------------------------------
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const viewDetailModal = document.getElementById('viewDetailModal');
+    // Removed local 'modalPlotData' declaration to use global scope
+
+    function parseJSONWithNaN(jsonString) {
+        try {
+            const cleanedJsonString = jsonString.replace(/\bNaN\b/g, 'null').replace(/\bundefined\b/g, 'null').replace(/\bInfinity\b/g, 'null').replace(/\b-Infinity\b/g, 'null');
+            return JSON.parse(cleanedJsonString);
+        } catch (error) {
+            throw new Error('Invalid JSON response from server');
+        }
+    }
+
+    function generatePlotlyChartForModal(chartId, unit, plotType) {
+        if (!window.modalPlotData) return;
+
+        if (window.modalChartInstances[chartId]) {
+            try {
+                if (document.getElementById(chartId)?.classList.contains('js-plotly-plot')) {
+                    Plotly.purge(chartId);
+                }
+            } catch(e) { }
+            delete window.modalChartInstances[chartId];
+        }
+
+        const unitGroups = TimeSeriesComponent.groupKpisByUnit(window.modalPlotData);
+        const kpisForUnit = unitGroups[unit];
+
+        if (plotType === 'serie-tiempo') {
+            if (unit === 'all-combined') {
+                TimeSeriesComponent.generateCombinedTimeSeriesChart(chartId, window.modalPlotData, {}, window.modalItemData, window.modalKpiColorMap, window.modalChartInstances, (id) => TimeSeriesComponent.captureVisibilityState(id, window.modalChartInstances) );
+            } else {
+                if (kpisForUnit) { TimeSeriesComponent.generateTimeSeriesChart( chartId, kpisForUnit, unit, window.modalItemData, window.modalKpiColorMap, window.modalChartInstances, (typeof LIMITES_PREDEFINIDOS !== 'undefined' ? LIMITES_PREDEFINIDOS : {})); }
+                else { const container = document.getElementById(chartId); if(container) container.innerHTML = `<div class="plot-placeholder"><p>No data found for unit ${unit}.</p></div>`; }
+            }
+        } else if (plotType === 'histograma') {
+            if (kpisForUnit) { HistogramComponent.generateHistogramChart( chartId, kpisForUnit, unit, window.modalItemData, window.modalChartInstances ); }
+            else { const container = document.getElementById(chartId); if (container) container.innerHTML = `<div class="plot-placeholder"><p>No data for unit ${unit} to generate histogram.</p></div>`; }
+        } else if (plotType === 'boxplot') {
+            if (kpisForUnit) { BoxplotComponent.generateBoxplotChart( chartId, kpisForUnit, unit, window.modalItemData, window.modalChartInstances ); }
+            else { const container = document.getElementById(chartId); if (container) container.innerHTML = `<div class="plot-placeholder"><p>No data for unit ${unit} to generate boxplot.</p></div>`; }
+        } else if (plotType === 'correlacion') {
+            const container = document.getElementById('modal-content-correlacion');
+            if (container) CorrelationComponent.renderCorrelationTabContent(window.modalPlotData, container, window.modalChartInstances);
+
+        } else if (plotType === 'barras-apiladas') {
+            if (kpisForUnit) {
+                StackedBarComponent.generateStackedBarChart( chartId, kpisForUnit, unit, window.modalItemData, window.modalKpiColorMap, window.modalChartInstances );
+            } else {
+                const container = document.getElementById(chartId);
+                if (container) container.innerHTML = `<div class="plot-placeholder"><p>No data for unit ${unit} to generate stacked bars.</p></div>`;
+            }
+        }
+        else {
+            const container = document.getElementById(chartId);
+            if(container) container.innerHTML = `<div class="plot-placeholder"><p>Tipo de gráfico desconocido: ${plotType}</p></div>`;
+        }
+    }
+
+    function switchUnitTabInModal(contentArea, selectedUnit, plotType) {
+        contentArea.querySelectorAll('.unit-tab').forEach(tab => {
+            tab.classList.toggle('active', tab.getAttribute('data-unit') === selectedUnit);
+            tab.classList.toggle('inactive', tab.getAttribute('data-unit') !== selectedUnit);
+        });
+        contentArea.querySelectorAll('.unit-content').forEach(content => {
+            content.classList.toggle('active', content.getAttribute('data-unit-content') === selectedUnit);
+        });
+
+        const unitIdClean = selectedUnit.replace(/[^a-zA-Z0-9-_]/g, '_');
+        const chartId = `modal-chart-${plotType}-${unitIdClean}`;
+
+        const chartContainer = document.getElementById(chartId);
+        if (chartContainer) {
+            generatePlotlyChartForModal(chartId, selectedUnit, plotType);
+        } else {
+            const activeContentArea = contentArea.querySelector(`.unit-content[data-unit-content="${selectedUnit}"]`);
+            if (activeContentArea) {
+                activeContentArea.innerHTML = `<div class="plot-placeholder text-danger"><p>Error interno: No se encontró el contenedor del gráfico.</p></div>`;
+            }
+        }
+    }
+
+    function getValueFromRow(element, key) {
+        try {
+
+            const row = element.closest('[data-item]');
+            if (!row) return null;
+
+            const itemData = JSON.parse(row.getAttribute('data-item'));
+            
+            return itemData[key] || null;
+        } catch (e) {
+            console.error("Error al obtener el valor de la fila:", e);
+            return null;
+        }
+    }
+
+    function renderModalPlots(plotData, itemConfig) { //ELIMINAR LO DE TABLAS DINAMICAS DE ESTA FUNCIÓN
+        const plotContainer = document.getElementById('modal-plot-container');
+        if (!plotContainer) return;
+        
+        if (false){ // Indica si es tabla dinámica o serie de tiempo (true: tabla dinámica, false: serie de tiempo)
+
+
+
+            plotContainer.innerHTML = `
+                <div class="plot-content-area" style="border: none;">
+                    <div class="plot-content active" id="modal-content-tablas-dinamicas">
+                        <div class="plot-content" id="modal-content-tablas-dinamicas"></div>
+                    </div>
+
+                </div>
+            `;
+
+            const tablasDinamicasContentArea = plotContainer.querySelector('#modal-content-tablas-dinamicas');
+
+
+            if (plotData && plotData.length > 0) {
+                cargarTablaDesdeConfig(itemConfig, 'modal-content-tablas-dinamicas');
+            } else {
+                const noDataHtml = `<div class="plot-placeholder"><h5>Sin Datos</h5><p>No se encontraron datos para graficar.</p></div>`;
+                if(tablasDinamicasContentArea) tablasDinamicasContentArea.innerHTML = noDataHtml;
+            }
+
+        } else{
+
+            plotContainer.innerHTML = `
+                <div class="plot-tabs-container">
+                    <button class="plot-tab-btn active" data-tab="serie-tiempo">Serie de tiempo</button>
+                    <button class="plot-tab-btn" data-tab="histograma">Histograma</button>
+                    <button class="plot-tab-btn" data-tab="boxplot">Boxplot</button>
+                    <button class="plot-tab-btn" data-tab="correlacion">Correlación</button>
+                    <button class="plot-tab-btn" data-tab="barras-apiladas">Barras Apiladas</button>
+                </div>
+                <div class="plot-content-area">
+                    <div class="plot-content active" id="modal-content-serie-tiempo"></div>
+                    <div class="plot-content" id="modal-content-histograma">
+                        <div class="plot-placeholder"><p>Cargando controles de histograma...</p></div>
+                    </div>
+                    <div class="plot-content" id="modal-content-boxplot">
+                        <div class="plot-placeholder"><p>Cargando controles de boxplot...</p></div>
+                    </div>
+                    <div class="plot-content" id="modal-content-correlacion">
+                        <div class="plot-placeholder"><p>Cargando controles de correlación...</p></div>
+                    </div>
+                    <div class="plot-content" id="modal-content-barras-apiladas">
+                        <div class="plot-placeholder"><p>Cargando controles de barras apiladas...</p></div>
+                    </div>
+                </div>
+            `;
+
+
+            const timeSeriesContentArea = plotContainer.querySelector('#modal-content-serie-tiempo');
+            const histogramContentArea = plotContainer.querySelector('#modal-content-histograma');
+            const boxplotContentArea = plotContainer.querySelector('#modal-content-boxplot');
+            const correlationContentArea = plotContainer.querySelector('#modal-content-correlacion');
+            const stackedBarContentArea = plotContainer.querySelector('#modal-content-barras-apiladas');
+
+
+
+            if (plotData && plotData.length > 0) {
+                TimeSeriesComponent.renderSerieTiempoTabContent( plotData, timeSeriesContentArea, switchUnitTabInModal );
+                histogramContentArea.innerHTML = `<div class="plot-placeholder"><p>Seleccione una unidad para ver el histograma.</p></div>`;
+                boxplotContentArea.innerHTML = `<div class="plot-placeholder"><p>Seleccione una unidad para ver el boxplot.</p></div>`;
+                correlationContentArea.innerHTML = `<div class="plot-placeholder"><p>Cargando selector de KPIs...</p></div>`;
+                stackedBarContentArea.innerHTML = `<div class="plot-placeholder"><p>Seleccione una unidad para ver las barras apiladas.</p></div>`;
+            } else {
+                const noDataHtml = `<div class="plot-placeholder"><h5>Sin Datos</h5><p>No se encontraron datos para graficar.</p></div>`;
+                if(timeSeriesContentArea) timeSeriesContentArea.innerHTML = noDataHtml;
+                if(histogramContentArea) histogramContentArea.innerHTML = noDataHtml;
+                if(boxplotContentArea) boxplotContentArea.innerHTML = noDataHtml;
+                if(correlationContentArea) correlationContentArea.innerHTML = noDataHtml;
+                if(stackedBarContentArea) stackedBarContentArea.innerHTML = noDataHtml;
+            }
+
+        }
+
+
+        plotContainer.querySelectorAll('.plot-tab-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                const tipo = getValueFromRow(this, 'tipo')
+
+                plotContainer.querySelectorAll('.plot-tab-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                plotContainer.querySelectorAll('.plot-content').forEach(content => content.classList.remove('active'));
+                const activeContent = plotContainer.querySelector(`#modal-content-${tabId}`);
+                if (activeContent) activeContent.classList.add('active');
+
+
+                if (activeContent && plotData && plotData.length > 0) {
+                    if (tabId === 'serie-tiempo') {
+                        TimeSeriesComponent.renderSerieTiempoTabContent(plotData, activeContent, switchUnitTabInModal);
+                    } else if (tabId === 'histograma') {
+                        HistogramComponent.renderHistogramTabContent(plotData, activeContent, switchUnitTabInModal);
+                    } else if (tabId === 'boxplot') {
+                        BoxplotComponent.renderBoxplotTabContent(plotData, activeContent, switchUnitTabInModal);
+                    } else if (tabId === 'correlacion') {
+                        CorrelationComponent.renderCorrelationTabContent(plotData, activeContent, window.modalChartInstances);
+                    } else if (tabId === 'barras-apiladas') {
+                        StackedBarComponent.renderStackedBarTabContent(plotData, activeContent, switchUnitTabInModal, window.modalKpiColorMap);
+                    }
+                } else if (activeContent) {
+                    activeContent.innerHTML = `<div class="plot-placeholder"><h5>Sin Datos</h5><p>No hay datos disponibles para este tipo de gráfico.</p></div>`;
+                }
+            });
+        });
+    }
+
+
+    function renderModalTablaDinamica(itemConfig) {
+        const plotContainer = document.getElementById('modal-plot-container');
+        if (!plotContainer) return;
+        
+        plotContainer.innerHTML = `
+            <div class="plot-content-area" style="border: none;">
+                <div class="plot-content active" id="modal-content-tablas-dinamicas">
+                    <div class="plot-content" id="modal-content-tablas-dinamicas"></div>
+                </div>
+
+            </div>
+        `;
+
+        const tablasDinamicasContentArea = plotContainer.querySelector('#modal-content-tablas-dinamicas');
+
+        cargarTablaDesdeConfig(itemConfig, 'modal-content-tablas-dinamicas');    
+        // if (plotData && plotData.length > 0) {
+        //     cargarTablaDesdeConfig(itemConfig, 'modal-content-tablas-dinamicas');
+        // } else {
+        //     const noDataHtml = `<div class="plot-placeholder"><h5>Sin Datos</h5><p>No se encontraron datos para graficar.</p></div>`;
+        //     if(tablasDinamicasContentArea) tablasDinamicasContentArea.innerHTML = noDataHtml;
+        // }
+
+
+    }
+
+    viewDetailModal.addEventListener('show.bs.modal', function(event) {
+        // Reset global variables
+        window.modalItemData = null;
+        window.modalPlotData = null;
+        window.modalChartInstances = {};
+        window.modalKpiColorMap = {};
+
+        const button = event.relatedTarget;
+        const row = button.closest('tr');
+        if (!row) return;
+        const itemJsonString = row.getAttribute('data-item');
+
+        try {
+            window.modalItemData = JSON.parse(itemJsonString);
+        } catch (e) {
+            const plotContainer = document.getElementById('modal-plot-container');
+            if(plotContainer) plotContainer.innerHTML = `<div class="alert alert-danger">Error reading item data.</div>`;
+            return;
+        }
+
+
+        const modalTitle = viewDetailModal.querySelector('#viewDetailModalLabel');
+        if (modalTitle) modalTitle.textContent = window.modalItemData.nombre_serie || 'Detalles del Resultado';
+
+        const plotContainer = document.getElementById('modal-plot-container');
+        if (!plotContainer) return;
+        plotContainer.innerHTML = `<div class="d-flex justify-content-center align-items-center" style="min-height: 500px;"><div class="spinner-border text-primary" role="status"></div><p class="ms-3">Cargando datos...</p></div>`;
+
+        const payload = {};
+        if (window.modalItemData && window.modalItemData.config) {
+            payload.selectedKpis = window.modalItemData.config.selected_kpis;
+            payload.timeRange = window.modalItemData.config.timeRange;
+            payload.acumulacion = window.modalItemData.config.acumulacion;
+        } else {
+            plotContainer.innerHTML = `<div class="alert alert-danger">Error: Datos de configuración no encontrados.</div>`;
+            return;
+        }
+
+
+        vis_type = window.modalItemData.tipo
+
+        if (vis_type == "Tabla Dinamica Programada"){
+
+        renderModalTablaDinamica(window.modalItemData.config);
+
+        }else{
+            fetch('/analysis/time-series-plots/data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { throw new Error(`Server error: ${response.status} - ${text}`); });
+                }
+                return response.text();
+            })
+            .then(responseText => {
+                const data = parseJSONWithNaN(responseText);
+                
+                
+                if (data.status === 'success' && Array.isArray(data.data)) {
+                    window.modalPlotData = data.data; // Assign to global scope
+
+                    window.modalKpiColorMap = {};
+                    const uniqueKpis = [...new Map(window.modalPlotData.map(kpi => [kpi.id_kpi, kpi])).values()];
+                    uniqueKpis.forEach((kpi, kpiIndex) => {
+                        window.modalKpiColorMap[kpi.id_kpi] = TimeSeriesComponent.colorPalette[kpiIndex % TimeSeriesComponent.colorPalette.length];
+                    });
+
+                    renderModalPlots(window.modalPlotData, window.modalItemData.config);
+                } else {
+                    throw new Error(data.error || data.message || 'Formato de respuesta inválido del servidor');
+                }
+            })
+            .catch(error => {
+                plotContainer.innerHTML = `<div class="alert alert-danger m-3"><strong>Error al cargar datos:</strong> ${error.message}</div>`;
+            });
+
+        }
+    });
+
+    viewDetailModal.addEventListener('hidden.bs.modal', function() {
+        const modalTitle = viewDetailModal.querySelector('#viewDetailModalLabel');
+        if (modalTitle) modalTitle.textContent = 'Detalles del Resultado';
+
+        const plotContainer = document.getElementById('modal-plot-container');
+        Object.keys(window.modalChartInstances).forEach(chartId => {
+            try {
+                const gd = document.getElementById(chartId);
+                if (gd && gd.classList?.contains('js-plotly-plot')) {
+                    Plotly.purge(chartId);
+                }
+            } catch(e) { }
+        });
+        // Clear global variables
+        window.modalItemData = null;
+        window.modalPlotData = null;
+        window.modalChartInstances = {};
+        window.modalKpiColorMap = {};
+        
+        if(plotContainer) plotContainer.innerHTML = '';
+    });
+
+});
+</script>
+{% endblock %}

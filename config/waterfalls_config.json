@@ -1,0 +1,134 @@
+{
+	"waterfalls": {
+	  "FILTRADO_PAGABLE_CATODOS": {
+		"kpi_id": "TOTAL_PRODUCCION_AMSA",
+		"pm_kpis": {
+		  "MLP": ["PUERTO_CU_FINO_FILTRADO_PAGABLE"],
+		  "CEN": ["MS_CU_FINO_PAGABLE_FILTRADO", "MET_PRODUCCION_DE_COBRE","OXE_PRODUCCION_DE_COBRE"],
+		  "ANT": ["PRODUCCION_CATODOS"],
+		  "CMZ": ["PRODUCCION_COBRE_TOTAL_PRODUCCION"]
+		},
+		"periods": ["mtd","ytd"]
+	  },
+	  "FINO_PRODUCIDO_CATODOS": {
+		"kpi_id": "TOTAL_FINO_PRODUCIDO_AMSA",
+		"pm_kpis": {
+		  "MLP": ["PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO"],
+		  "CEN": ["CON_CU_FINO_PRODUCIDO", "MET_PRODUCCION_DE_COBRE", "OXE_PRODUCCION_DE_COBRE"],
+		  "ANT": ["PRODUCCION_CATODOS"],
+		  "CMZ": ["PRODUCCION_COBRE_TOTAL_PRODUCCION"]
+		},
+		"periods": ["mtd","ytd"]
+	  },
+	  "EXTRACCION_AMSA": {
+		"kpi_id": "TOTAL_EXTRACCION_AMSA",
+		"pm_kpis": {
+		  "MLP": ["ERA_EXTRACCION_TOTAL_MLP"],
+		  "CEN": ["ERA_TOTAL_CEN_TOTAL_MINA"],
+		  "ANT": ["ERA_EXTRACCION_TOTAL_ANT"],
+		  "CMZ": ["ERA_EXTRACCION_TOTAL_CMZ"]
+		},
+		"periods": ["mtd","ytd"]
+	  },
+	  "EXTRACCION_ANT": {
+		"kpi_id": "ERA_EXTRACCION_TOTAL_ANT",
+		"pm_kpis": {
+		  "FASE 5": ["EXTRACCION_FASE_5"],
+		  "FASE 6": ["EXTRACCION_FASE_6"],
+		  "FASE 7": ["EXTRACCION_FASE_7"],
+		  "FASE 11": ["EXTRACCION_FASE_11"]
+		},
+		"periods": ["mtd","ytd"],
+		"scope": "ANT"
+	  },
+	  "EXTRACCION_MLP": {
+		"kpi_id": "ERA_EXTRACCION_TOTAL_MLP",
+		"pm_kpis": {
+		  "FASE 9": ["EXTRACCION_MINA_F9SE"],
+		  "FASE 10": ["EXTRACCION_MINA_F10N"],
+		  "FASE 11": ["EXTRACCION_MINA_F11W"],
+		  "FASE 12": ["EXTRACCION_MINA_F12N"]
+		},
+		"periods": ["mtd","ytd"],
+		"scope": "MLP"
+	  },
+	  "EXTRACCION_CMZ": {
+		"kpi_id": "ERA_EXTRACCION_TOTAL_CMZ",
+		"pm_kpis": {
+		  "FASE 8": ["FASE_8"],
+		  "FASE 9E": ["FASE_9"],
+		  "FASE 9W": ["FASE_9W"],
+		  "FASE 12": ["FASE_12"]
+		},
+		"periods": ["mtd","ytd"],
+		"scope": "CMZ"
+	  },
+	  "EXTRACCION_CEN": {
+		"kpi_id": "ERA_TOTAL_CEN_TOTAL_MINA",
+		"pm_kpis": {
+		  "ESPERANZA": ["ERA_TOTAL_EXTRACCION_ESPERANZA"],
+		  "ESS": ["ERA_TOTAL_EXTRACCION_ESPERANZA_SUR"],
+		  "OXIDOS": ["ERA_TOTAL_EXTRACCION_RAJO_OXIDOS"],
+		  "ENCUENTRO": ["ERA_TOTAL_EXTRACCION_ENCUENTRO"]
+		},
+		"periods": ["mtd","ytd"],
+		"scope": "CEN"
+	  },
+	  "PRODUCCION_CEN": {
+		"kpi_id": "ERA_TOTAL_CEN_TOTAL_PLANTA",
+		"pm_kpis": {
+		  "CuFP": ["MS_CU_FINO_PAGABLE_FILTRADO"],
+		  "MET": ["MET_PRODUCCION_DE_COBRE"],
+		  "OXE": ["OXE_PRODUCCION_DE_COBRE"]
+		},
+		"periods": ["mtd","ytd"],
+		"scope": "CEN"
+	  },
+	  "TOTAL_CATODOS_CEN": {
+		"kpi_id": "ERA_PRODUCCION_DE_COBRE_HIDRO",
+		"pm_kpis": {
+		  "MET": ["MET_PRODUCCION_DE_COBRE"],
+		  "OXE": ["OXE_PRODUCCION_DE_COBRE"]
+		},
+		"periods": ["mtd","ytd"],
+		"scope": "CEN"
+	  },
+	  "PRODUCCION_MLP_DRIVER": {
+		  "kpi_id": "PUERTO_CU_FINO_FILTRADO_PAGABLE",
+		  "scope": "MLP",
+		  "periods": ["mtd", "ytd"],
+		  "function": "driver_based",
+		  "params": {
+			"Tratamiento": ["PLANTA_CONCENTRADORA_TRATAMIENTO", 1000],
+			"Ley": ["PLANTA_CONCENTRADORA_LEY_CU", 0.01],
+			"Recup.": ["PLANTA_CONCENTRADORA_RECUPERACION_CU", 0.01],
+			"Inv.": ["MLP_RAZON_INVENTARIO", 1]
+		  }
+	  },
+	  "PRODUCCION_CEN_DRIVER": {
+		  "kpi_id": "MS_CU_FINO_PAGABLE_FILTRADO",
+		  "scope": "CEN",
+		  "periods": ["mtd", "ytd"],
+		  "function": "driver_based",
+		  "params": {
+			"Tratamiento": ["MINERAL_TRATADO", 1000],
+			"Ley": ["LEY_CU", 0.01],
+			"Recup.": ["ERA_CEN_RECUPERACION_CU_CALCULADA", 0.1],
+			"Inv.": ["CEN_RAZON_INVENTARIO", 1]
+		  }
+	  },
+	  "PRODUCCION_CMZ_DRIVER": {
+		  "kpi_id": "PRODUCCION_COBRE_TOTAL_PRODUCCION",
+		  "scope": "CMZ",
+		  "periods": ["mtd", "ytd"],
+		  "function": "driver_with_inventory_sum",
+		  "params": {
+			"Beneficio": ["MINERAL_BENEFICIADO_HL", 1000],
+			"Ley": ["MINERAL_BENEFICIADO_HL_CUT", 0.01],
+			"Recup.": ["RECUPERACION_METALURGICA", 0.01],
+			"Inv.": ["ERA_RAZON_INVENTARIO_CMZ", 1]
+		  }
+	  }
+	}
+  }
+  

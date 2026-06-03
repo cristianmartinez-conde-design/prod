@@ -1,0 +1,1053 @@
+{% macro round_half_up(v) -%}
+  {%- if v is not none -%}
+    {%- set s = 1 if v >= 0 else -1 -%}
+    {{ s * (((v * s) + 0.5) | int) }}
+  {%- else -%}—{%- endif -%}
+{%- endmacro %}
+
+<div class="row justify-content-center" style="margin-top: 10px;">
+	<div class="col-lg-8">
+		<div class="card shadow-sm mb-3 mc-card-year" id="mc-year-proj">
+			<div class="card-header d-flex align-items-center justify-content-between">
+    
+				<div class="fw-semibold">
+					<i class="fas fa-flag-checkered me-2"></i>
+					<span data-role="editable-card-title" title="Doble click para editar" style="cursor: pointer;">
+						Año Proyectado
+					</span>
+					<span class="text-muted" data-role="card-title-date">
+						(Considera real al: {{ projected_month_payload.cutoff_yesterday }})
+					</span>
+				</div>
+				<div class="d-flex flex-wrap gap-2 align-items-center">
+				<span class="text-muted small me-1">Planes:</span>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input mc-yr-toggle" type="checkbox" id="yr-tgl-ol" data-key="ol" checked>
+					<label class="form-check-label" for="yr-tgl-ol">OL6+6 FY</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input mc-yr-toggle" type="checkbox" id="yr-tgl-bg" data-key="bg" checked>
+					<label class="form-check-label" for="yr-tgl-bg">Budget FY</label>
+				</div>
+						<button type="button" class="btn btn-sm btn-outline-secondary ms-2" data-role="toggle-panel">Columnas</button>
+				<button type="button" class="btn btn-sm btn-outline-secondary" data-role="reset-labels" style="display:none;">Restablecer nombres</button>
+				</div>
+			</div>
+
+			<div class="col-filter p-2" data-role="panel" style="display:none; background: #f8fafc; border-top: 1px solid #e9ecef; border-bottom: 1px solid #e9ecef;">
+			<div class="col-editor d-flex flex-wrap align-items-center" data-role="editor"></div>
+		</div>
+
+		<div class="card-body p-0">
+			{% set yp = year_projection_payload %}
+			<div class="table-responsive">
+			<table class="table table-sm mb-0 align-middle mc-table" style="min-width:680px;">
+				<colgroup>
+				<col class="mc-col-first">
+				<col class="mc-col-val mc-col-acum-close"> {# NUEVO: Acum. a Oct. #}
+				<col class="mc-col-val mc-col-proj-month"> {# NUEVO: PROY Mes #}
+				<col class="mc-col-val mc-col-hidden">            {# PM Next Month #}
+
+				{%- if not yp.future_months -%}
+                	<col class="mc-col-val">
+                {%- endif -%}
+                {# Columnas dinámicas para meses futuros O6+6 #}
+                {%- for m in yp.future_months -%}
+                	<col class="mc-col-val mc-col-o66-month">
+                {%- endfor -%}
+
+				<col class="mc-col-val">            {# PROY FY #}
+				<col class="mc-col-val mc-col-ol"> {# OL6+6 FY #}
+				<col class="mc-col-val mc-col-ol"> {# Δ Proy - OL6+6 #}
+				<col class="mc-col-val mc-col-bg">  {# BG FY #}
+				<col class="mc-col-val mc-col-bg">  {# Δ Proy - BG FY #}
+				</colgroup>
+				<thead>
+				<tr class="mc-head">
+					<th class="mc-cell text-start">Año Proyectado</th>
+					<th class="mc-cell text-center mc-col-acum-close" data-col="acum_close">
+						Acum. a {{ yp.month_labels[yp.month - 1] if yp.month > 1 else 'N/A' }}
+					</th>
+					<th class="mc-cell text-center mc-col-proj-month" data-col="proj_month">PROY {{ projected_month_payload.label }}</th> {# PROY #}
+					<th class="mc-cell text-center mc-col-hidden" data-col="pm_next">PM</th>
+					{%- if not yp.future_months -%}
+                    <th class="mc-cell text-center" data-col="o66_generic">O6+6 (resto año)</th>
+                    {%- else -%}
+                      {%- for m in yp.future_months -%}
+                      <th class="mc-cell text-center mc-col-o66-month" data-col="o66_month_{{m}}">
+                          O6+6 {{ yp.month_labels[m] }}
+                      </th>
+                      {%- endfor -%}
+                    {%- endif -%}
+					<th class="mc-cell text-center" data-col="proy_dic">PROY DIC</th>
+					<th class="mc-cell text-center mc-col-ol" data-col="ol_fy">OL6+6 FY</th>
+					<th class="mc-cell text-center mc-col-ol" data-col="d_ol">Δ Proy - OL6+6</th>
+					<th class="mc-cell text-center mc-col-bg" data-col="bg_fy">BG FY</th>
+					<th class="mc-cell text-center mc-col-bg" data-col="d_bg">Δ Proy - BG</th>
+				</tr>
+				</thead>
+				<tbody>
+					{% for r in yp.rows %}
+					<tr data-row-id="{{ r.cia }}">
+						<td class="mc-cell text-start">{{ r.cia }}</td>
+						<td class="mc-cell text-center mc-col-acum-close" data-field="acum_close" data-row-id="{{ r.cia }}"></td> {# ACUM #}
+						<td class="mc-cell text-center mc-col-proj-month" data-field="proj_month" data-row-id="{{ r.cia }}"></td> {# PROY #}
+						<td class="mc-cell text-center mc-col-hidden" data-field="pm_next" data-editable="true" data-key="pm_next" data-row-id="{{ r.cia }}">{{ r.pm_next }}</td>
+						
+						{%- if not yp.future_months -%}
+						<td class="mc-cell text-center">—</td>
+						{%- else -%}
+						  {%- for m in yp.future_months -%}
+						  <td class="mc-cell text-center mc-col-o66-month" 
+							  data-field="o66_month_{{m}}" 
+							  data-editable="true" 
+							  data-key="o66_month"
+							  data-month="{{m}}"
+							  data-row-id="{{ r.cia }}">
+							  {{ r.o66_months[m] if r.o66_months else '—' }}
+						  </td>
+						  {%- endfor -%}
+						{%- endif -%}
+						
+						<td class="mc-cell text-center" data-field="proy_dic" data-editable="true" data-key="proy_dic" data-row-id="{{ r.cia }}">{{ r.proy_dic }}</td>
+						<td class="mc-cell text-center mc-col-ol" data-field="ol_fy" data-editable="true" data-key="ol_fy" data-row-id="{{ r.cia }}">{{ r.ol_fy }}</td>
+						<td class="mc-cell text-center mc-col-ol" data-field="d_ol" data-delta data-row-id="{{ r.cia }}">{{ r.d_ol }}</td>
+						<td class="mc-cell text-center mc-col-bg" data-field="bg_fy" data-editable="true" data-key="bg_fy" data-row-id="{{ r.cia }}">{{ r.bg_fy }}</td>
+						<td class="mc-cell text-center mc-col-bg" data-field="d_bg" data-delta data-row-id="{{ r.cia }}">{{ r.d_bg }}</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+				<tfoot>
+					<tr class="table-secondary" data-row-id="TOTAL">
+						<th class="mc-cell text-start fw-semibold">TOTAL AMSA</th>
+						<th class="mc-cell text-center mc-col-acum-close" data-field="acum_close"></th> {# ACUM #}
+						<th class="mc-cell text-center mc-col-proj-month" data-field="proj_month"></th> {# PROY #}
+						<th class="mc-cell text-center mc-col-hidden" data-field="pm_next">{{ yp.total.pm_next }}</th>
+						
+						{%- if not yp.future_months -%}
+						<th class="mc-cell text-center">—</th>
+						{%- else -%}
+						  {%- for m in yp.future_months -%}
+						  <th class="mc-cell text-center mc-col-o66-month" data-field="o66_month_{{m}}">
+							  {{ yp.total.o66_months[m] if yp.total.o66_months else '—' }}
+						  </th>
+						  {%- endfor -%}
+						{%- endif -%}
+						
+						<th class="mc-cell text-center" data-field="proy_dic">{{ yp.total.proy_dic }}</th>
+						<th class="mc-cell text-center mc-col-ol" data-field="ol_fy">{{ yp.total.ol_fy }}</th>
+						<th class="mc-cell text-center mc-col-ol" data-field="d_ol" data-delta>{{ yp.total.d_ol }}</th>
+						<th class="mc-cell text-center mc-col-bg" data-field="bg_fy">{{ yp.total.bg_fy }}</th>
+						<th class="mc-cell text-center mc-col-bg" data-field="d_bg" data-delta>{{ yp.total.d_bg }}</th>
+					</tr>
+				</tfoot>
+			</table>
+			</div>
+		</div>
+		</div>
+	</div>
+</div>
+
+<style>
+  .mc-col-acum-close {
+	background-color: #f8f9fa; /* Gris claro */
+  }
+  .mc-col-proj-month {
+   background-color: #f8f9fa; /* Gris claro */
+ }
+  .mc-head th {
+    background-color:#00778B!important;
+    color:#fff!important;
+    text-align:center;
+    vertical-align:middle;
+    white-space:nowrap;
+    border-right: 1px solid #ffffff;
+  }
+  .mc-table { table-layout:fixed; border-collapse:separate; border-spacing:0; width:100%; }
+  .mc-cell  { padding:.5rem .75rem!important; vertical-align:middle; }
+  .mc-col-first{ width:180px; }
+  .mc-col-val{ width:120px; }
+  .mc-col-hidden{ width:0!important; display:none!important; }
+
+  /* Alineación simétrica con el resto de tablas */
+  .mc-table thead th:first-child,
+  .mc-table tbody td:first-child,
+  .mc-table tfoot th:first-child { text-align: left !important; }
+  .mc-table thead th:not(:first-child),
+  .mc-table tbody td:not(:first-child),
+  .mc-table tfoot th:not(:first-child) { text-align: center !important; }
+
+  /* Cápsulas Δ (mismo estilo que las otras tablas) */
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .pill-pos { background: rgba(46, 125, 50, 0.12); color: #2e7d32; }
+  .pill-neg { background: rgba(198, 40, 40, 0.12); color: #c62828; }
+  .pill-zero { background: rgba(120, 120, 120, 0.12); color: #646b73; }
+  
+  /* ===== ESTILOS NUEVOS PARA PISADO (copiados de month_table) ===== */
+  .td-inline-editor {
+    width: 100%;
+    max-width: 100px;
+    border: 1px solid #007bff;
+    border-radius: 6px;
+    padding: 2px 4px;
+    font-weight: 600;
+    text-align: center;
+    color: #0f172a;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+    outline: none;
+  }
+  [data-editable="true"].mc-cell {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  [data-editable="true"].mc-cell:hover {
+    background-color: #e9ecef !important;
+  }
+  
+  .col-filter .form-check { margin-right: 14px; }
+  .col-editor .col-editor-item { margin-right: 16px; margin-bottom: 8px; }
+  .col-editor .col-editor-input { width: 140px; }
+  @media (max-width: 768px) { .col-editor .col-editor-input { width: 120px; } }
+
+  .th-inline-editor {
+    width: 100%;
+    max-width: 100px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-weight: 600;
+    text-align: center;
+    color: #0f172a;
+    background: #ffffff;
+  }
+</style>
+
+<script>
+(function(){
+  // ID de este componente
+  const root = document.getElementById('mc-year-proj');
+  if (!root) return;
+
+  const futureMonths = {{ yp.future_months | tojson }};
+  const monthLabels = {{ yp.month_labels | tojson }};
+  const currentMonth = {{ yp.month | tojson }};
+  // --- Estado local y Locks ---
+  let payload = { rows: [], total: {} };
+  let cellEditingKey = null;
+  let thEditingKey = null;
+
+  // --- Lógica de Edición de Título ---
+  let isEditingTitle = false;
+  const $cardTitleEl = root.querySelector('[data-role="editable-card-title"]');
+  const $cardTitleDateEl = root.querySelector('[data-role="card-title-date"]');
+  const DEFAULT_CARD_TITLE = "Año Proyectado";
+  let runtimeCardTitle = DEFAULT_CARD_TITLE;
+
+
+  // --- Lógica de Edición de Headers ---
+  const $panel = root.querySelector('[data-role="panel"]');
+  const $editor = root.querySelector('[data-role="editor"]');
+  const $btnPanel = root.querySelector('[data-role="toggle-panel"]');
+  const $btnReset = root.querySelector('[data-role="reset-labels"]');
+
+  // --- Configuración de Columnas ---
+  const COLS_BASE = [
+    { key: 'acum_close', label: 'Acum. a ' + (monthLabels[currentMonth - 1] || 'N/A') },
+    { key: 'proj_month', label: 'PROY ' + root.querySelector('[data-col="proj_month"]')?.textContent.replace('PROY ', '') || 'Mes' },
+    // { key: 'pm_next', label: 'PM' },
+    // o66_rest (la antigua) se reemplazará
+    { key: 'proy_dic', label: 'PROY FY' },
+    { key: 'ol_fy', label: 'OL6+6 FY' },
+    { key: 'd_ol', label: 'Δ Proy - OL6+6' },
+    { key: 'bg_fy', label: 'BG FY' },
+    { key: 'd_bg', label: 'Δ Proy - BG' }
+	];
+
+  // Insertar columnas O66 dinámicas
+  const o66MonthCols = futureMonths.map(m => ({
+    key: `o66_month_${m}`,
+    label: `O6+6 ${monthLabels[m]}`
+  }));
+
+  // Insertar después de 'pm_next'
+  const pmNextIndex = COLS_BASE.findIndex(c => c.key === 'pm_next');
+  const COLS = [
+    ...COLS_BASE.slice(0, pmNextIndex + 1),
+    ...o66MonthCols,
+    ...COLS_BASE.slice(pmNextIndex + 1)
+  ];
+
+  if (futureMonths.length === 0) {
+    // Caso Diciembre: añadir columna genérica no editable
+    COLS.splice(pmNextIndex + 1, 0, { key: 'o66_generic', label: 'O6+6 (resto año)' });
+  }
+
+  const defaultLabels = COLS.reduce((a,c)=> (a[c.key]=c.label,a), {});
+  let runtimeLabels = {...defaultLabels};
+  
+  // Columnas editables 
+  const BASE_EDITABLE_COLS = ['o66_rest', 'proy_dic', 'ol_fy', 'bg_fy']; // 'pm_next',  <<<< Agregarlo para Editar PM
+  const o66EditableCols = futureMonths.map(m => `o66_month_${m}`);
+  const EDITABLE_COLS = [...BASE_EDITABLE_COLS, ...o66EditableCols];
+
+  // ==== 1. Helpers de Formato y Parseo (copiado) ====
+  const fmtIntCL = (n) => (n==null ? '—' : Number(n).toLocaleString('es-CL',{maximumFractionDigits:0, minimumFractionDigits:0}));
+
+  function parseCellNumber(txt){
+    if (!txt || txt.trim() === '—' || txt.trim() === '') return null;
+    // --- INICIO MODIFICACIÓN ---
+    const n = parseFloat(txt); // Esta es la versión del archivo de referencia
+    // --- FIN MODIFICACIÓN ---
+    return Number.isFinite(n) ? n : null;
+  }
+  
+  function parseInput(val) {
+    if (val == null || val.trim() === '') return null;
+    const s = val.replace(/\./g, '').replace(/\s+/g, '').replace(',', '.');
+    const n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function pillHTML(val){
+    if (val == null) return '<span class="pill pill-zero">—</span>';
+    const n = Math.round(Number(val));
+    const txt = fmtIntCL(n);
+    if (n > 0)  return `<span class="pill pill-pos">${txt}</span>`;
+    if (n < 0)  return `<span class="pill pill-neg">${txt}</span>`;
+    return `<span class="pill pill-zero">${txt}</span>`;
+  }
+  /** Sanitizer para el título principal de la tarjeta */
+  function sanitizeCardTitle(s) {
+      let v = (s||'').replace(/[\r\n\t\f\v]/g,' ').replace(/\s+/g,' ').trim();
+      if (!v) return null; // Si está vacío, se revertirá al default
+      if (v.length > 100) v = v.slice(0,100); // Límite de 100 caracteres
+      return v;
+  }
+
+  /** Vincula la lógica de edición al título de la tarjeta */
+  function bindTitleEditing() {
+      if (!$cardTitleEl) return;
+      
+      function applyTitle() {
+          if (isEditingTitle) return;
+          $cardTitleEl.textContent = runtimeCardTitle;
+      }
+      
+      applyTitle(); // Aplicar al cargar
+
+      $cardTitleEl.addEventListener('dblclick', () => {
+          if (cellEditingKey || thEditingKey || isEditingTitle) return;
+          isEditingTitle = true;
+
+          const original = $cardTitleEl.textContent.trim();
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = original;
+          input.maxLength = 100;
+          input.className = 'th-inline-editor'; // Reutilizar estilo
+          input.style.minWidth = '250px'; 
+          input.style.marginRight = '5px'; // Espacio antes de la fecha
+
+          // Ocultar la fecha mientras se edita el título
+          if ($cardTitleDateEl) $cardTitleDateEl.style.display = 'none';
+
+          const finish = (save) => {
+              const newVal = save ? sanitizeCardTitle(input.value) : original;
+              runtimeCardTitle = newVal ?? DEFAULT_CARD_TITLE;
+              
+              isEditingTitle = false;
+              input.remove();
+              applyTitle(); // Establecer el nuevo texto en el span
+              
+              // Volver a mostrar la fecha
+              if ($cardTitleDateEl) $cardTitleDateEl.style.display = ''; 
+          };
+
+          input.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+              else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+          });
+          input.addEventListener('blur', () => finish(true));
+
+          $cardTitleEl.innerHTML = ''; 
+          $cardTitleEl.appendChild(input);
+          input.focus();
+          input.select();
+      });
+  }
+  // ==== 2. Lógica de Recálculo (Pisado) ====
+  
+  /** Recalcula deltas (ADAPTADO) */
+  function recalculateRow(row) {
+    if (!row) return;
+
+    const vAcum = row.acum_close != null ? Number(row.acum_close) : null;
+    const vProy = row.proj_month != null ? Number(row.proj_month) : null;
+    
+    let vO66Sum = 0;
+    let o66HasValue = false;
+    if (row.o66_months) {
+      futureMonths.forEach(m => {
+        const v = row.o66_months[m];
+        if (v != null) {
+          vO66Sum += Number(v);
+          o66HasValue = true;
+        }
+      });
+    }
+    // Si no hay valores en O66, tratar la suma como null si los otros también son null
+    const vO66 = (vAcum == null && vProy == null && !o66HasValue) ? null : vO66Sum;
+
+    let newProyDic = null;
+    if (vAcum != null || vProy != null || vO66 != null) {
+      newProyDic = (vAcum || 0) + (vProy || 0) + (vO66 || 0);
+    }
+    
+    // Solo actualiza proy_dic si no está siendo editado (para evitar bucles)
+    const proyDicCell = root.querySelector(`[data-row-id="${row.cia}"] [data-key="proy_dic"]`);
+    const isEditingProyDic = proyDicCell && proyDicCell.querySelector('input');
+    if (!isEditingProyDic) {
+        row.proy_dic = newProyDic;
+    }
+
+    const proj = row.proy_dic;
+    row.d_ol = (proj != null && row.ol_fy != null) ? (proj - row.ol_fy) : null;
+    row.d_bg = (proj != null && row.bg_fy != null) ? (proj - row.bg_fy) : null;
+  }
+
+  /** Recalcula la fila TOTAL (copiado) */
+  function recalculateTotal() {
+	const total = payload.total;
+    if (!total) return;
+    
+    // Limpiar totales
+    BASE_EDITABLE_COLS.forEach(key => total[key] = 0); // Solo las base
+    total.o66_months = {}; // <--- INICIALIZAR
+    futureMonths.forEach(m => total.o66_months[m] = 0);
+
+    let anyNone = EDITABLE_COLS.reduce((acc, key) => ({...acc, [key]: false}), {});
+    // Inicializar anyNone para los meses O66
+    futureMonths.forEach(m => anyNone[`o66_month_${m}`] = false);
+
+
+    for (const row of payload.rows) {
+      // Sumar columnas base
+      BASE_EDITABLE_COLS.forEach(key => {
+        if (row[key] == null) {
+          anyNone[key] = true;
+        } else if (!anyNone[key]) {
+          total[key] += row[key];
+        }
+      });
+      
+      // Sumar meses O66
+      if (row.o66_months) {
+        futureMonths.forEach(m => {
+          const key = `o66_month_${m}`;
+          const val = row.o66_months[m];
+          if (val == null) {
+            anyNone[key] = true;
+          } else if (!anyNone[key]) {
+            total.o66_months[m] = (total.o66_months[m] || 0) + val;
+          }
+        });
+      }
+    }
+    
+    // Asignar null si faltó algún dato
+    BASE_EDITABLE_COLS.forEach(key => {
+      if (anyNone[key]) total[key] = null;
+    });
+    futureMonths.forEach(m => {
+      const key = `o66_month_${m}`;
+      if (anyNone[key]) total.o66_months[m] = null;
+    });
+
+    recalculateRow(total);
+  }
+
+  // ==== 3. Lógica de Actualización del DOM ====
+
+	function updateRowInDOM(cia) {
+		const rowData = (cia === 'TOTAL') ? payload.total : payload.rows.find(r => r.cia === cia);
+		if (!rowData) return;
+		const $row = root.querySelector(`tr[data-row-id="${cia}"]`);
+		if (!$row) return;
+
+		// Actualizar columnas base editables
+		BASE_EDITABLE_COLS.forEach(key => {
+		const $cell = $row.querySelector(`[data-field="${key}"]`);
+		if ($cell) $cell.innerHTML = fmtIntCL(rowData[key]);
+		});
+		
+		// Actualizar meses O66
+		if (rowData.o66_months) {
+		futureMonths.forEach(m => {
+			const key = `o66_month_${m}`;
+			const $cell = $row.querySelector(`[data-field="${key}"]`);
+			if ($cell) $cell.innerHTML = fmtIntCL(rowData.o66_months[m]);
+		});
+		}
+		
+		const $cellAcum = $row.querySelector(`[data-field="acum_close"]`);
+		if ($cellAcum) $cellAcum.innerHTML = fmtIntCL(rowData['acum_close']);
+		
+		const $cellProjMonth = $row.querySelector(`[data-field="proj_month"]`);
+		if ($cellProjMonth) $cellProjMonth.innerHTML = fmtIntCL(rowData['proj_month']);
+
+		['d_ol', 'd_bg'].forEach(key => {
+            const $cell = $row.querySelector(`[data-field="${key}"]`);
+            if ($cell) $cell.innerHTML = pillHTML(rowData[key]);
+        });
+	}
+
+	function bindDataCellEditing() {
+    root.querySelectorAll('tbody td[data-editable="true"]').forEach(td => {
+      td.addEventListener('dblclick', (e) => {
+        const target = e.currentTarget;
+        const cia = target.dataset.rowId;
+        const key = target.dataset.key;
+        const month = target.dataset.month; // <--- CORRECCIÓN 1: Leer el mes
+        
+        if (!cia || !key || cellEditingKey || thEditingKey || isEditingTitle) return;
+        cellEditingKey = `${cia}-${key}-${month || ''}`; // <--- Hacer la clave de edición única
+
+        const rowData = payload.rows.find(r => r.cia === cia);
+        if (!rowData) { cellEditingKey = null; return; }
+
+        let originalValue;
+        if (key === 'o66_month' && month) {
+          if (!rowData.o66_months) rowData.o66_months = {};
+          originalValue = rowData.o66_months[month];
+        } else {
+          originalValue = rowData[key];
+        }
+
+        const originalText = fmtIntCL(originalValue);
+        target.innerHTML = '';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'td-inline-editor';
+        input.value = originalText === '—' ? '' : originalText;
+        
+        const finish = (save) => {
+          let newValue = originalValue;
+          if (save) {
+            newValue = parseInput(input.value);
+          }
+          
+          let dataChangedInStore = false;
+
+          if (key === 'o66_month' && month) {
+            rowData.o66_months[month] = newValue;
+            
+            if (window.projectionAppStore) {
+              const store = window.projectionAppStore.yearProjectionO66Rest;
+              if (!store[cia]) store[cia] = {}; // Asegurar que exista el objeto
+              if (store[cia][month] !== newValue) {
+                store[cia][month] = newValue;
+                dataChangedInStore = true;
+              }
+            }
+          } else if (key === 'o66_rest') {
+            // Ignorar el 'o66_rest' antiguo si aún existe
+          } else {
+            rowData[key] = newValue;
+          }
+          
+          // rowData[key] = newValue; // <--- CORRECCIÓN 2: Eliminar esta línea duplicada
+          
+          recalculateRow(rowData); 
+          recalculateTotal(); 
+          updateRowInDOM(cia);
+          updateRowInDOM('TOTAL');
+          
+          // --- Recalcular PROY DIC si se editó o66_rest ---
+          if (window.projectionAppStore && dataChangedInStore && key === 'o66_month') {
+            const store = window.projectionAppStore.yearProjectionO66Rest;
+            if (!store['TOTAL']) store['TOTAL'] = {};
+            const newTotalMonth = payload.total.o66_months[month];
+            
+            if (store['TOTAL'][month] !== newTotalMonth) {
+              store['TOTAL'][month] = newTotalMonth;
+            }
+            window.projectionAppStore.notifyUpdate('yearProjection');
+           }
+          
+          cellEditingKey = null;
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', () => finish(true));
+
+        target.appendChild(input);
+        input.focus();
+        input.select();
+      });
+    });
+  }
+
+  // --- Funciones de Edición de Headers (copiado) ---
+  function sanitizeLabel(s){
+    let v = (s||'').replace(/[\r\n\t\f\v]/g,' ').replace(/\s+/g,' ').trim();
+    if (!v) return null;
+    if (v.length > 24) v = v.slice(0,24);
+    return v;
+  }
+  function debounce(fn, ms=150){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); }; }
+  
+  function applyHeaderLabels(){
+    COLS.forEach(c=>{
+      const th = root.querySelector(`thead th[data-col="${c.key}"]`);
+      if (!th) return;
+      const text = runtimeLabels[c.key] ?? c.label;
+      if (th.textContent !== text) {
+          th.textContent = text;
+          th.title = text;
+      }
+    });
+  }
+
+  function renderEditor(){
+    const html = COLS.map(c=>{
+      const id = `mc-year-edit-${c.key}`;
+      return `
+        <div class="col-editor-item d-flex align-items-center">
+          <label class="me-1" for="${id}" style="min-width:70px;">${c.label}</label>
+          <input type="text" id="${id}" class="form-control form-control-sm col-editor-input"
+                 maxlength="24" data-col="${c.key}"
+                 placeholder="${c.label}" value="${runtimeLabels[c.key]}">
+        </div>
+      `;
+    }).join('');
+    $editor.innerHTML = html;
+
+    const onInput = debounce((e)=>{
+      const k = e.target.getAttribute('data-col');
+      if (!k) return;
+      const v = sanitizeLabel(e.target.value);
+      runtimeLabels[k] = v ?? defaultLabels[k];
+      applyHeaderLabels();
+      if (v !== e.target.value) e.target.value = runtimeLabels[k];
+    }, 120);
+
+    $editor.querySelectorAll('input[data-col]').forEach(inp=>{
+      inp.addEventListener('input', onInput);
+    });
+  }
+
+  function bindHeaderInlineEditing(){
+    root.querySelectorAll('thead th[data-col]').forEach(th=>{
+      if (th._headerEditAttached) return;
+      th._headerEditAttached = true;
+      
+      th.addEventListener('dblclick', ()=>{
+        if (cellEditingKey || thEditingKey || isEditingTitle) return;
+        const key = th.getAttribute('data-col');
+        if (!key) return;
+        thEditingKey = key;
+
+        const original = runtimeLabels[key] ?? defaultLabels[key];
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = original;
+        input.maxLength = 24;
+        input.className = 'th-inline-editor';
+        input.setAttribute('data-inline-for', key);
+
+        const finish = (save)=>{
+          const newVal = save ? sanitizeLabel(input.value) : original;
+          runtimeLabels[key] = newVal ?? defaultLabels[key];
+          thEditingKey = null;
+          applyHeaderLabels();
+          if ($editor.innerHTML) renderEditor();
+        };
+
+        input.addEventListener('keydown', (e)=>{
+          if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', ()=> finish(true));
+
+        th.textContent = '';
+        th.appendChild(input);
+        input.focus();
+        input.select();
+      });
+    });
+  }
+  
+  // ==== 4. Lógica de Carga Inicial ====
+  
+  // ==== 4. Lógica de Carga Inicial ====
+  
+  function readDataFromDOM() {
+    root.querySelectorAll('tbody tr').forEach(tr => {
+      const cia = tr.dataset.rowId;
+      if (!cia) return;
+      // --- INICIO CORRECCIÓN ---
+      const rowData = { cia: cia, o66_months: {} }; // <--- FALTABA INICIALIZAR o66_months
+      // --- FIN CORRECCIÓN ---
+      tr.querySelectorAll('[data-field]').forEach(td => {
+        const key = td.dataset.field;
+        if (key.startsWith('o66_month_')) {
+          const month = td.dataset.month;
+          if (month) {
+            rowData.o66_months[month] = parseCellNumber(td.textContent);
+          }
+        } else {
+          rowData[key] = parseCellNumber(td.textContent);
+        }
+      });
+      if (rowData.acum_close === undefined) rowData.acum_close = null;
+      if (rowData.proj_month === undefined) rowData.proj_month = null;
+      payload.rows.push(rowData);
+    });
+
+    const $totalRow = root.querySelector('tfoot tr[data-row-id="TOTAL"]');
+    if ($totalRow) {
+      // --- INICIO CORRECCIÓN ---
+      payload.total = { cia: 'TOTAL', o66_months: {} }; // <--- FALTABA INICIALIZAR o66_months
+      // --- FIN CORRECCIÓN ---
+      $totalRow.querySelectorAll('[data-field]').forEach(th => {
+        const key = th.dataset.field;
+        if (key.startsWith('o66_month_')) {
+          const month = key.replace('o66_month_', '');
+          if (month) {
+            payload.total.o66_months[month] = parseCellNumber(th.textContent);
+          }
+        } else {
+          payload.total[key] = parseCellNumber(th.textContent);
+        }
+      });
+      if (payload.total.acum_close === undefined) payload.total.acum_close = null;
+      if (payload.total.proj_month === undefined) payload.total.proj_month = null;
+    }
+
+    // Poblar store de O66_Rest (fuente de verdad para esta tabla)
+    if (window.projectionAppStore) {
+      // --- INICIO CORRECCIÓN ---
+      const store = window.projectionAppStore.yearProjectionO66Rest;
+      payload.rows.forEach(row => {
+          // Copiar el objeto de meses, no solo la referencia
+          store[row.cia] = { ...(row.o66_months || {}) };
+      });
+      store['TOTAL'] = { ...(payload.total.o66_months || {}) };
+      // --- FIN CORRECCIÓN ---
+    }
+  }
+
+  function formatAllCellsFromPayload() {
+    payload.rows.forEach(row => updateRowInDOM(row.cia));
+    updateRowInDOM('TOTAL');
+  }
+
+  // ==== 5. Lógica de Toggles ====
+  function setVisible(key, visible){
+    root.querySelectorAll('.mc-col-' + key).forEach(el=>{
+      visible ? el.classList.remove('mc-col-hidden') : el.classList.add('mc-col-hidden');
+    });
+    root.querySelectorAll('col.mc-col-' + key).forEach(col=>{
+      visible ? col.classList.remove('mc-col-hidden') : col.classList.add('mc-col-hidden');
+    });
+  }
+
+ 
+	// ==== 6. Función CLAVE: Recálculo de PROY DIC ====
+	
+	function reapplyDynamicProjection(source) {
+		// === Función interna: leer acumulado de OCT del DOM de la tabla mensual ===
+		function readOctAcumFromMonthlyTable() {
+			const monthlyRoot = document.getElementById('mc-close-month-card');
+			if (!monthlyRoot) return null;
+
+			const octAcum = { MLP: null, CEN: null, ANT: null, CMZ: null, TOTAL: null };
+
+			// Leer filas de compañías
+			['MLP', 'CEN', 'ANT', 'CMZ'].forEach(cia => {
+				const cell = monthlyRoot.querySelector(`[data-cia="${cia}"][data-month="10"][data-field="acum"]`);
+				if (cell) {
+					const txt = cell.textContent.trim();
+					if (txt && txt !== '—') {
+						let s = txt.replace(/[^\d.,\-+]/g, '');
+						const hasDot = s.includes('.');
+						const hasComma = s.includes(',');
+
+						if (hasDot && hasComma) {
+							if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+								s = s.replace(/\./g, '').replace(',', '.');
+							} else {
+								s = s.replace(/,/g, '');
+							}
+						} else if (hasDot) {
+							// Punto es separador de miles → eliminar
+							s = s.replace(/\./g, '');
+						} else if (hasComma) {
+							// Coma es separador de miles (poco probable en tu caso)
+							s = s.replace(/,/g, '');
+						}
+
+						const n = Number(s);
+						if (Number.isFinite(n)) octAcum[cia] = n;
+					}
+				}
+			});
+
+			// Leer TOTAL
+			const totalCell = monthlyRoot.querySelector(`tfoot [data-cia="TOTAL"][data-month="10"][data-field="acum"]`);
+			if (totalCell) {
+				const txt = totalCell.textContent.trim();
+				if (txt && txt !== '—') {
+					let s = txt.replace(/[^\d.,\-+]/g, '');
+					const hasDot = s.includes('.');
+					const hasComma = s.includes(',');
+
+					if (hasDot && hasComma) {
+						if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+							s = s.replace(/\./g, '').replace(',', '.');
+						} else {
+							s = s.replace(/,/g, '');
+						}
+					} else if (hasDot) {
+						s = s.replace(/\./g, '');
+					} else if (hasComma) {
+						s = s.replace(/,/g, '');
+					}
+
+					const n = Number(s);
+					if (Number.isFinite(n)) octAcum.TOTAL = n;
+				}
+			}
+
+			return octAcum;
+		}
+
+		// === Función interna: leer PROY del DOM de la tabla de proyección ===
+		function readProyFromProjectedTable() {
+			const projectedRoot = document.getElementById('mc-proj-month');
+			if (!projectedRoot) return null;
+
+			const proyValues = { MLP: null, CEN: null, ANT: null, CMZ: null, TOTAL: null };
+
+			// Leer filas de compañías
+			['MLP', 'CEN', 'ANT', 'CMZ'].forEach(cia => {
+				const cell = projectedRoot.querySelector(`[data-row-id="${cia}"] [data-field="proj"]`);
+				if (cell) {
+					const txt = cell.textContent.trim();
+					if (txt && txt !== '—') {
+						let s = txt.replace(/[^\d.,\-+]/g, '');
+						const hasDot = s.includes('.');
+						const hasComma = s.includes(',');
+
+						if (hasDot && hasComma) {
+							if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+								s = s.replace(/\./g, '').replace(',', '.');
+							} else {
+								s = s.replace(/,/g, '');
+							}
+						} else if (hasDot) {
+							s = s.replace(/\./g, ''); // Punto = miles
+						} else if (hasComma) {
+							s = s.replace(/,/g, ''); // Coma = miles
+						}
+
+						const n = Number(s);
+						if (Number.isFinite(n)) proyValues[cia] = n;
+					}
+				}
+			});
+
+			// Leer TOTAL
+			const totalCell = projectedRoot.querySelector(`tfoot [data-row-id="TOTAL"] [data-field="proj"]`);
+			if (totalCell) {
+				const txt = totalCell.textContent.trim();
+				if (txt && txt !== '—') {
+					let s = txt.replace(/[^\d.,\-+]/g, '');
+					const hasDot = s.includes('.');
+					const hasComma = s.includes(',');
+
+					if (hasDot && hasComma) {
+						if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+							s = s.replace(/\./g, '').replace(',', '.');
+						} else {
+							s = s.replace(/,/g, '');
+						}
+					} else if (hasDot) {
+						s = s.replace(/\./g, '');
+					} else if (hasComma) {
+						s = s.replace(/,/g, '');
+					}
+
+					const n = Number(s);
+					if (Number.isFinite(n)) proyValues.TOTAL = n;
+				}
+			}
+
+			return proyValues;
+		}
+
+		if (!window.projectionAppStore) return;
+		
+		console.log(`yearProjection recalculando debido a: ${source}`);
+
+		const storeProj = window.projectionAppStore.projectedMonthProj || {};
+
+		// === Obtener datos desde los DOMs de las otras tablas ===
+		const octAcumValues = readOctAcumFromMonthlyTable();
+		const proyValues = readProyFromProjectedTable();
+
+		let needsRecalc = false;
+
+		payload.rows.forEach(row => {
+			const cia = row.cia;
+			const vAcum = octAcumValues ? octAcumValues[cia] : null;
+			const vProy = proyValues ? proyValues[cia] : null;
+			const vProj = (storeProj[cia] != null) ? Number(storeProj[cia]) : null;
+			let vO66Sum = 0;
+            let o66HasValue = false;
+            const o66_data = (window.projectionAppStore?.yearProjectionO66Rest[cia]) || row.o66_months;
+
+            if (o66_data) {
+                futureMonths.forEach(m => {
+                  const v = o66_data[m];
+                  if (v != null) {
+                    vO66Sum += Number(v);
+                    o66HasValue = true;
+                  }
+                });
+            }
+            const vO66 = (vAcum == null && vProy == null && !o66HasValue) ? null : vO66Sum;
+
+			// Actualizar Acum. a Oct.
+			if (row.acum_close !== vAcum) {
+				row.acum_close = vAcum;
+				needsRecalc = true;
+			}
+
+			// Actualizar PROY
+			if (row.proj_month !== vProy) {
+				row.proj_month = vProy;
+				needsRecalc = true;
+			}
+
+			// Recalcular PROY DIC = Acum + PROY + O6+6
+			let newProyDic = null;
+			if (vAcum != null || vProy != null || vO66 != null) {
+				newProyDic = (vAcum || 0) + (vProy || 0) + (vO66 || 0);
+			}
+
+			if (row.proy_dic !== newProyDic) {
+				console.log(`[${cia}] PROY DIC cambió: ${row.proy_dic} -> ${newProyDic} (Acum:${vAcum}, PROY:${vProy}, O66:${vO66})`);
+				row.proy_dic = newProyDic;
+				needsRecalc = true;
+			}
+		});
+
+		const total = payload.total;
+		const tAcum = octAcumValues ? octAcumValues.TOTAL : null;
+		const tProy = proyValues ? proyValues.TOTAL : null;
+		const tProj = (storeProj['TOTAL'] != null) ? Number(storeProj['TOTAL']) : null;
+		let tO66Sum = 0;
+        let tO66HasValue = false;
+        const tO66_data = (window.projectionAppStore?.yearProjectionO66Rest['TOTAL']) || total.o66_months;
+        
+        if (tO66_data) {
+            futureMonths.forEach(m => {
+              const v = tO66_data[m];
+              if (v != null) {
+                tO66Sum += Number(v);
+                tO66HasValue = true;
+              }
+            });
+        }
+        const tO66 = (tAcum == null && tProy == null && !tO66HasValue) ? null : tO66Sum;
+
+		// Actualizar TOTAL
+		if (total.acum_close !== tAcum) {
+			total.acum_close = tAcum;
+			needsRecalc = true;
+		}
+		if (total.proj_month !== tProy) {
+			total.proj_month = tProy;
+			needsRecalc = true;
+		}
+
+		let newTotalProyDic = null;
+		if (tAcum != null || tProy != null || tO66 != null) {
+			newTotalProyDic = (tAcum || 0) + (tProy || 0) + (tO66 || 0);
+		}
+
+		if (total.proy_dic !== newTotalProyDic) {
+			console.log(`[TOTAL] PROY DIC cambió: ${total.proy_dic} -> ${newTotalProyDic} (Acum:${tAcum}, PROY:${tProy}, O66:${tO66})`);
+			total.proy_dic = newTotalProyDic;
+			needsRecalc = true;
+		}
+
+		if (needsRecalc) {
+			payload.rows.forEach(recalculateRow);
+			recalculateRow(payload.total);
+			formatAllCellsFromPayload();
+			console.log('yearProjection RECALCULADO y REPINTADO.');
+		}
+	}
+
+  // ==== 7. Ejecución al Cargar ====
+  
+  readDataFromDOM();
+  payload.rows.forEach(recalculateRow);
+  recalculateTotal();
+  formatAllCellsFromPayload();
+  
+  root.querySelectorAll('.mc-yr-toggle').forEach(chk=>{
+    chk.addEventListener('change', e=>{
+      setVisible(e.target.dataset.key, e.target.checked);
+      formatAllCellsFromPayload();
+    });
+  });
+  
+  bindDataCellEditing();
+  applyHeaderLabels();
+  bindHeaderInlineEditing();
+  bindTitleEditing();
+  
+  $btnPanel?.addEventListener('click', ()=>{
+    const showing = ($panel.style.display === 'block');
+    $panel.style.display = showing ? 'none' : 'block';
+    $btnReset.style.display = showing ? 'none' : 'inline-block';
+    if (!showing) { 
+        renderEditor(); 
+    }
+  });
+  $btnReset?.addEventListener('click', ()=>{
+    runtimeLabels = {...defaultLabels};
+    applyHeaderLabels();
+    renderEditor();
+  });
+
+	// --- ESCUCHADOR DE NOTIFICACIONES ---
+	document.addEventListener('projectionAppUpdated', (e) => {
+		// Solo actualizamos si viene de la tabla mensual O de otros (pero no de nosotros)
+		if (e.detail?.source === 'yearProjection') return;
+		if (cellEditingKey || thEditingKey || isEditingTitle) return;
+		reapplyDynamicProjection(e.detail?.source || 'external');
+	});
+
+	// --- FORZAR una actualización inicial después de que ambas tablas estén listas ---
+	setTimeout(() => {
+        // Actualizar el label de "Acum. a Oct." (o el mes que sea)
+		if (cellEditingKey || thEditingKey || isEditingTitle) return;
+        const thAcum = root.querySelector('thead th[data-col="acum_close"]');
+        if (thAcum) {
+          thAcum.textContent = defaultLabels['acum_close'];
+        }
+        
+        reapplyDynamicProjection('yearProjection (initial after delay)');
+    }, 300); // 300ms > suficiente para que monthly_close_table termine su primer render
+
+})();
+</script>

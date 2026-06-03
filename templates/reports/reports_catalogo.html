@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% from "components/reports_cards.html" import card_featured %}
+
+{% block title %}CEN - Catálogo de Datos{% endblock %}
+
+{% block content %}
+<style>
+#main-content { display: none; }
+#loader { display: flex; align-items: center; justify-content: center; height: 100vh; }
+.card-custom[data-link] { cursor: pointer; }
+</style>
+<div id="loader">
+    <div class="spinner-border" role="status"></div>
+</div>
+<div id="main-content">
+    <div class="reports-container use-amsa-bg">
+        <div class="featured-container">
+            <div class="featured-header mb-3">
+                <div class="icon-bg">
+                    <i class="bi bi-star" style="font-size:1.3rem; color:#16887a;"></i>
+                </div>
+                <div>
+                    <div class="featured-title">Catálogo Destacado</div>
+                    <div class="featured-subtitle">Catálogo de datos principales</div>
+                </div>
+            </div>
+            <div class="card-list">
+                {{ card_featured({
+                    "title": "Catálogo de Datos MLP",
+                    "description": "Catálogo Gobierno de Datos",
+                    "url_img": "",
+                    "url":"https://app.powerbi.com/links/LptV9Ue8pW?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+                    "open_mode": "tab",
+                    "buttons": [
+                        {"title": "MLP", "url":"https://app.powerbi.com/links/LptV9Ue8pW?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare"}
+                    ]
+                }) }}
+                {{ card_featured({
+                    "title": "Catálogo de Datos CEN",
+                    "description": "Catálogo Gobierno de Datos",
+                    "url_img": "",
+                    "url": "https://app.powerbi.com/groups/me/reports/efd725fb-b1f4-4a4e-90fd-eac5e1bb4f7d/1d91052fe8a8b1321c8e?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&experience=power-bi",
+                    "open_mode": "tab",
+                    "buttons": [
+                        {"title": "CEN", "url": "https://app.powerbi.com/groups/me/reports/efd725fb-b1f4-4a4e-90fd-eac5e1bb4f7d/1d91052fe8a8b1321c8e?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&experience=power-bi"}
+                    ]
+                }) }}
+                {{ card_featured({
+                    "title": "Catálogo de Datos ANT",
+                    "description": "Catálogo Gobierno de Datos",
+                    "url_img": "",
+                    "url": "https://app.powerbi.com/links/ukWbtvJfX_?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+                    "open_mode": "tab",
+                    "buttons": [
+                        {"title": "ANT", "url": "https://app.powerbi.com/links/ukWbtvJfX_?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare"}
+                    ]
+                }) }}
+                {{ card_featured({
+                    "title": "Catálogo de Datos CMZ",
+                    "description": "Catálogo Gobierno de Datos",
+                    "url_img": "",
+                    "url": "https://app.powerbi.com/links/u-K9WNPV9D?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+                    "open_mode": "tab",
+                    "buttons": [
+                        {"title": "CMZ", "url": "https://app.powerbi.com/links/u-K9WNPV9D?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare"}
+                    ]
+                }) }}
+                 {{ card_featured({
+                    "title": "Catálogo de Datos SAP",
+                    "description": "Catálogo Gobierno de Datos",
+                    "url_img": "",
+                    "url": "https://app.powerbi.com/links/v3eP6Ejtbt?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare&bookmarkGuid=b9a2c595-9c2a-498a-bf0a-441c81e5868b",
+                    "open_mode": "tab",
+                    "buttons": [
+                        {"title": "SAP", "url": "https://app.powerbi.com/links/v3eP6Ejtbt?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare&bookmarkGuid=b9a2c595-9c2a-498a-bf0a-441c81e5868b"}
+                    ]
+                }) }}
+                    {{ card_featured({
+                    "title": "Catálogo de Datos Iniciativas Corporativas",
+                    "description": "Catálogo Gobierno de Datos",
+                    "url_img": "",
+                    "url": "https://app.powerbi.com/links/Txzoch4HrT?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+                    "open_mode": "tab",
+                    "buttons": [
+                        {"title": "Iniciativas Corporativas", "url": "https://app.powerbi.com/links/Txzoch4HrT?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare"}
+                    ]
+                }) }}
+            </div>
+        </div>
+        <div class="card-list">
+            {% for report in reports_visible %}
+            <div class="card card-custom p-3 card-clickable d-flex flex-column"
+                 data-report-url="{{ report.url }}"
+                 style="cursor: pointer;">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="{{ url_for('static', filename=report.url_img) }}" alt="icono" style="width:32px;height:32px;margin-right:10px;">
+                        <div>
+                            <h5 class="card-title mb-0">{{ report.title }}</h5>
+                            <small class="text-muted">{{ report.description }}</small>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-secondary">{{ report.tag }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script>
+/* Mostrar contenido y manejar clicks de tarjetas */
+window.addEventListener('load', function() {
+    try {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+    } catch (e) { /* silencioso si no existen elementos */ }
+
+    // Hace clic en toda la tarjeta para abrir el primer botón en nueva pestaña
+    document.querySelectorAll('.card-list .card-custom').forEach(function(card) {
+        var url = card.getAttribute('data-report-url');
+        if (url) {
+            card.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(url, '_blank');
+            });
+        }
+    });
+
+    // Log rápido del tiempo de carga en consola y envío al servidor
+    try {
+        const loadMs = Math.round(performance.now());
+        const loadSec = (loadMs / 1000).toFixed(2);
+        console.log(`PAGE LOAD TIME: ${loadMs} ms (${loadSec} s) — path: ${location.pathname}`);
+
+        const payload = { path: location.pathname, loadTimeMs: loadMs, ts: new Date().toISOString() };
+        if (navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            navigator.sendBeacon('/api/log_page_load_time', blob);
+        } else {
+            fetch('/api/log_page_load_time', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                keepalive: true
+            }).catch(()=>{});
+        }
+    } catch (err) {
+        console.warn('Page load timing log failed:', err);
+    }
+});
+
+/* Instrumentación: fetch / XHR wrappers + resource timings */
+(function() {
+    const MAX_REPORT = 15;
+    const fetchLogs = [];
+    const xhrLogs = [];
+
+    // Wrap fetch
+    if (window.fetch) {
+        const _fetch = window.fetch.bind(window);
+        window.fetch = function(...args) {
+            const url = args[0];
+            const start = performance.now();
+            return _fetch(...args).then(res => {
+                fetchLogs.push({
+                    type: 'fetch',
+                    url: String(url),
+                    duration: Math.round(performance.now() - start),
+                    status: res && res.status ? res.status : null
+                });
+                return res;
+            }).catch(err => {
+                fetchLogs.push({
+                    type: 'fetch',
+                    url: String(url),
+                    duration: Math.round(performance.now() - start),
+                    error: String(err)
+                });
+                throw err;
+            });
+        };
+    }
+
+    // Wrap XHR
+    (function() {
+        const origOpen = XMLHttpRequest.prototype.open;
+        const origSend = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+            this._monitor_method = method;
+            this._monitor_url = url;
+            return origOpen.call(this, method, url, ...rest);
+        };
+        XMLHttpRequest.prototype.send = function(body) {
+            const xhr = this;
+            const start = performance.now();
+            function onEnd(evt) {
+                const duration = Math.round(performance.now() - start);
+                xhrLogs.push({
+                    type: 'xhr',
+                    method: xhr._monitor_method,
+                    url: xhr._monitor_url,
+                    duration,
+                    status: xhr.status || null,
+                    event: evt.type
+                });
+                cleanup();
+            }
+            function cleanup() {
+                xhr.removeEventListener('load', onEnd);
+                xhr.removeEventListener('error', onEnd);
+                xhr.removeEventListener('abort', onEnd);
+            }
+            xhr.addEventListener('load', onEnd);
+            xhr.addEventListener('error', onEnd);
+            xhr.addEventListener('abort', onEnd);
+            return origSend.call(this, body);
+        };
+    })();
+
+    function getResourceTimings() {
+        try {
+            return performance.getEntriesByType('resource').map(e => ({
+                type: e.initiatorType || 'resource',
+                name: e.name,
+                duration: Math.round(e.duration),
+                start: Math.round(e.startTime),
+                transferSize: e.transferSize || 0
+            }));
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function reportSlowResources() {
+        const resources = getResourceTimings();
+        const other = []
+            .concat(fetchLogs.map(f => ({ type: f.type, name: f.url, duration: f.duration, meta: f })))
+            .concat(xhrLogs.map(x => ({ type: x.type, name: x.url, duration: x.duration, meta: x })));
+
+        const combined = resources
+            .map(r => ({ type: r.type, name: r.name, duration: r.duration, meta: r }))
+            .concat(other);
+
+        const byName = {};
+        combined.forEach(item => {
+            const key = item.name;
+            if (!byName[key] || (item.duration > byName[key].duration)) byName[key] = item;
+        });
+        const list = Object.values(byName).sort((a, b) => b.duration - a.duration).slice(0, MAX_REPORT);
+
+        if (list.length) {
+            console.groupCollapsed(`TOP ${list.length} recursos/llamadas más lentas (ms)`);
+            list.forEach(it => console.log(`${it.duration} ms — [${it.type}] ${it.name}`, it.meta || ''));
+            console.groupEnd();
+        } else {
+            console.log('No resource timings detected yet.');
+        }
+
+        // Envío al servidor para imprimir en terminal
+        try {
+            const payload = {
+                path: location.pathname,
+                pageLoadMs: Math.round(performance.now()),
+                resources: list.map(i => ({ type: i.type, name: i.name, duration: i.duration, meta: i.meta })),
+                ts: new Date().toISOString()
+            };
+            if (navigator.sendBeacon) {
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                navigator.sendBeacon('/api/log_page_load_time', blob);
+            } else {
+                fetch('/api/log_page_load_time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(()=>{});
+            }
+        } catch (err) {
+            console.warn('No se pudo enviar timings al servidor', err);
+        }
+    }
+
+    // Ejecutar report después del load y con retardo para incluir llamadas tardías
+    window.addEventListener('load', function() {
+        setTimeout(reportSlowResources, 1000);
+        setTimeout(reportSlowResources, 4000);
+    });
+})();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

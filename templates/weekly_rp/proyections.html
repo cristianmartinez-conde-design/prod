@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% from "components/breadcrumb.html" import breadcrumb %}
+
+{% block title %}VPST - Proyecciones{% endblock %}
+
+{% block styles %}
+<style>
+/* Estilo para la etiqueta de período (MTD/YTD) */
+.kpi-period-badge {
+    font-size: 0.65em;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 12px;
+    margin: 4px 0;
+    display: inline-block;
+}
+.badge-mtd {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #2e7d32;
+}
+.badge-ytd {
+    background-color: rgba(25, 118, 210, 0.2);
+    color: #1565c0;
+}
+
+/* Estilos para los nuevos botones de filtro */
+.btn-pvr-filter {
+    border-radius: 20px !important; 
+    padding: 4px 14px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    border: 1px solid #17a2b8; 
+    background-color: #ffffff;
+    color: #17a2b8;
+    line-height: 1.5;
+}
+.btn-pvr-filter.active {
+    background-color: #17a2b8;
+    color: #ffffff;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid" data-page="proyecciones">
+  {{ breadcrumb(breadcrumb_items or ["Proyecciones"]) }}
+
+  {# === Componente de KPI Cards Totales === #}
+  {% if total_kpis %}
+    {% include "weekly_rp/total_kpi_cards.html" %}
+  {% endif %}
+  <h5 class="mt-4" style="color: #6c757d; font-weight: 400; border-bottom: 1px solid #dee2e6; padding-bottom: 8px;">Producción</h5>
+  
+  {# === Visuales === #}
+  <div class="row g-3 mt-1">
+    {% set wf_component_id = "wf-total-produccion-amsa" %}
+    {% set wf_title = "TOTAL PRODUCCIÓN AMSA" %}
+    {% set wf_kpi_id = "TOTAL_PRODUCCION_AMSA" %}
+    {% set wf_unit = "t" %}
+    {% set wf_subtitle = "Datos al " ~ (g.data_date_str | default('N/A')) %}
+
+    {% include "weekly_rp/waterfall_prod.html" %}
+  </div> 
+  
+  {# === Tabla de Producción (antes de otras tablas/visuales) === #}
+  {% include "weekly_rp/production_table.html" %}
+  
+  <h5 class="mt-4" style="color: #6c757d; font-weight: 400; border-bottom: 1px solid #dee2e6; padding-bottom: 8px;">Producción por compañia</h5>
+  
+  <div class="mb-2 mt-3 d-flex flex-wrap align-items-center gap-2" id="pvr-filters-container">
+    <button id="flt-pvr-day-pm" type="button" class="btn btn-sm btn-pvr-filter">DAY - PM</button>
+    <button id="flt-pvr-mtd-pm" type="button" class="btn btn-sm btn-pvr-filter">MTD - PM</button>
+    <button id="flt-pvr-mtd-budget" type="button" class="btn btn-sm btn-pvr-filter">MTD - Budget</button>
+    <button id="flt-pvr-ytd-budget" type="button" class="btn btn-sm btn-pvr-filter">YTD-Budget</button>
+  </div>
+  {# 🔹 Componente Plan vs Real (4 charts) #}
+  {% include "weekly_rp/plan_vs_real.html" %}
+  
+  <h5 class="mt-4" style="color: #6c757d; font-weight: 400; border-bottom: 1px solid #dee2e6; padding-bottom: 8px;">Proyección</h5>
+  
+  {% include "weekly_rp/annual_bars.html" %}
+
+  {# === Tablas apiladas (una debajo de la otra) === #}
+  <div class="mc-stack d-flex flex-column gap-3">
+    <div class="mc-subtable w-100">
+      {% include "weekly_rp/monthly_close_table.html" %}
+    </div>
+    <div class="mc-subtable w-100">
+      {% include "weekly_rp/projected_month_table.html" %}
+    </div>
+    <div class="mc-subtable w-100">
+      {% include "weekly_rp/year_projection_table.html" %}
+    </div>
+  </div>
+
+  
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="{{ url_for('static', filename='js/waterfall_renderer.js') }}"></script>
+
+<script>
+// --- ALMACÉN GLOBAL DE PROYECCIÓN ---
+if (!window.projectionAppStore) {
+    window.projectionAppStore = {
+        monthlyCloseAcum: {},
+        projectedMonthProj: {},
+        yearProjectionO66Rest: {},
+        _isNotifying: false,
+        notifyUpdate: (sourceComponent) => {
+            if (window.projectionAppStore._isNotifying) return;
+            window.projectionAppStore._isNotifying = true;
+            // console.log(`Store Notificando desde: ${sourceComponent}`);
+            const event = new CustomEvent('projectionAppUpdated', { 
+                detail: { source: sourceComponent } 
+            });
+            document.dispatchEvent(event);
+            setTimeout(() => { window.projectionAppStore._isNotifying = false; }, 0);
+        }
+    };
+    // console.log('Projection App Store INICIALIZADO.');
+}
+</script>
+
+<script>
+  /* =========== Store de filtros (global) para Plan vs Real =========== */
+  (function(){
+    // Estado inicial por defecto
+    window.proyFilters = window.proyFilters || { period: 'day', plan: 'pm' };
+
+    const btnDayPm = document.getElementById('flt-pvr-day-pm');
+    const btnMtdPm = document.getElementById('flt-pvr-mtd-pm');
+    const btnMtdBudget = document.getElementById('flt-pvr-mtd-budget');
+    const btnYtdBudget = document.getElementById('flt-pvr-ytd-budget');
+    const allBtns = [btnDayPm, btnMtdPm, btnMtdBudget, btnYtdBudget];
+
+    function emitFiltersChanged() {
+        window.dispatchEvent(
+            new CustomEvent('proy:filters-changed', { detail: { ...window.proyFilters }})
+        );
+    }
+
+    function syncButtonsUI() {
+        allBtns.forEach(btn => btn?.classList.remove('active'));
+
+        const p = window.proyFilters.period;
+        const pl = window.proyFilters.plan;
+
+        if (p === 'day' && pl === 'pm') {
+            btnDayPm?.classList.add('active');
+        } else if (p === 'mtd' && pl === 'pm') {
+            btnMtdPm?.classList.add('active');
+        } else if (p === 'mtd' && pl === 'budget') {
+            btnMtdBudget?.classList.add('active');
+        } else if (p === 'ytd' && pl === 'budget') {
+            btnYtdBudget?.classList.add('active');
+        } else {
+            // Fallback al primer botón si el estado es inconsistente
+            btnDayPm?.classList.add('active');
+            window.proyFilters = { period: 'day', plan: 'pm' };
+        }
+    }
+
+    function setPvrFilter(period, plan) {
+        if (window.proyFilters.period === period && window.proyFilters.plan === plan) {
+            return; // No hay cambio
+        }
+        
+        window.proyFilters.period = period;
+        window.proyFilters.plan = plan;
+        
+        syncButtonsUI();
+        emitFiltersChanged();
+    }
+
+    window.addEventListener('load', () => {
+        // Asignar eventos a los 4 botones
+        btnDayPm?.addEventListener('click', () => setPvrFilter('day', 'pm'));
+        btnMtdPm?.addEventListener('click', () => setPvrFilter('mtd', 'pm'));
+        btnMtdBudget?.addEventListener('click', () => setPvrFilter('mtd', 'budget'));
+        btnYtdBudget?.addEventListener('click', () => setPvrFilter('ytd', 'budget'));
+
+        // Sincronizar la UI con el estado inicial
+        syncButtonsUI();
+        // Emitir el filtro inicial para que los gráficos carguen
+        emitFiltersChanged(); 
+    });
+  })();
+</script>
+{% endblock %}

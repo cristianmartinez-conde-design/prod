@@ -1,0 +1,335 @@
+<script>
+	var StackedBarComponent = {
+	
+		tipoLabels: {
+			'v_r': 'Real',
+			'v_st': 'Plan Mensual',
+			'v_ps': 'Plan Semanal',
+			'v_pa': 'Plan Anual'
+		},
+	
+		isValidValue: function(value) {
+			return value !== null &&
+				   value !== undefined &&
+				   typeof value === 'number' &&
+				   !isNaN(value) &&
+				   isFinite(value);
+		},
+	
+		getKpiColor: function(kpiId, kpiColorMap, fallbackIndex = 0) {
+			const defaultPalette = ["#E22D37", "#EDAD33", "#007A8E", "#5BC7C7", "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"];
+			return kpiColorMap[kpiId] || defaultPalette[fallbackIndex % defaultPalette.length];
+		},
+	
+		updateStackedBarVisibility: function(chartId, modalChartInstances) {
+			const gd = modalChartInstances[chartId];
+			if (!gd || !gd.data) {
+				return;
+			}
+	
+			const chartContainer = document.getElementById(chartId);
+			const unitContentContainer = chartContainer ? chartContainer.closest('.unit-content') : null;
+			if (!unitContentContainer) {
+				return;
+			}
+	
+			const showBarsCheck = unitContentContainer.querySelector(`#toggle-bars-${chartId}`);
+			const showLineCheck = unitContentContainer.querySelector(`#toggle-line-${chartId}`);
+	
+			if (!showBarsCheck || !showLineCheck) {
+				return;
+			}
+	
+			const showBars = showBarsCheck.checked;
+			const showLine = showLineCheck.checked;
+	
+			const traceIndices = [];
+			const updates = { visible: [] };
+	
+			gd.data.forEach((trace, index) => {
+				traceIndices.push(index);
+				if (trace._isSumLine === true) {
+					updates.visible.push(showLine);
+				} else if (trace.type === 'bar') {
+					updates.visible.push(showBars);
+				} else {
+					updates.visible.push(trace.visible !== undefined ? trace.visible : true);
+				}
+			});
+	
+			if (traceIndices.length > 0) {
+				try {
+					Plotly.restyle(gd, updates, traceIndices);
+				} catch(e) {
+				}
+			}
+		},
+	
+		generateStackedBarChart: function(chartId, kpisForUnit, unit, modalItemData, modalKpiColorMap, modalChartInstances) {
+			const container = document.getElementById(chartId);
+			if (!container) {
+				return;
+			}
+	
+			container.innerHTML = '<div class="plot-placeholder d-flex justify-content-center align-items-center" style="min-height: 400px;"><div class="spinner-border spinner-border-sm text-secondary" role="status"></div><span class="ms-2">Generando gráfico...</span></div>';
+	
+			if (container.offsetWidth === 0) {
+			}
+			container.style.width = '100%';
+			container.style.height = '480px';
+			container.style.minHeight = '480px';
+	
+			const componentThis = this;
+	
+			const unitContentContainer = container.closest('.unit-content');
+			if (!unitContentContainer) {
+				container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error interno al buscar contenedor.</p></div>`;
+				return;
+			}
+	
+			let controlsContainer = unitContentContainer.querySelector('.stacked-bar-controls');
+			if (!controlsContainer) {
+				controlsContainer = document.createElement('div');
+				controlsContainer.className = 'stacked-bar-controls d-flex flex-wrap justify-content-center align-items-center gap-3 mb-3 p-2 bg-light border rounded-3';
+				controlsContainer.innerHTML = `
+					<div class="form-check form-check-inline mb-0">
+						<input class="form-check-input" type="checkbox" id="toggle-bars-${chartId}" checked>
+						<label class="form-check-label small fw-bold" for="toggle-bars-${chartId}">Mostrar Barras</label>
+					</div>
+					<div class="form-check form-check-inline mb-0">
+						<input class="form-check-input" type="checkbox" id="toggle-line-${chartId}" checked>
+						<label class="form-check-label small fw-bold" for="toggle-line-${chartId}">Mostrar Suma Total</label>
+					</div>
+				`;
+				container.parentElement.insertBefore(controlsContainer, container);
+	
+				const toggleBars = controlsContainer.querySelector(`#toggle-bars-${chartId}`);
+				const toggleLine = controlsContainer.querySelector(`#toggle-line-${chartId}`);
+				if (toggleBars) {
+					toggleBars.addEventListener('change', () => componentThis.updateStackedBarVisibility(chartId, modalChartInstances));
+				}
+				if (toggleLine) {
+					toggleLine.addEventListener('change', () => componentThis.updateStackedBarVisibility(chartId, modalChartInstances));
+				}
+			}
+	
+			if (!kpisForUnit || kpisForUnit.length === 0) {
+				container.innerHTML = `<div class="plot-placeholder text-warning"><p>No hay KPIs seleccionados para la unidad '${unit}'.</p></div>`;
+				if (controlsContainer) controlsContainer.style.display = 'none';
+				return;
+			} else if (controlsContainer) {
+				controlsContainer.style.display = 'flex';
+			}
+	
+			let dataTraces = [];
+			let commonDates = null;
+			let totals = null;
+	
+			const kpiWithDatesAndData = kpisForUnit.find(kpi =>
+				Array.isArray(kpi.fechas) && kpi.fechas.length > 0 &&
+				Array.isArray(kpi.v_r) && kpi.v_r.length === kpi.fechas.length
+			);
+	
+			if (!kpiWithDatesAndData) {
+				container.innerHTML = `<div class="plot-placeholder text-warning"><p>No se encontraron fechas válidas o datos 'Real' (v_r) coincidentes en los KPIs para la unidad '${unit}'.</p></div>`;
+				if (controlsContainer) controlsContainer.style.display = 'none';
+				return;
+			}
+			commonDates = kpiWithDatesAndData.fechas;
+			totals = new Array(commonDates.length).fill(0);
+	
+			kpisForUnit.forEach((kpiData, index) => {
+				const kpiColor = componentThis.getKpiColor(kpiData.id_kpi, modalKpiColorMap, index);
+				const kpiName = kpiData.id_kpi_visualizacion || kpiData.id_kpi;
+	
+				if (kpiData.v_r && Array.isArray(kpiData.v_r) && kpiData.v_r.length === commonDates.length) {
+	
+					const validVrData = kpiData.v_r.map(v => componentThis.isValidValue(v) ? v : 0);
+	
+					const hoverText = validVrData.map((val, i) => {
+						const originalVal = kpiData.v_r[i];
+						return `<b>${kpiName} (${componentThis.tipoLabels['v_r']})</b><br>` +
+							   `Fecha: ${commonDates[i]?.split(' ')[0] ?? 'N/A'}<br>` +
+							   `Valor: ${componentThis.isValidValue(originalVal) ? originalVal.toFixed(2) : 'N/A'} ${unit}<br>` +
+							   `<extra></extra>`;
+					});
+	
+					dataTraces.push({
+						type: 'bar',
+						name: `${kpiName}`,
+						x: commonDates,
+						y: validVrData,
+						marker: { color: kpiColor },
+						legendgroup: `${kpiData.id_kpi}-group`,
+						hovertemplate: "%{text}",
+						text: hoverText,
+						textposition: 'none',
+						_isSumLine: false
+					});
+	
+					validVrData.forEach((val, i) => {
+						totals[i] += val;
+					});
+				} else {
+				}
+			});
+	
+			if (dataTraces.length === 0) {
+				container.innerHTML = `<div class="plot-placeholder text-info"><p>Ninguno de los KPIs seleccionados para la unidad '${unit}' tiene datos 'Real' (v_r) válidos para apilar.</p></div>`;
+				if (controlsContainer) controlsContainer.style.display = 'none';
+				return;
+			}
+	
+			const sumLineHoverText = totals.map((val, i) => {
+				return `<b>Suma Total</b><br>` +
+					   `Fecha: ${commonDates[i]?.split(' ')[0] ?? 'N/A'}<br>` +
+					   `Total: ${val !== null ? val.toFixed(2) : 'N/A'} ${unit}<br>` +
+					   `<extra></extra>`;
+			});
+	
+			dataTraces.push({
+				type: 'scatter',
+				mode: 'lines+markers',
+				name: 'Suma Total',
+				x: commonDates,
+				y: totals,
+				line: { color: 'rgba(0, 0, 0, 0.8)', width: 2.5, dash: 'dot' },
+				marker: { size: 5, color: 'rgba(0, 0, 0, 0.8)', symbol: 'circle' },
+				hovertemplate: "%{text}",
+				text: sumLineHoverText,
+				textposition: 'none',
+				_isSumLine: true
+			});
+	
+			const validTotals = totals.filter(v => v !== null && !isNaN(v));
+			const yMax = validTotals.length > 0 ? Math.max(...validTotals) : 0;
+			const yAxisMax = Math.max(yMax * 1.05, yMax + 1, 1);
+	
+			const kpiNames = [...new Set(kpisForUnit.map(kpi => kpi.id_kpi_visualizacion || kpi.id_kpi))];
+			let kpiTitlePart = "KPIs";
+			if (kpiNames.length === 1) { kpiTitlePart = kpiNames[0]; }
+			else if (kpiNames.length === 2) { kpiTitlePart = kpiNames.join(' y '); }
+			else if (kpiNames.length > 2) { kpiTitlePart = `${kpiNames[0]}, ${kpiNames[1]} y otros`; }
+			const finalTitle = `<b>Barras Apiladas: ${kpiTitlePart} (${unit})</b>`;
+	
+	
+			const layout = {
+				title: {
+					text: finalTitle,
+					font: { size: 16, weight: '600' }, x: 0.5, xanchor: 'center'
+				},
+				barmode: 'stack',
+				xaxis: {
+					title: 'Fecha', type: 'date', tickformat: '%Y-%m-%d',
+					automargin: true, tickangle: -45, gridcolor: '#ecf0f1'
+				},
+				yaxis: {
+					title: { text: unit },
+					autorange: false,
+					range: [0, yAxisMax],
+					automargin: true,
+					gridcolor: '#ecf0f1'
+				},
+				hovermode: 'x unified',
+				legend: {
+					orientation: 'h', y: -0.2, yanchor: 'top', x: 0.5, xanchor: 'center',
+					bgcolor: 'rgba(255,255,255,0.95)', bordercolor: '#bdc3c7', borderwidth: 1
+				},
+				margin: { l: 60, r: 30, t: 40, b: 100 },
+				plot_bgcolor: 'white',
+				paper_bgcolor: 'white',
+				autosize: true
+			};
+	
+			const config = {
+				responsive: true,
+				displaylogo: false,
+				modeBarButtonsToRemove: ['select2d', 'lasso2d']
+			};
+	
+			try {
+				container.innerHTML = '';
+				Plotly.newPlot(chartId, dataTraces, layout, config).then(gd => {
+					modalChartInstances[chartId] = gd;
+				});
+			} catch (e) {
+				container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error al renderizar el gráfico: ${e.message}</p></div>`;
+				if (controlsContainer) controlsContainer.style.display = 'none';
+			}
+		},
+	
+		renderStackedBarTabContent: function(plotData, containerElement, switchUnitTabInModalCallback, modalKpiColorMap) {
+			const componentThis = this;
+			const unitGroups = TimeSeriesComponent.groupKpisByUnit(plotData);
+			let unitTabsHTML = '';
+			let unitContentHTML = '';
+			const plotType = 'barras-apiladas';
+	
+			Object.keys(unitGroups).forEach((unit, index) => {
+				const kpisForThisUnit = unitGroups[unit];
+				const hasDataForUnit = kpisForThisUnit.some(kpi =>
+					Array.isArray(kpi.v_r) && kpi.v_r.length > 0 && kpi.v_r.some(componentThis.isValidValue) && Array.isArray(kpi.fechas) && kpi.fechas.length === kpi.v_r.length
+				);
+	
+				if(!hasDataForUnit) {
+					return;
+				}
+	
+				const kpiCount = kpisForThisUnit.length;
+				const isActive = unitTabsHTML === '' ? 'active' : 'inactive';
+				const unitIdClean = unit.replace(/[^a-zA-Z0-9-_]/g, '_');
+				unitTabsHTML += `
+					<div class="unit-tab ${isActive}" data-unit="${unit}">
+						<div class="unit-tab-content"><div class="unit-tab-header">
+							<span class="unit-tab-name" title="${unit}">${unit}</span>
+							<span class="unit-tab-count">${kpiCount}</span>
+						</div></div>
+					</div>`;
+	
+				const chartId = `modal-chart-${plotType}-${unitIdClean}`;
+				unitContentHTML += `<div class="unit-content ${isActive ? 'active' : ''}" data-unit-content="${unit}">
+	
+											 <div class="chart-container" id="${chartId}">
+												 <div class="plot-placeholder"><p>Cargando barras apiladas para ${unit}...</p></div>
+											 </div>
+										</div>`;
+			});
+	
+			if (unitTabsHTML === '') {
+				containerElement.innerHTML = `<div class="plot-placeholder"><p>No hay datos 'Real' (v_r) válidos agrupados por unidad para mostrar barras apiladas.</p></div>`;
+				return;
+			}
+	
+			containerElement.innerHTML = `
+				<div class="tabs-horizontal-scroll">${unitTabsHTML}</div>
+				<div class="unit-contents-container">${unitContentHTML}</div>`;
+	
+			const unitTabs = containerElement.querySelectorAll('.unit-tab');
+	
+			unitTabs.forEach(tab => {
+				tab.addEventListener('click', function() {
+					const unit = this.getAttribute('data-unit');
+					if (typeof switchUnitTabInModalCallback === 'function') {
+						switchUnitTabInModalCallback(containerElement, unit, plotType);
+					} else {
+					}
+				});
+			});
+	
+			const firstActiveUnit = containerElement.querySelector('.unit-tab.active')?.getAttribute('data-unit');
+			if (firstActiveUnit) {
+				setTimeout(() => {
+					if (typeof switchUnitTabInModalCallback === 'function') {
+						switchUnitTabInModalCallback(containerElement, firstActiveUnit, plotType);
+					} else {
+					}
+				}, 50);
+			} else {
+				const firstUnit = Object.keys(unitGroups).find(unit => unitGroups[unit].some(kpi => Array.isArray(kpi.v_r) && kpi.v_r.length > 0 && kpi.v_r.some(componentThis.isValidValue) && Array.isArray(kpi.fechas) && kpi.fechas.length === kpi.v_r.length));
+				if(firstUnit && typeof switchUnitTabInModalCallback === 'function'){
+					setTimeout(() => switchUnitTabInModalCallback(containerElement, firstUnit, plotType), 50);
+				}
+			}
+		}
+	};
+	</script>

@@ -1,0 +1,1122 @@
+{% extends "base.html" %}
+
+{% block title %}CEN - Descarga de datos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Modal de Información de KPI -->
+    <div class="modal fade" id="kpiInfoModal" tabindex="-1" aria-labelledby="kpiInfoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="kpiInfoModalLabel">Información del KPI</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Detalles del KPI</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>ID KPI:</th>
+                                    <td id="modal-id-kpi"></td>
+                                </tr>
+                                <tr>
+                                    <th>Nombre:</th>
+                                    <td id="modal-nombre"></td>
+                                </tr>
+                                <tr>
+                                    <th>Proceso:</th>
+                                    <td id="modal-proceso"></td>
+                                </tr>
+                                <tr>
+                                    <th>Sub Proceso:</th>
+                                    <td id="modal-subproceso"></td>
+                                </tr>
+                                <tr>
+                                    <th>Item:</th>
+                                    <td id="modal-item"></td>
+                                </tr>
+                                <tr>
+                                    <th>Sub Item:</th>
+                                    <td id="modal-subitem"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Certificación</h6>
+                            <div id="modal-certificacion-circles" class="mb-2"></div>
+                            <p id="modal-comentario-certificacion" class="text-muted small"></p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6>Descripción</h6>
+                            <p id="modal-descripcion" class="text-muted"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="mb-0">Descarga de Datos</h1>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Filtros a la izquierda -->
+        <div class="col-lg-3">
+            <div class="config-card">
+                <div class="p-3">
+                    <ul class="nav nav-tabs mb-3" id="filterTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="filters-tab" data-bs-toggle="tab"
+                                data-bs-target="#filters-content" type="button" role="tab">
+                                Filtros
+                            </button>
+                        </li>
+                        <li class="nav-item d-none" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#download-tab" type="button"
+                                role="tab">
+                                Descarga
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="filterTabsContent">
+                        <div class="tab-pane fade show active" id="filters-content" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">Nivel Reporte</label>
+                                <select class="form-select" id="level-select" multiple>
+                                    {% for level in level_options %}
+                                    <option value="{{ level }}">{{ level }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- SELECTOR DE ÁRBOL PARA KPIs -->
+                            <div class="mb-4">
+                                <label class="form-label">Seleccionar KPIs</label>
+                                <div id="kpi-tree-selector-container"></div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Periodos -->
+                            <div class="mb-4">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label">Fecha Inicio</label>
+                                        <input type="date" class="form-control" id="fecha-inicio-a">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Fecha Fin</label>
+                                        <input type="date" class="form-control" id="fecha-fin-a">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col mb-3">
+                                <button class="btn btn-primary w-100" id="aplicar-filtros" disabled>
+                                    <i class="fas fa-check me-2"></i>Aplicar
+                                </button>
+                                <!-- AGREGAR ESTE DIV PARA EL MENSAJE -->
+                                <div class="text-muted small mt-2" id="mensaje-requisitos">
+                                    ⚠️ Seleccione al menos un nivel de reporte y un KPI
+                                </div>
+                            </div>
+
+                            <!-- Bloque de descarga debajo de Aplicar boton -->
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <label class="form-label">extensión</label>
+                                    <select class="form-select" id="download-select">
+                                        <option value=".xlsx">xlsx</option>
+                                        <option value=".csv">csv</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 d-flex align-items-end">
+                                    <button class="btn btn-secondary w-100" id="descargar" disabled>
+                                        <i class="fas fa-check me-2"></i>Descargar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- Tabla principal a la derecha, centrada -->
+        <div class="col-lg-9 d-flex align-items-start justify-content-center">
+            <div class="config-card-2 w-100 p-3">
+                <div class="loading-overlay d-none" id="loading-overlay">
+                    <div class="spinner-container">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <div class="spinner-text">Actualizando Datos...</div>
+                    </div>
+                </div>
+                <!-- MOSTRAR TABLA -->
+                <div class="table-responsive d-none" id="tabla-datos" style="max-width:1100px; margin:auto;">
+                    <br>
+                    <table id="tabla" class="table table-bordered">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">ID_KPI</th>
+                                <th scope="col">CIA</th>
+                                <th scope="col">ID_KPI_VISUALIZACION</th>
+                                <th scope="col">UNIDAD</th>
+                                <th scope="col">BUDGET</th>
+                                <th scope="col">REAL</th>
+                                <th scope="col">PM</th>
+                                <th scope="col">Nivel Reporte</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-cuerpo">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .config-card-2 {
+        overflow-y: auto;
+        height: 70vh;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .config-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow-y: auto;
+        height: auto;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        width: 100vw;
+        height: 100vh;
+        /* overflow: hidden; */
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .spinner-container {
+        text-align: center;
+    }
+
+    .spinner-text {
+        margin-top: 0;
+        color: #4f46e5;
+        font-weight: 500;
+    }
+
+    /* ========== ESTILOS DEL SELECTOR DE ÁRBOL ========== */
+    #kpi-tree-selector-container .selected-kpis-container {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 10px;
+        min-height: 150px;
+        max-height: 150px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    #kpi-tree-selector-container .kpi-title-container {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    #kpi-tree-selector-container .title-kpi {
+        font-size: 0.98rem;
+        font-weight: 600;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.25;
+    }
+
+    #kpi-tree-selector-container .kpi-info-right-container {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    #kpi-tree-selector-container .details-kpi {
+        font-size: 0.88rem;
+        color: #6c757d;
+        margin-right: 8px;
+        white-space: nowrap;
+    }
+
+    #kpi-tree-selector-container .clickable-dots-container {
+        display: flex;
+        align-items: center;
+        margin-left: 10px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    #kpi-tree-selector-container .clickable-dots-container:hover .dot {
+        transform: scale(1.15);
+        transition: transform 0.15s ease-in-out;
+    }
+
+    #kpi-tree-selector-container .dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        margin-left: 5px;
+        flex-shrink: 0;
+    }
+
+    #kpi-tree-selector-container .dot:first-child {
+        margin-left: 0;
+    }
+
+    #kpi-tree-selector-container .dot.green {
+        background-color: #28a745;
+    }
+
+    #kpi-tree-selector-container .dot.grey {
+        background-color: #6c757d;
+    }
+
+    #kpi-tree-selector-container .tree-view {
+        font-family: inherit;
+        max-height: 350px;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 10px;
+        background: white;
+    }
+
+    #kpi-tree-selector-container .tree-node {
+        list-style: none;
+        margin-left: 0;
+        padding-left: 0;
+    }
+
+    #kpi-tree-selector-container .tree-node-content {
+        display: flex;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+    }
+
+    #kpi-tree-selector-container .tree-node-content.area-node {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    #kpi-tree-selector-container .tree-node-content.subarea-node {
+        font-weight: 500;
+        font-size: 0.9rem;
+        padding-left: 28px;
+    }
+
+    #kpi-tree-selector-container .tree-node-content.kpi-node {
+        font-weight: normal;
+        font-size: 0.88rem;
+        padding-left: 52px;
+        justify-content: space-between;
+        cursor: pointer;
+    }
+
+    #kpi-tree-selector-container .tree-node-content.kpi-node:hover {
+        background-color: #e9ecef;
+    }
+
+    #kpi-tree-selector-container .tree-node-content.kpi-node.selected {
+        background-color: #e8f5e9;
+        border-left: 3px solid #28a745;
+    }
+
+    #kpi-tree-selector-container .tree-node-content.kpi-node .kpi-name {
+        flex: 1;
+    }
+
+    #kpi-tree-selector-container .tree-toggle {
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 8px;
+        font-size: 12px;
+        color: #6c757d;
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+
+    #kpi-tree-selector-container .tree-toggle.expanded {
+        transform: rotate(90deg);
+    }
+
+    #kpi-tree-selector-container .tree-children {
+        margin-left: 20px;
+        padding-left: 0;
+        display: none;
+    }
+
+    #kpi-tree-selector-container .tree-children.expanded {
+        display: block;
+    }
+
+    #kpi-tree-selector-container .kpi-count-badge {
+        background-color: #e9ecef;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 0.7rem;
+        font-weight: normal;
+        margin-left: 8px;
+        color: #495057;
+    }
+
+    #kpi-tree-selector-container .selected-count-badge {
+        background-color: #28a745;
+        color: white;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 0.7rem;
+        font-weight: normal;
+        margin-left: 8px;
+    }
+
+    #kpi-tree-selector-container .clear-all-btn {
+        background-color: #e9ecef;
+        border: none;
+        color: #495057;
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        margin-left: 12px;
+        transition: all 0.2s ease;
+    }
+
+    #kpi-tree-selector-container .clear-all-btn:hover {
+        background-color: #dee2e6;
+        color: #212529;
+    }
+
+    #kpi-tree-selector-container .kpi-compact-card {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        border-left: 5px solid #28a745;
+        box-sizing: border-box;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        width: auto;
+        flex-shrink: 0;
+    }
+
+    #kpi-tree-selector-container .kpi-compact-card .title-kpi {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    #kpi-tree-selector-container .kpi-compact-card small {
+        font-size: 0.75rem;
+        color: #6c757d;
+        white-space: nowrap;
+    }
+
+    #kpi-tree-selector-container .kpi-close-btn {
+        background: none;
+        border: none;
+        font-size: 1rem;
+        line-height: 1;
+        padding: 0;
+        margin-left: 8px;
+        cursor: pointer;
+        color: #dc3545;
+    }
+
+    #kpi-tree-selector-container .kpi-close-btn:hover {
+        color: #a71d2a;
+    }
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- jQuery primero -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap Bundle con Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Select2 CSS y JS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- DataTables CSS y JS -->
+<link href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" rel="stylesheet">
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<!-- Otros scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+
+<!-- Datos para el selector de árbol (archivo que SÍ tiene area/sub_area) -->
+<script src="{{ url_for('static', filename='js/data/kpi_data_download.js') }}"></script>
+
+<script>
+    // marca de inicio (time origin) disponible desde que inicia la navegación
+    const __page_time_origin = performance.timeOrigin || (performance.timing && performance.timing.navigationStart) || Date.now();
+
+    window.addEventListener('load', function () {
+        // Función para configurar fecha máxima basada en la hora actual
+        function configurarFechaMaxima() {
+            const ahora = new Date();
+            const hora = ahora.getHours();
+            let fechaMaxima = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+            
+            if (hora < 12) {
+                fechaMaxima.setDate(fechaMaxima.getDate() - 2);
+            } else {
+                fechaMaxima.setDate(fechaMaxima.getDate() - 1);
+            }
+            
+            const año = fechaMaxima.getFullYear();
+            const mes = String(fechaMaxima.getMonth() + 1).padStart(2, '0');
+            const dia = String(fechaMaxima.getDate()).padStart(2, '0');
+            const fechaStr = `${año}-${mes}-${dia}`;
+            
+            const fechaInicioInput = document.getElementById('fecha-inicio-a');
+            const fechaFinInput = document.getElementById('fecha-fin-a');
+            
+            if (fechaInicioInput) {
+                fechaInicioInput.max = fechaStr;
+                if (!fechaInicioInput.value) {
+                    fechaInicioInput.value = fechaStr;
+                }
+            }
+            
+            if (fechaFinInput) {
+                fechaFinInput.max = fechaStr;
+                if (!fechaFinInput.value) {
+                    fechaFinInput.value = fechaStr;
+                }
+            }
+            
+            console.log('Fecha máxima configurada para descarga:', fechaStr);
+        }
+        
+        function validarFecha(input) {
+            if (input.value > input.max) {
+                alert('Fecha no permitida. Máximo: ' + input.max);
+                input.value = input.max;
+            }
+            
+            const fechaInicioInput = document.getElementById('fecha-inicio-a');
+            const fechaFinInput = document.getElementById('fecha-fin-a');
+            
+            if (fechaInicioInput && fechaFinInput && fechaInicioInput.value && fechaFinInput.value) {
+                if (new Date(fechaInicioInput.value) > new Date(fechaFinInput.value)) {
+                    alert('La fecha de inicio debe ser anterior o igual a la fecha de fin');
+                    if (input.id === 'fecha-inicio-a') {
+                        fechaInicioInput.value = fechaFinInput.value;
+                    } else {
+                        fechaFinInput.value = fechaInicioInput.value;
+                    }
+                }
+            }
+        }
+        
+        const fechaInicioEl = document.getElementById('fecha-inicio-a');
+        const fechaFinEl = document.getElementById('fecha-fin-a');
+        
+        if (fechaInicioEl) {
+            fechaInicioEl.addEventListener('change', function() { validarFecha(this); });
+        }
+        if (fechaFinEl) {
+            fechaFinEl.addEventListener('change', function() { validarFecha(this); });
+        }
+        
+        setTimeout(configurarFechaMaxima, 100);
+
+        // Medir tiempo total de carga
+        try {
+            const loadMs = Math.round(performance.now());
+            console.log(`PAGE LOAD TIME: ${loadMs} ms — path: ${location.pathname}`);
+            const payload = { path: location.pathname, loadTimeMs: loadMs, ts: new Date().toISOString() };
+            if (navigator.sendBeacon) {
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                navigator.sendBeacon('/api/log_page_load_time', blob);
+            }
+        } catch (err) {
+            console.warn('Page load timing log failed:', err);
+        }
+
+        function actualizarEstadoBotonAplicar() {
+            const btnAplicar = document.getElementById('aplicar-filtros');
+            const levelSelect = document.getElementById('level-select');
+            const selectedGrupos = Array.from(levelSelect.selectedOptions).map(opt => opt.value);
+            const selectedKpis = window.getSelectedKpis ? window.getSelectedKpis() : [];
+            
+            const hayNiveles = selectedGrupos.length > 0;
+            const hayKpis = selectedKpis.length > 0;
+            const habilitar = hayNiveles && hayKpis;
+            
+            // EXACTAMENTE como en upload_data.html - solo habilitar/deshabilitar
+            btnAplicar.disabled = !habilitar;
+            
+            // Actualizar mensaje visual (esto es extra, no afecta el botón)
+            const mensajeDiv = document.getElementById('mensaje-requisitos');
+            if (mensajeDiv) {
+                if (!hayNiveles && !hayKpis) {
+                    mensajeDiv.innerHTML = '⚠️ Seleccione al menos un nivel de reporte y un KPI';
+                    mensajeDiv.style.color = '#dc3545';
+                } else if (!hayNiveles) {
+                    mensajeDiv.innerHTML = '⚠️ Seleccione al menos un nivel de reporte';
+                    mensajeDiv.style.color = '#dc3545';
+                } else if (!hayKpis) {
+                    mensajeDiv.innerHTML = '⚠️ Seleccione al menos un KPI del árbol';
+                    mensajeDiv.style.color = '#dc3545';
+                } else {
+                    mensajeDiv.innerHTML = '✅ Listo para aplicar filtros';
+                    mensajeDiv.style.color = '#28a745';
+                }
+            }
+        }
+
+        
+        let currentSelectedKpis = [];
+        
+        function inicializarSelectorArbol() {
+            if (!window.kpiData || window.kpiData.length === 0) {
+                console.warn('kpiData no disponible aún, esperando...');
+                setTimeout(inicializarSelectorArbol, 100);
+                return;
+            }
+            
+            const kpiData = window.kpiData;
+            console.log('Inicializando selector de árbol con', kpiData.length, 'KPIs');
+            
+            // Agrupar KPIs por área y subárea
+            const grupos = {};
+            kpiData.forEach(kpi => {
+                const area = kpi.area || 'Sin área';
+                const subArea = kpi.sub_area || area;
+                if (!grupos[area]) grupos[area] = {};
+                if (!grupos[area][subArea]) grupos[area][subArea] = [];
+                grupos[area][subArea].push(kpi);
+            });
+            
+            // Calcular totales por área/subárea
+            const totalPorArea = {};
+            const totalPorSubArea = {};
+            for (const [area, subAreas] of Object.entries(grupos)) {
+                let totalArea = 0;
+                for (const [subArea, kpis] of Object.entries(subAreas)) {
+                    totalPorSubArea[`${area}|${subArea}`] = kpis.length;
+                    totalArea += kpis.length;
+                }
+                totalPorArea[area] = totalArea;
+            }
+            
+            const container = document.getElementById('kpi-tree-selector-container');
+            if (!container) return;
+            
+            // Crear estructura del selector (igual al original)
+            container.innerHTML = `
+                <div class="kpis-area-container">
+                    <label class="form-label fw-bold">
+                        KPIs disponibles:
+                        <button id="clearAllBtn" class="clear-all-btn">Limpiar todos</button>
+                    </label>
+                    <div id="kpisAreaContainer" class="kpis-area-container-scroll">
+                        <div id="treeView" class="tree-view"></div>
+                    </div>
+                </div>
+                <div id="selectedKpisContainer" style="display: none;">
+                    <div id="selectedKpis"></div>
+                </div>
+            `;
+            
+            const selectedKpisDiv = document.getElementById('selectedKpis');
+            const treeViewDiv = document.getElementById('treeView');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            
+            let kpiElementsMap = new Map();
+            let areaBadgeMap = new Map();
+            let subAreaBadgeMap = new Map();
+            
+            // Función para actualizar badges
+            function updateSelectionUI() {
+                const selectedIds = Array.from(selectedKpisDiv.querySelectorAll('.kpi-compact-card'))
+                    .map(card => card.getAttribute('data-kpi-id'));
+                
+                currentSelectedKpis = selectedIds;
+                
+                const countByArea = {};
+                const countBySubArea = {};
+                
+                selectedIds.forEach(id => {
+                    const kpi = kpiData.find(k => k.id_kpi === id);
+                    if (kpi) {
+                        countByArea[kpi.area] = (countByArea[kpi.area] || 0) + 1;
+                        const key = `${kpi.area}|${kpi.sub_area}`;
+                        countBySubArea[key] = (countBySubArea[key] || 0) + 1;
+                    }
+                });
+                
+                for (let [area, badgeSpan] of areaBadgeMap) {
+                    const selectedCount = countByArea[area] || 0;
+                    if (selectedCount > 0) {
+                        badgeSpan.className = 'selected-count-badge';
+                        badgeSpan.textContent = `✓ ${selectedCount}`;
+                    } else {
+                        badgeSpan.className = 'kpi-count-badge';
+                        badgeSpan.textContent = totalPorArea[area];
+                    }
+                }
+                
+                for (let [key, badgeSpan] of subAreaBadgeMap) {
+                    const selectedCount = countBySubArea[key] || 0;
+                    if (selectedCount > 0) {
+                        badgeSpan.className = 'selected-count-badge';
+                        badgeSpan.textContent = `✓ ${selectedCount}`;
+                    } else {
+                        badgeSpan.className = 'kpi-count-badge';
+                        badgeSpan.textContent = totalPorSubArea[key];
+                    }
+                }
+                
+                // ACTUALIZAR ESTADO DEL BOTÓN AL CAMBIAR KPIs
+                actualizarEstadoBotonAplicar();
+            }
+            
+            // Función para agregar KPI a la lista seleccionada
+            function addKpiToSelectedList(kpi, kpiContent) {
+                if (selectedKpisDiv.querySelector(`.kpi-compact-card[data-kpi-id="${kpi.id_kpi}"]`)) {
+                    return false;
+                }
+                
+                const displayName = kpi.id_kpi_visualizacion || kpi.nombre_visualizacion || kpi.id_kpi || 'Sin nombre';
+                
+                const card = document.createElement('div');
+                card.className = 'kpi-compact-card';
+                card.setAttribute('data-kpi-id', kpi.id_kpi);
+                card.innerHTML = `
+                    <div class="kpi-title-container">
+                        <span class="title-kpi">${displayName}</span>
+                        <small>${kpi.area || ''}</small>
+                    </div>
+                    <button type="button" class="kpi-close-btn" aria-label="Remove KPI">&times;</button>
+                `;
+                card.querySelector('.kpi-close-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    card.remove();
+                    if (kpiContent) kpiContent.classList.remove('selected');
+                    updateSelectionUI();
+                });
+                
+                selectedKpisDiv.appendChild(card);
+                if (kpiContent) kpiContent.classList.add('selected');
+                updateSelectionUI();
+                return true;
+            }
+            
+            // Función para colapsar todo el árbol
+            function collapseAllTree() {
+                document.querySelectorAll('#treeView .tree-toggle').forEach(toggle => {
+                    if (toggle.classList.contains('expanded')) {
+                        toggle.classList.remove('expanded');
+                        const children = toggle.closest('.tree-node-content').parentElement.querySelector('.tree-children');
+                        if (children) children.classList.remove('expanded');
+                    }
+                });
+            }
+            
+            // Función para limpiar todos los KPIs seleccionados
+            function clearAllSelected() {
+                selectedKpisDiv.innerHTML = '';
+                for (let [_, kpiContent] of kpiElementsMap) {
+                    if (kpiContent) kpiContent.classList.remove('selected');
+                }
+                updateSelectionUI();
+                collapseAllTree();
+            }
+            
+            if (clearAllBtn) {
+                clearAllBtn.addEventListener('click', clearAllSelected);
+            }
+            
+            // Generar el árbol
+            function generarArbol() {
+                treeViewDiv.innerHTML = '';
+                kpiElementsMap.clear();
+                areaBadgeMap.clear();
+                subAreaBadgeMap.clear();
+                
+                const areasOrdenadas = Object.keys(grupos).sort();
+                
+                areasOrdenadas.forEach(area => {
+                    const subAreas = grupos[area];
+                    const totalKpisEnArea = totalPorArea[area];
+                    
+                    const areaNode = document.createElement('div');
+                    areaNode.className = 'tree-node';
+                    
+                    const areaContent = document.createElement('div');
+                    areaContent.className = 'tree-node-content area-node';
+                    
+                    const badgeSpan = document.createElement('span');
+                    badgeSpan.className = 'kpi-count-badge';
+                    badgeSpan.textContent = totalKpisEnArea;
+                    
+                    areaContent.innerHTML = `
+                        <span class="tree-toggle">▶</span>
+                        <span>📁 ${area}</span>
+                    `;
+                    areaContent.appendChild(badgeSpan);
+                    
+                    areaBadgeMap.set(area, badgeSpan);
+                    
+                    const areaChildren = document.createElement('div');
+                    areaChildren.className = 'tree-children';
+                    
+                    const subAreasOrdenadas = Object.keys(subAreas).sort();
+                    
+                    subAreasOrdenadas.forEach(subArea => {
+                        const kpis = subAreas[subArea];
+                        const subAreaKey = `${area}|${subArea}`;
+                        const totalKpisEnSubArea = totalPorSubArea[subAreaKey];
+                        
+                        const subAreaNode = document.createElement('div');
+                        subAreaNode.className = 'tree-node';
+                        
+                        const subAreaContent = document.createElement('div');
+                        subAreaContent.className = 'tree-node-content subarea-node';
+                        
+                        const subBadgeSpan = document.createElement('span');
+                        subBadgeSpan.className = 'kpi-count-badge';
+                        subBadgeSpan.textContent = totalKpisEnSubArea;
+                        
+                        subAreaContent.innerHTML = `
+                            <span class="tree-toggle">▶</span>
+                            <span>📂 ${subArea}</span>
+                        `;
+                        subAreaContent.appendChild(subBadgeSpan);
+                        
+                        subAreaBadgeMap.set(subAreaKey, subBadgeSpan);
+                        
+                        const subAreaChildren = document.createElement('div');
+                        subAreaChildren.className = 'tree-children';
+                        
+                        kpis.forEach(kpi => {
+                            const displayName = kpi.id_kpi_visualizacion || kpi.nombre_visualizacion || kpi.id_kpi || 'Sin nombre';
+                            
+                            const kpiNode = document.createElement('div');
+                            kpiNode.className = 'tree-node';
+                            
+                            const kpiContent = document.createElement('div');
+                            kpiContent.className = 'tree-node-content kpi-node';
+                            kpiContent.setAttribute('data-kpi-id', kpi.id_kpi);
+                            kpiContent.innerHTML = `
+                                <span class="tree-toggle" style="visibility: hidden;">▶</span>
+                                <span class="kpi-name">📄 ${displayName}</span>
+                            `;
+                            
+                            kpiContent.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                if (kpiContent.classList.contains('selected')) {
+                                    kpiContent.classList.remove('selected');
+                                    const card = selectedKpisDiv.querySelector(`.kpi-compact-card[data-kpi-id="${kpi.id_kpi}"]`);
+                                    if (card) card.remove();
+                                    updateSelectionUI();
+                                } else {
+                                    addKpiToSelectedList(kpi, kpiContent);
+                                }
+                            });
+                            
+                            kpiElementsMap.set(kpi.id_kpi, kpiContent);
+                            kpiNode.appendChild(kpiContent);
+                            subAreaChildren.appendChild(kpiNode);
+                        });
+                        
+                        const subAreaToggle = subAreaContent.querySelector('.tree-toggle');
+                        subAreaToggle.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            subAreaToggle.classList.toggle('expanded');
+                            subAreaChildren.classList.toggle('expanded');
+                        });
+                        
+                        subAreaNode.appendChild(subAreaContent);
+                        subAreaNode.appendChild(subAreaChildren);
+                        areaChildren.appendChild(subAreaNode);
+                    });
+                    
+                    const areaToggle = areaContent.querySelector('.tree-toggle');
+                    areaToggle.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        areaToggle.classList.toggle('expanded');
+                        areaChildren.classList.toggle('expanded');
+                    });
+                    
+                    areaNode.appendChild(areaContent);
+                    areaNode.appendChild(areaChildren);
+                    treeViewDiv.appendChild(areaNode);
+                });
+            }
+            
+            generarArbol();
+            
+            // Exponer función para obtener KPIs seleccionados
+            window.getSelectedKpis = function() {
+                return currentSelectedKpis;
+            };
+            
+            // Inicializar estado del botón después de crear el selector
+            actualizarEstadoBotonAplicar();
+        }
+        
+        // Inicializar el selector de árbol
+        inicializarSelectorArbol();
+        
+        // ============================================================
+        // FIN SELECTOR DE ÁRBOL
+        // ============================================================
+
+        // datos originales (sin alterar) para descarga
+        let download_data_raw = null;
+        let display_data = null;
+
+        const btnAplicarFiltro = document.getElementById('aplicar-filtros');
+        const btnDescargar = document.getElementById('descargar');
+        btnDescargar.disabled = true;
+        btnDescargar.classList.remove('btn-primary');
+        btnDescargar.classList.add('btn-secondary');
+
+        btnDescargar.addEventListener('click', function () {
+            const downloadSelect = document.getElementById('download-select');
+
+            if (!download_data_raw || download_data_raw.length === 0) {
+                alert("No hay datos para descargar.");
+                return;
+            }
+
+            const now = new Date();
+            const pad = n => n.toString().padStart(2, '0');
+            const fechaStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+            const nombreArchivo = `cen_autoconsumo_${fechaStr}`;
+
+            const sortedData = [...download_data_raw].sort((a, b) => {
+                if (a.fecha < b.fecha) return 1;
+                if (a.fecha > b.fecha) return -1;
+                if (a.id_kpi < b.id_kpi) return 1;
+                if (a.id_kpi > b.id_kpi) return -1;
+                return 0;
+            });
+
+            const headers = [
+                "Fecha", "ID_KPI", "CIA", "ID_KPI_VISUALIZACION",
+                "UNIDAD", "BUDGET", "REAL", "PM", "Nivel Reporte"
+            ];
+
+            const formattedData = sortedData.map(item => ({
+                Fecha: item.fecha,
+                ID_KPI: item.id_kpi,
+                CIA: item.cia,
+                ID_KPI_VISUALIZACION: item.id_kpi_visualizacion,
+                UNIDAD: item.unidad,
+                BUDGET: item.BUDGET,
+                REAL: item.REAL,
+                PM: item.PM,
+                "Nivel Reporte": item.grupo
+            }));
+
+            const selectedExt = (downloadSelect && downloadSelect.value) || '.xlsx';
+            if (selectedExt === '.xlsx') {
+                const ws = XLSX.utils.json_to_sheet(formattedData, { header: headers, raw: true });
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Datos");
+                XLSX.writeFile(wb, `${nombreArchivo}.xlsx`);
+            } else if (selectedExt === '.csv') {
+                const csvRows = [];
+                csvRows.push(headers.join(','));
+                for (const item of formattedData) {
+                    const row = [
+                        item.Fecha,
+                        item.ID_KPI,
+                        item.CIA,
+                        item.ID_KPI_VISUALIZACION,
+                        item.UNIDAD,
+                        item.BUDGET,
+                        item.REAL,
+                        item.PM,
+                        item["Nivel Reporte"]
+                    ];
+                    csvRows.push(row.join(','));
+                }
+                const csvContent = csvRows.join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${nombreArchivo}.csv`;
+                link.click();
+            }
+        });
+
+        const url = '/api/get_download_data';
+
+        document.getElementById('aplicar-filtros').addEventListener('click', async function () {
+            const loadingOverlay = document.getElementById('loading-overlay');
+
+            try {
+                console.log('Iniciando la solicitud de datos...');
+                loadingOverlay.classList.remove('d-none');
+
+                download_data_raw = null;
+                display_data = null;
+
+                const grupoSelect = document.getElementById('level-select');
+                const selectedGrupos = Array.from(grupoSelect.selectedOptions).map(opt => opt.value);
+
+                // OBTENER KPIs SELECCIONADOS DEL SELECTOR DE ÁRBOL
+                const selectedkpi2 = window.getSelectedKpis ? window.getSelectedKpis() : [];
+
+                const dateDesdeSelected = document.getElementById('fecha-inicio-a');
+                const dateHastaSelected = document.getElementById('fecha-fin-a');
+
+                const selectedFechaDesde = dateDesdeSelected.value;
+                const selectedFechaHasta = dateHastaSelected.value;
+
+                console.log('Parámetros seleccionados:', {
+                    selectedGrupos,
+                    selectedkpi2,
+                    selectedFechaDesde,
+                    selectedFechaHasta
+                });
+
+                if (selectedkpi2.length === 0) {
+                    alert('Por favor seleccione al menos un KPI');
+                    loadingOverlay.classList.add('d-none');
+                    return;
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        selectedGrupo: selectedGrupos,
+                        selectedkpi: selectedkpi2,
+                        selectedFechaDesde,
+                        selectedFechaHasta
+                    }),
+                });
+
+                const rawResponse = await response.text();
+                const cleanedResponse = rawResponse.replace(/NaN/g, '""').replace(/null/g, '""');
+
+                const data = JSON.parse(cleanedResponse);
+                download_data_raw = data.map(item => ({ ...item }));
+
+                const fmt = v => {
+                    if (v === null || v === '' || !isFinite(Number(v))) return '';
+                    return Number(v).toFixed(2);
+                };
+                const processedData = download_data_raw.map(item => ({
+                    ...item,
+                    BUDGET: fmt(item.BUDGET),
+                    REAL: fmt(item.REAL),
+                    PM: fmt(item.PM)
+                }));
+                display_data = processedData;
+
+                const tablaCuerpo = document.getElementById('tabla-cuerpo');
+                const tablaDatos = document.getElementById('tabla-datos');
+
+                if ($.fn.dataTable.isDataTable('#tabla')) {
+                    console.log('Destruyendo DataTable existente...');
+                    $('#tabla').DataTable().clear().destroy();
+                }
+
+                tablaCuerpo.innerHTML = '';
+
+                (display_data || []).forEach(item => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${item.fecha}</td>
+                        <td>${item.id_kpi}</td>
+                        <td>${item.cia}</td>
+                        <td>${item.id_kpi_visualizacion}</td>
+                        <td>${item.unidad}</td>
+                        <td style="text-align:right">${item.BUDGET}</td>
+                        <td style="text-align:right">${item.REAL}</td>
+                        <td style="text-align:right">${item.PM}</td>
+                        <td>${item.grupo}</td>
+                    `;
+                    tablaCuerpo.appendChild(fila);
+                });
+
+                tablaDatos.classList.remove('d-none');
+                $('#tabla').DataTable();
+
+                btnDescargar.disabled = false;
+                btnDescargar.classList.remove('btn-secondary');
+                btnDescargar.classList.add('btn-primary');
+            } catch (error) {
+                console.error('Error en la solicitud:', error.message);
+                alert('Hubo un problema al procesar la solicitud, por favor intenta de nuevo.');
+            } finally {
+                loadingOverlay.classList.add('d-none');
+                console.log('Finalizada la solicitud, ocultando overlay de carga.');
+            }
+        });
+
+        // Inicializar Select2 para level-select
+        $('#level-select').select2({
+            placeholder: 'Seleccione uno o más niveles de reporte',
+            width: '100%'
+        });
+        
+        // Event listener para cambios en el selector de niveles
+        $('#level-select').on('change', function() {
+            actualizarEstadoBotonAplicar();
+        });
+    });
+</script>
+
+{% endblock %}

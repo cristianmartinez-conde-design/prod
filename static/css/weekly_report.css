@@ -1,0 +1,58 @@
+/* Table header alignment - update these rules */
+.table thead th {
+  text-align: center !important;
+}
+
+/* Align all data cells to center */
+.table tbody td {
+  text-align: center !important;
+}
+
+/* Keep the first column (Indicador) left-aligned */
+.table thead th:first-child,
+.table tbody td:first-child {
+  text-align: left !important;
+}
+
+.vertical-text {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  padding: 10px 0;
+}
+
+.table td, .table th {
+  padding: 0.3rem;
+  vertical-align: middle;
+}
+
+td .dot {
+  display: block;
+  margin: 0 auto;
+} 
+.dot {
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.var-cell {
+  white-space: nowrap;
+  text-align: center !important;
+}
+
+.var-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 75px;
+}
+
+.var-value {
+  display: inline-block;
+  min-width: 55px;
+  text-align: right;
+} 

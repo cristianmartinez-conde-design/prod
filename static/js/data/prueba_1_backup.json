@@ -1,0 +1,166 @@
+{
+  "nodes": [
+    {
+      "id": "Movimiento Mina",
+      "label": "Movimiento Mina",
+      "x": 698.8079240742464,
+      "y": 206.6767701109973
+    },
+    {
+      "id": "Extracción Mina",
+      "label": "Extracción Mina",
+      "x": 532.8636659422592,
+      "y": 442.20498198067924
+    },
+    {
+      "id": "Movimiento Mina",
+      "label": "Movimiento Mina",
+      "x": 698.8079240742464,
+      "y": 206.6767701109973
+    },
+    {
+      "id": "Remanejo",
+      "label": "Remanejo",
+      "x": 885.0154865926689,
+      "y": 427.55876323989054
+    },
+    {
+      "id": "Extracción Mina",
+      "label": "Extracción Mina",
+      "x": 532.8636659422592,
+      "y": 442.20498198067924
+    },
+    {
+      "id": "Extracción Mina Fase 10N",
+      "label": "Extracción Mina Fase 10N",
+      "x": 135.29739881478724,
+      "y": 131.936908702548
+    },
+    {
+      "id": "Extracción Mina",
+      "label": "Extracción Mina",
+      "x": 532.8636659422592,
+      "y": 442.20498198067924
+    },
+    {
+      "id": "Extracción Mina Fase 11W",
+      "label": "Extracción Mina Fase 11W",
+      "x": 136.68651199950327,
+      "y": 317.10695992538086
+    },
+    {
+      "id": "Extracción Mina",
+      "label": "Extracción Mina",
+      "x": 532.8636659422592,
+      "y": 442.20498198067924
+    },
+    {
+      "id": "Extracción Mina Fase 9SE",
+      "label": "Extracción Mina Fase 9SE",
+      "x": 136.2267821953736,
+      "y": 663.8214508996672
+    },
+    {
+      "id": "Extracción Mina",
+      "label": "Extracción Mina",
+      "x": 532.8636659422592,
+      "y": 442.20498198067924
+    },
+    {
+      "id": "Extracción Mina Fase 12N",
+      "label": "Extracción Mina Fase 12N",
+      "x": 140.16794214718908,
+      "y": 491.8154263333642
+    },
+    {
+      "id": "Remanejo",
+      "label": "Remanejo",
+      "x": 885.0154865926689,
+      "y": 427.55876323989054
+    },
+    {
+      "id": "Captación",
+      "label": "Captación",
+      "x": 1200.4880423865034,
+      "y": 675.4286749251081
+    },
+    {
+      "id": "Remanejo",
+      "label": "Remanejo",
+      "x": 885.0154865926689,
+      "y": 427.55876323989054
+    },
+    {
+      "id": "Disp. Física CAEX",
+      "label": "Disp. Física CAEX",
+      "x": 1196.770714075178,
+      "y": 490.7692678518794
+    },
+    {
+      "id": "Remanejo",
+      "label": "Remanejo",
+      "x": 885.0154865926689,
+      "y": 427.55876323989054
+    },
+    {
+      "id": "Disp. Física Palas",
+      "label": "Disp. Física Palas",
+      "x": 1192.9290348524694,
+      "y": 310.8300090364712
+    },
+    {
+      "id": "Remanejo",
+      "label": "Remanejo",
+      "x": 885.0154865926689,
+      "y": 427.55876323989054
+    },
+    {
+      "id": "Rendimiento CAEX",
+      "label": "Rendimiento CAEX",
+      "x": 1176.5334538519417,
+      "y": 126.70611629512334
+    }
+  ],
+  "edges": [
+    {
+      "source": "Movimiento Mina",
+      "target": "Extracción Mina"
+    },
+    {
+      "source": "Movimiento Mina",
+      "target": "Remanejo"
+    },
+    {
+      "source": "Extracción Mina",
+      "target": "Extracción Mina Fase 10N"
+    },
+    {
+      "source": "Extracción Mina",
+      "target": "Extracción Mina Fase 11W"
+    },
+    {
+      "source": "Extracción Mina",
+      "target": "Extracción Mina Fase 9SE"
+    },
+    {
+      "source": "Extracción Mina",
+      "target": "Extracción Mina Fase 12N"
+    },
+    {
+      "source": "Remanejo",
+      "target": "Captación"
+    },
+    {
+      "source": "Remanejo",
+      "target": "Disp. Física CAEX"
+    },
+    {
+      "source": "Remanejo",
+      "target": "Disp. Física Palas"
+    },
+    {
+      "source": "Remanejo",
+      "target": "Rendimiento CAEX"
+    }
+  ]
+}

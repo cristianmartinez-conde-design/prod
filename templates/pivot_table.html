@@ -1,0 +1,121 @@
+<div class="config-card mb-4">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#filters-tab" type="button">
+                <i class="fas fa-filter me-2"></i>Filtros
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#columns-tab" type="button">
+                <i class="fas fa-columns me-2"></i>Columnas
+            </button>
+        </li>
+    </ul>
+    
+    <div class="tab-content">
+        <!-- Tab de Filtros -->
+        <div class="tab-pane fade show active" id="filters-tab">
+            <div class="row p-4">
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="proceso-select" class="form-label">Proceso</label>
+                        <select class="form-select" id="proceso-select">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="subproceso-select" class="form-label">Subproceso</label>
+                        <select class="form-select" id="subproceso-select">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="kpi-select" class="form-label">KPIs</label>
+                        <select class="form-select" id="kpi-select" multiple>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="days-to-show" class="form-label">Días a mostrar</label>
+                        <select class="form-select" id="days-to-show">
+                            <option value="7">7 días</option>
+                            <option value="15">15 días</option>
+                            <option value="30">30 días</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label for="table-type" class="form-label">Tipo de Tabla</label>
+                        <select class="form-select" id="table-type">
+                            <option value="real-vs-plan">Real vs Plan</option>
+                            <option value="wtd-mtd-ytd">WTD/MTD/YTD</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row px-4 pb-4">
+                <div class="col-12">
+                    <button class="btn btn-primary w-100" id="apply-filters">
+                        <i class="fas fa-check me-2"></i>Aplicar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab de Configuración de Columnas -->
+        <div class="tab-pane fade" id="columns-tab">
+            <div id="column-config"></div>
+        </div>
+    </div>
+</div>
+
+<div class="table-container" id="table-container"></div>
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/components/BaseTable.js') }}"></script>
+<script src="{{ url_for('static', filename='js/components/RealVsPlanTable.js') }}"></script>
+<script src="{{ url_for('static', filename='js/components/WTDTable.js') }}"></script>
+<script src="{{ url_for('static', filename='js/components/ColumnConfig.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentTable;
+    const tableType = document.getElementById('table-type');
+    const columnConfig = new ColumnConfig({
+        containerId: 'column-config'
+    });
+
+    function createTable() {
+        const type = tableType.value;
+        if (type === 'real-vs-plan') {
+            currentTable = new RealVsPlanTable({
+                containerId: 'table-container'
+            });
+        } else {
+            currentTable = new WTDTable({
+                containerId: 'table-container'
+            });
+        }
+        currentTable.render();
+    }
+
+    // Escuchar cambios en el tipo de tabla
+    tableType.addEventListener('change', createTable);
+    
+    // Escuchar cambios en la configuración de columnas
+    document.addEventListener('columnconfig:change', function(e) {
+        if (currentTable) {
+            currentTable.updateColumns(e.detail.columns);
+        }
+    });
+    
+    // Inicializar la tabla
+    createTable();
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% from "components/reports/integrated_kpi_table.html" import integrated_kpi_table %}
+{% from "components/reports/monthly_integrated_table.html" import monthly_integrated_table %}
+{% from "components/reports/meteorology.html" import meteorology %}
+{% block content %}
+<!-- Header con fondo gris claro -->
+<div class="container-fluid dashboard-container use-amsa-bg">
+    <!-- Existing header -->
+    <div class="row bg-light py-2 mb-3">
+        <div class="col-12 col-md-12 text-center">
+            <h1 class="text-secondary h3 mb-1">REPORTE EJECUTIVO</h1>
+            <p class="text-muted mb-0 small">{{ semana_anterior['hoy'] + " " + semana_anterior['mes'] + " de " + semana_anterior['ano']|string }}</p>
+        </div>
+    </div>
+    <!-- Modified navigation buttons -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex w-100">
+                <button type="button" class="btn btn-secondary flex-fill rounded-0" id="btnDiario">Visualización Diaria</button>
+                <button type="button" class="btn btn-outline-secondary flex-fill rounded-0" id="btnMensual">Visualización Mensual</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add containers for different views -->
+    <div id="viewDiario">
+        <!-- Gráficos con tema claro -->
+        <div class="row mb-3">
+            <div class="col-12 col-lg-6 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="chart-container chart-daily">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="chart-container chart-daily">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tablas de resultados con tema claro -->
+        <div class="row">
+            <div class="col-12 mb-3">
+                {% set title_day = 'Día ' + semana_anterior['hoy'] + " " + semana_anterior['mes'] %}
+                {% set title_wtd = 'WTD del ' + semana_anterior['inicio'] + " al " + semana_anterior['fin'] %}
+                {% set title_mtd = 'MTD del 1-' + semana_anterior['mes'] + ' al ' + fecha_actual.strftime('%d')+'-'+semana_anterior['mes'] %}
+                {{ integrated_kpi_table(title_day, title_wtd, title_mtd, ['day', 'wtd', 'mtd'], daily_view_data, kpi_dict, table_formats) }}
+            </div>
+        </div>
+    </div>
+
+    <div id="viewMensual" style="display: none;">
+        <!-- Top Row with charts -->
+        <div class="row mb-3">
+            <!-- Left chart -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm">
+                    <div class="card-body d-flex align-items-center justify-content-center">
+                        <div class="chart-container chart-monthly bg-whiterounded">
+                            <canvas id="monthlyBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Middle MP10 Mina chart -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <div class="chart-container chart-monthly bg-white rounded">
+                            <canvas id="monthlyMP10Mina"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- MP10 Chacay chart -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <div class="chart-container chart-monthly bg-white rounded">
+                            <canvas id="monthlyMP10Chacay"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right card with precipitation and snow data -->
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card shadow-sm">
+                    <div class="card-body"> 
+                        {% set mlp_precip = meteorology_data[meteorology_data['kpi'] == 'PRECIPITACIONES_MLP'].iloc[0] %}
+                        {% set mlp_nieve = meteorology_data[meteorology_data['kpi'] == 'NIEVE_MLP'].iloc[0] %}
+                        {% set chacay_precip = meteorology_data[meteorology_data['kpi'] == 'PRECIPITACIONES_CHACAY'].iloc[0] %}
+                        {% set chacay_nieve = meteorology_data[meteorology_data['kpi'] == 'NIEVE_CHACAY'].iloc[0] %}
+                        
+                        {{ meteorology({
+                            'los_pelambre': {
+                                'precipitaciones': {
+                                    'valor_real': mlp_precip['valor_real'],
+                                    'valor_plan': mlp_precip['valor_plan']
+                                },
+                                'nieve': {
+                                    'valor_real': mlp_nieve['valor_real'],
+                                    'valor_plan': mlp_nieve['valor_plan']
+                                }
+                            },
+                            'chacay': {
+                                'precipitaciones': {
+                                    'valor_real': chacay_precip['valor_real'],
+                                    'valor_plan': chacay_precip['valor_plan']
+                                },
+                                'nieve': {
+                                    'valor_real': chacay_nieve['valor_real'],
+                                    'valor_plan': chacay_nieve['valor_plan']
+                                }
+                            }
+                        }) }}
+                    </div>
+                </div>
+            </div>  
+        </div>
+        <!-- Bottom Row with tables -->
+        <div class="row">
+            <div class="col-12 mb-3">
+                {% set title_mtd = 'MTD del 1-' + semana_anterior['mes'] + ' al ' + fecha_actual.strftime('%d')+'-'+semana_anterior['mes'] %}
+                {% set title_ytd = 'YTD del 1-Enero al ' + fecha_actual.strftime('%d')+'-'+semana_anterior['mes'] %}
+                {{ monthly_integrated_table(title_mtd, title_ytd, data, kpi_dict, table_formats) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/executive_report.css') }}">
+
+{% endblock %}
+
+{% block scripts %}
+<!-- First include moment.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+
+<!-- Then include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Then include the Chart.js adapter for moment.js -->
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment"></script>
+
+<!-- Finally include your custom charts script -->
+<script src="{{ url_for('static', filename='js/reports/executive_charts.js') }}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btnDiario = document.getElementById('btnDiario');
+    const btnMensual = document.getElementById('btnMensual');
+    const viewDiario = document.getElementById('viewDiario');
+    const viewMensual = document.getElementById('viewMensual');
+    
+    btnDiario.addEventListener('click', function() {
+        btnDiario.classList.add('active');
+        btnDiario.classList.remove('btn-outline-secondary');
+        btnDiario.classList.add('btn-secondary');
+        
+        btnMensual.classList.remove('active');
+        btnMensual.classList.remove('btn-secondary');
+        btnMensual.classList.add('btn-outline-secondary');
+        
+        viewDiario.style.display = 'block';
+        viewMensual.style.display = 'none';
+    });
+    
+    btnMensual.addEventListener('click', function() {
+        btnMensual.classList.add('active');
+        btnMensual.classList.remove('btn-outline-secondary');
+        btnMensual.classList.add('btn-secondary');
+        
+        btnDiario.classList.remove('active');
+        btnDiario.classList.remove('btn-secondary');
+        btnDiario.classList.add('btn-outline-secondary');
+        
+        viewMensual.style.display = 'block';
+        viewDiario.style.display = 'none';
+    });
+
+    // Parse the JSON strings into JavaScript objects
+    const hotelMinaData = JSON.parse({{ hourly_mp10_data[hourly_mp10_data['id_tag'] == '100:EMMIN3.MP10'][['timestamp', 'valor']].reset_index(drop=True).to_json(orient='records', date_format='iso') | tojson | safe }});
+    const chacayData = JSON.parse({{ hourly_mp10_data[hourly_mp10_data['id_tag'] == '300:EMCHY.MP10'][['timestamp', 'valor']].reset_index(drop=True).to_json(orient='records', date_format='iso') | tojson | safe }});
+
+    const dailyChart = createDailyChart(hotelMinaData);
+    const monthlyChart = createMonthlyChart(chacayData);
+    
+    // Initialize all trend charts
+    document.querySelectorAll('[id^="trendChart"]').forEach(canvas => {
+        createMiniTrendChart(canvas.id);
+    });
+
+    // Create monthly bar chart with security data
+    const seguridad_data = {{ seguridad_data.to_json(orient='records') | safe }};
+    const monthlyBarChart = createMonthlyBarChart(seguridad_data);
+
+    // Create MP10 charts
+    const mp10Data = {{ medio_ambiente_data.to_json(orient='records') | safe }};
+    const monthlyMP10Mina = createMP10Chart('monthlyMP10Mina', mp10Data, 50, 'MINA');
+    const monthlyMP10Chacay = createMP10Chart('monthlyMP10Chacay', mp10Data, 40, 'CHACAY');
+
+    window.addEventListener('resize', function() {
+        dailyChart.resize();
+        monthlyMP10Chacay.resize();
+        monthlyMP10Mina.resize();
+        monthlyBarChart.resize();
+        monthlyChart.resize();
+    });
+});
+</script>
+{% endblock %}

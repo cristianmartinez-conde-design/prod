@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Gestión de roles{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:1100px;">
+  <h1 class="mt-4 mb-3">Gestión de roles</h1>
+
+  <div class="card mb-4">
+    <div class="card-header"><strong>Permisos disponibles</strong></div>
+    <div class="card-body">
+      {% if all_permissions %}
+        <ul class="list-group">
+          {% for p in all_permissions %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <code>{{ p }}</code>
+              <span class="badge bg-secondary">permiso</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <em>No hay permisos definidos.</em>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header"><strong>Rol Usuario (system)</strong></div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Permisos por defecto para usuarios estándar.</p>
+          {% if user_permissions %}
+            <ul class="list-group">
+              {% for p in user_permissions %}
+                <li class="list-group-item"><code>{{ p }}</code></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <em>Sin permisos.</em>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header"><strong>Rol Invitado (system)</strong></div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Permisos por defecto para invitados.</p>
+          {% if guest_permissions %}
+            <ul class="list-group">
+              {% for p in guest_permissions %}
+                <li class="list-group-item"><code>{{ p }}</code></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <em>Sin permisos.</em>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info mt-4">
+    <strong>Nota:</strong> Esta vista muestra los permisos del sistema definidos en el backend.
+    La creación/edición/eliminación de roles personalizados la manejas con los endpoints
+    <code>POST /admin/roles</code>, <code>PUT /admin/roles/&lt;id&gt;</code> y
+    <code>DELETE /admin/roles/&lt;id&gt;</code>.
+  </div>
+</div>
+{% endblock %}

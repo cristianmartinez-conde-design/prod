@@ -1,0 +1,952 @@
+{% extends "base.html" %}
+
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/more_actions.css') }}">
+<style>
+
+
+.tabla-container {
+  max-height: 700px;
+  overflow-y: auto;
+  /* border: 1px solid #ccc; */
+  position: relative;
+}
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: separate;   /* 👈 importante: permite bordes entre celdas */
+  border-spacing: 0;           /* sin espacio extra entre celdas */
+}
+
+.tabla-datos th, 
+.tabla-datos td {
+  padding: 8px 12px;
+  border: 1px solid #fff;      /* 👈 bordes blancos entre las celdas */
+  border-bottom: 1px solid #ededed; /* línea gris clara entre filas */
+  text-align: left;
+  color: #333;
+}
+
+/* 🔒 Header fijo */
+.tabla-datos thead th {
+  position: sticky;
+  top: 0;
+  background-color: #005d70;   /* gris suave para distinguir el encabezado */
+  z-index: 2;
+  border: 1px solid #fff;      /* mantiene los bordes blancos */
+  box-shadow: 0 2px 2px white;
+  color: white;
+
+}
+
+.tabla-datos tr:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* color tenue */
+  transition: background-color 0.2s ease;
+}
+
+/* Scrollbar opcional */
+.tabla-container::-webkit-scrollbar {
+  width: 8px;
+}
+.tabla-container::-webkit-scrollbar-thumb {
+  background: #ffffff;
+  border-radius: 4px;
+}
+
+/* A */
+
+.table th {
+    background-color: #005d70;
+    color: white;    
+    /* border-color: #ffffff;
+    border-style: solid;
+    border-width: 2px; */
+}
+
+
+.scroll-table {
+    max-width: 100%;
+    max-height: 500px;
+    overflow: auto;
+    /* background-color: white; */
+}
+
+
+
+/* Contenedor principal */
+.main-container {
+    background-color: #f8f9fa;
+    padding: 20px;
+}
+
+/* Filas superiores (gráficos) */
+.top-row {
+    margin-bottom: 20px;
+}
+
+/* Contenedor con fondo blanco y sombra */
+.content-box {
+    padding: 15px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Placeholder para gráficos */
+.grafico-placeholder {
+    height: 300px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+/* Ajuste para filas inferiores */
+.bottom-row {
+    margin-top: 20px;
+}
+
+/* Encabezados centrados */
+.table thead th {
+    text-align: center;
+    vertical-align: middle;
+    border-color: #ffffff;
+    border-style: solid;
+    border-width: 2px;
+
+}
+
+.gt-tarjeta-superior {
+    flex: 0 0 auto;
+    width: 35%;
+}
+
+.gt-tarjeta-placeholder {
+    height: 100px;
+    /* background-color: #eee; */
+    border-radius: 6px;
+}
+
+.gt-tarjeta-texto {
+    text-size-adjust: 12px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+
+.gt-tarjeta-contenido {
+    text-size-adjust: 12px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+.kpi-carousel-slide {
+    min-width: 25%; /* 4 tarjetas por vista (100% / 4) */
+    max-width: 25%;
+    padding: 0 0.5rem; /* Espaciado entre tarjetas */
+    box-sizing: border-box;
+}
+
+.gt-badge-mtd {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #2e7d32;
+
+}
+
+
+.gt-kpi-value {
+    display: flex;
+    font-size: 3rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    align-items: center;
+    margin-left: 5px;
+}
+
+.gt-kpi-target, .gt-kpi-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: gray;
+}
+
+.gt-metrics-container {
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.gt-kpi-title {
+    width: 200px;
+    flex: 1;
+    color: #000000;
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: none;
+    line-height: 1.3;
+}
+
+ /* prueba para el boton expandible */
+.btn-toggle {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: 12px;
+  padding: 0;
+  width: 20px;
+  text-align: center;
+}
+
+.btn{
+    margin: 10px;
+}
+
+.nivel-2 td {
+  background-color: #f9f9f9;
+}
+
+.gt-menu-botones-selector{
+    display: flex;
+    justify-content: end;
+    align-items: flex-start;
+}
+
+.gt-filtros-contratos-div{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    margin-top: 10px;
+    margin-bottom: 30px;
+
+}
+
+.gt-select-contratos{
+
+    width: 18%;
+}
+
+.contenedor-fondo{
+
+    background-color: #ffffff;
+}
+
+.contenido-tabla-filtros{
+    padding-top: 5px;
+}
+
+.gt-tb-contratos{
+    margin-top: 5px;
+}
+
+
+
+/* Contenedor de la Cápsula */
+.gt-toggle-capsula {
+    display: flex; /* Asegura que los botones estén uno al lado del otro */
+    border: 1px solid #005d70; /* Borde de la cápsula (usamos el azul principal de Bootstrap) */
+    border-radius: 8px; /* Borde muy redondeado (estilo cápsula) */
+    overflow: hidden; /* Esto es crucial para que el borde se vea limpio */
+    margin-bottom: 10px;
+}
+
+/* Estilo Base de los Botones */
+.gt-btn-capsula {
+    /* Reseteamos estilos de botón por defecto */
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    flex-grow: 1; /* Hace que ambos botones ocupen el mismo espacio */
+    transition: all 0.3s ease; /* Transición suave para el cambio de color */
+    
+    /* Estado Desactivado: Fondo Blanco, Letras Azules */
+    background-color: white;
+    color: #005d70; /* Color azul de texto */
+    font-weight: bold; 
+}
+
+/* Estilo del Botón ACTIVADO */
+.gt-btn-capsula.active {
+    /* Estado Activado: Fondo Azul, Letras Blancas */
+    background-color: #005d70; /* Color azul de fondo */
+    color: white; /* Color blanco de texto */
+}
+
+/* Evitar que el botón activo muestre un borde de enfoque feo */
+.gt-btn-capsula:focus {
+    box-shadow: none;
+}
+
+
+
+/* Estilo para el Botón/Enlace de Redirección Individual */
+.gt-btn-capsula-redirect {
+    /* Base de Apariencia */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none; /* Quita el subrayado del enlace */
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease; 
+
+    /* Forma de Cápsula y Borde */
+    border: 1px solid #005d70; /* Borde del mismo color que el fondo */
+    border-radius: 8px; /* Borde muy redondeado */
+    padding: 8px 20px; /* Tamaño */
+    
+    /* Colores (Estado Activo Consistente) */
+    background-color: #005d70; /* Fondo Azul */
+    color: white; /* Texto Blanco */
+}
+
+/* Efecto Hover para darle vida */
+.gt-btn-capsula-redirect:hover {
+    background-color: #005d70c5; /* Un azul ligeramente más oscuro */
+    border-color: #005d70c5;
+    color: white;
+}
+
+.gt-btn-capsula-redirect-detalle {
+
+    border: 1px solid #A6A6A6; /* Borde del mismo color que el fondo */
+    background-color: #A6A6A6; /* Fondo Azul */
+}
+
+/* Efecto Hover para darle vida */
+.gt-btn-capsula-redirect-detalle:hover {
+    background-color: #a6a6a6d4; /* Un azul ligeramente más oscuro */
+    border-color: #a6a6a6d4;
+    color: white;
+}
+
+.gt-kpi-header{
+
+    min-height: 30px;
+}
+
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid main-container contenedor-fondo">
+
+        <div id="tarjetas-ppto" class="gt-tarjeta-superior">
+                    <div class="kpi-carousel-container">
+                        <div class="kpi-carousel-wrapper">
+                                <div class="kpi-carousel-slide">
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Contratos Vigentes
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <!-- <span class="kpi-period-badge gt-badge-mtd">
+                                                            MTD
+                                                        </span> -->
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+                                                    <span>{{ count_contratos_vigentes }}</span>
+                                                </div>
+
+                                            </div>                                    
+                                        </div>
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Contratos Vencidos
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <!-- <span class="kpi-period-badge gt-badge-mtd">
+                                                            YTD
+                                                        </span> -->
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+                                                    <span>{{ count_contratos_vencidos }}</span>
+                                                </div>
+
+                                            </div>                                    
+                                        </div>
+                                    </div>
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Contratos Por Vencer
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <!-- <span class="kpi-period-badge gt-badge-mtd">
+                                                            YTD
+                                                        </span> -->
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+                                                    <span>{{ count_contratos_por_vencer }}</span>
+                                                </div>
+
+                                            </div>                                    
+                                        </div>
+                                    </div>
+                                    <!-- <div id="graficoTorta_contratos_vigentes"></div> -->
+                                    <!-- Contenedor principal (el gráfico pequeño) -->
+                                    <div id="grafico-pie" style="cursor: zoom-in;"></div>
+
+                                    <!-- Contenedor flotante oculto (la "ventanita" ampliada) -->
+                                    <div id="modal-pie"
+                                        style="
+                                            display:none;
+                                            position:absolute;
+                                            background:white;
+                                            box-shadow:0 4px 15px rgba(0,0,0,0.3);
+                                            border-radius:10px;
+                                            z-index:9999;
+                                            padding:10px;
+                                        ">
+                                    <div id="grafico-pie-grande" style="width:500px; height:400px;"></div>
+                                    </div>
+
+                                </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+    <div class="gt-filtros-contratos-div">
+        <!-- <label for="filtroGerencia">Gerencia:</label>
+        <input list="listaGerencias" id="filtroGerencia" name="filtroGerencia" placeholder="Buscar gerencia...">
+        <datalist id="listaGerencias">
+            {% for g in lista_gerencias %}
+                <option value="{{ g }}">
+            {% endfor %}
+        </datalist> -->
+
+        <select id="filtroGerencia" class="form-select gt-select-contratos">
+        </select>
+
+        <select id="filtroADC" class="form-select gt-select-contratos">
+        </select>
+
+        <select id="filtroProv" class="form-select gt-select-contratos">
+        </select>
+
+        <input id="buscadorDocumento" type="text" placeholder="Buscar Documento Compra..." style="padding:5px; width:200px;">
+
+
+
+        <div>
+
+            <a href="/gastos" class="gt-btn-capsula-redirect">
+                Resumen de Gastos
+            </a>
+        </div>
+
+
+
+
+    </div>
+
+    <div class="content-box contenido-tabla-filtros">
+
+        <div class="gt-menu-botones-selector" style="margin-top: 10px;">
+            <div class="gt-toggle-capsula" style="margin-right: 10px;"> 
+                <button id="btn-contratos-vigentes" class="gt-btn-capsula active">
+                    Contratos Vigentes
+                </button>
+                <button id="btn-contratos-por-vencer" class="gt-btn-capsula">
+                    Contratos Por Vencer
+                </button>
+                <button id="btn-contratos-vencidos" class="gt-btn-capsula">
+                    Contratos Vencidos
+                </button>
+            </div>
+
+        <a href="/gastos-contratos-detalles" class="gt-btn-capsula-redirect gt-btn-capsula-redirect-detalle">
+            Detalles
+        </a>
+        </div>
+        
+        <!-- TABLA CONTRATOS VIGENTES -->
+        <div id="tabla-contratos-vigentes" style="display: block;" >
+            <div class="row bottom-row gt-tb-contratos">
+                <div class="col-12">
+                    <div class="scroll-table">
+                        <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <div class="tabla-container">
+                            <table class="tabla-datos" id="tbContratosvig">
+                                <thead>
+                                    <tr>
+                                        {% for col in columnas_contratos_vig_proxven %}
+                                            <th class="text-center">{{ col }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fila in datos_df_contratos if fila.Contrato == "Contratos Vigentes" %}
+                                    <tr>
+                                        {% for col in columnas_contratos_vig_proxven %}
+                                            <td>{{ fila[col] }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- TABLA CONTRATOS POR VENCER -->
+        <div id="tabla-contratos-por-vencer" style="display: none;" >
+            <div class="row bottom-row gt-tb-contratos">
+                <div class="col-12">
+                    <div class="scroll-table">
+                        <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <div class="tabla-container">
+
+                            <table class="tabla-datos" id="tbContratosxvencer">
+                                <thead>
+                                    <tr>
+                                        {% for col in columnas_contratos_vig_proxven %}
+                                            <th class="text-center">{{ col }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fila in datos_df_contratos if fila.Contrato == "Próximos Vencimientos" %}
+                                    <tr>
+                                        {% for col in columnas_contratos_vig_proxven %}
+                                            <td>{{ fila[col] }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- TABLA CONTRATOS POR VENCER -->
+        <div id="tabla-contratos-vencidos" style="display: none;">
+            <div class="row bottom-row gt-tb-contratos">
+                <div class="col-12">
+                    <div class="scroll-table">
+                        <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <div class="tabla-container">
+
+                            <table class="tabla-datos" id="tbContratosvencidos">
+                                <thead>
+                                    <tr>
+                                        {% for col in columnas_contratos_vencidos %}
+                                            <th class="text-center">{{ col }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fila in datos_df_contratos if fila.Contrato == "Contratos Vencidos" %}
+                                    <tr>
+                                        {% for col in columnas_contratos_vencidos %}
+                                            <td>{{ fila[col] }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </div>
+
+    
+
+
+</div>
+
+{% endblock %}
+
+
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<!-- Inicio de los botones -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const btn_contratos_vigentes = document.getElementById("btn-contratos-vigentes");
+    const btn_contratos_por_vencer = document.getElementById("btn-contratos-por-vencer");
+    const btn_contratos_vencidos = document.getElementById("btn-contratos-vencidos");
+    
+    const tabla_contratos_vigentes = document.getElementById("tabla-contratos-vigentes");
+    const tabla_contratos_por_vencer = document.getElementById("tabla-contratos-por-vencer");
+    const tabla_contratos_vencidos = document.getElementById("tabla-contratos-vencidos");
+
+    const botones = [btn_contratos_vigentes, btn_contratos_por_vencer, btn_contratos_vencidos];
+    const tablas = [tabla_contratos_vigentes, tabla_contratos_por_vencer, tabla_contratos_vencidos];
+
+    function mostrarTabla(indexActivo) {
+        tablas.forEach((tabla, i) => {
+            if (i === indexActivo) {
+                tabla.style.display = "block";
+                
+                botones[i].classList.add("active");
+                
+            } else {
+                tabla.style.display = "none";
+                
+                botones[i].classList.remove("active");
+                            }
+        });
+    }
+
+    botones.forEach((boton, index) => {
+        boton.addEventListener("click", () => mostrarTabla(index));
+    });
+
+    mostrarTabla(0);
+});
+</script>
+<!-- Fin de los botones -->
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const combinaciones = {{ combinaciones_unicas | tojson | safe }};
+    const tablas = [
+        document.getElementById("tbContratosvig"),
+        document.getElementById("tbContratosxvencer"),
+        document.getElementById("tbContratosvencidos")
+    ];
+
+    const filtroGerencia = document.getElementById("filtroGerencia");
+    const filtroADC = document.getElementById("filtroADC");
+    const filtroProv = document.getElementById("filtroProv");
+
+    // --------------------------
+    // Funciones auxiliares
+    // --------------------------
+    function normalize(text) {
+        return text ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() : "";
+    }
+
+    function llenarSelect(select, valores, textoDefault) {
+        const valorActual = select.value;
+        select.innerHTML = `<option value="">${textoDefault}</option>`;
+
+        [...new Set(valores)].sort().forEach(v => {
+            const opt = document.createElement("option");
+            opt.value = v;
+            opt.textContent = v;
+            select.appendChild(opt);
+        });
+
+        // Si el valor anterior sigue siendo válido, se conserva
+        if (valorActual && valores.includes(valorActual)) {
+            select.value = valorActual;
+        }
+    }
+
+    function getColumnIndex(tabla, nombreCol) {
+        const ths = tabla.querySelectorAll("thead th");
+        for (let i = 0; i < ths.length; i++) {
+            if (normalize(ths[i].textContent) === normalize(nombreCol)) return i;
+        }
+        return -1;
+    }
+
+    // --------------------------
+    // Lógica de filtros en cascada
+    // --------------------------
+    function actualizarFiltros(origen) {
+        const valG = filtroGerencia.value;
+        const valA = filtroADC.value;
+
+        let adcDisponibles = [];
+        let provDisponibles = [];
+
+        // Filtramos combinaciones según lo que esté seleccionado
+        if (valG) {
+            adcDisponibles = combinaciones
+                .filter(c => c.Gerencia === valG)
+                .map(c => c.ADC);
+
+            provDisponibles = combinaciones
+                .filter(c => c.Gerencia === valG && (!valA || c.ADC === valA))
+                .map(c => c.Proveedor);
+        } else {
+            // Si no hay gerencia seleccionada, todo
+            adcDisponibles = combinaciones.map(c => c.ADC);
+            provDisponibles = combinaciones.map(c => c.Proveedor);
+        }
+
+        // Actualizamos los selects dependiendo de quién cambió
+        if (origen === "Gerencia") {
+            llenarSelect(filtroADC, adcDisponibles, "Todos los ADC");
+            llenarSelect(filtroProv, provDisponibles, "Todos los Proveedores");
+        } else if (origen === "ADC") {
+            llenarSelect(filtroProv, provDisponibles, "Todos los Proveedores");
+        }
+
+        aplicarFiltros();
+    }
+
+    // --------------------------
+    // Filtrado de tablas
+    // --------------------------
+    function aplicarFiltros() {
+        const valGerencia = normalize(filtroGerencia.value);
+        const valADC = normalize(filtroADC.value);
+        const valProv = normalize(filtroProv.value);
+
+        tablas.forEach(tabla => {
+            if (!tabla) return;
+
+            const colGerencia = getColumnIndex(tabla, "Gerencia");
+            const colADC = getColumnIndex(tabla, "ADC");
+            const colProv = getColumnIndex(tabla, "Proveedor");
+
+            const filas = tabla.getElementsByTagName("tr");
+
+            for (let i = 1; i < filas.length; i++) {
+                const celdas = filas[i].getElementsByTagName("td");
+                if (!celdas.length) continue;
+
+                const textoGerencia = colGerencia >= 0 ? normalize(celdas[colGerencia].textContent) : "";
+                const textoADC = colADC >= 0 ? normalize(celdas[colADC].textContent) : "";
+                const textoProv = colProv >= 0 ? normalize(celdas[colProv].textContent) : "";
+
+                const coincide =
+                    (!valGerencia || textoGerencia === valGerencia) &&
+                    (!valADC || textoADC === valADC) &&
+                    (!valProv || textoProv === valProv);
+
+                filas[i].style.display = coincide ? "" : "none";
+            }
+        });
+    }
+
+    // --------------------------
+    // Inicialización
+    // --------------------------
+    llenarSelect(filtroGerencia, combinaciones.map(c => c.Gerencia), "Todas las Gerencias");
+    llenarSelect(filtroADC, combinaciones.map(c => c.ADC), "Todos los ADC");
+    llenarSelect(filtroProv, combinaciones.map(c => c.Proveedor), "Todos los Proveedores");
+
+    filtroGerencia.addEventListener("change", () => {
+        filtroADC.value = "";
+        filtroProv.value = "";
+        actualizarFiltros("Gerencia");
+    });
+
+    filtroADC.addEventListener("change", () => {
+        filtroProv.value = "";
+        actualizarFiltros("ADC");
+    });
+
+    filtroProv.addEventListener("change", aplicarFiltros);
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const buscador = document.getElementById("buscadorDocumento");
+
+    const tablas = [
+        document.getElementById("tbContratosvig"),
+        document.getElementById("tbContratosxvencer"),
+        document.getElementById("tbContratosvencidos")
+    ];
+
+    // Normaliza texto (quita tildes y minúsculas)
+    function normalize(text) {
+        return text
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim()
+            .toLowerCase();
+    }
+
+    // Detecta índice de columna por nombre en el <thead>
+    function getColumnIndex(tabla, nombreCol) {
+        const ths = tabla.querySelectorAll("thead th");
+        for (let i = 0; i < ths.length; i++) {
+            if (normalize(ths[i].textContent) === normalize(nombreCol)) return i;
+        }
+        return -1;
+    }
+
+    // Filtra por coincidencia parcial en la columna "Documento Compras"
+    function filtrarPorDocumento() {
+        // Normalizamos y quitamos los puntos del texto ingresado
+        const texto = normalize(buscador.value).replace(/\./g, "");
+
+        tablas.forEach(tabla => {
+            const colDoc = getColumnIndex(tabla, "Documento Compras"); // ⚠️ Ajusta el nombre si es distinto
+            if (colDoc === -1) return;
+
+            const filas = tabla.getElementsByTagName("tr");
+            for (let i = 1; i < filas.length; i++) { // omitir encabezado
+                const celdas = filas[i].getElementsByTagName("td");
+                if (!celdas.length) continue;
+
+                // También quitamos puntos del texto dentro de la celda
+                const textoDoc = normalize(celdas[colDoc].textContent).replace(/\./g, "");
+
+                filas[i].style.display =
+                    texto === "" || textoDoc.includes(texto) ? "" : "none";
+            }
+        });
+    }
+
+    buscador.addEventListener("input", filtrarPorDocumento);
+});
+</script>
+
+
+
+<!-- Inicio separador de miles -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll(".tabla-datos").forEach(tabla => {
+    const celdas = tabla.querySelectorAll("tbody td");
+    const columnasExcluidas = [1]; // 👈 índices de columnas a excluir (0 = primera columna)
+
+    celdas.forEach(td => {
+      const colIndex = td.cellIndex;
+      if (columnasExcluidas.includes(colIndex)) return;
+
+      const texto = td.textContent.trim();
+      if (!isNaN(texto) && texto !== "" && texto !== "-") {
+        const numero = Number(texto);
+        td.textContent = numero.toLocaleString('es-CL');
+      }
+    });
+  });
+});
+
+// <!-- Fin separador de miles -->
+
+// Inicio Torta contratos vigentes.
+
+</script>
+
+
+<script>
+    const datos = [
+        {% for fila in piechart_contratos_vigentes %}
+        {
+            gerencia: "{{ fila.gerencia }}",
+            cantidad: {{ fila.cantidad_contratos or 0 }}
+        },
+        {% endfor %}
+    ];
+
+    // Extraer labels y valores
+    const labels = datos.map(d => d.gerencia);
+    const values = datos.map(d => d.cantidad);
+
+const tracePequeno = {
+  type: "pie",
+  labels: labels,
+  values: values,
+  textinfo: "label",
+  hoverinfo: "label+value",
+  marker: { line: { color: "#fff", width: 1 } }
+};
+
+const traceGrande = {
+  type: "pie",
+  labels: labels,
+  values: values,
+  textinfo: "label+value+percent",
+  hoverinfo: "label+value",
+  marker: { line: { color: "#fff", width: 1 } }
+};
+
+
+const layoutPequeno = {
+  showlegend: false,
+  margin: { t: 10, r: 10, b: 10, l: 10 },
+  width: 200,
+};
+
+const layoutGrande = {
+  title: "Contratos Vigentes por Gerencia",
+  showlegend: true,
+  legend: { orientation: "h" },
+  margin: { t: 40, r: 20, b: 20, l: 20 },
+  height: 400,
+  width: 500,
+};
+
+Plotly.newPlot("grafico-pie", [tracePequeno], layoutPequeno, {displayModeBar:false});
+Plotly.newPlot("grafico-pie-grande", [traceGrande], layoutGrande, {displayModeBar:false});
+
+// Mostrar ventana al pasar el mouse
+
+const modal = document.getElementById("modal-pie");
+const graficoPequeno = document.getElementById("grafico-pie");
+
+// Mostrar la torta grande encima del gráfico pequeño
+graficoPequeno.addEventListener("mouseenter", (e) => {
+  const rect = graficoPequeno.getBoundingClientRect();
+  modal.style.top = (rect.top + 0 + window.scrollY) + "px";   // justo encima
+  modal.style.left = (rect.left - 300 + window.scrollX) + "px";  // levemente a la derecha
+  modal.style.display = "block";
+});
+
+// Ocultar cuando se sale tanto del gráfico chico como del grande
+[graficoPequeno, modal].forEach(el => {
+  el.addEventListener("mouseleave", () => {
+    setTimeout(() => {
+      if (!graficoPequeno.matches(':hover') && !modal.matches(':hover')) {
+        modal.style.display = "none";
+      }
+    }, 100); // pequeño delay para permitir pasar de uno al otro
+  });
+});
+</script>
+
+<!-- // Fin Torta contratos vigentes. -->
+
+
+
+
+{% endblock %}

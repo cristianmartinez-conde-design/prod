@@ -1,0 +1,94 @@
+/* Importar fuente Montserrat desde Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+/* Aplicar Montserrat a todos los elementos excepto iconos */
+body, h1, h2, h3, h4, h5, h6, p, span, div, a, button, input, select, textarea, label, li, td, th {
+    font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Corregir explícitamente los iconos de Font Awesome */
+i.fa, 
+i.fas, 
+i.far, 
+i.fal, 
+i.fab, 
+span.fa, 
+span.fas, 
+span.far, 
+span.fal, 
+span.fab,
+[class^="fa-"], 
+[class*=" fa-"] {
+    font-family: "Font Awesome 6 Free" !important;
+}
+
+/* Específicamente para iconos de marca */
+.fab, 
+i.fab, 
+span.fab {
+    font-family: "Font Awesome 6 Brands" !important;
+}
+
+/* Específicamente para iconos regulares */
+.far, 
+i.far, 
+span.far {
+    font-family: "Font Awesome 6 Regular" !important;
+}
+
+/* Asegurar que los iconos de Font Awesome tengan el font-weight correcto */
+.fas, 
+i.fas, 
+span.fas,
+.fa-solid {
+    font-weight: 900 !important;
+}
+
+.far, 
+i.far, 
+span.far,
+.fa-regular {
+    font-weight: 400 !important;
+}
+
+/* Estilos específicos para diferentes pesos de fuente */
+.font-light {
+    font-weight: 300 !important;
+}
+
+.font-regular {
+    font-weight: 400 !important;
+}
+
+.font-medium {
+    font-weight: 500 !important;
+}
+
+.font-semibold {
+    font-weight: 600 !important;
+}
+
+.font-bold {
+    font-weight: 700 !important;
+}
+
+/* Asegurar que los botones tengan la fuente correcta */
+button, .btn {
+    font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Asegurar que los inputs tengan la fuente correcta */
+input, select, textarea {
+    font-family: 'Montserrat', sans-serif !important;
+} 
+
+/* Asegurar que los iconos dentro de botones mantengan su fuente */
+button i, .btn i {
+    font-family: inherit;
+}
+
+/* Solución específica para el icono paper-plane */
+.fa-paper-plane:before {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+} 

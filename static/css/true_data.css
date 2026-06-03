@@ -1,0 +1,574 @@
+/* Estilos para los gráficos de True Data */
+
+/* Contenedor principal de gráficos */
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    width: 100%;
+    overflow: hidden; /* Evita que el contenido se salga */
+}
+
+.chart-container:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+/* Título del gráfico */
+.chart-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #f0f0f0;
+    text-align: center;
+}
+
+/* Contenedor individual de cada gráfico */
+.chart-wrapper {
+    position: relative;
+    height: 500px !important;
+    min-height: 400px !important; /* Altura mínima para asegurar que los gráficos no se vean demasiado pequeños */
+    width: 100% !important;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 1rem;
+    padding-top: 2.5rem !important;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s ease;
+    overflow: visible !important;
+}
+
+/* Asegurarse de que el gráfico Plotly se ajuste al contenedor */
+.js-plotly-plot, .plot-container {
+    width: 100% !important;
+    height: 100% !important;
+    overflow: visible !important;
+}
+
+/* Ajustar el tamaño del SVG dentro del gráfico para evitar crecimiento */
+.chart-wrapper svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+}
+
+.main-svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+}
+
+.chart-wrapper:hover {
+    border-color: #0074B9;
+}
+
+/* Overlay de carga */
+.loading-overlay {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(3px);
+    border-radius: 8px;
+    z-index: 100;
+}
+
+.loading-overlay .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: #0074B9;
+}
+
+/* Estilos para los tooltips de los gráficos */
+.chartjs-tooltip {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    padding: 10px;
+    color: #2c3e50;
+    font-size: 0.9rem;
+    pointer-events: none;
+    border-left: 4px solid #0074B9;
+}
+
+/* Estilos para las leyendas */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #4b5563;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.legend-item:hover {
+    background: #e5e7eb;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+/* Estilos para los ejes */
+.chart-axis {
+    color: #4b5563;
+    font-size: 0.8rem;
+}
+
+.chart-axis-title {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+/* Estilos para los botones de control */
+.chart-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.chart-control-btn {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chart-control-btn:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+
+.chart-control-btn.active {
+    background: #0074B9;
+    color: white;
+    border-color: #0074B9;
+}
+
+/* Estilos para los puntos de datos */
+.chart-point {
+    transition: all 0.2s ease;
+}
+
+.chart-point:hover {
+    transform: scale(1.5);
+}
+
+/* Estilos para las líneas de los gráficos */
+.chart-line {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Estilos para las barras de los gráficos */
+.chart-bar {
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.chart-bar:hover {
+    opacity: 0.8;
+}
+
+/* Estilos para los gráficos de histograma */
+.histogram-bar {
+    fill-opacity: 0.7;
+    transition: all 0.2s ease;
+}
+
+.histogram-bar:hover {
+    fill-opacity: 0.9;
+}
+
+/* Estilos para los gráficos de boxplot */
+.boxplot-box {
+    stroke-width: 1.5;
+    fill-opacity: 0.5;
+}
+
+.boxplot-median {
+    stroke-width: 2;
+    stroke-dasharray: none;
+}
+
+.boxplot-whisker {
+    stroke-width: 1.5;
+    stroke-dasharray: 3,3;
+}
+
+/* Estilos para los botones de guardar/cargar - específicos para true_data */
+.true-data-container .btn-primary {
+    background-color: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.true-data-container .btn-primary:hover {
+    background-color: #0b5ed7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.true-data-container .btn-primary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+}
+
+.true-data-container .btn-primary i {
+    margin-right: 0.5rem;
+}
+
+/* Estilos para botones secundarios - específicos para true_data */
+.true-data-container .btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.true-data-container .btn-secondary:hover {
+    background-color: #5a6268;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.true-data-container .btn-secondary:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos responsivos */
+@media (max-width: 1200px) {
+    .chart-wrapper {
+        height: 450px !important;
+        min-height: 350px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    .chart-wrapper {
+        height: 400px !important;
+        min-height: 300px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .chart-wrapper {
+        height: 350px !important;
+        min-height: 250px !important;
+    }
+    
+    .chart-title {
+        font-size: 1rem;
+    }
+    
+    .legend-item {
+        font-size: 0.75rem;
+    }
+    
+    /* Ajustar botones en móvil */
+    .true-data-container .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .true-data-container .btn-primary, 
+    .true-data-container .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+    
+    #metricas-container .chart-wrapper {
+        height: 150px !important;
+        min-height: 150px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .chart-wrapper {
+        height: 300px !important;
+        min-height: 200px !important;
+        padding: 0.5rem;
+    }
+    
+    .chart-container {
+        padding: 1rem;
+    }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.chart-container {
+    animation: fadeIn 0.5s ease;
+}
+
+/* Ajustes para métricas */
+#metricas-container .chart-wrapper {
+    height: 220px !important;
+    min-height: 220px !important; /* Altura mínima para los gráficos de métricas */
+    padding-top: 2.5rem !important;
+}
+
+/* Mejorar el espaciado en las tarjetas de métricas */
+#metricas-container .card {
+    margin-bottom: 2rem !important;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#metricas-container .card-body {
+    padding: 1.5rem !important;
+}
+
+#metricas-container .row {
+    margin-bottom: 1.5rem;
+}
+
+/* Mejorar el espaciado entre las columnas de estadísticas y gráficos */
+#metricas-container .col-md-2 {
+    padding-right: 1.5rem;
+    border-right: 1px solid #e5e7eb;
+}
+
+#metricas-container .col-md-5 {
+    padding: 0 1rem;
+}
+
+/* Estilos para los textos de estadísticas */
+#metricas-container p {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+#metricas-container p strong {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+/* Título del KPI más destacado */
+#metricas-container p:first-child strong {
+    font-size: 1.1rem;
+    color: #0d6efd;
+    display: block;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+@media (max-width: 768px) {
+    #metricas-container .row {
+        flex-direction: column;
+    }
+    
+    #metricas-container .col-md-2,
+    #metricas-container .col-md-5 {
+        width: 100%;
+        margin-bottom: 1.5rem;
+        padding: 0 0.75rem;
+    }
+    
+    #metricas-container .col-md-2 {
+        border-right: none;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    #metricas-container .chart-wrapper {
+        height: 200px !important;
+        min-height: 200px !important;
+    }
+}
+
+/* Ajustes para la barra de herramientas de Plotly */
+.modebar {
+    top: 5px !important;
+    right: 10px !important;
+    transform: scale(0.8) !important;
+    transform-origin: top right !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 4px !important;
+    padding: 3px !important;
+    z-index: 1000 !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+}
+
+.modebar-btn {
+    padding: 5px !important;
+    margin: 2px !important;
+    border-radius: 3px !important;
+}
+
+.modebar-btn:hover {
+    background-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.modebar-group {
+    margin-left: 5px !important;
+    margin-right: 5px !important;
+    padding: 2px 0 !important;
+}
+
+/* Reducir el tamaño de los iconos de Plotly */
+.modebar-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+/* Asegurar que el contenedor de la gráfica mantenga su tamaño */
+.plot-container.plotly {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+}
+
+/* Estilos para el modo oscuro (si se implementa) */
+@media (prefers-color-scheme: dark) {
+    .chart-container {
+        background: #1e293b;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .chart-title {
+        color: #e2e8f0;
+        border-bottom-color: #334155;
+    }
+    
+    .chart-wrapper {
+        background: #0f172a;
+        border-color: #334155;
+    }
+    
+    .loading-overlay {
+        background: rgba(15, 23, 42, 0.9);
+    }
+    
+    .chartjs-tooltip {
+        background: rgba(30, 41, 59, 0.95);
+        color: #e2e8f0;
+    }
+    
+    .chart-legend {
+        background: #1e293b;
+    }
+    
+    .legend-item {
+        color: #cbd5e1;
+    }
+    
+    .legend-item:hover {
+        background: #334155;
+    }
+    
+    .chart-axis {
+        color: #cbd5e1;
+    }
+    
+    .chart-axis-title {
+        color: #e2e8f0;
+    }
+    
+    .chart-control-btn {
+        background: #1e293b;
+        border-color: #334155;
+        color: #cbd5e1;
+    }
+    
+    .chart-control-btn:hover {
+        background: #334155;
+    }
+}
+
+/* Estilos para las tarjetas de métricas */
+#metricas-container .card-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+#metricas-container .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #0d6efd;
+    margin-bottom: 0.25rem;
+}
+
+#metricas-container .metrics-stats {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 6px;
+    height: 100%;
+}
+
+#metricas-container h6 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+/* Ajustar el tamaño de los contenedores de gráficos en métricas */
+#metricas-container .chart-wrapper {
+    height: 220px !important;
+    min-height: 220px !important;
+    margin-bottom: 0;
+}
+
+/* Añadir un poco de espacio entre las tarjetas */
+#metricas-container .row > .col-md-12 {
+    margin-bottom: 1.5rem;
+}
+
+/* Mejorar la apariencia en dispositivos móviles */
+@media (max-width: 768px) {
+    #metricas-container .card-body {
+        padding: 1rem !important;
+    }
+    
+    #metricas-container .metrics-stats {
+        margin-bottom: 1.5rem;
+    }
+    
+    #metricas-container h6 {
+        margin-top: 1rem;
+    }
+} 

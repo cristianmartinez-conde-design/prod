@@ -1,0 +1,256 @@
+{
+  "last_update": "2025-12-10",
+  "reports": [
+    {
+      "name_id": "foro_integrado_cen",
+      "title": "CIC Resultados 12 Horas",
+      "description": "Cierre preliminar del día de las métricas operacionales, con proyecciones de la última hora",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "general",
+      "url": "https://app.powerbi.com/links/dNJSVBB_09?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/foro_integrado_cen.png",
+      "open_mode": "tab",
+      "periodicity": "Diario",
+      "category": "Ejecutivo",
+      "updated_text": "07:30am",
+      "kpi_number": 0,
+      "update_time": "",
+      "featured": true,
+      "show": true
+    },
+    {
+      "name_id": "reporte_cic_gio_mina_ejecutivo_cen",
+      "title": "CIC Resultados 3 Horas",
+      "description": "Control de intervalos cortos. Valores del turno acumulados cada 3 horas",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "general",
+      "url": "https://app.powerbi.com/links/yndzXcz3Db?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/reporte_cic_gio_mina_ejecutivo_cen.png",
+      "open_mode": "tab",
+      "periodicity": "3h",
+      "category": "Ejecutivo",
+      "updated_text": "Al minuto 15 cada 3h. 2-5-8-11 am/pm",
+      "kpi_number": 2,
+      "indicators": [
+        {
+          "name": "Performance",
+          "value": 0.87,
+          "color": "info",
+          "percentage": true,
+          "unit": "%"
+        },
+        {
+          "name": "Efectividad",
+          "value": 0.91,
+          "color": "success",
+          "percentage": true,
+          "unit": "%"
+        }
+      ],
+      "update_time": "00:00 Horas",
+      "featured": false,
+      "show": true
+    },
+    {
+      "name_id": "reporte_cic_gio_mina_cen",
+      "title": "CIC Resultados Hora a Hora",
+      "description": "Control de intervalos cortos. Indicadores hora a hora mina",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "general",
+      "url": "https://app.powerbi.com/links/MabGCxvH6Z?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/reporte_cic_gio_mina_cen.png",
+      "open_mode": "tab",
+      "periodicity": "3h",
+      "category": "Ejecutivo",
+      "updated_text": "Al minuto 15 cada 3h. 2-5-8-11 am/pm",
+      "kpi_number": 3,
+      "indicators": [
+        {
+          "name": "Cumplimiento",
+          "value": 0.95,
+          "color": "success",
+          "percentage": true,
+          "unit": "%"
+        },
+        {
+          "name": "Desvío",
+          "value": 12.5,
+          "color": "warning",
+          "percentage": false,
+          "unit": "%"
+        },
+        {
+          "name": "Meta Hora",
+          "value": 85,
+          "color": "primary",
+          "percentage": false,
+          "unit": "%"
+        }
+      ],
+      "update_time": "00:00 Horas",
+      "featured": false,
+      "show": true
+    },
+    {
+      "name_id": "FdD_Gerente_General",
+      "title": "FdD Gerente General",
+      "description": "Foro de Desempeño KPI's de Proceso a nivel semanal",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "foros_desempeno",
+      "url": "https://app.powerbi.com/links/yP_r5BPJLB?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/fdd_gerente_general.png",
+      "open_mode": "tab",
+      "periodicity": "Semanal",
+      "category": "Ejecutivo",
+      "updated_text": "Lunes 13:00pm",
+      "kpi_number": 0,
+      "update_time": "",
+      "featured": true,
+      "show": true
+    },
+    {
+      "name_id": "fdd_gerencia_mina",
+      "title": "FdD Gerencia Mina",
+      "description": "Foro de Desempeño KPI's semanales Gerencia Mina",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "foros_desempeno",
+      "url": "https://app.powerbi.com/links/AAjghc2XWe?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/fdd_gerencia_mina.png",
+      "open_mode": "tab",
+      "periodicity": "Semanal",
+      "category": "Ejecutivo",
+      "updated_text": "Lunes 12:00pm",
+      "kpi_number": 0,
+      "update_time": "",
+      "featured": false,
+      "show": true
+    },
+    {
+      "name_id": "fdd_programacion_operativa",
+      "title": "FdD Programación Operativa",
+      "description": "Foro de Desempeño KPI's semanales SI Programación Gestión Operativa",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "foros_desempeno",
+      "url": "https://app.powerbi.com/links/ixWQbZYBQr?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/fdd_programacion_operativa.png",
+      "open_mode": "tab",
+      "periodicity": "Diario",
+      "category": "Ejecutivo",
+      "updated_text": "9:05am",
+      "kpi_number": 0,
+      "update_time": "",
+      "featured": false,
+      "show": true
+    },
+    {
+      "name_id": "fdd_operaciones_integradas",
+      "title": "FdD Operaciones Integradas",
+      "description": "Foro de Desempeño KPI's semanales SI Operaciones Integradas",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "foros_desempeno",
+      "url": "https://app.powerbi.com/links/8DEqOoi7ka?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/fdd_operaciones_integradas.png",
+      "open_mode": "tab",
+      "periodicity": "Semanal",
+      "category": "Ejecutivo",
+      "updated_text": "Lunes 10:00am",
+      "kpi_number": 0,
+      "update_time": "",
+      "featured": false,
+      "show": true
+    },
+    {
+      "name_id": "planta_catodos_mobile_cen",
+      "title": "Planta Cátodos [Mobile]",
+      "description": "Principales indicadores operacionales de Plantas de Cátodos MET y OXE",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "general",
+      "url": "https://app.powerbi.com/links/tfctGcxMlc?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/planta_catodos_mobile_cen.png",
+      "open_mode": "tab",
+      "periodicity": "1m",
+      "category": "Ejecutivo",
+      "updated_text": "Cada minuto",
+      "kpi_number": 2,
+      "indicators": [
+        {
+          "name": "Rendimiento",
+          "value": 0.89,
+          "color": "primary",
+          "percentage": true,
+          "unit": "%"
+        },
+        {
+          "name": "Pureza",
+          "value": 99.8,
+          "color": "success",
+          "percentage": true,
+          "unit": "%"
+        }
+      ],
+      "update_time": "00:00 Horas",
+      "featured": false,
+      "show": true
+    },
+    {
+      "name_id": "gerente_turno_cen",
+      "title": "Resultados WTD-MTD",
+      "description": "Reporte de producción, gerencia de operaciones integradas",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "general",
+      "url": "https://app.powerbi.com/links/uv-GnYg9k9?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/reporte_gerente_turno_cen.png",
+      "open_mode": "tab",
+      "periodicity": "Diario",
+      "category": "Ejecutivo",
+      "updated_text": "8:40am",
+      "kpi_number": 0,
+      "update_time": "",
+      "featured": true,
+      "show": true
+    },
+    {
+      "name_id": "reporte_reasons_cen",
+      "title": "Tiempo Efectivo por Flota y Desglose UEBD",
+      "description": "Reporte para analizar el desglose de pérdidas en UEBD",
+      "icon": "bi bi-file-earmark",
+      "tag": "CEN",
+      "group": "general",
+      "url": "https://app.powerbi.com/links/2pAh-CJFSr?ctid=d96f3d5a-3042-402a-994b-05725b2e1427&pbi_source=linkShare",
+      "url_img": "reports/reporte_reasosns_cen.png",
+      "open_mode": "tab",
+      "periodicity": "3h",
+      "category": "Ejecutivo",
+      "updated_text": "Al minuto 15 cada 3h. 2-5-8-11 am/pm",
+      "kpi_number": 2,
+      "indicators": [
+        {
+          "name": "Disponibilidad",
+          "value": 0.92,
+          "color": "success",
+          "percentage": true,
+          "unit": "%"
+        },
+        {
+          "name": "UEBD",
+          "value": 0.88,
+          "color": "info",
+          "percentage": true,
+          "unit": "%"
+        }
+      ],
+      "update_time": "00:00 Horas",
+      "featured": false,
+      "show": true
+    }
+  ]
+}

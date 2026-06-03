@@ -1,0 +1,85 @@
+{
+  "nodes": [
+    {
+      "id": "Extraccion",
+      "label": "Extracción [kt]",
+      "x": -915.5694374764922,
+      "y": 1317.490123352264,
+      "isGray": false
+    },
+    {
+      "id": "Fase 8",
+      "label": "Extracción Fase 8 [kt]",
+      "x": -572,
+      "y": 1030.6118357180073,
+      "isGray": false
+    },
+    {
+      "id": "Fase 9b",
+      "label": "Extracción Fase 9B [kt]",
+      "x": -572,
+      "y": 1224.938702554323,
+      "isGray": false
+    },
+    {
+      "id": "Fase 9w",
+      "label": "Extracción Fase 9W [kt]",
+      "x": -572,
+      "y": 1408.254446216481,
+      "isGray": false
+    },
+    {
+      "id": "Fase 12",
+      "label": "Extracción Fase 12 [kt]",
+      "x": -572,
+      "y": 1607.8787797419495,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Mina",
+      "label": "Movimiento Mina [kt]",
+      "x": -1192.611827543726,
+      "y": 1662.2240862433987,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo CMZ",
+      "label": "Remanejo [kt]",
+      "x": -915.5694374764922,
+      "y": 1844.7054127423048,
+      "isGray": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "Movimiento Mina",
+      "target": "Extraccion",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion",
+      "target": "Fase 8",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion",
+      "target": "Fase 9b",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion",
+      "target": "Fase 9w",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion",
+      "target": "Fase 12",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Mina",
+      "target": "Remanejo CMZ",
+      "side": "right"
+    }
+  ]
+}

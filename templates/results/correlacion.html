@@ -1,0 +1,293 @@
+<script>
+	var CorrelationComponent = {
+	
+		tipoLabels: {
+			'v_r': 'Real',
+			'v_st': 'Plan Mensual',
+			'v_ps': 'Plan Semanal',
+			'v_pa': 'Plan Anual'
+		},
+	
+		isValidValue: function(value) {
+			return value !== null &&
+				   value !== undefined &&
+				   typeof value === 'number' &&
+				   !isNaN(value) &&
+				   isFinite(value);
+		},
+	
+		calculateBestFitLine: function(x, y) {
+			const n = x.length;
+			if (n === 0) return { m: 0, b: 0, r2: 0, equation: "y = 0x + 0", valid: false };
+	
+			let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+			for (let i = 0; i < n; i++) {
+				sumX += x[i];
+				sumY += y[i];
+				sumXY += x[i] * y[i];
+				sumX2 += x[i] * x[i];
+				sumY2 += y[i] * y[i];
+			}
+	
+			const denominator = (n * sumX2 - sumX * sumX);
+	
+			if (Math.abs(denominator) < 1e-10) {
+				const xMean = sumX / n;
+				const uniqueX = new Set(x);
+				if (uniqueX.size === 1 && n > 1) {
+					return { m: Infinity, b: undefined, r2: 0, equation: `x = ${xMean.toFixed(2)}`, valid: true };
+				} else {
+					return { m: 0, b: sumY / n, r2: 0, equation: `y ≈ ${(sumY / n).toFixed(3)} (Poca Variación en X)`, valid: true };
+				}
+			}
+	
+			const m = (n * sumXY - sumX * sumY) / denominator;
+			const b = (sumY - m * sumX) / n;
+	
+			const yMean = sumY / n;
+			let sst = 0;
+			let ssr = 0;
+			for (let i = 0; i < n; i++) {
+				const y_i = y[i];
+				const y_hat_i = m * x[i] + b;
+				sst += (y_i - yMean) * (y_i - yMean);
+				ssr += (y_hat_i - yMean) * (y_hat_i - yMean);
+			}
+	
+			const r2 = (sst === 0) ? 1 : ssr / sst;
+			const equation = `y = ${m.toFixed(3)}x ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(3)}`;
+	
+			return { m, b, r2, equation, valid: true };
+		},
+	
+		generateCorrelationPlot: function(chartId, kpiX, kpiY, modalChartInstances) {
+			const container = document.getElementById(chartId);
+			if (!container) {
+				return;
+			}
+	
+			container.innerHTML = '<div class="plot-placeholder d-flex justify-content-center align-items-center" style="min-height: 400px;"><div class="spinner-border spinner-border-sm text-secondary" role="status"></div><span class="ms-2">Generando gráfico...</span></div>';
+	
+			if (!kpiX || !kpiY || !Array.isArray(kpiX.v_r) || !Array.isArray(kpiY.v_r)) {
+				container.innerHTML = `<div class="plot-placeholder text-danger"><p>Datos 'v_r' inválidos o no encontrados para los KPIs seleccionados.</p></div>`;
+				return;
+			}
+	
+			const xLabel = kpiX.id_kpi_visualizacion || kpiX.id_kpi;
+			const yLabel = kpiY.id_kpi_visualizacion || kpiY.id_kpi;
+	
+			const pairedX = [];
+			const pairedY = [];
+			const hoverText = [];
+	
+			const datesAvailable = Array.isArray(kpiX.fechas) && kpiX.fechas.length >= Math.min(kpiX.v_r.length, kpiY.v_r.length);
+	
+			const len = Math.min(kpiX.v_r.length, kpiY.v_r.length);
+			for (let i = 0; i < len; i++) {
+				const xVal = kpiX.v_r[i];
+				const yVal = kpiY.v_r[i];
+				const date = datesAvailable ? (kpiX.fechas[i]?.split(' ')[0] ?? `Punto ${i+1}`) : `Punto ${i+1}`;
+	
+				if (this.isValidValue(xVal) && this.isValidValue(yVal)) {
+					pairedX.push(xVal);
+					pairedY.push(yVal);
+					hoverText.push(
+						`<b>${date}</b><br>${xLabel}: ${xVal.toFixed(2)}<br>${yLabel}: ${yVal.toFixed(2)}<extra></extra>`
+					);
+				}
+			}
+	
+			if (pairedX.length < 2) {
+				Plotly.purge(chartId);
+				container.innerHTML = `<div class="plot-placeholder"><p>No hay suficientes datos válidos (${pairedX.length}) coincidentes para calcular la correlación.</p></div>`;
+				return;
+			}
+	
+			const { m, b, r2, equation, valid } = this.calculateBestFitLine(pairedX, pairedY);
+	
+			let traces = [];
+			const scatterTrace = {
+				x: pairedX,
+				y: pairedY,
+				text: hoverText,
+				hovertemplate: "%{text}",
+				type: 'scatter',
+				mode: 'markers',
+				name: 'Datos (Pares)',
+				marker: {
+					color: '#007A8E',
+					size: 8,
+					opacity: 0.7
+				}
+			};
+			traces.push(scatterTrace);
+	
+			if (valid && m !== Infinity) {
+				const xMin = Math.min(...pairedX);
+				const xMax = Math.max(...pairedX);
+				const xRange = xMax - xMin;
+				const xPadding = xRange > 1e-6 ? xRange * 0.05 : 0.5;
+				const lineX = [xMin - xPadding, xMax + xPadding];
+				const lineY = [m * lineX[0] + b, m * lineX[1] + b];
+	
+				const lineTrace = {
+					x: lineX,
+					y: lineY,
+					type: 'scatter',
+					mode: 'lines',
+					name: `Ajuste (R² = ${r2.toFixed(3)})`,
+					line: {
+						color: '#E22D37',
+						width: 2,
+						dash: 'dash'
+					},
+					hoverinfo: 'skip'
+				};
+				traces.push(lineTrace);
+			} else if (valid && m === Infinity) {
+			}
+	
+	
+			const layout = {
+				title: {
+					text: `Correlación: ${yLabel} vs. ${xLabel}`,
+					font: { size: 16, color: '#333' },
+					y: 0.95, x: 0.5, xanchor: 'center', yanchor: 'top'
+				},
+				xaxis: { title: `${xLabel} (${kpiX.unidad || 'N/A'})` , zeroline: false, gridcolor: '#ecf0f1'},
+				yaxis: { title: `${yLabel} (${kpiY.unidad || 'N/A'})` , zeroline: false, gridcolor: '#ecf0f1'},
+				hovermode: 'closest',
+				showlegend: true,
+				legend: {
+					y: -0.2, x: 0.5, xanchor: 'center', orientation: 'h',
+					bgcolor: 'rgba(255,255,255,0.95)', bordercolor: '#bdc3c7', borderwidth: 1,
+				},
+				margin: { l: 70, r: 40, t: 60, b: 120 },
+				annotations: [{
+					text: `Ecuación: <b>${equation}</b><br>Puntos Válidos: <b>${pairedX.length}</b>`,
+					xref: 'paper', yref: 'paper',
+					x: 0.01, y: -0.15,
+					showarrow: false,
+					font: { size: 10, color: '#444' },
+					align: 'left'
+				}],
+				plot_bgcolor: 'white',
+				paper_bgcolor: 'white',
+				autosize: true
+			};
+	
+			const config = {
+				responsive: true,
+				displayModeBar: true,
+				modeBarButtonsToRemove: ['select2d', 'lasso2d'],
+				displaylogo: false
+			};
+	
+			try {
+				container.innerHTML = '';
+				Plotly.newPlot(chartId, traces, layout, config)
+					.then(gd => {
+						modalChartInstances[chartId] = gd;
+					});
+			} catch (error) {
+				if (typeof window.showToast === 'function') {
+					window.showToast(`Error al generar correlación: ${error.message}`, 'danger');
+				}
+				container.innerHTML = `<div class="plot-placeholder text-danger"><h6>Error al generar correlación</h6><p>${error.message}</p></div>`;
+			}
+		},
+	
+		renderCorrelationTabContent: function(allKpis, containerElement, modalChartInstances) {
+			const componentThis = this;
+	
+			const validKpis = allKpis.filter(kpi =>
+				Array.isArray(kpi.v_r) && kpi.v_r.some(componentThis.isValidValue)
+			);
+	
+			if (validKpis.length < 2) {
+				containerElement.innerHTML = `<div class="plot-placeholder">
+												 <h5>Análisis de Correlación</h5>
+												 <p class="text-warning">Se necesitan al menos dos KPIs con datos reales (v_r) válidos para el análisis de correlación.</p>
+											   </div>`;
+				return;
+			}
+	
+			const chartId = `modal-chart-correlacion-main`;
+			const selectorId = `corr-selector-${chartId}`;
+	
+			let selectorContainerHTML = `
+				<div id="${selectorId}" class="d-flex flex-wrap align-items-center p-3 mb-3 bg-light border rounded-3 correlation-selectors">`;
+	
+			const optionsHTML = validKpis.map(kpi =>
+				`<option value="${kpi.id_kpi}">${kpi.id_kpi_visualizacion || kpi.id_kpi}</option>`
+			).join('');
+	
+			selectorContainerHTML += `
+				<div class="d-flex align-items-center me-3 mb-2 mb-md-0">
+					<label for="kpi-select-x-${chartId}" class="form-label mb-0 me-2 fw-bold small">Eje X:</label>
+					<select id="kpi-select-x-${chartId}" class="form-select py-2" style="min-width: 180px; max-width: 250px;">
+						${optionsHTML}
+					</select>
+				</div>
+				<div class="d-flex align-items-center mb-2 mb-md-0">
+					<label for="kpi-select-y-${chartId}" class="form-label mb-0 me-2 fw-bold small">Eje Y:</label>
+					<select id="kpi-select-y-${chartId}" class="form-select py-2" style="min-width: 180px; max-width: 250px;">
+						${optionsHTML}
+					</select>
+				</div>
+			`;
+			selectorContainerHTML += `</div>`;
+	
+			containerElement.innerHTML = `
+				${selectorContainerHTML}
+				<div class="chart-container" id="${chartId}">
+					<div class="plot-placeholder">
+						<h5>Análisis de Correlación</h5>
+						<p>Seleccione dos KPIs de las listas desplegables para ver la correlación entre sus valores reales (v_r).</p>
+					</div>
+				</div>
+			`;
+	
+			const selectorDiv = containerElement.querySelector(`#${selectorId}`);
+			if (selectorDiv) {
+				selectorDiv.style.display = 'flex';
+			}
+	
+			const selectX = containerElement.querySelector(`#kpi-select-x-${chartId}`);
+			const selectY = containerElement.querySelector(`#kpi-select-y-${chartId}`);
+	
+			if (selectX && selectY && validKpis.length >= 2) {
+				selectX.value = validKpis[0].id_kpi;
+				selectY.value = validKpis[1].id_kpi;
+	
+				const updatePlot = () => {
+					const kpiX_Id = selectX.value;
+					const kpiY_Id = selectY.value;
+	
+					const kpiX = allKpis.find(k => k.id_kpi === kpiX_Id);
+					const kpiY = allKpis.find(k => k.id_kpi === kpiY_Id);
+	
+					if (kpiX && kpiY) {
+						if (modalChartInstances[chartId]) {
+							try { Plotly.purge(chartId); } catch(e) {}
+							delete modalChartInstances[chartId];
+						}
+						componentThis.generateCorrelationPlot(chartId, kpiX, kpiY, modalChartInstances);
+					} else {
+						const chartArea = document.getElementById(chartId);
+						if (chartArea) {
+							chartArea.innerHTML = `<div class="plot-placeholder text-danger"><p>Error al encontrar los datos del KPI seleccionado.</p></div>`;
+						}
+					}
+				};
+	
+				selectX.addEventListener('change', updatePlot);
+				selectY.addEventListener('change', updatePlot);
+	
+				setTimeout(updatePlot, 50);
+	
+			} else {
+			}
+		}
+	};
+	</script>

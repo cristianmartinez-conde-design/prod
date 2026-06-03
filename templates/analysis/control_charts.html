@@ -1,0 +1,1342 @@
+{% extends "base.html" %}
+
+{% block title %}GIO - Cartas de Control{% endblock %}
+
+{% block styles %}
+<!-- Control Charts CSS -->
+<link href="{{ url_for('static', filename='css/control_charts.css') }}" rel="stylesheet">
+<!-- SweetAlert2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Modal de Información de KPI -->
+    <div class="modal fade" id="kpiInfoModal" tabindex="-1" aria-labelledby="kpiInfoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <!-- El contenido del modal se llenará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para guardar carta de control -->
+    <div class="modal fade" id="saveChartModal" tabindex="-1" aria-labelledby="saveChartModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="saveChartModalLabel">Guardar Carta de Control</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="chartTitle" class="form-label">Título</label>
+                        <input type="text" class="form-control" id="chartTitle"
+                            placeholder="Ingrese un título para la carta">
+                    </div>
+                    <div class="mb-3">
+                        <label for="chartDescription" class="form-label">Descripción (opcional)</label>
+                        <textarea class="form-control" id="chartDescription" rows="2"
+                            placeholder="Ingrese una descripción"></textarea>
+                    </div>
+                    <div class="chart-previews">
+                        <h6>Vista previa</h6>
+                        <div class="preview-row">
+                            <div class="preview-card">
+                                <div class="preview-title">Periodo A</div>
+                                <img id="previewPeriodoA" class="preview-image" alt="Periodo A">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Periodo B</div>
+                                <img id="previewPeriodoB" class="preview-image" alt="Periodo B">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Distribución</div>
+                                <img id="previewDistribucion" class="preview-image" alt="Distribución">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmSaveChart">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="mb-0">Cartas de Control: KPIs</h1>
+        </div>
+    </div>
+    <div class="row config-card-2">
+        <!-- Panel de Configuración -->
+        <div class="col-lg-3">
+            <div class="config-card">
+                <div class="p-3">
+                    <!-- Tabs de navegación para los filtros -->
+                    <ul class="nav nav-tabs mb-3" id="filterTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="filters-tab" data-bs-toggle="tab"
+                                data-bs-target="#filters-content" type="button" role="tab">
+                                Filtros
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="criteria-tab" data-bs-toggle="tab"
+                                data-bs-target="#criteria-content" type="button" role="tab">
+                                Criterios de Control
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="appearance-tab" data-bs-toggle="tab"
+                                data-bs-target="#appearance-content" type="button" role="tab">
+                                Apariencia
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Contenido de las tabs -->
+                    <div class="tab-content" id="filterTabsContent">
+                        <!-- Tab de Filtros -->
+                        <div class="tab-pane fade show active" id="filters-content" role="tabpanel">
+                            <!-- Filtros existentes -->
+                            <div class="mb-4">
+                                <label class="form-label">CIA</label>
+                                <select class="form-select" id="cia-select" multiple>
+                                    <option value="AMSA">AMSA</option>
+                                    <option value="MLP">MLP</option>
+                                    <option value="CEN">CEN</option>
+                                    <option value="ANT">ANT</option>
+                                    <option value="CMZ">CMZ</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Proceso</label>
+                                <select class="form-select" id="proceso-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Sub Proceso</label>
+                                <select class="form-select" id="subproceso-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-3 d-none">
+                                <label class="form-label">Item</label>
+                                <select class="form-select" id="item-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-3 d-none">
+                                <label class="form-label">Sub Item</label>
+                                <select class="form-select" id="subitem-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <h6>KPI Seleccionado</h6>
+                                <select class="form-select" id="kpi-select"
+                                    style="display: block !important; width: 100% !important;">
+                                    <option value="">Seleccione un KPI</option>
+                                </select>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Periodos -->
+                            <div class="mb-4">
+                                <h6>Periodo A</h6>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label">Fecha Inicio</label>
+                                        <input type="date" class="form-control" id="fecha-inicio-a">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Fecha Fin</label>
+                                        <input type="date" class="form-control" id="fecha-fin-a">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6>Periodo B</h6>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label">Fecha Inicio</label>
+                                        <input type="date" class="form-control" id="fecha-inicio-b">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Fecha Fin</label>
+                                        <input type="date" class="form-control" id="fecha-fin-b">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab de Criterios de Control -->
+                        <div class="tab-pane fade" id="criteria-content" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Criterio</label>
+                                <select class="form-select" id="criterio-select">
+                                    <option value="ninguno">Ninguno</option>
+                                    <option value="experto">Experto</option>
+                                    <option value="estadistico">Estadístico</option>
+                                </select>
+                            </div>
+
+                            <!-- Opciones para criterio estadístico -->
+                            <div class="mb-3 d-none" id="criterio-estadistico">
+                                <label class="form-label">Bandas de Desviación Estándar</label>
+                                <select class="form-select" id="bandas-select">
+                                    <option value="1">1 Desviación</option>
+                                    <option value="2">2 Desviaciones</option>
+                                    <option value="3">3 Desviaciones</option>
+                                </select>
+                            </div>
+
+                            <!-- Límites por periodo -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">Límites por Periodo</h6>
+                                    <button class="btn btn-sm btn-outline-primary" id="agregar-limite">
+                                        <i class="fas fa-plus me-1"></i>Agregar
+                                    </button>
+                                </div>
+                                <div id="limites-container">
+                                    <!-- Aquí se agregarán dinámicamente los límites -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab de Apariencia -->
+                        <div class="tab-pane fade" id="appearance-content" role="tabpanel">
+                            <div class="mb-3">
+                                <h6 class="mb-3">Series</h6>
+                                <div class="mb-2">
+                                    <label class="form-label">Valor Real</label>
+                                    <input type="color" class="form-control form-control-color" id="real-color"
+                                        value="#4f46e5">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Tendencia Corto Plazo</label>
+                                    <input type="color" class="form-control form-control-color" id="st-color"
+                                        value="#10b981">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Tendencia Largo Plazo</label>
+                                    <input type="color" class="form-control form-control-color" id="ps-color"
+                                        value="#f59e0b">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="mb-3">Límites de Control</h6>
+                                <div class="mb-2">
+                                    <label class="form-label">Puntos Sobre Límite Superior</label>
+                                    <input type="color" class="form-control form-control-color" id="upper-limit-color"
+                                        value="#ef4444">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Puntos Bajo Límite Inferior</label>
+                                    <input type="color" class="form-control form-control-color" id="lower-limit-color"
+                                        value="#dc2626">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Líneas de Límites</label>
+                                    <input type="color" class="form-control form-control-color" id="limit-lines-color"
+                                        value="#ef4444">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Tamaño de Puntos Fuera de Límites</label>
+                                    <input type="range" class="form-range" id="limit-point-size" min="2" max="8"
+                                        value="4">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="mb-3">Distribución</h6>
+                                <div class="mb-2">
+                                    <label class="form-label">Distribución Periodo A</label>
+                                    <input type="color" class="form-control form-control-color" id="dist-a-color"
+                                        value="#4f46e5">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Distribución Periodo B</label>
+                                    <input type="color" class="form-control form-control-color" id="dist-b-color"
+                                        value="#f59e0b">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Opacidad del Relleno</label>
+                                    <input type="range" class="form-range" id="dist-opacity" min="0" max="100"
+                                        value="40">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="mb-3">Ajuste de Ejes</h6>
+                                <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" id="manual-y-limits">
+                                    <label class="form-check-label" for="manual-y-limits">Ajustar eje Y
+                                        manualmente</label>
+                                </div>
+                                <div id="y-axis-controls" class="mt-2 d-none">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6">
+                                            <label class="form-label">Valor Mínimo</label>
+                                            <input type="number" class="form-control" id="y-min" step="0.01">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label">Valor Máximo</label>
+                                            <input type="number" class="form-control" id="y-max" step="0.01">
+                                        </div>
+                                    </div>
+                                    <div class="form-text text-muted small">
+                                        Deje en blanco para calcular automáticamente.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón Aplicar -->
+                    <div class="d-grid">
+                        <button class="btn btn-primary" id="aplicar-filtros">
+                            <i class="fas fa-check me-2"></i>Aplicar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Visualización -->
+        <div class="col-lg-9 config-card-2">
+            <div class="loading-overlay d-none" id="loading-overlay">
+                <div class="spinner-container">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <div class="spinner-text">Actualizando gráficos...</div>
+                </div>
+            </div>
+            <div class="chart-container" style="overflow-y: auto !important;">
+                <!-- Mensaje de validación -->
+                <div id="validation-message" class="alert alert-warning d-none">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Por favor, seleccione un KPI y complete los filtros para visualizar los gráficos.</span>
+                </div>
+
+                <!-- Contenedor de gráficos -->
+                <div id="charts-container" class="d-none">
+                    <!-- Botón para guardar carta -->
+                    <div class="d-flex justify-content-end mb-3">
+                        <button class="btn btn-primary" id="saveChartBtn">
+                            <i class="fas fa-save me-2"></i>Guardar Carta
+                        </button>
+                    </div>
+
+                    <!-- Tabs de navegación -->
+                    <ul class="nav nav-tabs" id="chartTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab"
+                                data-bs-target="#overview-content" type="button" role="tab"
+                                aria-controls="overview-content" aria-selected="true">
+                                Vista General
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="detail-tab" data-bs-toggle="tab"
+                                data-bs-target="#detail-content" type="button" role="tab" aria-controls="detail-content"
+                                aria-selected="false">
+                                Vista Detalle
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="distribution-tab" data-bs-toggle="tab"
+                                data-bs-target="#distribution-content" type="button" role="tab"
+                                aria-controls="distribution-content" aria-selected="false">
+                                Distribución
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Contenido de las tabs -->
+                    <div class="tab-content" id="chartTabsContent"
+                        style="overflow-y: visible !important; height: auto !important;">
+                        <!-- Vista General Tab -->
+                        <div class="tab-pane fade show active" id="overview-content" role="tabpanel"
+                            aria-labelledby="overview-tab">
+                            <div class="chart-wrapper">
+                                <h5 class="chart-title">Periodo A - Vista General</h5>
+                                <canvas id="overview-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Vista Detalle Tab -->
+                        <div class="tab-pane fade" id="detail-content" role="tabpanel" aria-labelledby="detail-tab">
+                            <div class="chart-wrapper">
+                                <h5 class="chart-title">Periodo B - Vista Detalle</h5>
+                                <canvas id="detail-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Distribución Tab -->
+                        <div class="tab-pane fade" id="distribution-content" role="tabpanel"
+                            aria-labelledby="distribution-tab">
+                            <div class="chart-wrapper">
+                                <h5 class="chart-title">Distribución de Valores</h5>
+                                <div class="chart-content">
+                                    <!-- La tabla de estadísticas se insertará aquí -->
+                                    <canvas id="density-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .config-card-2 {
+        overflow-y: auto;
+        height: 70vh;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .config-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow-y: auto;
+        height: auto;
+    }
+
+    .chart-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        height: calc(100vh - 200px);
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+        position: relative;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .spinner-container {
+        text-align: center;
+    }
+
+    .spinner-text {
+        margin-top: 0;
+        color: #4f46e5;
+        font-weight: 500;
+    }
+
+    /* Estilos del modal */
+    .modal-dialog {
+        max-width: 600px;
+    }
+
+    .modal-dialog-centered {
+        display: flex;
+        align-items: center;
+        min-height: calc(100% - 1rem);
+    }
+
+    @media (min-width: 576px) {
+        .modal-dialog-centered {
+            min-height: calc(100% - 3.5rem);
+        }
+    }
+
+    .kpi-info {
+        padding: 1rem;
+    }
+
+    .info-section {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background-color: #f8fafc;
+        border-radius: 0.5rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-title {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+    }
+
+    .info-section p {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    .info-section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section strong {
+        color: #4a5568;
+    }
+
+    .chart-previews {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .preview-row {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 10px 0;
+    }
+
+    .preview-card {
+        flex: 1;
+        min-width: 200px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: white;
+        padding: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .preview-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background: white;
+    }
+
+    .modal-body {
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .row.preview-row {
+        margin: 0 -0.75rem;
+    }
+
+    .row.preview-row>[class*="col-"] {
+        padding: 0 0.75rem;
+    }
+
+    #saveChartBtn {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Ajustes para pantallas pequeñas */
+    @media (max-width: 768px) {
+        .preview-row {
+            flex-direction: column;
+        }
+
+        .preview-card {
+            width: 100%;
+        }
+    }
+
+    /* Eliminar scrolls anidados en el contenido de las pestañas */
+    #chartTabsContent {
+        height: auto !important;
+        max-height: none !important;
+        overflow-y: visible !important;
+        padding: 1rem;
+        width: 100% !important;
+    }
+
+    /* Ajustar la pestaña de distribución */
+    #distribution-content {
+        min-height: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding-bottom: 50px;
+    }
+
+    /* Ajustar el contenedor del gráfico */
+    .chart-wrapper {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        height: auto !important;
+        min-height: 400px !important;
+        position: relative;
+        margin-top: 1rem;
+        margin-bottom: 2rem;
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    /* Asegurar que la tabla de estadísticas sea visible */
+    .stats-table-container {
+        margin-bottom: 1rem;
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        max-width: 100%;
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+</style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kpi_selectors.css') }}">
+<script src="{{ url_for('static', filename='js/kpi_selector.js') }}"></script>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ url_for('static', filename='js/data/predefined_limits.js') }}"></script>
+<script src="{{ url_for('static', filename='js/control_charts_criteria.js') }}"></script>
+<script src="{{ url_for('static', filename='js/control_charts_appearance.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/kpi_data.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Variables globales para los gráficos
+        let overviewChart = null;
+        let detailChart = null;
+        let densityChart = null;
+
+        // Inicializar controladores
+        const controlCriteria = new ControlChartsCriteria();
+        const chartAppearance = new ChartAppearance();
+        window.chartAppearance = chartAppearance;
+
+        // Mostrar mensaje de validación inicial
+        const validationMessage = document.getElementById('validation-message');
+        validationMessage.textContent = 'Por favor, seleccione un KPI y complete los filtros para visualizar los gráficos.';
+        validationMessage.classList.remove('d-none');
+        document.getElementById('charts-container').classList.add('d-none');
+
+        // Mostrar siempre el selector de KPI
+        const kpiSelect = document.getElementById('kpi-select');
+        if (kpiSelect) {
+            kpiSelect.style.display = 'block';
+            kpiSelect.style.width = '100%';
+        }
+
+        // Mostrar siempre el selector de CIA
+        const ciaSelect = document.getElementById('cia-select');
+        if (ciaSelect) {
+            ciaSelect.style.display = 'block';
+            ciaSelect.style.visibility = 'visible';
+            ciaSelect.style.width = '100%';
+        }
+
+        // Función para eliminar select2 excepto KPI y CIA
+        function removeAllSelect2Elements() {
+            document.querySelectorAll('.select2-container').forEach(container => {
+                const prevSelect = container.previousElementSibling;
+                const isKpi = container.getAttribute('aria-labelledby') === 'select2-kpi-select-container';
+                const isCia = prevSelect && prevSelect.id === 'cia-select' || container.getAttribute('aria-labelledby') === 'select2-cia-select-container';
+
+                if (!isKpi && !isCia) {
+                    container.remove();
+                }
+            });
+        }
+
+        // Reaplicar Select2 a CIA si fue eliminado
+        function reapplySelect2ToCia() {
+            const ciaSelect = document.getElementById('cia-select');
+            const ciaContainer = document.querySelector('#cia-select + .select2');
+
+            if (ciaSelect && !ciaContainer) {
+                $(ciaSelect).select2();
+            }
+        }
+
+        // Ejecutar limpieza y protección
+        removeAllSelect2Elements();
+        reapplySelect2ToCia();
+
+        // Eliminar selectores originales personalizados (definido por ti)
+        const newSelect = removeOriginalSelects();
+
+        // Inicializar el selector de KPI personalizado con retardo
+        setTimeout(() => {
+            try {
+                console.log('Inicializando selector de KPI personalizado');
+
+                if (!newSelect) {
+                    console.warn('No se pudo crear el select de reemplazo');
+                    return;
+                }
+
+                const kpiSelector = new KPISelector('kpi-select', {
+                    placeholder: 'Seleccione un KPI',
+                    onChange: function (value) {
+                        console.log('KPI seleccionado:', value);
+
+                        const event = new Event('change', { bubbles: true });
+                        newSelect.dispatchEvent(event);
+
+                        if (window.controlCriteria) {
+                            window.controlCriteria.handleCriterioChange();
+                        }
+                    }
+                });
+
+                console.log('Selector de KPI inicializado correctamente');
+            } catch (error) {
+                console.error('Error al inicializar selector de KPI:', error);
+            }
+        }, 1000);
+    });
+
+    // Función para actualizar la lista de KPIs según los filtros seleccionados
+    function updateKPIList() {
+        const procesoSelect = document.getElementById('proceso-select');
+        const subprocesoSelect = document.getElementById('subproceso-select');
+        const itemSelect = document.getElementById('item-select');
+        const subitemSelect = document.getElementById('subitem-select');
+        const kpiSelect = document.getElementById('kpi-select');
+
+        // Obtener valores seleccionados
+        const selectedProceso = procesoSelect.value;
+        const selectedSubproceso = subprocesoSelect.value;
+        const selectedItem = itemSelect.value;
+        const selectedSubitem = subitemSelect.value;
+
+        // Filtrar KPIs según las selecciones y eliminar duplicados
+        const filteredKPIs = [...new Set(kpiData
+            .filter(kpi => {
+                return (!selectedProceso || kpi.proceso === selectedProceso) &&
+                    (!selectedSubproceso || kpi.sub_proceso === selectedSubproceso) &&
+                    (!selectedItem || kpi.item === selectedItem) &&
+                    (!selectedSubitem || kpi.sub_item === selectedSubitem);
+            })
+            .map(kpi => kpi.id_kpi))] // Convertir a array de id_kpi únicos
+            .map(id_kpi => {
+                // Encontrar el primer registro con este id_kpi que tenga id_kpi_visualizacion
+                return kpiData.find(kpi => kpi.id_kpi === id_kpi && kpi.id_kpi_visualizacion) ||
+                    kpiData.find(kpi => kpi.id_kpi === id_kpi); // fallback al primer registro si no hay visualización
+            });
+
+        // Limpiar el selector de KPIs
+        kpiSelect.innerHTML = '<option value="">Seleccione un KPI</option>';
+
+        // Llenar el selector con los KPIs filtrados
+        filteredKPIs.forEach(kpi => {
+            const option = document.createElement('option');
+            option.value = kpi.id_kpi;
+            // Usar id_kpi_visualizacion si existe, sino formatear id_kpi
+            option.textContent = kpi.id_kpi_visualizacion ||
+                kpi.id_kpi.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+            kpiSelect.appendChild(option);
+        });
+
+
+        const kpiSelectorInstance = KPISelector.instances[kpiSelect.id];  // Usa el id del select para acceder a la instancia
+        if (kpiSelectorInstance) {
+            kpiSelectorInstance.populateKPIList();
+        }
+        // Si estás usando Select2, recuerda inicializarlo nuevamente después de agregar las opciones
+        //$(kpiSelect).trigger('change'); // Para actualizar select2
+        //$(kpiSelect).select2(); // Asegúrate de reiniciar select2 si es necesario
+
+
+
+
+
+    }
+
+    // Función para llenar los filtros de proceso, subproceso, item y subitem
+    async function fillFilters() {
+        try {
+            // Llenar el filtro de proceso
+            const procesoSelect = document.getElementById('proceso-select');
+            const procesos = [...new Set(kpiData.map(kpi => kpi.proceso).filter(Boolean))];
+            procesoSelect.innerHTML = '<option value="">Todos</option>';
+            procesos.forEach(proceso => {
+                const option = document.createElement('option');
+                option.value = proceso;
+                option.textContent = proceso;
+                procesoSelect.appendChild(option);
+            });
+
+            // Llenar el filtro de subproceso, item y subitem inicialmente
+            updateSubprocesoAndItems();
+
+            // Agregar eventos para actualizar los filtros
+            procesoSelect.addEventListener('change', () => {
+                updateSubprocesoAndItems();
+                updateKPIList();
+            });
+        } catch (error) {
+            console.error('Error al llenar los filtros:', error);
+        }
+    }
+
+    // Función para actualizar subproceso, item y subitem según el proceso seleccionado
+    function updateSubprocesoAndItems() {
+        const procesoSelect = document.getElementById('proceso-select');
+        const selectedProceso = procesoSelect.value;
+
+        // Filtrar subprocesos
+        const subprocesoSelect = document.getElementById('subproceso-select');
+        subprocesoSelect.innerHTML = '<option value="">Todos</option>';
+        const subprocesos = [...new Set(kpiData
+            .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+            .map(kpi => kpi.sub_proceso)
+            .filter(Boolean))];
+        subprocesos.forEach(subproceso => {
+            const option = document.createElement('option');
+            option.value = subproceso;
+            option.textContent = subproceso;
+            subprocesoSelect.appendChild(option);
+        });
+
+        // Filtrar items
+        const itemSelect = document.getElementById('item-select');
+        itemSelect.innerHTML = '<option value="">Todos</option>';
+        const items = [...new Set(kpiData
+            .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+            .map(kpi => kpi.item)
+            .filter(Boolean))];
+        items.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item;
+            option.textContent = item;
+            itemSelect.appendChild(option);
+        });
+
+        // Filtrar subitems
+        const subitemSelect = document.getElementById('subitem-select');
+        subitemSelect.innerHTML = '<option value="">Todos</option>';
+        const subitems = [...new Set(kpiData
+            .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+            .map(kpi => kpi.sub_item)
+            .filter(Boolean))];
+        subitems.forEach(subitem => {
+            const option = document.createElement('option');
+            option.value = subitem;
+            option.textContent = subitem;
+            subitemSelect.appendChild(option);
+        });
+
+        // Actualizar la lista de KPIs después de cambiar los filtros
+        updateKPIList();
+    }
+
+    // Agregar event listeners para todos los selectores
+    document.getElementById('subproceso-select').addEventListener('change', updateKPIList);
+    document.getElementById('item-select').addEventListener('change', updateKPIList);
+    document.getElementById('subitem-select').addEventListener('change', updateKPIList);
+
+    // Llamar a la función para llenar los filtros al cargar la página
+    fillFilters();
+
+    // Función para actualizar los gráficos
+    async function updateCharts(filtros) {
+        try {
+            const response = await fetch('/api/control-charts/data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(filtros)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error al obtener datos: ${await response.text()}`);
+            }
+
+            const data = await response.json();
+            console.log('Datos recibidos del servidor:', data);
+
+            // Destruir gráficos existentes
+            if (window.overviewChart) {
+                window.overviewChart.destroy();
+            }
+            if (window.detailChart) {
+                window.detailChart.destroy();
+            }
+            if (window.densityChart) {
+                window.densityChart.destroy();
+            }
+
+            const limites = window.controlCriteria.getLimites();
+            console.log('Límites a aplicar:', limites);
+
+            // Vista General (Periodo A)
+            if (data.periodoA) {
+                window.overviewChart = window.chartAppearance.createLineChart(
+                    'overview-chart',
+                    data.periodoA,
+                    `Vista General - Periodo A (${moment(filtros.periodoA.inicio).format('DD/MM/YYYY')} - ${moment(filtros.periodoA.fin).format('DD/MM/YYYY')})`,
+                    limites
+                );
+            }
+
+            // Vista Detalle (Periodo B o últimos 15 días del Periodo A)
+            if (data.periodoB) {
+                window.detailChart = window.chartAppearance.createLineChart(
+                    'detail-chart',
+                    data.periodoB,
+                    `Vista Detalle - Periodo B (${moment(filtros.periodoB.inicio).format('DD/MM/YYYY')} - ${moment(filtros.periodoB.fin).format('DD/MM/YYYY')})`,
+                    limites
+                );
+            } else if (data.periodoA) {
+                // Si no hay periodo B, usar los últimos 15 días del periodo A
+                const lastFifteenDays = {
+                    labels: data.periodoA.labels.slice(-15),
+                    datasets: data.periodoA.datasets.map(dataset => {
+                        if (dataset.label.includes('Real')) {
+                            // Para datos reales, solo mostrar los últimos 15 días
+                            return {
+                                ...dataset,
+                                data: dataset.data.slice(-15)
+                            };
+                        } else {
+                            // Para planes, mantener la tendencia completa
+                            return dataset;
+                        }
+                    }),
+                    unidad: data.periodoA.unidad
+                };
+
+                window.detailChart = window.chartAppearance.createLineChart(
+                    'detail-chart',
+                    lastFifteenDays,
+                    `Vista Detalle - Últimos 15 días (${moment(data.periodoA.labels[data.periodoA.labels.length - 15]).format('DD/MM/YYYY')} - ${moment(data.periodoA.labels[data.periodoA.labels.length - 1]).format('DD/MM/YYYY')})`,
+                    limites
+                );
+            }
+
+            // Gráfico de Distribución
+            if (data.periodoA) {
+                const distributionData = {
+                    periodoA: data.periodoA.datasets.find(d => d.label.includes('Real'))?.data || [],
+                    periodoB: data.periodoB?.datasets.find(d => d.label.includes('Real'))?.data || []
+                };
+
+                window.densityChart = window.chartAppearance.createDensityChart(
+                    'density-chart',
+                    distributionData,
+                    'Distribución de Valores',
+                    data.periodoA.unidad
+                );
+            }
+
+            // Agregar botones de descarga después de crear los gráficos
+            window.chartAppearance.addDownloadButtons();
+
+        } catch (error) {
+            console.error('Error durante la actualización de los gráficos:', error);
+            console.error('Detalles del error:', error.stack);
+            alert('Error al cargar los datos. Por favor, intente nuevamente.');
+        }
+    }
+
+    // Event listener para el botón de aplicar filtros
+    document.getElementById('aplicar-filtros').addEventListener('click', async function () {
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        try {
+            // Mostrar overlay de carga
+            loadingOverlay.classList.remove('d-none');
+
+            const kpiSelect = document.getElementById('kpi-select');
+            const fechaInicioA = document.getElementById('fecha-inicio-a').value;
+            const fechaFinA = document.getElementById('fecha-fin-a').value;
+            const fechaInicioB = document.getElementById('fecha-inicio-b').value;
+            const fechaFinB = document.getElementById('fecha-fin-b').value;
+            const validationMessage = document.getElementById('validation-message');
+
+            // Validar KPI seleccionado
+            if (!kpiSelect.value) {
+                validationMessage.textContent = 'Por favor, seleccione un KPI antes de continuar.';
+                validationMessage.classList.remove('d-none');
+                return;
+            }
+
+            // Validar fechas del periodo A
+            if (!fechaInicioA || !fechaFinA) {
+                validationMessage.textContent = 'Por favor, complete las fechas del Periodo A.';
+                validationMessage.classList.remove('d-none');
+                return;
+            }
+
+            // Validar que la fecha fin no sea menor que la fecha inicio para periodo A
+            if (new Date(fechaFinA) < new Date(fechaInicioA)) {
+                validationMessage.textContent = 'La fecha fin del Periodo A no puede ser menor que la fecha inicio.';
+                validationMessage.classList.remove('d-none');
+                return;
+            }
+
+            // Validar que si hay una fecha del periodo B, estén ambas fechas
+            if ((fechaInicioB && !fechaFinB) || (!fechaInicioB && fechaFinB)) {
+                validationMessage.textContent = 'Si desea usar el Periodo B, debe completar ambas fechas.';
+                validationMessage.classList.remove('d-none');
+                return;
+            }
+
+            // Validar que la fecha fin no sea menor que la fecha inicio para periodo B
+            if (fechaInicioB && fechaFinB && new Date(fechaFinB) < new Date(fechaInicioB)) {
+                validationMessage.textContent = 'La fecha fin del Periodo B no puede ser menor que la fecha inicio.';
+                validationMessage.classList.remove('d-none');
+                return;
+            }
+
+            // Si todas las validaciones pasan, construir el objeto de filtros
+            const filtros = {
+                kpi: kpiSelect.value,
+                proceso: document.getElementById('proceso-select').value,
+                subproceso: document.getElementById('subproceso-select').value,
+                item: document.getElementById('item-select').value,
+                subitem: document.getElementById('subitem-select').value,
+                periodoA: {
+                    inicio: fechaInicioA,
+                    fin: fechaFinA
+                },
+                periodoB: fechaInicioB && fechaFinB ? {
+                    inicio: fechaInicioB,
+                    fin: fechaFinB
+                } : null,
+                criterios: controlCriteria.getLimites()
+            };
+
+            // Ocultar mensaje de validación y mostrar gráficos
+            validationMessage.classList.add('d-none');
+            document.getElementById('charts-container').classList.remove('d-none');
+
+            await updateCharts(filtros);
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Ocurrió un error al actualizar los gráficos');
+        } finally {
+            // Ocultar overlay de carga
+            loadingOverlay.classList.add('d-none');
+        }
+    });
+</script>
+
+<!-- Reemplazar con la implementación correcta del formatKPIOption y showMoreInfo -->
+<script>
+    // No declarar activeTooltip aquí, ya está declarado en control_charts_criteria.js
+    // let activeTooltip = null;
+
+    // Función para limpiar todos los tooltips excepto el activo
+    // function clearOtherTooltipsLocal(currentContainer) {
+    //     $('.tooltip').each(function () {
+    //         const tooltipElement = $(this);
+    //         if (!currentContainer || !currentContainer.contains(tooltipElement[0])) {
+    //             tooltipElement.remove();
+    //         }
+    //     });
+    // }
+
+    // Función para mostrar más información del KPI
+    // function showMoreInfoLocal(kpiId) {
+    //     try {
+    //         // Obtener la información del KPI
+    //         const kpiInfo = kpiData.find(kpi => kpi.id_kpi === kpiId);
+    //         if (!kpiInfo) {
+    //             console.error('KPI no encontrado:', kpiId);
+    //             return;
+    //         }
+
+    //         // Actualizar el contenido del modal
+    //         const modalContent = `
+    //         <div class="modal-header">
+    //             <h5 class="modal-title" id="kpiInfoModalLabel">Información Detallada del KPI</h5>
+    //             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    //         </div>
+    //         <div class="modal-body">
+    //             <div class="kpi-info">
+    //                 <div class="info-section">
+    //                     <h6 class="info-title">Identificación</h6>
+    //                     <p><strong>ID:</strong> ${kpiInfo.id_kpi}</p>
+    //                     <p><strong>Nombre:</strong> ${kpiInfo.id_kpi_visualizacion || kpiInfo.id_kpi}</p>
+    //                 </div>
+    //                 <div class="info-section">
+    //                     <h6 class="info-title">Clasificación</h6>
+    //                     <p><strong>Proceso:</strong> ${kpiInfo.proceso || 'No definido'}</p>
+    //                     <p><strong>Sub Proceso:</strong> ${kpiInfo.sub_proceso || 'No definido'}</p>
+    //                     <p><strong>Item:</strong> ${kpiInfo.item || 'No definido'}</p>
+    //                     <p><strong>Sub Item:</strong> ${kpiInfo.sub_item || 'No definido'}</p>
+    //                 </div>
+    //                 <div class="info-section">
+    //                     <h6 class="info-title">Detalles Técnicos</h6>
+    //                     <p><strong>Descripción:</strong> ${kpiInfo.descripcion || 'No definido'}</p>
+    //                     <p><strong>Fórmula:</strong> ${kpiInfo.formula || 'No definido'}</p>
+    //                     <p><strong>Unidad de Medida:</strong> ${kpiInfo.unidad_medida || 'No definido'}</p>
+    //                     <p><strong>Frecuencia:</strong> ${kpiInfo.frecuencia || 'No definido'}</p>
+    //                 </div>
+    //                 <div class="info-section">
+    //                     <h6 class="info-title">Certificación</h6>
+    //                     <p><strong>Nivel de Certificación:</strong> ${kpiInfo.certificacion_final || 0}/4</p>
+    //                     <p><strong>Comentario:</strong> ${kpiInfo.comentario_certificacion || 'Sin comentarios'}</p>
+    //                 </div>
+    //             </div>
+    //         </div>
+    //         <div class="modal-footer">
+    //             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+    //         </div>
+    //     `;
+
+    //         // Actualizar el modal y mostrarlo
+    //         const modalElement = document.getElementById('kpiInfoModal');
+    //         modalElement.querySelector('.modal-content').innerHTML = modalContent;
+    //         const modal = new bootstrap.Modal(modalElement);
+    //         modal.show();
+
+    //     } catch (error) {
+    //         console.error('Error al mostrar el modal:', error);
+    //     }
+    // }
+
+    //document.addEventListener('DOMContentLoaded', function () {
+    //    // Asegurarse de que el selector de KPI esté inicializado correctamente
+    //    if (typeof formatKPIOption === 'function') {
+    //        // Si formatKPIOption ya está definido en control_charts_criteria.js, usarlo
+    //        $('#kpi-select').select2({
+    //            templateResult: formatKPIOption,
+    //            templateSelection: formatKPIOption,
+    //            width: '100%',
+    //            dropdownAutoWidth: true,
+    //            escapeMarkup: function (markup) {
+    //                return markup;
+    //            }
+    //        });
+    //    } else {
+    //        // Definición de respaldo por si no está disponible
+    //        $('#kpi-select').select2({
+    //            templateResult: function (kpi) {
+    //                if (!kpi.id) return kpi.text;
+    //
+    //                const kpiDataItem = kpiData.find(item => item.id_kpi === kpi.id);
+    //                const numCircles = kpiDataItem ? kpiDataItem.certificacion_final : 0;
+    //
+    //                const tooltipContent = kpiDataItem ?
+    //                    `<div class='tooltip-content'>
+    //                    <div class='tooltip-text'>${kpiDataItem.comentario_certificacion || 'Sin información de certificación'}</div>
+    //                    <div class='tooltip-button'>
+    //                        <button class='btn btn-sm btn-primary more-info-btn' type='button' data-kpi-id="${kpiDataItem.id_kpi}">
+    //                            Más información
+    //                        </button>
+    //                    </div>
+    //                </div>` : '';
+    //
+    //                // const circles = Array.from({ length: 3 }, (_, index) => {
+    //                //     const color = index < numCircles ? '#28a745' : 'gray';
+    //                //     return `<span class="certification-circle" style="background-color: ${color};"></span>`;
+    //                // }).join('');
+    //
+    //                const circles = Array.from({ length: 3 }, (_, index) => {
+    //                    let color;
+    //                    if (numCircles === 4) {
+    //                        if (index < 2) {
+    //                            color = '#28a745'; // Verde
+    //                        } else {
+    //                            color = 'red'; // Rojo
+    //                        }
+    //                    } else {
+    //                        color = index < numCircles ? '#28a745' : 'gray'; // Verde o gris
+    //                    }
+    //                    return `<span class="certification-circle" style="background-color: ${color};"></span>`;
+    //                }).join('');
+    //
+    //                const $kpi = $(
+    //                    `<span class="kpi-option">
+    //                    <span class="kpi-text">${kpi.text}</span>
+    //                    <span class="circles-container"
+    //                          data-bs-toggle="tooltip"
+    //                          data-bs-placement="top"
+    //                          data-bs-custom-class="custom-tooltip"
+    //                          data-bs-html="true"
+    //                          data-bs-title="${tooltipContent.replace(/"/g, '&quot;')}">
+    //                        ${circles}
+    //                    </span>
+    //                </span>`
+    //                );
+    //
+    //                setTimeout(() => {
+    //                    const container = $kpi.find('.circles-container')[0];
+    //                    if (container) {
+    //                        const tooltip = new bootstrap.Tooltip(container, {
+    //                            template: `
+    //                            <div class="tooltip custom-tooltip" role="tooltip">
+    //                                <div class="tooltip-arrow"></div>
+    //                                <div class="tooltip-inner"></div>
+    //                            </div>
+    //                        `,
+    //                            html: true,
+    //                            sanitize: false,
+    //                            placement: 'top',
+    //                            offset: [0, 10],
+    //                            trigger: 'manual'
+    //                        });
+    //
+    //                        $(container).on('mouseenter', function () {
+    //                            if (window.activeTooltip && window.activeTooltip !== container) {
+    //                                const oldTooltip = bootstrap.Tooltip.getInstance(window.activeTooltip);
+    //                                if (oldTooltip) oldTooltip.hide();
+    //                            }
+    //                            clearOtherTooltipsLocal(container);
+    //                            tooltip.show();
+    //                            window.activeTooltip = container;
+    //                        });
+    //
+    //                        $(container).on('mouseleave', function () {
+    //                            setTimeout(() => {
+    //                                const tooltipElement = $('.tooltip')[0];
+    //                                if (tooltipElement && !tooltipElement.matches(':hover')) {
+    //                                    tooltip.hide();
+    //                                    window.activeTooltip = null;
+    //                                }
+    //                            }, 100);
+    //                        });
+    //
+    //                        $(container).on('shown.bs.tooltip', function () {
+    //                            $('.more-info-btn').on('click', function (e) {
+    //                                e.preventDefault();
+    //                                e.stopPropagation();
+    //                                const kpiId = $(this).data('kpi-id');
+    //                                tooltip.hide();
+    //                                window.activeTooltip = null;
+    //                                showMoreInfoLocal(kpiId);
+    //                            });
+    //
+    //                            $('.tooltip').on('mouseenter', function () {
+    //                                this.tooltipKeepOpen = true;
+    //                            }).on('mouseleave', function () {
+    //                                this.tooltipKeepOpen = false;
+    //                                if (!container.matches(':hover')) {
+    //                                    tooltip.hide();
+    //                                    window.activeTooltip = null;
+    //                                }
+    //                            });
+    //                        });
+    //                    }
+    //                }, 0);
+    //
+    //                return $kpi;
+    //            },
+    //            templateSelection: function (kpi) {
+    //                if (!kpi.id) return kpi.text;
+    //
+    //                const kpiDataItem = kpiData.find(item => item.id_kpi === kpi.id);
+    //                const numCircles = kpiDataItem ? kpiDataItem.certificacion_final : 0;
+    //
+    //                // const circles = Array.from({ length: 3 }, (_, index) => {
+    //                //     const color = index < numCircles ? '#28a745' : 'gray';
+    //                //     return `<span class="certification-circle" style="background-color: ${color};"></span>`;
+    //                // }).join('');
+    //
+    //                const circles = Array.from({ length: 3 }, (_, index) => {
+    //                    let color;
+    //                    if (numCircles === 4) {
+    //                        if (index < 2) {
+    //                            color = '#28a745'; // Verde
+    //                        } else {
+    //                            color = 'red'; // Rojo
+    //                        }
+    //                    } else {
+    //                        color = index < numCircles ? '#28a745' : 'gray'; // Verde o gris
+    //                    }
+    //                    return `<span class="certification-circle" style="background-color: ${color};"></span>`;
+    //                }).join('');
+    //
+    //
+    //                return $(
+    //                    `<span class="kpi-option">
+    //                    <span class="kpi-text">${kpi.text}</span>
+    //                    <span class="circles-container">${circles}</span>
+    //                </span>`
+    //                );
+    //            },
+    //            width: '100%',
+    //            dropdownAutoWidth: true,
+    //            escapeMarkup: function (markup) {
+    //                return markup;
+    //            }
+    //        });
+    //    }
+    //
+    //    // Limpiar tooltips al hacer scroll en el dropdown
+    //    $('.select2-results__options').on('scroll', function () {
+    //        clearOtherTooltipsLocal();
+    //        if (window.activeTooltip) {
+    //            const tooltip = bootstrap.Tooltip.getInstance(window.activeTooltip);
+    //            if (tooltip) {
+    //                tooltip.hide();
+    //                window.activeTooltip = null;
+    //            }
+    //        }
+    //    });
+    //
+    //    // Limpiar tooltips al cerrar el dropdown
+    //    $('#kpi-select').on('select2:close', function () {
+    //        clearOtherTooltipsLocal();
+    //        window.activeTooltip = null;
+    //    });
+    //});
+
+
+
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if ($('#cia-select').length) {
+            $('#cia-select').select2({
+                placeholder: 'Seleccione una o más CIA',
+                width: '100%'
+            });
+        }
+    });
+</script>
+{% endblock %}

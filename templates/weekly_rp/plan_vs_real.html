@@ -1,0 +1,435 @@
+{# weekly_rp/plan_vs_real.html #}
+<div class="row g-3 mt-1" id="plan-vs-real-block">
+    {% set charts = [
+    {'id': 'pvrl-MLP', 'title': 'MLP — Cu Fino Pagable (Filtrado)', 'cia': 'MLP'},
+    {'id': 'pvrl-CEN', 'title': 'CEN — Cu Fino (Filtrado + MET + OXE) [SUMA]', 'cia': 'CEN'},
+    {'id': 'pvrl-ANT', 'title': 'ANT — Producción Cátodos', 'cia': 'ANT'},
+    {'id': 'pvrl-CMZ', 'title': 'CMZ — Producción Cobre Total [x0.5]', 'cia': 'CMZ'}
+    ] %}
+    {% for c in charts %}
+    
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex align-items-center justify-content-between border-0">
+                {# El periodo y el plan ahora se escriben dinámicamente desde JS #}
+                <strong>{{ c.title }} — <span id="{{ c.id }}-period-label"></span> (<span
+                        id="{{ c.id }}-plan-label"></span>)</strong>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Mover ventana">
+                        <button class="btn btn-outline-secondary" type="button" id="{{ c.id }}-prev"
+                            title="Retroceder">◀</button>
+                        <button class="btn btn-outline-secondary" type="button" id="{{ c.id }}-next"
+                            title="Avanzar">▶</button>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" id="{{ c.id }}-reset">Reset</button>
+                </div>
+            </div>
+            <div class="card-body" style="height:260px;">
+                <canvas id="{{ c.id }}-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    (function () {
+        // ===== Payload desde backend =====
+        const ts = {{ timeseries_payload|default ({ 'items': [] }) | tojson
+    }};
+    if (!ts || !Array.isArray(ts.items)) {
+        console.warn('[pvrl] timeseries_payload vacío o inválido:', ts);
+    }
+
+    // Ahora trabajamos por CIA (el backend ya consolida CEN=3 KPIs y CMZ*0.5)
+    const byCia = new Map((ts.items || []).map(it => [it.cia, it]));
+
+    // ===== Utilidades =====
+    const fmtDate = (iso) => {
+        try {
+            const d = new Date(iso + 'T00:00:00');
+            return d.toLocaleString('es-CL', { day: '2-digit', month: 'short' });
+        } catch { return iso; }
+    };
+
+    function lastRealIdx(arr) {
+        for (let i = arr.length - 1; i >= 0; i--) {
+            const v = arr[i];
+            if (v !== null && v !== undefined && !Number.isNaN(v)) return i;
+        }
+        return -1;
+    }
+
+    // Devuelve los índices exactos del primer y último día del mes
+    function getMonthBounds(rawDates, now = new Date()) {
+        if (!Array.isArray(rawDates) || rawDates.length === 0) return [0, 0];
+
+        const curY = now.getFullYear();
+        const curM = now.getMonth();
+
+        const idxs = [];
+        for (let i = 0; i < rawDates.length; i++) {
+            const d = new Date(rawDates[i] + 'T00:00:00');
+            if (d.getFullYear() === curY && d.getMonth() === curM) idxs.push(i);
+        }
+        
+        if (idxs.length) return [idxs[0], idxs[idxs.length - 1]];
+
+        // Fallback: últimos ~30 días (si el mes actual no tiene datos)
+        const end = rawDates.length - 1;
+        const start = Math.max(0, end - 30);
+        return [start, end];
+    }
+
+    // ===== Aplicar ventana por ÍNDICES (nunca deducir desde labels) =====
+    function pvrlApplyWindow(chart, minIdx, maxIdx) {
+        const st = chart._pvrlState;
+        const N = chart.data?.labels?.length || 0;
+        if (!st || !N) return;
+
+        // Clamp por índices
+        const loIdx = Math.max(st.bounds.min, Math.min(minIdx, st.bounds.max - 1));
+        const hiIdx = Math.max(loIdx + 1, Math.min(maxIdx, st.bounds.max));
+
+        try {
+            chart.options.scales.x.min = loIdx;
+            chart.options.scales.x.max = hiIdx;
+            chart.update('none');
+        } catch (e) {
+            console.warn('[pvrl] pvrlApplyWindow error aplicando rango:', e);
+        }
+
+        st.window.minIdx = loIdx;
+        st.window.maxIdx = hiIdx;
+    }
+    
+    // Esta función SIEMPRE preserva el span de la ventana.
+    // Solo la usa el 'drag' (pan). Los botones MTD NO la usan.
+    window.pvrlShift = function (chart, delta) {
+        if (!chart || !chart._pvrlState) return;
+        const st = chart._pvrlState;
+
+        const span = Math.max(1, st.window.maxIdx - st.window.minIdx);
+        let newMin = st.window.minIdx + delta;
+        newMin = Math.max(st.bounds.min, Math.min(newMin, Math.max(st.bounds.min, st.bounds.max - span)));
+        const newMax = newMin + span;
+
+        pvrlApplyWindow(chart, newMin, newMax);
+    };
+
+    // === Botones prev/next/reset + hover teclado ===
+    function bindControls(chart, cardId) {
+        const el = chart.canvas;
+
+        const prevBtn = document.getElementById(cardId + '-prev');
+        const nextBtn = document.getElementById(cardId + '-next');
+        const resetBtn = document.getElementById(cardId + '-reset');
+
+        const stepFromEvent = (ev) => {
+            if (ev && (ev.ctrlKey || ev.metaKey)) return 30; // 30 días
+            if (ev && ev.shiftKey) return 7;                // 7 días
+            return 1;                                       // 1 día
+        };
+
+        const prevHandler = (ev) => {
+            const st = chart._pvrlState;
+            if (!st) return;
+            const filters = window.proyFilters || { period: 'day', plan: 'pm' };
+
+            if (filters.period !== 'mtd' || !st.rawDates?.length) {
+                window.pvrlShift(chart, -stepFromEvent(ev));
+                return;
+            }
+
+            try {
+                const currentStartDate = new Date(st.rawDates[st.window.minIdx] + 'T00:00:00');
+                const targetDate = new Date(currentStartDate.getFullYear(), currentStartDate.getMonth() - 1, 15);
+                const [newMin, newMax] = getMonthBounds(st.rawDates, targetDate);
+                pvrlApplyWindow(chart, newMin, newMax);
+            } catch (e) {
+                console.warn("Error en prevHandler MTD", e);
+            }
+        };
+
+        const nextHandler = (ev) => {
+            const st = chart._pvrlState;
+            if (!st) return;
+            const filters = window.proyFilters || { period: 'day', plan: 'pm' };
+
+            if (filters.period !== 'mtd' || !st.rawDates?.length) {
+                window.pvrlShift(chart, +stepFromEvent(ev));
+                return;
+            }
+
+             try {
+                const currentStartDate = new Date(st.rawDates[st.window.minIdx] + 'T00:00:00');
+                const targetDate = new Date(currentStartDate.getFullYear(), currentStartDate.getMonth() + 1, 15);
+                const [newMin, newMax] = getMonthBounds(st.rawDates, targetDate);
+                pvrlApplyWindow(chart, newMin, newMax);
+            } catch (e) {
+                console.warn("Error en nextHandler MTD", e);
+            }
+        };
+
+        const resetHandler = () => {
+            const st = chart._pvrlState;
+            if (!st) return;
+            pvrlApplyWindow(chart, st.monthDefault.from, st.monthDefault.to);
+        };
+
+        if (prevBtn) {
+            if (prevBtn._pvrlHandler) prevBtn.removeEventListener('click', prevBtn._pvrlHandler);
+            prevBtn._pvrlHandler = prevHandler;
+            prevBtn.addEventListener('click', prevHandler);
+        }
+        if (nextBtn) {
+            if (nextBtn._pvrlHandler) nextBtn.removeEventListener('click', nextBtn._pvrlHandler);
+            nextBtn._pvrlHandler = nextHandler;
+            nextBtn.addEventListener('click', nextHandler);
+        }
+        if (resetBtn) {
+            if (resetBtn._pvrlHandler) resetBtn.removeEventListener('click', resetBtn._pvrlHandler);
+            resetBtn._pvrlHandler = resetHandler;
+            resetBtn.addEventListener('click', resetHandler);
+        }
+
+        if (!el._keyboardBound) {
+            el._keyboardBound = true;
+            el.addEventListener('mouseenter', () => { window._pvrlActive = chart; });
+            el.addEventListener('mouseleave', () => { if (window._pvrlActive === chart) window._pvrlActive = null; });
+        }
+
+        // Lógica de "arrastrar" (pan) - Sin cambios
+        if (!el._panBound) {
+            el._panBound = true;
+            let dragState = { isDragging: false, lastClientX: 0, pixelAccumulator: 0 };
+            el.style.cursor = 'grab'; 
+
+            el.addEventListener('mousedown', (ev) => {
+                if (ev.button !== 0) return; 
+                dragState = { isDragging: true, lastClientX: ev.clientX, pixelAccumulator: 0 };
+                el.style.cursor = 'grabbing'; 
+                ev.preventDefault();
+            });
+
+            el.addEventListener('mousemove', (ev) => {
+                if (!dragState.isDragging) return;
+                const deltaX = ev.clientX - dragState.lastClientX;
+                dragState.lastClientX = ev.clientX;
+                dragState.pixelAccumulator += deltaX;
+                const pixelThreshold = 25; 
+
+                if (Math.abs(dragState.pixelAccumulator) > pixelThreshold) {
+                    const shiftDirection = dragState.pixelAccumulator > 0 ? -1 : 1;
+                    const numSteps = Math.floor(Math.abs(dragState.pixelAccumulator) / pixelThreshold);
+                    window.pvrlShift(chart, shiftDirection * numSteps); 
+                    dragState.pixelAccumulator = 0;
+                }
+            });
+
+            const stopDragging = (ev) => {
+                if (dragState.isDragging) {
+                    dragState.isDragging = false;
+                    el.style.cursor = 'grab'; 
+                }
+            };
+            el.addEventListener('mouseup', stopDragging);
+            el.addEventListener('mouseleave', stopDragging);
+        }
+    }
+
+
+    function makeOrUpdate(elId, cia, period, planType) {
+        let rawDates = [];
+        const cardId = elId.replace('-canvas', '');
+        const labelPeriod = document.getElementById(cardId + '-period-label');
+        const labelPlan = document.getElementById(cardId + '-plan-label');
+
+        const cfg = byCia.get(cia);
+        const el = document.getElementById(elId);
+
+        if (!cfg || !el) {
+            console.warn('[pvrl] faltan datos o canvas', { elId, cia, cfg });
+            return;
+        }
+
+        let labels = [];
+        let bars = [];
+        let line = [];
+
+        // Ventana inicial
+        let fromIdx = 0, toIdx = 0;
+
+        if (period === 'ytd') {
+            labels = cfg.ytd_month_labels || [];
+            bars = cfg.ytd_month_budget || [];
+            line = cfg.ytd_month_real || [];
+            fromIdx = 0;
+            toIdx = labels.length > 0 ? labels.length - 1 : 0;
+            if (labelPeriod) labelPeriod.textContent = 'YTD';
+            if (labelPlan) labelPlan.textContent = 'BUDGET';
+        } else {
+            rawDates = cfg.dates || []; 
+            labels = rawDates.map(fmtDate);
+            const [mf, mt] = getMonthBounds(rawDates, new Date());
+            fromIdx = mf; toIdx = mt;
+
+            if (period === 'day') {
+                bars = cfg.pm_day || [];
+                line = cfg.real_day || [];
+            } else { // mtd
+                bars = (planType === 'budget') ? (cfg.budget_mtd || []) : (cfg.pm_mtd || []);
+                line = cfg.real_mtd || [];
+            }
+            if (labelPeriod) labelPeriod.textContent = period.toUpperCase();
+            if (labelPlan) labelPlan.textContent = planType.toUpperCase();
+        }
+
+        const newData = {
+            labels,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: (period === 'ytd') ? 'BUDGET' : planType.toUpperCase(),
+                    data: bars,
+                    borderWidth: 0,
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)'
+                },
+                {
+                    type: 'line',
+                    label: 'Real',
+                    data: line,
+                    borderWidth: 2,
+                    tension: 0.25,
+                    pointRadius: 0,
+                    fill: false,
+                    borderColor: '#024a74',
+					backgroundColor: 'transparent'
+                }
+            ]
+        };
+
+        const ctx = el.getContext('2d');
+
+        // -------- Chart nuevo --------
+        if (!el._pvrlChart) {
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        display: true,
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            padding: 10,
+                            font: {
+                                size: 10
+                            }
+                            // --- CAMBIO: Se eliminó la función generateLabels() que causaba el error ---
+                        }
+                    }, 
+                    tooltip: { mode: 'index', intersect: false },
+                    datalabels: { display: false }
+                },
+                scales: {
+                    x: {
+                        type: 'category',
+                        grid: { display: false },
+                        min: fromIdx,
+                        max: toIdx,
+                        offset: true
+                    },
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { display: false } 
+                    }
+                }
+            };
+
+            el._pvrlChart = new Chart(ctx, { data: newData, options });
+
+            el._pvrlChart._pvrlState = {
+                chartId: cardId,
+                bounds: { min: 0, max: Math.max(0, labels.length - 1) },
+                window: { minIdx: fromIdx, maxIdx: toIdx },
+                monthDefault: { from: fromIdx, to: toIdx },
+                rawDates: rawDates 
+            };
+
+            bindControls(el._pvrlChart, cardId);
+            pvrlApplyWindow(el._pvrlChart, fromIdx, toIdx);
+            return;
+        }
+
+        // -------- Chart existente (cambio de filtros) --------
+        el._pvrlChart.data = newData;
+
+        try {
+            el._pvrlChart.options.scales.x.min = fromIdx;
+            el._pvrlChart.options.scales.x.max = toIdx;
+        } catch { }
+
+        const targetFrom = fromIdx;
+        const targetTo = toIdx;
+
+        el._pvrlChart._pvrlState.bounds = { min: 0, max: Math.max(0, labels.length - 1) };
+        el._pvrlChart._pvrlState.window = { minIdx: fromIdx, maxIdx: toIdx };
+        el._pvrlChart._pvrlState.monthDefault = { from: fromIdx, to: toIdx };
+        el._pvrlChart._pvrlState.rawDates = rawDates; 
+
+        el._pvrlChart.update('none');
+        setTimeout(() => pvrlApplyWindow(el._pvrlChart, targetFrom, targetTo), 0);
+        bindControls(el._pvrlChart, cardId);
+    }
+
+
+    // Redibuja los 4 charts con los filtros actuales
+    function redrawAll() {
+        const period = (window.proyFilters?.period) || 'day';
+        const plan = (window.proyFilters?.plan) || 'pm';
+
+        makeOrUpdate('pvrl-MLP-canvas', 'MLP', period, plan);
+        makeOrUpdate('pvrl-CEN-canvas', 'CEN', period, plan);
+        makeOrUpdate('pvrl-ANT-canvas', 'ANT', period, plan);
+        makeOrUpdate('pvrl-CMZ-canvas', 'CMZ', period, plan);
+    }
+
+    window.addEventListener('keydown', (ev) => {
+        if (!window._pvrlActive) return;
+        if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+
+        ev.preventDefault();
+        const chart = window._pvrlActive;
+        const st = chart._pvrlState;
+        if (!st) return;
+
+        const filters = window.proyFilters || { period: 'day', plan: 'pm' };
+        const isLeft = ev.key === 'ArrowLeft';
+
+        if (filters.period !== 'mtd' || !st.rawDates?.length) {
+            const s = (ev.ctrlKey || ev.metaKey) ? 30 : (ev.shiftKey ? 7 : 1);
+            window.pvrlShift(chart, isLeft ? -s : +s); 
+            return;
+        }
+
+        try {
+            const currentStartDate = new Date(st.rawDates[st.window.minIdx] + 'T00:00:00');
+            const deltaMonth = isLeft ? -1 : 1;
+            const targetDate = new Date(currentStartDate.getFullYear(), currentStartDate.getMonth() + deltaMonth, 15);
+            const [newMin, newMax] = getMonthBounds(st.rawDates, targetDate);
+            pvrlApplyWindow(chart, newMin, newMax); 
+        } catch (e) {
+             console.warn("Error en keydown MTD", e);
+        }
+    });
+
+    window.addEventListener('load', redrawAll);
+    
+    // Escucha el evento personalizado de los filtros
+    window.addEventListener('proy:filters-changed', redrawAll);
+})();
+</script>

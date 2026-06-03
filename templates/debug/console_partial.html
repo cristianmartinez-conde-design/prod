@@ -1,0 +1,7 @@
+{% for log in logs %}
+    <div class="log-entry {% if 'ERROR' in log %}text-danger{% elif 'WARNING' in log %}text-warning{% endif %}">
+        {{ log }}
+    </div>
+{% else %}
+    <div class="text-muted">No hay logs disponibles</div>
+{% endfor %} 

@@ -1,0 +1,264 @@
+{% macro kpi_card(config) %}
+{# ================================================================= #}
+{#          INICIO: Estilos CSS para la kpi_card                     #}
+{# ================================================================= #}
+<style>
+/* Estilos principales de la KPI Card */
+.kpi-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
+/* Encabezado */
+.kpi-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+.kpi-title { font-size:0.95rem; font-weight:600; color:#333; margin:0; }
+
+/* Valores Real / Plan */
+.kpi-value-container { display:flex; align-items:center; margin-bottom:0.5rem; gap:15px; }
+.kpi-value { display:flex; align-items:baseline; gap:15px; flex-grow:1; }
+.kpi-value-item { display:flex; flex-direction:column; align-items:flex-start; }
+.kpi-value-item span { font-size:1.6rem; font-weight:700; color:#212529; line-height:1; }
+.kpi-value-item label { font-size:0.75rem; color:#6c757d; font-weight:500; margin-top:2px; }
+.kpi-value-separator { width:1px; height:30px; background:#dee2e6; align-self:center; }
+
+/* Badge diff */
+.kpi-diff-badge { font-size:0.85rem; font-weight:700; padding:4px 8px; border-radius:12px; white-space:nowrap; flex-shrink:0; }
+.kpi-diff-badge.positive { background: rgba(76,175,80,0.15); color:#2e7d32; }
+.kpi-diff-badge.negative { background: rgba(244,67,54,0.15); color:#d32f2f; }
+
+/* O6+6 */
+.kpi-target { font-size:0.8rem; color:#6c757d; }
+
+/* --- Barra de progreso: layout flex para separar barra (expandible) y textos fijos a la derecha --- */
+.kpi-progress { margin-bottom:0px; position:relative; }
+
+/* fila: barra flexible + elementos fijos (valor actual y label budget) */
+.kpi-progress-bar-container {
+    display:flex;
+    align-items:center;
+    gap:0px;
+    margin-bottom:0px;
+    min-width:0; /* importante para que los hijos flex puedan encogerse */
+}
+
+/* pista de la barra (ocupa todo lo posible) */
+.kpi-progress-bar-track {
+    background: #e9ecef;
+    border-radius: 8px;
+    height: 10px;
+    flex: 1 1 0; /* permite crecer y encogerse */
+    min-width: 0; /* esencial para truncado correcto en flex */
+    position: relative; /* para posicionar fill/marker */
+    overflow: hidden;
+    z-index: 1;
+}
+
+/* relleno real (dinámico) */
+.kpi-progress-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.5s ease-out;
+    position: relative;
+    z-index: 1;
+}
+
+/* línea vertical del budget */
+.kpi-budget-marker {
+    position: absolute;
+    top: -2px;
+    width: 2px;
+    height: 14px;
+    background: #343a40;
+    transform: translateX(-50%);
+    z-index: 2;
+}
+
+/* etiqueta del budget (a la derecha) */
+.kpi-budget-label {
+	font-size:0.75rem;
+	font-weight:600;
+	color:#495057;
+	white-space:nowrap;
+	flex-shrink:0;
+	z-index:3;
+	line-height: 1; /* <-- AÑADE ESTA LÍNEA */
+	}
+
+/* ajustes responsivos */
+@media (max-width:420px) {
+    .kpi-value-item span { font-size:1.3rem; }
+    .kpi-budget-label { font-size:0.7rem; }
+}
+</style>
+{# ================================================================= #}
+{#                       FIN: Estilos CSS                            #}
+{# ================================================================= #}
+
+{% set today = g.config['today'] %}
+{% macro safe_format_number(value, decimals=0, thousands_separator=True) %}
+    {%- if value is none or value|string|lower in ['nan','none'] -%}
+        N/A
+    {%- else -%}
+        {%- set num = value|float -%}
+        {%- if thousands_separator -%}
+            {%- set formatted = "{:,.{dec}f}".format(num, dec=decimals) -%}
+            {{ formatted.replace(',', 'X').replace('.', ',').replace('X', '.') }}
+        {%- else -%}
+            {{ "{:.{dec}f}".format(num, dec=decimals).replace('.', ',') }}
+        {%- endif -%}
+    {%- endif -%}
+{% endmacro %}
+
+{# --- Bloque de Tarjeta con Datos --- #}
+{% if config.value is none or config.value|string|lower in ['nan','none'] %}
+<div class="kpi-card" data-cia="{{ config.cia }}" style="border:2px dashed orange; padding:10px;">
+    <div class="alert alert-warning"><strong>Datos no disponibles</strong> para: {{ config.title }}</div>
+</div>
+{% else %}
+<div class="kpi-card" data-cia="{{ config.cia }}" data-card-type="{{ config.card_type }}">
+
+    {# Variables #}
+    {% set value = config.value|float %}
+    {% set previous_value = config.previous_value|float %}
+    {% set progress_target = config.target|float %}
+    {% set budget_line_target = config.budget_line_value|default(progress_target)|float %}
+
+    {% if previous_value != 0 %}
+        {% set diff_percent = ((value / previous_value) - 1) * 100 %}
+    {% else %}
+        {% set diff_percent = 0 %}
+    {% endif %}
+
+    {# Encabezado #}
+    <div class="kpi-header">
+        <div class="kpi-title-container">
+            <h6 class="kpi-title">
+				{{ config.title }}
+				{% if config.unit and '(' not in config.title and ')' not in config.title %}
+					({{ config.unit }})
+				{% endif %}
+			</h6>
+        </div>
+        <span class="kpi-period-badge {% if config.card_type == 'monthly' %}badge-mtd{% else %}badge-ytd{% endif %}">
+            {{ 'MTD' if config.card_type == 'monthly' else 'YTD' }}
+        </span>
+    </div>
+
+    {# Valores Real / Plan #}
+    <div class="kpi-value-container">
+        <div class="kpi-value">
+            <div class="kpi-value-item">
+                <span>{{ safe_format_number(value, config.decimals|default(0), config.thousands_separator|default(True)) }}</span>
+                <label>Real</label>
+            </div>
+            <div class="kpi-value-separator"></div>
+            <div class="kpi-value-item">
+                <span>{{ safe_format_number(previous_value, config.decimals|default(0), config.thousands_separator|default(True)) }}</span>
+                
+                {# === INICIO DE LA MODIFICACIÓN === #}
+                <label>{{ config.plan_label | default('Plan') }}</label>
+                {# === FIN DE LA MODIFICACIÓN === #}
+            
+            </div>
+        </div>
+
+        <div class="kpi-diff-badge {% if diff_percent < 0 %}negative{% else %}positive{% endif %}">
+            {{ '-' if diff_percent < 0 else '+' }} {{ "%.1f"|format(diff_percent|abs) }}%
+        </div>
+    </div>
+
+    {# Barra de progreso #}
+    <div>
+        {% if value < previous_value %}
+            {% set progress_color = '#F44336' %}
+        {% else %}
+            {% set progress_color = '#4CAF50' %}
+        {% endif %}
+
+        {% if progress_target != 0 %}
+            {% set progress_percent = (value / progress_target * 100) | round(2) %}
+        {% else %}
+            {% set progress_percent = 0 %}
+        {% endif %}
+        {% set progress_clamped = progress_percent if progress_percent <= 100 else 100 %}
+
+        {% if progress_target != 0 %}
+            {% set budget_line_position = (budget_line_target / progress_target * 100) | round(2) %}
+        {% else %}
+            {% set budget_line_position = 0 %}
+        {% endif %}
+        {% set budget_line_position_clamped = 0 if budget_line_position < 0 else (100 if budget_line_position > 100 else budget_line_position) %}
+
+        <div class="kpi-progress">
+            <div class="kpi-progress-bar-container">
+                <div class="kpi-progress-bar-track" role="progressbar" aria-valuenow="{{ progress_clamped }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="kpi-progress-bar-fill" style="background: {{ progress_color }}; width: {{ progress_clamped }}%;"></div>
+
+                    {% if budget_line_target != 0 %}
+                    <div class="kpi-budget-marker" style="left: {{ budget_line_position_clamped }}%;"></div>
+                    {% endif %}
+                </div>
+
+                {# Etiqueta budget (opcional) #}
+                {% if budget_line_target != 0 %}
+				<span class="kpi-budget-label">
+				 	{{ safe_format_number(config.pace_to_complete, config.decimals|default(0), config.thousands_separator|default(True)) }}
+				 	{% if config.unit == 't' %}tpd{% elif config.unit == 'kt' %}ktpd{% else %}ktpd{% endif %}
+				</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="kpi-target">
+            <span>O6+6: {{ safe_format_number(config.o66_value, config.decimals|default(0), config.thousands_separator|default(True)) }}</span>
+        </div>
+    </div>
+
+    {# Script para waterfall  #}
+    {% if config.waterfall %}
+    <script>
+    (function(){
+        try {
+            let data = {{ config.waterfall | tojson }};
+            if ({{ 'true' if config.card_type == 'annual' else 'false' }} && data && data.labels) {
+                const labels = [...data.labels];
+                if (labels[0] === "PM") labels[0] = "BG";
+                data = { ...data, labels };
+            }
+            const thisScript = document.currentScript;
+            if (thisScript) {
+                const parentCard = thisScript.closest('.kpi-card');
+                if (parentCard) {
+                        parentCard.dataset.chartData = JSON.stringify(data);
+                        parentCard.dataset.kpiTitle = {{ (config.title ~ ' ' ~ config.unit) | tojson }};
+
+						{% set subtitle_text = 'Datos al ' ~ (g.data_date_str or 'N/A') %}
+						parentCard.dataset.kpiSubtitle = {{ subtitle_text | tojson }};
+                        
+						parentCard.dataset.kpiUnit = {{ config.unit | tojson }};
+                    }
+            }
+        } catch(e) {
+            console.error("Error adjuntando datos de gráfico a la card:", e);
+        }
+    })();
+    </script>
+    {% endif %}
+
+</div>
+{% endif %}
+{% endmacro %}

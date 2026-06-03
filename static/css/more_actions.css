@@ -1,0 +1,86 @@
+/* ==== Estilos para el componente more_actions ==== */
+
+.more-actions {
+  position: relative;
+  display: inline-block;
+}
+
+.more-actions-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Botón: sin fondo, sin borde, icono más grande y color solicitado */
+.more-actions-btn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  font-size: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  margin-right: 2rem;   /* 👈 separación extra a la derecha */
+}
+
+/* Icono de los 3 puntos — más grande y color exacto */
+.more-actions-icon {
+  font-size: 24px;                /* ajusta a 22/26px si quieres más/menos */
+  color: rgba(0,118,138,1);       /* color pedido */
+  display: block;
+  line-height: 1;
+}
+
+/* Focus visual accesible */
+.more-actions-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(0,118,138,0.12);
+  border-radius: 6px;
+}
+
+/* Tooltip / "nube" */
+.action-tooltip{
+  position: absolute;
+  bottom: calc(100% + 8px);      /* aparece encima del botón */
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: #BDE9E9;
+  color: #000000;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s ease, transform .12s ease;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  pointer-events: none;
+  z-index: 1050;
+}
+
+/* flechita/tail de la "nube" */
+.action-tooltip::after{
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px 6px 0 6px;
+  border-style: solid;
+  border-color: rgba(0,118,138,1) transparent transparent transparent;
+}
+
+/* Mostrar tooltip en hover, focus y cuando el dropdown está abierto */
+.more-actions-wrapper:hover .action-tooltip,
+.more-actions-wrapper:focus-within .action-tooltip,
+.more-actions.show .action-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Asegura que el menu desplegable no choque con el tooltip */
+.more-actions .dropdown-menu {
+  margin-top: 6px;
+}

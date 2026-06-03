@@ -1,0 +1,1584 @@
+<div class="plot-content active" id="content-serie-tiempo">
+    <div class="plot-placeholder">
+        <h5>Serie de Tiempo</h5>
+        <p>Aquí se mostrarán los gráficos de líneas con la evolución temporal de los KPIs agrupados por unidad de medida.</p>
+        <div class="text-muted">
+            <small>Selecciona KPIs y haz clic en "Aplicar" para generar los gráficos</small>
+        </div>
+    </div>
+</div>
+<script>
+(function() {
+
+    function isValidValue(value) {
+        return value !== null && value !== undefined && !isNaN(value) && isFinite(value);
+    }
+
+    function extendPlanToRealDates(realDates, planDates, planValues) {
+
+        console.log('  🔍 Validando valores:', planValues);
+        console.log('  🔍 isValidValue checks:', planValues.map(v => ({value: v, isValid: isValidValue(v)})));
+
+        // Y también verifica qué considera válido isValidValue:
+        console.log('  🔍 Prueba isValidValue:', {
+            'null': isValidValue(null),
+            'undefined': isValidValue(undefined),
+            '0': isValidValue(0),
+            '""': isValidValue(""),
+            'NaN': isValidValue(NaN)
+        });
+
+        console.log('🔍 extendPlanToRealDates llamado:');
+        console.log('  realDates:', realDates);
+        console.log('  planDates:', planDates);
+        console.log('  planValues:', planValues);
+        
+        // Formatear fechas para comparación
+        const realDatesFormatted = realDates.map(d => new Date(d).toISOString().split('T')[0]);
+        const planDatesFormatted = planDates.map(d => new Date(d).toISOString().split('T')[0]);
+        
+        console.log('  📅 Fechas reales (formateadas):', realDatesFormatted);
+        console.log('  📅 Fechas planes (formateadas):', planDatesFormatted);
+        
+        // Si no hay datos de plan, retornar array de nulls
+        if (!planDates || !planValues || planDates.length === 0) {
+            console.log('  ❌ No hay datos de plan');
+            return Array(realDates.length).fill(null);
+        }
+        
+        // ESTRATEGIA 1: Si los arrays tienen la misma longitud y las mismas fechas
+        if (realDates.length === planDates.length) {
+            let allMatch = true;
+            for (let i = 0; i < realDates.length; i++) {
+                if (realDatesFormatted[i] !== planDatesFormatted[i]) {
+                    allMatch = false;
+                    break;
+                }
+            }
+            
+            if (allMatch) {
+                console.log('  ✅ Todas las fechas coinciden exactamente');
+                return [...planValues];
+            }
+        }
+        
+        // ESTRATEGIA 2: Alinear por fecha exacta (la que ya tienes)
+        console.log('  🔄 Alineando por fecha exacta...');
+        const alignedValues = [];
+        let matchCount = 0;
+        
+        for (let i = 0; i < realDatesFormatted.length; i++) {
+            const realDateStr = realDatesFormatted[i];
+            const planIndex = planDatesFormatted.findIndex(planDateStr => planDateStr === realDateStr);
+            
+            if (planIndex !== -1 && isValidValue(planValues[planIndex])) {
+                alignedValues.push(planValues[planIndex]);
+                matchCount++;
+                console.log(`    ${realDateStr} -> ${planValues[planIndex]} (índice ${planIndex})`);
+            } else {
+                alignedValues.push(null);
+                console.log(`    ${realDateStr} -> NULL (no encontrado)`);
+            }
+        }
+        
+        console.log(`  📊 Resultado: ${matchCount}/${realDates.length} coincidencias`);
+        
+        // ESTRATEGIA 3: Si hay muy pocas coincidencias, intentar otra estrategia
+        if (matchCount === 0 && planDates.length === 1) {
+            // Si solo hay 1 valor de plan, extenderlo
+            console.log('  🔄 Solo 1 valor de plan, extendiendo...');
+            return Array(realDates.length).fill(planValues[0]);
+        }
+        
+        return alignedValues;
+    }
+
+    function createDiscontinuousTrace(dates, values) {
+        const segments = [];
+        let currentSegment = { x: [], y: [] };
+        if (!Array.isArray(dates) || !Array.isArray(values) || dates.length !== values.length) {
+            console.error("Invalid input to createDiscontinuousTrace", { dates, values });
+            return segments;
+        }
+        for (let i = 0; i < dates.length; i++) {
+            if (isValidValue(values[i])) {
+                currentSegment.x.push(dates[i]);
+                currentSegment.y.push(values[i]);
+            } else {
+                if (currentSegment.x.length > 0) {
+                    segments.push({ ...currentSegment });
+                    currentSegment = { x: [], y: [] };
+                }
+            }
+        }
+        if (currentSegment.x.length > 0) {
+            segments.push(currentSegment);
+        }
+        return segments;
+    }
+
+    function calculateMinMax(kpiList) {
+        const allValues = [];
+
+        kpiList.forEach(kpi => {
+            ['v_r', 'v_st', 'v_ps', 'v_pa'].forEach(tipo => {
+                if (kpi[tipo] && Array.isArray(kpi[tipo])) {
+                    allValues.push(...kpi[tipo]);
+                }
+            });
+
+            if (kpi.estadisticas) {
+                Object.values(kpi.estadisticas).forEach(stats => {
+                    if (isValidValue(stats.promedio)) allValues.push(stats.promedio);
+                    if (isValidValue(stats.mediana)) allValues.push(stats.mediana);
+                    if (isValidValue(stats.maximo)) allValues.push(stats.maximo);
+                    if (isValidValue(stats.minimo)) allValues.push(stats.minimo);
+                    if (isValidValue(stats.p90)) allValues.push(stats.p90);
+                    if (isValidValue(stats.p95)) allValues.push(stats.p95);
+
+                    if (isValidValue(stats.promedio) && isValidValue(stats.desv_est)) {
+                        allValues.push(stats.promedio + stats.desv_est);
+                        allValues.push(stats.promedio - stats.desv_est);
+                    }
+                    
+                    if (stats.promedio_mensual && stats.promedio_mensual.valores) {
+                        allValues.push(...stats.promedio_mensual.valores);
+                    }
+                });
+            }
+        });
+        
+        const finiteValues = allValues.filter(isValidValue);
+
+        if (finiteValues.length === 0) {
+            return { min: null, max: null };
+        }
+
+        return {
+            min: Math.min(...finiteValues),
+            max: Math.max(...finiteValues)
+        };
+    }
+
+    function getPaddedRange(min, max) {
+        if (min === null || max === null) {
+            return null; 
+        }
+        
+        if (min === max) {
+            const padding = (min === 0) ? 1 : Math.abs(min * 0.1);
+            return [min - padding, max + padding];
+        }
+
+        const padding = (max - min) * 0.05; 
+        
+        return [min - padding, max + padding];
+    }
+
+
+    function getLegendLayout(position) {
+        const commonLegendStyle = {
+            bgcolor: 'rgba(255, 255, 255, 0.9)',
+            bordercolor: '#bdc3c7',
+            borderwidth: 1,
+            font: { size: 10 }
+        };
+
+        switch (position) {
+            case 'top':
+                return {
+                    legend: { ...commonLegendStyle, y: 1.3, x: 0.5, xanchor: 'center', yanchor: 'bottom', orientation: 'h' },
+                    margin: { l: 60, r: 60, t: 150, b: 80 }
+                };
+            case 'left':
+                return {
+                    legend: { ...commonLegendStyle, y: 0.5, x: -0.2, xanchor: 'right', yanchor: 'middle', orientation: 'v' },
+                    margin: { l: 180, r: 60, t: 40, b: 80 }
+                };
+            case 'right':
+                return {
+                    legend: { ...commonLegendStyle, y: 0.5, x: 1.05, xanchor: 'left', yanchor: 'middle', orientation: 'v' },
+                    margin: { l: 60, r: 180, t: 40, b: 80 }
+                };
+            case 'bottom':
+            default:
+                return {
+                    legend: { ...commonLegendStyle, y: -0.5, x: 0.5, xanchor: 'center', yanchor: 'bottom', orientation: 'h' },
+                    margin: { l: 60, r: 60, t: 40, b: 150 }
+                };
+        }
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+        let r = 0, g = 0, b = 0;
+        if (hex.length == 4) {
+            r = parseInt(hex[1] + hex[1], 16);
+            g = parseInt(hex[2] + hex[2], 16);
+            b = parseInt(hex[3] + hex[3], 16);
+        } else if (hex.length == 7) {
+            r = parseInt(hex[1] + hex[2], 16);
+            g = parseInt(hex[3] + hex[4], 16);
+            b = parseInt(hex[5] + hex[6], 16);
+        } else {
+            console.warn("Invalid hex color format:", hex);
+            return `rgba(0,0,0,${alpha})`;
+        }
+        alpha = (alpha >= 0 && alpha <= 1) ? alpha : 1;
+        return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function darkenColor(hex, factor) {
+        // Si ya es un color oscuro personalizado, devolverlo tal cual
+        if (hex && !hex.startsWith('#') && hex.includes('rgba')) {
+            return hex;
+        }
+        
+        // Convertir hex a RGB
+        let r = 0, g = 0, b = 0;
+        if (hex.length == 4) {
+            r = parseInt(hex[1] + hex[1], 16);
+            g = parseInt(hex[2] + hex[2], 16);
+            b = parseInt(hex[3] + hex[3], 16);
+        } else if (hex.length == 7) {
+            r = parseInt(hex[1] + hex[2], 16);
+            g = parseInt(hex[3] + hex[4], 16);
+            b = parseInt(hex[5] + hex[6], 16);
+        } else {
+            return hex; // Color por defecto si no es válido
+        }
+        
+        // Oscurecer el color
+        r = Math.max(0, Math.floor(r * (1 - factor)));
+        g = Math.max(0, Math.floor(g * (1 - factor)));
+        b = Math.max(0, Math.floor(b * (1 - factor)));
+        
+        // Convertir de nuevo a hex
+        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    }
+
+    function applyTimeSeriesAppearance(settings) {
+        const plotContent = document.querySelector('#content-serie-tiempo');
+        if (!plotContent) return;
+
+        const chartContainers = plotContent.querySelectorAll('.chart-container > div');
+        chartContainers.forEach(container => {
+            const chartId = container.id;
+            const gd = document.getElementById(chartId);
+
+            if (chartId && gd && gd.data) {
+                const layoutUpdate = {};
+
+                let showGridX = settings.showgrid_x;
+                let showGridY = settings.showgrid_y;
+                let gridColor = settings.gridcolor;
+
+                if (settings.showgrid !== undefined) {
+                    showGridX = settings.showgrid;
+                    showGridY = settings.showgrid;
+                    layoutUpdate['xaxis.showgrid'] = showGridX;
+                    layoutUpdate['yaxis.showgrid'] = showGridY;
+                    if(gd.layout.yaxis2) layoutUpdate['yaxis2.showgrid'] = false;
+                } else {
+                    if (showGridX !== undefined) layoutUpdate['xaxis.showgrid'] = showGridX;
+                    if (showGridY !== undefined) layoutUpdate['yaxis.showgrid'] = showGridY;
+                    if(gd.layout.yaxis2 && showGridY === false) layoutUpdate['yaxis2.showgrid'] = false;
+                    else if (gd.layout.yaxis2 && showGridY === true && settings.showgrid === undefined) {
+                        layoutUpdate['yaxis2.showgrid'] = false;
+                    }
+                }
+
+                if (gridColor !== undefined) {
+                    const currentShowX = layoutUpdate['xaxis.showgrid'] ?? gd.layout.xaxis?.showgrid;
+                    const currentShowY1 = layoutUpdate['yaxis.showgrid'] ?? gd.layout.yaxis?.showgrid;
+                    if(currentShowX) layoutUpdate['xaxis.gridcolor'] = gridColor;
+                    if(currentShowY1) layoutUpdate['yaxis.gridcolor'] = gridColor;
+                }
+
+                if (settings.legendPosition !== undefined) {
+                    const { legend, margin } = getLegendLayout(settings.legendPosition);
+                    layoutUpdate.legend = legend;
+                    layoutUpdate.margin = margin;
+                }
+                if (settings.tickangle !== undefined) {
+                    layoutUpdate['xaxis.tickangle'] = -settings.tickangle;
+                }
+                if (settings.fontFamily !== undefined) {
+                    layoutUpdate['font.family'] = settings.fontFamily;
+                }
+                if (settings.fontSize !== undefined) {
+                    const baseSize = parseInt(settings.fontSize, 10);
+                    layoutUpdate['font.size'] = baseSize;
+                    layoutUpdate['yaxis.title.font.size'] = Math.max(8, baseSize - 2);
+                    layoutUpdate['yaxis.tickfont.size'] = Math.max(7, baseSize - 4);
+                    if (gd.layout.yaxis2) {
+                        layoutUpdate['yaxis2.title.font.size'] = Math.max(8, baseSize - 2);
+                        layoutUpdate['yaxis2.tickfont.size'] = Math.max(7, baseSize - 4);
+                    }
+                    layoutUpdate['xaxis.tickfont.size'] = Math.max(6, baseSize - 5);
+                    layoutUpdate['legend.font.size'] = Math.max(7, baseSize - 4);
+                }
+
+                if (Object.keys(layoutUpdate).length > 0) {
+                    try {
+                        if (gd && 'layout' in gd) {
+                            Plotly.relayout(gd, layoutUpdate);
+                        }
+                    } catch (e) { console.error("Error applying layout update:", e); }
+                }
+            }
+        });
+    }
+
+    window.applyTraceAppearanceUpdate = function(legendGroup, settings) {
+        if (!window.kpiStyleOverrides) {
+            window.kpiStyleOverrides = {};
+        }
+        if (!window.kpiStyleOverrides[legendGroup]) {
+            window.kpiStyleOverrides[legendGroup] = {};
+        }
+        Object.assign(window.kpiStyleOverrides[legendGroup], settings);
+        const plotContent = document.querySelector('#content-serie-tiempo');
+        if (!plotContent) return;
+        Object.values(window.chartInstances).forEach(gd => {
+            if (!gd || !gd.data || !gd.layout || !document.getElementById(gd.id)) {
+                return;
+            }
+            const isCombinedChart = gd.id.includes('-all-combined');
+            if (isCombinedChart && settings.type !== undefined) {
+                const state = captureVisibilityState(gd.id);
+                if(window.chartInstances[gd.id]) {
+                    try {
+                        Plotly.purge(gd.id);
+                    } catch(e) {}
+                    delete window.chartInstances[gd.id];
+                }
+                generateCombinedTimeSeriesChart(gd.id, window.currentPlotData, state);
+                return;
+            }
+            const chartId = gd.id;
+            const kpiIdForUpdate = legendGroup.split(' - ')[0];
+            const mainTraceIndicesInGroup = [];
+            const statTraceIndicesInGroup = [];
+            gd.data.forEach((trace, i) => {
+                if (trace.legendgroup === legendGroup) {
+                    if (trace.showlegend !== false && !trace._statName) {
+                        mainTraceIndicesInGroup.push(i);
+                    } else if (trace._statName) {
+                        statTraceIndicesInGroup.push(i);
+                    }
+                }
+            });
+            if (mainTraceIndicesInGroup.length > 0) {
+                let nameUpdateApplied = false;
+                let settingsForStyle = { ...settings };
+                if (settingsForStyle.name !== undefined) {
+                    const newBaseName = settingsForStyle.name;
+                    const nameUpdatePayload = { name: [] };
+                    let sumIsActive = false;
+                    const sumSwitchId = `stat-suma_total-${legendGroup.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                    const sumSwitch = document.getElementById(sumSwitchId);
+                    if (sumSwitch && sumSwitch.checked) {
+                        const mainTrace = gd.data[mainTraceIndicesInGroup[0]];
+                        const mainTraceIsVisible = mainTrace && (mainTrace.visible === true || mainTrace.visible === undefined);
+                        if (mainTraceIsVisible) { sumIsActive = true; }
+                    }
+                    mainTraceIndicesInGroup.forEach(i => {
+                        if (gd.data[i]) {
+                            gd.data[i]._baseName = newBaseName;
+                            let finalName = newBaseName;
+                            if (sumIsActive && gd.data[i]._sumaTotal !== undefined && gd.data[i]._sumaTotal !== null) {
+                                finalName = `${newBaseName} (Suma: ${gd.data[i]._sumaTotal})`;
+                            }
+                            nameUpdatePayload.name.push(finalName);
+                        }
+                    });
+                    gd.data.forEach((trace, i) => {
+                        if (trace.legendgroup === legendGroup && trace._statName) {
+                            trace._baseName = newBaseName;
+                        }
+                    });
+                    try {
+                        Plotly.restyle(gd, nameUpdatePayload, mainTraceIndicesInGroup);
+                        nameUpdateApplied = true;
+                    } catch(e) {}
+                    const currentAnnotations = gd.layout.annotations || [];
+                    const newAnnotations = currentAnnotations.map(ann => {
+                        if (ann.legendgroup === legendGroup && ann._baseText) {
+                            const textParts = ann._baseText.split(':');
+                            const label = textParts[0];
+                            const value = textParts.slice(1).join(':').trim();
+                            return { ...ann, text: `${label}: ${value} (${newBaseName})` };
+                        }
+                        return ann;
+                    });
+                    try {
+                        Plotly.relayout(gd, { annotations: newAnnotations });
+                    } catch(e) {}
+                    delete settingsForStyle.name;
+                }
+                const mainTraceUpdate = {};
+                const originalTrace = gd.data[mainTraceIndicesInGroup[0]];
+                const isBarTrace = originalTrace && originalTrace.type === 'bar';
+                if (settingsForStyle.color) {
+                    const newColor = settingsForStyle.color;
+                    if (isBarTrace) {
+                        mainTraceUpdate['marker.color'] = hexToRgba(newColor, 0.1);
+                        mainTraceUpdate['marker.line.color'] = hexToRgba(newColor, 0.2); // <-- FIXED
+                        mainTraceUpdate['marker.line.width'] = 1;                       // <-- ADDED for consistency
+                    } else {
+                        mainTraceUpdate['line.color'] = newColor;
+                        mainTraceUpdate['marker.color'] = newColor;
+                    }
+                }
+                if (settingsForStyle.opacity !== undefined) {
+                    mainTraceUpdate['opacity'] = settingsForStyle.opacity;
+                }
+                if (settingsForStyle['line.width'] !== undefined && !isBarTrace) {
+                    mainTraceUpdate['line.width'] = settingsForStyle['line.width'];
+                }
+                if (settingsForStyle['line.dash'] !== undefined && !isBarTrace) {
+                    mainTraceUpdate['line.dash'] = settingsForStyle['line.dash'];
+                }
+                let newSymbol = settingsForStyle['marker.symbol'];
+                let newSize = settingsForStyle['marker.size'];
+                const hasText = (originalTrace.mode || '').includes('text'); 
+                if (newSymbol !== undefined && !isBarTrace) {
+                    mainTraceUpdate['mode'] = 'lines+markers' + (hasText ? '+text' : '');
+                    if (newSymbol === 'none') {
+                        mainTraceUpdate['marker.size'] = 0.1;
+                        mainTraceUpdate['marker.symbol'] = 'circle'; 
+                    } else {
+                        mainTraceUpdate['marker.symbol'] = newSymbol;
+                        const sizeSlider = document.getElementById(`marker-size-${legendGroup.replace(/[^a-zA-Z0-9-_]/g, '')}`);
+                        mainTraceUpdate['marker.size'] = newSize !== undefined ? newSize : (sizeSlider ? sizeSlider.value : 7);
+                    }
+                } else if (newSize !== undefined) {
+                    const currentSymbol = window.kpiStyleOverrides[legendGroup]?.['marker.symbol'];
+                    if (currentSymbol !== 'none') { 
+                        mainTraceUpdate['marker.size'] = newSize;
+                    }
+                }
+                const yAxisID = originalTrace ? (originalTrace.yaxis || 'y1') : 'y1';
+                const yAxisKey = yAxisID === 'y1' ? 'yaxis' : yAxisID;
+                const currentYRange = (gd.layout[yAxisKey] && gd.layout[yAxisKey].range) ? [...gd.layout[yAxisKey].range] : null;
+                let newType = settingsForStyle.type;
+                let hideStats = false;
+                let traceModeUpdate = undefined;
+                if (newType !== undefined) {
+                    mainTraceUpdate['type'] = newType;
+                    hideStats = (newType === 'bar');
+                    if (newType === 'bar') {
+                        const currentColor = settingsForStyle.color || originalTrace?.marker?.color || originalTrace?.line?.color || '#7f7f7f';
+                        const baseColorHex = typeof currentColor === 'string' && currentColor.startsWith('rgba') ? '#7f7f7f' : currentColor; 
+                        mainTraceUpdate['marker.color'] = hexToRgba(baseColorHex, 0.8); 
+                        mainTraceUpdate['marker.line.color'] = hexToRgba(baseColorHex, 1.0); 
+                        mainTraceUpdate['marker.line.width'] = 1; 
+                    } else {
+                        mainTraceUpdate['marker.line.width'] = 0; 
+                        const kpiId = legendGroup.split(' - ')[0];
+                        const baseColor = (window.kpiColorMap && window.kpiColorMap[kpiId]) ? window.kpiColorMap[kpiId] : '#7f7f7f';
+                        const restoreColor = settingsForStyle.color || baseColor;
+                        mainTraceUpdate['line.color'] = restoreColor;
+                        mainTraceUpdate['marker.color'] = restoreColor;
+                    }
+                    let baseMode = 'lines+markers'; 
+                    const showValuesSwitchId = `stat-show_values-${legendGroup.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                    const showValuesSwitch = document.getElementById(showValuesSwitchId);
+                    if(showValuesSwitch && showValuesSwitch.checked) {
+                        baseMode += '+text';
+                    }
+                    if (mainTraceUpdate['mode']) {
+                    } else {
+                        traceModeUpdate = (newType === 'bar') ? undefined : baseMode;
+                    }
+                } else {
+                    const currentOverrideType = window.kpiStyleOverrides[legendGroup]?.type;
+                    if (currentOverrideType === 'bar') {
+                        hideStats = true;
+                    }
+                }
+                if (traceModeUpdate !== undefined || newType === 'bar') {
+                    if (!mainTraceUpdate['mode']) {
+                        mainTraceUpdate['mode'] = traceModeUpdate;
+                    }
+                }
+                if (Object.keys(mainTraceUpdate).length > 0) {
+                    try {
+                        if (!gd || !gd.data || !gd.layout || !document.getElementById(gd.id)) {
+                            return;
+                        }
+                        Plotly.restyle(gd, mainTraceUpdate, mainTraceIndicesInGroup).then(() => {
+                            if (newType !== undefined && currentYRange) {
+                                const layoutUpdate = {};
+                                const unit = gd.id.replace(`chart-serie-tiempo-`, '').replace(/[^a-zA-Z0-9-_]/g, '_');
+                                if (window.currentPlotData && unit) {
+                                    const unitGroups = groupKpisByUnit(window.currentPlotData);
+                                    const kpisForUnit = unitGroups[unit];
+                                    if(kpisForUnit) {
+                                        const { min: yMin, max: yMax } = calculateMinMax(kpisForUnit);
+                                        const yAxisRange = getPaddedRange(yMin, yMax);
+                                        if(yAxisRange) {
+                                            layoutUpdate[`${yAxisKey}.range`] = yAxisRange;
+                                            layoutUpdate[`${yAxisKey}.autorange`] = false;
+                                        } else {
+                                            layoutUpdate[`${yAxisKey}.autorange`] = true;
+                                        }
+                                    }
+                                }
+                                try {
+                                    if (document.getElementById(gd.id) && gd.layout) {
+                                        Plotly.relayout(gd, layoutUpdate);
+                                    }
+                                } catch(e) {}
+                            }
+                        }).catch(e => {});
+                    } catch(e) {}
+                } else if (nameUpdateApplied) {
+                    try {
+                        if (document.getElementById(gd.id) && gd.layout) {
+                            Plotly.relayout(gd, {});
+                        }
+                    } catch (e) {}
+                }
+                if (statTraceIndicesInGroup.length > 0) {
+                    const statVisibilityUpdate = { visible: [] };
+                    const mainTraceIsVisible = gd.data[mainTraceIndicesInGroup[0]]?.visible === true || gd.data[mainTraceIndicesInGroup[0]]?.visible === undefined;
+                    const annotationsToUpdate = [];
+                    const currentAnnotations = gd.layout.annotations || [];
+                    statTraceIndicesInGroup.forEach(idx => {
+                        let shouldBeVisible = !hideStats && mainTraceIsVisible;
+                        const trace = gd.data[idx];
+                        if (shouldBeVisible && trace._statName !== 'promedio_mensual') {
+                            let statType = trace._statName.replace('_upper', '').replace('_lower', '');
+                            if (['p90', 'p95'].includes(statType)) statType = 'percentiles';
+                            if (['maximo', 'minimo'].includes(statType)) statType = 'maximo_minimo';
+                            if (['desv_est_upper', 'desv_est_lower'].includes(trace._statName)) statType = 'desv_est';
+                            const statSwitchId = `stat-${statType}-${legendGroup.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                            const statSwitch = document.getElementById(statSwitchId);
+                            shouldBeVisible = statSwitch ? statSwitch.checked : false;
+                        } else if (shouldBeVisible && trace._statName === 'promedio_mensual') {
+                            const monthlyAvgSwitchId = `stat-promedio_mensual-${legendGroup.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                            const monthlyAvgSwitch = document.getElementById(monthlyAvgSwitchId);
+                            shouldBeVisible = monthlyAvgSwitch ? monthlyAvgSwitch.checked : false;
+                        }
+                        statVisibilityUpdate.visible.push(shouldBeVisible ? true : 'legendonly');
+                        const annIndex = currentAnnotations.findIndex(ann => ann.name === trace.name);
+                        if (annIndex > -1) {
+                            const updatedAnn = {...currentAnnotations[annIndex], visible: shouldBeVisible};
+                            annotationsToUpdate.push({index: annIndex, ann: updatedAnn});
+                        }
+                    });
+                    const finalAnnotations = [...currentAnnotations];
+                    annotationsToUpdate.forEach(update => {
+                        finalAnnotations[update.index] = update.ann;
+                    });
+                    try {
+                        Plotly.restyle(gd, statVisibilityUpdate, statTraceIndicesInGroup);
+                        Plotly.relayout(gd, {annotations: finalAnnotations});
+                    } catch(e) {}
+                }
+            }
+        });
+    };
+
+
+    if (typeof hexToRgba !== 'function') {
+        function hexToRgba(hex, alpha = 1) {
+            let r = 0, g = 0, b = 0;
+            if (hex.length == 4) {
+                r = parseInt(hex[1] + hex[1], 16); g = parseInt(hex[2] + hex[2], 16); b = parseInt(hex[3] + hex[3], 16);
+            } else if (hex.length == 7) {
+                r = parseInt(hex[1] + hex[2], 16); g = parseInt(hex[3] + hex[4], 16); b = parseInt(hex[5] + hex[6], 16);
+            } else { return `rgba(0,0,0,${alpha})`; }
+            alpha = (alpha >= 0 && alpha <= 1) ? alpha : 1;
+            return `rgba(${r},${g},${b},${alpha})`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const showGridSwitch = document.getElementById('showGridSwitch');
+        const showGridXSwitch = document.getElementById('showGridXSwitch');
+        const showGridYSwitch = document.getElementById('showGridYSwitch');
+        const gridColorPicker = document.getElementById('gridColorPicker');
+        const legendPositionSelect = document.getElementById('legendPositionSelect');
+        const xAxisRotationSlider = document.getElementById('xAxisRotationSlider');
+        const pointSizeSlider = document.getElementById('pointSizeSlider');
+        const lineWidthSlider = document.getElementById('lineWidthSlider');
+        const fontStyleSelect = document.getElementById('fontStyleSelect');
+        const fontSizeSlider = document.getElementById('fontSizeSlider');
+
+        if (showGridSwitch) {
+            if(showGridXSwitch) showGridXSwitch.disabled = !showGridSwitch.checked;
+            if(showGridYSwitch) showGridYSwitch.disabled = !showGridSwitch.checked;
+            if(gridColorPicker) gridColorPicker.disabled = !showGridSwitch.checked;
+        }
+
+        if (showGridSwitch) {
+            showGridSwitch.addEventListener('input', function() {
+                applyTimeSeriesAppearance({ showgrid: this.checked });
+                if(showGridXSwitch) showGridXSwitch.disabled = !this.checked;
+                if(showGridYSwitch) showGridYSwitch.disabled = !this.checked;
+                if(gridColorPicker) gridColorPicker.disabled = !this.checked;
+            });
+        }
+        if (showGridXSwitch) {
+            showGridXSwitch.addEventListener('input', function() {
+                if (!this.disabled) { applyTimeSeriesAppearance({ showgrid_x: this.checked }); }
+            });
+        }
+        if (showGridYSwitch) {
+            showGridYSwitch.addEventListener('input', function() {
+                if (!this.disabled) { applyTimeSeriesAppearance({ showgrid_y: this.checked }); }
+            });
+        }
+        if (gridColorPicker) {
+            gridColorPicker.addEventListener('input', function() {
+                if (!this.disabled) { applyTimeSeriesAppearance({ gridcolor: this.value }); }
+            });
+        }
+        if (legendPositionSelect) {
+            legendPositionSelect.addEventListener('input', function() {
+                applyTimeSeriesAppearance({ legendPosition: this.value });
+            });
+        }
+        if (xAxisRotationSlider) {
+            xAxisRotationSlider.addEventListener('input', function() {
+                applyTimeSeriesAppearance({ tickangle: this.value });
+            });
+        }
+        if (pointSizeSlider) {
+            pointSizeSlider.addEventListener('input', function() {
+            });
+        }
+        if (lineWidthSlider) {
+            lineWidthSlider.addEventListener('input', function() {
+            });
+        }
+        if (fontStyleSelect) {
+            fontStyleSelect.addEventListener('input', function() {
+                applyTimeSeriesAppearance({ fontFamily: this.value });
+            });
+        }
+        if (fontSizeSlider) {
+            fontSizeSlider.addEventListener('input', function() {
+                applyTimeSeriesAppearance({ fontSize: this.value });
+            });
+        }
+    });
+    
+    function captureVisibilityState(chartId) {
+        const gd = window.chartInstances[chartId];
+        const visibilityState = {};
+        if (gd && gd.data) {
+            gd.data.forEach(trace => {
+                if (trace.legendgroup && trace.showlegend && !visibilityState[trace.legendgroup]) {
+                    visibilityState[trace.legendgroup] = (trace.visible !== 'legendonly');
+                }
+            });
+        }
+        return visibilityState;
+    }
+
+    window.generateTimeSeriesChart = function(chartId, kpisForUnit, unit) {
+        const traces = [];
+        const annotations = [];
+        const container = document.getElementById(chartId);
+        if (!container) {
+            console.warn(`Container ${chartId} not found.`);
+            return;
+        }
+        container.innerHTML = '';
+        container.style.width = '100%';
+        const lineStyles = { 'v_r': { dash: 'solid' }, 'v_st': { dash: 'dash' }, 'v_ps': { dash: 'dot' }, 'v_pa': { dash: 'dashdot' } };
+        const tipoLabels = { 'v_r': 'Real', 'v_st': 'Plan Mensual', 'v_ps': 'Plan Semanal', 'v_pa': 'Plan Anual' };
+
+        // 1. RECOLECTAR TODAS LAS FECHAS
+        const allDates = new Set();
+        kpisForUnit.forEach(kpi => {
+            if (kpi.fechas && Array.isArray(kpi.fechas)) {
+                kpi.fechas.forEach(fecha => {
+                    const dateStr = new Date(fecha).toISOString().split('T')[0];
+                    if (dateStr) allDates.add(dateStr);
+                });
+            }
+        });
+
+        const uniqueDates = Array.from(allDates)
+            .map(d => new Date(d))
+            .filter(d => !isNaN(d))
+            .sort((a, b) => a - b)
+            .map(d => d.toISOString().split('T')[0]);
+
+        if (uniqueDates.length === 0) {
+            console.warn(`No valid dates found for unit ${unit} in chart ${chartId}`);
+            container.innerHTML = `<div class="plot-placeholder"><p>No hay datos de fecha válidos para mostrar.</p></div>`;
+            return;
+        }
+
+        const firstDate = uniqueDates[0];
+        const lastDate = uniqueDates[uniqueDates.length - 1];
+        const markerSize = document.getElementById('pointSizeSlider')?.value ?? 7;
+        const lineWidth = document.getElementById('lineWidthSlider')?.value ?? 3;
+
+        // 2. ESTRATEGIA: USAR POSICIONES NUMÉRICAS PERO CON CATEGORÍAS PARA ETIQUETAS
+        // Crear un mapa de fecha -> posición numérica
+        const dateToPosition = {};
+        uniqueDates.forEach((date, index) => {
+            dateToPosition[date] = index;
+        });
+        
+        // Calcular offsets para cada KPI
+        const kpiOffsets = {};
+        const numKPIs = kpisForUnit.length;
+        kpisForUnit.forEach((kpi, kpiIndex) => {
+            if (numKPIs === 1) {
+                kpiOffsets[kpi.id_kpi] = 0; // Centrado si solo hay un KPI
+            } else {
+                // Distribuir equitativamente: -0.2, 0, +0.2 para 3 KPIs
+                kpiOffsets[kpi.id_kpi] = (kpiIndex / (numKPIs - 1) - 0.5) * 0.4;
+            }
+        });
+
+        // 3. PROCESAR CADA KPI
+        kpisForUnit.forEach((kpi) => {
+            const baseColor = window.kpiColorMap[kpi.id_kpi] || '#7f7f7f';
+            const safeUnit = kpi.unidad || 'Sin unidad';
+            const kpiOffset = kpiOffsets[kpi.id_kpi] || 0;
+
+            ['v_r', 'v_st', 'v_ps', 'v_pa'].forEach(tipo => {
+                if (kpi[tipo] && Array.isArray(kpi[tipo]) && kpi.fechas && Array.isArray(kpi.fechas)) {
+                    const baseTraceName = `${kpi.id_kpi} - ${tipoLabels[tipo]}`;
+                    const styleOverrides = window.kpiStyleOverrides ? (window.kpiStyleOverrides[baseTraceName] || {}) : {};
+                    const stats = kpi.estadisticas ? kpi.estadisticas[tipo] : null;
+                    const sumaTotal = (stats && isValidValue(stats.suma_total)) ? stats.suma_total.toFixed(1) : null;
+                    let finalTraceName = baseTraceName;
+                    const initialVisibility = (tipo === 'v_r') ? true : 'legendonly';
+                    
+                    // OBTENER DATOS
+                    let traceDates, traceValues;
+                    
+                    if (tipo === 'v_r') {
+                        traceDates = kpi.fechas.map(f => new Date(f).toISOString().split('T')[0]);
+                        traceValues = kpi[tipo];
+                    } else {
+                        const kpiDates = kpi.fechas.map(f => new Date(f).toISOString().split('T')[0]);
+                        traceDates = uniqueDates;
+                        traceValues = extendPlanToRealDates(traceDates, kpiDates, kpi[tipo]);
+                    }
+                    
+                    // FILTRAR DATOS VÁLIDOS Y CALCULAR POSICIONES
+                    const validData = [];
+                    traceDates.forEach((date, idx) => {
+                        if (traceValues[idx] !== null && traceValues[idx] !== undefined && !isNaN(traceValues[idx])) {
+                            const basePosition = dateToPosition[date];
+                            if (basePosition !== undefined) {
+                                validData.push({
+                                    date: date,
+                                    value: traceValues[idx],
+                                    position: basePosition + kpiOffset // Posición + offset del KPI
+                                });
+                            }
+                        }
+                    });
+                    
+                    if (validData.length === 0) return;
+                    
+                    // CONFIGURAR COLOR Y SÍMBOLO
+                    let traceColor = baseColor;
+                    if (styleOverrides.color) {
+                        traceColor = styleOverrides.color;
+                    } else if (tipo === 'v_st') {
+                        traceColor = darkenColor(baseColor, 0.2);
+                    } else if (tipo === 'v_ps') {
+                        traceColor = darkenColor(baseColor, 0.2);
+                    } else if (tipo === 'v_pa') {
+                        traceColor = darkenColor(baseColor, 0.3);
+                    }
+                    
+                    let markerSymbol = 'circle';
+                    if (tipo === 'v_r') {
+                        markerSymbol = 'none';
+                    } else if (tipo === 'v_st') {
+                        markerSymbol = 'square';
+                    } else if (tipo === 'v_ps') {
+                        markerSymbol = 'diamond';
+                    } else if (tipo === 'v_pa') {
+                        markerSymbol = 'star';
+                    }
+                    
+                    // NOMBRE CON SUMA TOTAL
+                    if (styleOverrides.name) {
+                        finalTraceName = styleOverrides.name;
+                    }
+                    
+                    const sumSwitchId = `stat-suma_total-${baseTraceName.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                    const sumSwitch = document.getElementById(sumSwitchId);
+                    if (sumSwitch && sumSwitch.checked && sumaTotal !== null) {
+                        finalTraceName = `${finalTraceName} (Suma: ${sumaTotal})`;
+                    }
+                    
+                    // CREAR TRAZA SEGÚN TIPO
+                    if (tipo === 'v_r') {
+                        // BARRAS PARA VALORES REALES
+                        validData.sort((a, b) => a.position - b.position);
+                        
+                        const xPositions = validData.map(d => d.position);
+                        const yValues = validData.map(d => d.value);
+                        const dates = validData.map(d => d.date);
+                        
+                        // Calcular ancho de barra dinámico basado en número de KPIs
+                        const barWidth = Math.min(0.15, 0.3 / Math.max(1, numKPIs));
+                        
+                        traces.push({
+                            x: xPositions,
+                            y: yValues,
+                            type: 'bar',
+                            name: finalTraceName,
+                            legendgroup: baseTraceName,
+                            visible: initialVisibility,
+                            showlegend: true,
+                            _baseName: (styleOverrides.name || baseTraceName),
+                            _sumaTotal: sumaTotal,
+                            customdata: dates,
+                            hovertemplate: `<b>${kpi.id_kpi} (${tipoLabels[tipo]})</b><br>Fecha: %{customdata}<br>Valor: %{y:.1f} ${safeUnit}<br><extra></extra>`,
+                            marker: {
+                                color: hexToRgba(traceColor, 0.8),
+                                line: {
+                                    color: hexToRgba(traceColor, 1.0),
+                                    width: 1
+                                }
+                            },
+                            opacity: styleOverrides.opacity || 0.8,
+                            width: barWidth
+                        });
+                        
+                    } else {
+                        // LÍNEAS CON PUNTOS PARA PLANES
+                        validData.sort((a, b) => a.position - b.position);
+                        
+                        const xPositions = validData.map(d => d.position);
+                        const yValues = validData.map(d => d.value);
+                        const dates = validData.map(d => d.date);
+                        
+                        traces.push({
+                            x: xPositions,
+                            y: yValues,
+                            type: 'scatter',
+                            mode: 'lines+markers',
+                            name: finalTraceName,
+                            legendgroup: baseTraceName,
+                            visible: initialVisibility,
+                            showlegend: true,
+                            _baseName: (styleOverrides.name || baseTraceName),
+                            _sumaTotal: sumaTotal,
+                            customdata: dates,
+                            hovertemplate: `<b>${kpi.id_kpi} (${tipoLabels[tipo]})</b><br>Fecha: %{customdata}<br>Valor: %{y:.1f} ${safeUnit}<br><extra></extra>`,
+                            line: {
+                                color: traceColor,
+                                dash: styleOverrides['line.dash'] || lineStyles[tipo]?.dash || 'solid',
+                                width: styleOverrides['line.width'] || lineWidth,
+                                shape: 'linear'
+                            },
+                            marker: {
+                                color: traceColor,
+                                size: styleOverrides['marker.size'] || markerSize,
+                                symbol: styleOverrides['marker.symbol'] || markerSymbol,
+                                line: {
+                                    color: 'white',
+                                    width: 1
+                                }
+                            },
+                            opacity: styleOverrides.opacity || 1,
+                            connectgaps: false
+                        });
+                    }
+                }
+            });
+        });
+
+        // 4. CONFIGURAR LAYOUT
+        const showGrid = document.getElementById('showGridSwitch')?.checked ?? true;
+        const gridColor = document.getElementById('gridColorPicker')?.value ?? '#e9ecef';
+        const legendPosition = document.getElementById('legendPositionSelect')?.value ?? 'bottom';
+        const rotationAngle = document.getElementById('xAxisRotationSlider')?.value ?? 45;
+        const fontFamily = document.getElementById('fontStyleSelect')?.value ?? 'Helvetica';
+        const baseFontSize = parseInt(document.getElementById('fontSizeSlider')?.value ?? 14, 10);
+        const { legend: legendLayout, margin: marginLayout } = getLegendLayout(legendPosition);
+        const yAxisTitle = window.customUnitTitles[unit] || unit;
+        
+        const kpiNames = kpisForUnit.map(kpi => kpi.id_kpi);
+        let kpiTitlePart = kpiNames.length > 0 ? kpiNames[0] : "KPIs seleccionados";
+        if (kpiNames.length === 2) kpiTitlePart = kpiNames.join(' y ');
+        if (kpiNames.length > 2) kpiTitlePart = `${kpiNames[0]}, ${kpiNames[1]} y ${kpiNames.length - 2} más`;
+
+        const defaultTitle = `${kpiTitlePart} – Periodo (${firstDate} a ${lastDate})`;
+        const currentTitle = window.customPlotTitles[chartId] || defaultTitle;
+        
+        const { min: yMin, max: yMax } = calculateMinMax(kpisForUnit);
+        const yAxisRange = getPaddedRange(yMin, yMax);
+
+        const layout = {
+            title: { 
+                text: `<b>${currentTitle}</b>`, 
+                font: { size: Math.max(10, baseFontSize) }, 
+                y: 1.02, 
+                yanchor: 'bottom' 
+            },
+            font: { family: fontFamily, size: baseFontSize },
+            xaxis: {
+                title: { text: null },
+                tickmode: 'array',
+                tickvals: uniqueDates.map((date, idx) => idx), // Posiciones enteras (0, 1, 2, ...)
+                ticktext: uniqueDates, // Fechas como etiquetas
+                tickangle: -rotationAngle,
+                gridcolor: gridColor,
+                showgrid: showGrid,
+                tickfont: { size: Math.max(6, baseFontSize - 5) },
+                automargin: true,
+                showticklabels: true,
+                type: 'linear', // Usar tipo lineal
+                range: [-0.5, uniqueDates.length - 0.5]
+            },
+            yaxis: {
+                title: { 
+                    text: yAxisTitle, 
+                    font: { size: Math.max(8, baseFontSize - 2) } 
+                },
+                gridcolor: gridColor,
+                showgrid: showGrid,
+                zeroline: false,
+                tickfont: { size: Math.max(7, baseFontSize - 4) },
+                automargin: true,
+                autorange: yAxisRange ? false : true,
+                range: yAxisRange ? yAxisRange : undefined
+            },
+            barmode: 'group',
+            bargap: 0.1,
+            bargroupgap: 0.05,
+            legend: { 
+                ...legendLayout, 
+                font: { size: Math.max(7, baseFontSize - 4) } 
+            },
+            hovermode: 'closest',
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            margin: marginLayout,
+            showlegend: true,
+            autosize: true
+        };
+
+        const config = {
+            responsive: true,
+            displayModeBar: true,
+            modeBarButtonsToRemove: [
+                'select2d', 
+                'lasso2d', 
+                'autoScale2d', 
+                'zoomIn2d', 
+                'zoomOut2d'
+            ],
+            displaylogo: false,
+            toImageButtonOptions: { 
+                format: 'png',
+                filename: `serie_tiempo_${unit}_${new Date().toISOString().split('T')[0]}`,
+                scale: 2 
+            }
+        };
+
+        try {
+            Plotly.newPlot(chartId, traces, layout, config).then((gd) => {
+                if (!window.chartInstances) window.chartInstances = {};
+                window.chartInstances[chartId] = gd;
+                
+                setTimeout(() => {
+                    Plotly.Plots.resize(document.getElementById(chartId));
+                }, 50);
+            });
+        } catch (error) {
+            console.error(`Error in generateTimeSeriesChart for ${chartId}:`, error);
+            container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error: ${error.message}</p></div>`;
+        }
+    };
+
+    window.generateCombinedTimeSeriesChart = function(chartId, allKpiData, visibilityState = {}) {
+        const barTraces = [];
+        const lineTraces = [];
+        const annotations = [];
+        const container = document.getElementById(chartId);
+        if (!container) {
+            console.warn(`Container ${chartId} not found.`);
+            return;
+        }
+        container.innerHTML = '';
+        const unitContent = container.closest('.unit-content');
+        if (!unitContent) {
+            console.error(`Could not find parent '.unit-content' for ${chartId}`);
+            container.innerHTML = '<div class="plot-placeholder text-danger"><p>Error interno: No se encontró el contenedor de unidad.</p></div>';
+            return;
+        }
+
+        const selectorContainer = document.getElementById(`combined-axis-selector-container-${chartId}`);
+        const uniqueUnits = [...new Set(allKpiData.map(kpi => kpi.unidad || 'Sin unidad'))];
+        let primaryAxisUnit, secondaryAxisUnit;
+        let showSelectors = false;
+
+        const oldPrimary = document.getElementById(`primary-axis-select-${chartId}`)?.value;
+        const oldSecondary = document.getElementById(`secondary-axis-select-${chartId}`)?.value;
+
+        if (uniqueUnits.length <= 1) {
+            primaryAxisUnit = uniqueUnits[0] || 'Sin unidad';
+            secondaryAxisUnit = null;
+            if (selectorContainer) selectorContainer.style.display = 'none';
+        } else if (uniqueUnits.length === 2 && !oldPrimary && (oldSecondary === undefined || oldSecondary === uniqueUnits[1] || oldSecondary === "")) {
+            primaryAxisUnit = uniqueUnits[0];
+            secondaryAxisUnit = uniqueUnits[1];
+            if (selectorContainer) selectorContainer.style.display = 'none';
+        } else {
+            showSelectors = true;
+            primaryAxisUnit = oldPrimary || uniqueUnits[0];
+            secondaryAxisUnit = oldSecondary !== undefined ? oldSecondary : (uniqueUnits.find(u => u !== primaryAxisUnit) || null);
+
+            if (secondaryAxisUnit === "" || secondaryAxisUnit === null) {
+                secondaryAxisUnit = null;
+            } else if (secondaryAxisUnit === primaryAxisUnit) {
+                secondaryAxisUnit = uniqueUnits.find(u => u !== primaryAxisUnit) || null;
+            }
+
+            let primaryOptionsHTML = uniqueUnits.map(unit =>
+                `<option value="${unit}" ${unit === primaryAxisUnit ? 'selected' : ''}>${unit}</option>`
+            ).join('');
+
+            let secondaryOptionsHTML = uniqueUnits.map(unit =>
+                `<option value="${unit}" ${unit === secondaryAxisUnit ? 'selected' : ''}>${unit}</option>`
+            ).join('');
+
+            if (selectorContainer) {
+                selectorContainer.innerHTML = `
+                    <label for="primary-axis-select-${chartId}" class="form-label">Eje Y Primario:</label>
+                    <select class="form-select form-select-sm" id="primary-axis-select-${chartId}">${primaryOptionsHTML}</select>
+                    <label for="secondary-axis-select-${chartId}" class="form-label">Eje Y Secundario:</label>
+                        <select class="form-select form-select-sm" id="secondary-axis-select-${chartId}">
+                            <option value="">-- Ninguno --</option>
+                            ${secondaryOptionsHTML}
+                    </select>
+                `;
+                document.getElementById(`secondary-axis-select-${chartId}`).value = secondaryAxisUnit || "";
+
+                selectorContainer.style.display = 'flex';
+                const primarySelect = document.getElementById(`primary-axis-select-${chartId}`);
+                const secondarySelect = document.getElementById(`secondary-axis-select-${chartId}`);
+                const handleDropdownChange = () => {
+                    const state = captureVisibilityState(chartId);
+                    if(window.chartInstances[chartId]) {
+                        try { Plotly.purge(chartId); } catch(e) {}
+                        delete window.chartInstances[chartId];
+                    }
+                    generateCombinedTimeSeriesChart(chartId, allKpiData, state);
+                };
+                primarySelect.replaceWith(primarySelect.cloneNode(true));
+                secondarySelect.replaceWith(secondarySelect.cloneNode(true));
+                document.getElementById(`primary-axis-select-${chartId}`).addEventListener('change', handleDropdownChange);
+                document.getElementById(`secondary-axis-select-${chartId}`).addEventListener('change', handleDropdownChange);
+            }
+        }
+        if (primaryAxisUnit === secondaryAxisUnit) {
+            secondaryAxisUnit = null;
+        }
+
+        let hasSecondaryAxis = (secondaryAxisUnit !== null);
+        const kpisForY1 = allKpiData.filter(kpi => {
+            const kpiUnit = kpi.unidad || 'Sin unidad';
+            return kpiUnit === primaryAxisUnit;
+        });
+        
+        const kpisForY2 = hasSecondaryAxis ? allKpiData.filter(kpi => {
+            const kpiUnit = kpi.unidad || 'Sin unidad';
+            return kpiUnit === secondaryAxisUnit;
+        }) : [];
+
+        const { min: y1Min, max: y1Max } = calculateMinMax(kpisForY1);
+        const { min: y2Min, max: y2Max } = calculateMinMax(kpisForY2);
+        
+        const y1AxisRange = getPaddedRange(y1Min, y1Max);
+        const y2AxisRange = getPaddedRange(y2Min, y2Max);
+
+        const lineStyles = { 'v_r': { dash: 'solid' }, 'v_st': { dash: 'dash' }, 'v_ps': { dash: 'dot' }, 'v_pa': { dash: 'dashdot' } };
+        const tipoLabels = { 'v_r': 'Real', 'v_st': 'Plan Mensual', 'v_ps': 'Plan Semanal', 'v_pa': 'Plan Anual' };
+        
+        // 1. RECOLECTAR TODAS LAS FECHAS
+        const allDates = new Set();
+        allKpiData.forEach(kpi => {
+            if (kpi.fechas && Array.isArray(kpi.fechas)) {
+                kpi.fechas.forEach(fecha => {
+                    const dateStr = new Date(fecha).toISOString().split('T')[0];
+                    if (dateStr) allDates.add(dateStr);
+                });
+            }
+        });
+
+        const uniqueDates = Array.from(allDates)
+            .map(d => new Date(d))
+            .filter(d => !isNaN(d))
+            .sort((a, b) => a - b)
+            .map(d => d.toISOString().split('T')[0]);
+
+        if (uniqueDates.length === 0) {
+            console.warn(`No valid dates found for combined chart ${chartId}`);
+            container.innerHTML = `<div class="plot-placeholder"><p>No hay datos de fecha válidos para mostrar.</p></div>`;
+            return;
+        }
+
+        const firstDate = uniqueDates[0];
+        const lastDate = uniqueDates[uniqueDates.length - 1];
+        const markerSize = document.getElementById('pointSizeSlider')?.value ?? 7;
+        const lineWidth = document.getElementById('lineWidthSlider')?.value ?? 3;
+
+        // 2. MAPA DE FECHAS A POSICIONES NUMÉRICAS
+        const dateToPosition = {};
+        uniqueDates.forEach((date, index) => {
+            dateToPosition[date] = index;
+        });
+        
+        // 3. CALCULAR OFFSETS Y ANCHO DE BARRAS DINÁMICAMENTE
+        // Agrupar KPIs por eje Y
+        const kpisForPrimaryAxis = allKpiData.filter(kpi => {
+            const kpiUnit = kpi.unidad || 'Sin unidad';
+            return kpiUnit === primaryAxisUnit;
+        });
+        
+        const kpisForSecondaryAxis = hasSecondaryAxis ? allKpiData.filter(kpi => {
+            const kpiUnit = kpi.unidad || 'Sin unidad';
+            return kpiUnit === secondaryAxisUnit;
+        }) : [];
+
+        // Calcular offsets para cada KPI en cada eje
+        const kpiOffsets = {};
+        
+        // Para eje primario
+        kpisForPrimaryAxis.forEach((kpi, kpiIndex) => {
+            const numKPIs = kpisForPrimaryAxis.length;
+            if (numKPIs === 1) {
+                kpiOffsets[kpi.id_kpi] = 0;
+            } else {
+                // Distribuir equitativamente: -0.2, 0, +0.2 para 3 KPIs
+                kpiOffsets[kpi.id_kpi] = (kpiIndex / (numKPIs - 1) - 0.5) * 0.4;
+            }
+        });
+        
+        // Para eje secundario
+        kpisForSecondaryAxis.forEach((kpi, kpiIndex) => {
+            const numKPIs = kpisForSecondaryAxis.length;
+            if (numKPIs === 1) {
+                kpiOffsets[kpi.id_kpi] = 0;
+            } else {
+                kpiOffsets[kpi.id_kpi] = (kpiIndex / (numKPIs - 1) - 0.5) * 0.4;
+            }
+        });
+
+        // Calcular ancho de barra dinámico basado en número de KPIs por eje
+        const numKPIsPrimary = kpisForPrimaryAxis.length;
+        const numKPIsSecondary = kpisForSecondaryAxis.length;
+        const maxKPIs = Math.max(numKPIsPrimary, numKPIsSecondary);
+        const barWidth = Math.min(0.15, 0.3 / Math.max(1, maxKPIs));
+
+        // 4. PROCESAR CADA KPI
+        allKpiData.forEach((kpi) => {
+            const baseColor = window.kpiColorMap[kpi.id_kpi] || '#7f7f7f';
+            const kpiUnit = kpi.unidad || 'Sin unidad';
+
+            let yAxisAssignment = 'y1';
+            if (secondaryAxisUnit && kpiUnit === secondaryAxisUnit && kpiUnit !== primaryAxisUnit) {
+                yAxisAssignment = 'y2';
+            } else if (kpiUnit !== primaryAxisUnit && secondaryAxisUnit === null) {
+                return;
+            } else if (kpiUnit !== primaryAxisUnit && kpiUnit !== secondaryAxisUnit) {
+                return;
+            }
+
+            const kpiOffset = kpiOffsets[kpi.id_kpi] || 0;
+
+            ['v_r', 'v_st', 'v_ps', 'v_pa'].forEach(tipo => {
+                if (kpi[tipo] && Array.isArray(kpi[tipo]) && kpi.fechas && Array.isArray(kpi.fechas)) {
+                    const baseTraceName = `${kpi.id_kpi} - ${tipoLabels[tipo]}`;
+                    const styleOverrides = window.kpiStyleOverrides ? (window.kpiStyleOverrides[baseTraceName] || {}) : {};
+                    const stats = kpi.estadisticas ? kpi.estadisticas[tipo] : null;
+                    const sumaTotal = (stats && isValidValue(stats.suma_total)) ? stats.suma_total.toFixed(1) : null;
+                    let finalTraceName = baseTraceName;
+                    
+                    let initialVisibility;
+                    if (visibilityState[baseTraceName] !== undefined) {
+                        initialVisibility = visibilityState[baseTraceName] ? true : 'legendonly';
+                    } else {
+                        initialVisibility = (tipo === 'v_r') ? true : 'legendonly';
+                    }
+                    
+                    // OBTENER DATOS
+                    let traceDates, traceValues;
+                    
+                    if (tipo === 'v_r') {
+                        traceDates = kpi.fechas.map(f => new Date(f).toISOString().split('T')[0]);
+                        traceValues = kpi[tipo];
+                    } else {
+                        const kpiDates = kpi.fechas.map(f => new Date(f).toISOString().split('T')[0]);
+                        traceDates = uniqueDates;
+                        traceValues = extendPlanToRealDates(traceDates, kpiDates, kpi[tipo]);
+                    }
+                    
+                    // FILTRAR DATOS VÁLIDOS Y CALCULAR POSICIONES
+                    const validData = [];
+                    traceDates.forEach((date, idx) => {
+                        if (traceValues[idx] !== null && traceValues[idx] !== undefined && !isNaN(traceValues[idx])) {
+                            const basePosition = dateToPosition[date];
+                            if (basePosition !== undefined) {
+                                validData.push({
+                                    date: date,
+                                    value: traceValues[idx],
+                                    position: basePosition + kpiOffset // Posición + offset del KPI
+                                });
+                            }
+                        }
+                    });
+                    
+                    if (validData.length === 0) return;
+                    
+                    // CONFIGURAR COLOR Y SÍMBOLO
+                    let traceColor = baseColor;
+                    if (styleOverrides.color) {
+                        traceColor = styleOverrides.color;
+                    } else if (tipo === 'v_st') {
+                        traceColor = darkenColor(baseColor, 0.2);
+                    } else if (tipo === 'v_ps') {
+                        traceColor = darkenColor(baseColor, 0.2);
+                    } else if (tipo === 'v_pa') {
+                        traceColor = darkenColor(baseColor, 0.3);
+                    }
+                    
+                    let markerSymbol = 'circle';
+                    if (tipo === 'v_r') {
+                        markerSymbol = 'none';
+                    } else if (tipo === 'v_st') {
+                        markerSymbol = 'square';
+                    } else if (tipo === 'v_ps') {
+                        markerSymbol = 'diamond';
+                    } else if (tipo === 'v_pa') {
+                        markerSymbol = 'star';
+                    }
+                    
+                    // NOMBRE CON SUMA TOTAL
+                    if (styleOverrides.name) {
+                        finalTraceName = styleOverrides.name;
+                    }
+                    
+                    const sumSwitchId = `stat-suma_total-${baseTraceName.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                    const sumSwitch = document.getElementById(sumSwitchId);
+                    if (sumSwitch && sumSwitch.checked && sumaTotal !== null) {
+                        finalTraceName = `${finalTraceName} (Suma: ${sumaTotal})`;
+                    }
+                    
+                    // CREAR TRAZA SEGÚN TIPO
+                    validData.sort((a, b) => a.position - b.position);
+                    
+                    const xPositions = validData.map(d => d.position);
+                    const yValues = validData.map(d => d.value);
+                    const dates = validData.map(d => d.date);
+                    
+                    if (tipo === 'v_r') {
+                        // BARRAS PARA VALORES REALES
+                        const traceObject = {
+                            x: xPositions,
+                            y: yValues,
+                            type: 'bar',
+                            name: finalTraceName,
+                            legendgroup: baseTraceName,
+                            visible: initialVisibility,
+                            showlegend: true,
+                            yaxis: yAxisAssignment,
+                            _baseName: (styleOverrides.name || baseTraceName),
+                            _sumaTotal: sumaTotal,
+                            customdata: dates,
+                            hovertemplate: `<b>${kpi.id_kpi} (${tipoLabels[tipo]})</b><br>Fecha: %{customdata}<br>Valor: %{y:.1f} ${kpiUnit}<br><extra></extra>`,
+                            marker: {
+                                color: hexToRgba(traceColor, 0.8),
+                                line: {
+                                    color: hexToRgba(traceColor, 1.0),
+                                    width: 1
+                                }
+                            },
+                            opacity: styleOverrides.opacity || 0.8,
+                            width: barWidth
+                        };
+                        
+                        barTraces.push(traceObject);
+                        
+                    } else {
+                        // LÍNEAS CON PUNTOS PARA PLANES - MISMA POSICIÓN QUE LAS BARRAS
+                        const traceObject = {
+                            x: xPositions,
+                            y: yValues,
+                            type: 'scatter',
+                            mode: 'lines+markers',
+                            name: finalTraceName,
+                            legendgroup: baseTraceName,
+                            visible: initialVisibility,
+                            showlegend: true,
+                            yaxis: yAxisAssignment,
+                            _baseName: (styleOverrides.name || baseTraceName),
+                            _sumaTotal: sumaTotal,
+                            customdata: dates,
+                            hovertemplate: `<b>${kpi.id_kpi} (${tipoLabels[tipo]})</b><br>Fecha: %{customdata}<br>Valor: %{y:.1f} ${kpiUnit}<br><extra></extra>`,
+                            line: {
+                                color: traceColor,
+                                dash: styleOverrides['line.dash'] || lineStyles[tipo]?.dash || 'solid',
+                                width: styleOverrides['line.width'] || lineWidth,
+                                shape: 'linear'
+                            },
+                            marker: {
+                                color: traceColor,
+                                size: styleOverrides['marker.size'] || markerSize,
+                                symbol: styleOverrides['marker.symbol'] || markerSymbol,
+                                line: {
+                                    color: 'white',
+                                    width: 1
+                                }
+                            },
+                            opacity: styleOverrides.opacity || 1,
+                            connectgaps: false
+                        };
+                        
+                        lineTraces.push(traceObject);
+                    }
+                }
+            });
+        });
+
+        // 5. CONFIGURAR LAYOUT
+        const showGrid = document.getElementById('showGridSwitch')?.checked ?? true;
+        const gridColor = document.getElementById('gridColorPicker')?.value ?? '#e9ecef';
+        const legendPosition = document.getElementById('legendPositionSelect')?.value ?? 'bottom';
+        const rotationAngle = document.getElementById('xAxisRotationSlider')?.value ?? 45;
+        const fontFamily = document.getElementById('fontStyleSelect')?.value ?? 'Helvetica';
+        const baseFontSize = parseInt(document.getElementById('fontSizeSlider')?.value ?? 14, 10);
+        const { legend: legendLayout, margin: marginLayout } = getLegendLayout(legendPosition);
+
+        const yAxisTitle = window.customUnitTitles[primaryAxisUnit] || primaryAxisUnit;
+
+        const defaultTitle = `Gráfico Combinado – KPIs seleccionados – Periodo (${firstDate} a ${lastDate})`;
+        const currentTitle = window.customPlotTitles[chartId] || defaultTitle;
+
+        const layout = {
+            title: { 
+                text: `<b>${currentTitle}</b>`, 
+                font: { size: Math.max(10, baseFontSize) }, 
+                y: 1.02, 
+                yanchor: 'bottom' 
+            },
+            font: { family: fontFamily, size: baseFontSize },
+            xaxis: {
+                title: { text: null },
+                tickmode: 'array',
+                tickvals: uniqueDates.map((date, idx) => idx), // Posiciones enteras (0, 1, 2, ...)
+                ticktext: uniqueDates, // Fechas como etiquetas
+                tickangle: -rotationAngle,
+                gridcolor: gridColor,
+                showgrid: showGrid,
+                tickfont: { size: Math.max(6, baseFontSize - 5) },
+                automargin: true,
+                showticklabels: true,
+                type: 'linear', // Usar tipo lineal
+                range: [-0.5, uniqueDates.length - 0.5]
+            },
+            yaxis: {
+                title: { 
+                    text: yAxisTitle, 
+                    font: { size: Math.max(8, baseFontSize - 2) } 
+                },
+                gridcolor: gridColor,
+                showgrid: showGrid,
+                zeroline: false,
+                tickfont: { size: Math.max(7, baseFontSize - 4) },
+                automargin: true,
+                autorange: y1AxisRange ? false : true,
+                range: y1AxisRange ? y1AxisRange : undefined
+            },
+            barmode: 'group',
+            bargap: 0.1,
+            bargroupgap: 0.05,
+            legend: { 
+                ...legendLayout, 
+                font: { size: Math.max(7, baseFontSize - 4) } 
+            },
+            hovermode: 'closest',
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            margin: marginLayout,
+            showlegend: true,
+            autosize: true
+        };
+
+        if (hasSecondaryAxis && secondaryAxisUnit) {
+            const y2AxisTitle = window.customUnitTitles[secondaryAxisUnit] || secondaryAxisUnit;
+            layout.yaxis2 = {
+                title: { 
+                    text: y2AxisTitle, 
+                    font: { size: Math.max(8, baseFontSize - 2) } 
+                },
+                overlaying: 'y',
+                side: 'right',
+                showgrid: false,
+                zeroline: false,
+                tickfont: { size: Math.max(7, baseFontSize - 4) },
+                automargin: true,
+                autorange: y2AxisRange ? false : true,
+                range: y2AxisRange ? y2AxisRange : undefined
+            };
+        } else {
+            delete layout.yaxis2;
+        }
+
+        const config = {
+            responsive: true,
+            displayModeBar: true,
+            modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d', 'zoomIn2d', 'zoomOut2d'],
+            displaylogo: false,
+            toImageButtonOptions: { 
+                format: 'png', 
+                filename: `grafico_combinado_${new Date().toISOString().split('T')[0]}`, 
+                scale: 2 
+            }
+        };
+
+        try {
+            const finalTraces = [...barTraces, ...lineTraces];
+            Plotly.newPlot(chartId, finalTraces, layout, config).then((gd) => {
+                if (!window.chartInstances) window.chartInstances = {};
+                window.chartInstances[chartId] = gd;
+
+                gd.on('plotly_legendclick', function(event) {
+                    const clickedTraceIndex = event.curveNumber;
+                    const clickedTraceData = event.data[clickedTraceIndex];
+                    if (!clickedTraceData) { return false; }
+                    const legendGroup = clickedTraceData.legendgroup;
+                    if (!legendGroup) { return false; }
+
+                    const isCurrentlyVisible = clickedTraceData.visible === true || clickedTraceData.visible === undefined || clickedTraceData.visible === null;
+                    const newVisibility = isCurrentlyVisible ? 'legendonly' : true;
+
+                    const visibilityUpdates = { visible: [] };
+                    const traceIndicesToRestyle = [];
+
+                    gd.data.forEach((trace, i) => {
+                        if (trace.legendgroup === legendGroup) {
+                            traceIndicesToRestyle.push(i);
+                            visibilityUpdates.visible.push(newVisibility);
+                        }
+                    });
+
+                    if (traceIndicesToRestyle.length > 0) {
+                        try {
+                            Plotly.restyle(gd, visibilityUpdates, traceIndicesToRestyle)
+                            .then(() => {
+                                const sumSwitchId = `stat-suma_total-${legendGroup.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                                const sumSwitch = document.getElementById(sumSwitchId);
+                                if (sumSwitch && typeof toggleLegendSum === 'function') {
+                                    toggleLegendSum(legendGroup, sumSwitch.checked && newVisibility === true);
+                                }
+                            }).catch(e => console.error("Error restyling visibility on combined legend click:", e));
+                        } catch (e) {
+                            console.error("General error during combined legend click update:", e);
+                        }
+                    }
+                    return false;
+                });
+
+                try {
+                    setTimeout(() => {
+                        const currentGd = document.getElementById(chartId);
+                        if (currentGd && currentGd.layout) {
+                            Plotly.Plots.resize(currentGd);
+                        } else {
+                            console.warn(`Chart div ${chartId} not ready or found for initial resize.`);
+                        }
+                    }, 50);
+                } catch(e) {
+                    console.warn("Initial resize setup failed:", e);
+                }
+
+            }).catch(err => {
+                console.error(`Plotly.newPlot failed for ${chartId}:`, err);
+                container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error al crear el gráfico: ${err.message}</p></div>`;
+            });
+        } catch (error) {
+            console.error(`Error in generateCombinedTimeSeriesChart for ${chartId}:`, error);
+            container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error inesperado al generar gráfico: ${error.message}</p></div>`;
+        }
+    };
+
+    // Función para configurar switches según tipo (Real → Barras, Planes → Líneas)
+    function configureSwitchesByDefault() {
+        setTimeout(() => {
+            document.querySelectorAll('[id^="bar-switch-"]').forEach(switchEl => {
+                if (switchEl) {
+                    // Determinar si es Real o Plan basado en el legendgroup
+                    const legendGroup = switchEl.dataset.legendGroup;
+                    if (legendGroup) {
+                        const isReal = legendGroup.includes(' - Real');
+                        const isPlan = legendGroup.includes(' - Plan');
+                        
+                        if (isReal) {
+                            // Real → switch activado (barras)
+                            if (!switchEl.checked) {
+                                switchEl.checked = true;
+                                const event = new Event('change', { bubbles: true });
+                                switchEl.dispatchEvent(event);
+                            }
+                        } else if (isPlan) {
+                            // Plan → switch desactivado (líneas)
+                            if (switchEl.checked) {
+                                switchEl.checked = false;
+                                const event = new Event('change', { bubbles: true });
+                                switchEl.dispatchEvent(event);
+                            }
+                        }
+                    }
+                }
+            });
+        }, 500); // Pequeño delay para asegurar que los controles estén cargados
+    }
+
+    // Ejecutar cuando se carguen los controles de apariencia
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.addedNodes.length > 0) {
+                configureSwitchesByDefault();
+            }
+        });
+    });
+
+    const appearanceContainer = document.getElementById('kpi-appearance-controls-container');
+    if (appearanceContainer) {
+        observer.observe(appearanceContainer, { childList: true, subtree: true });
+    }
+
+    // También ejecutar después de generar gráficos
+    const originalGenerateTimeSeriesChart = window.generateTimeSeriesChart;
+    const originalGenerateCombinedTimeSeriesChart = window.generateCombinedTimeSeriesChart;
+
+    if (originalGenerateTimeSeriesChart) {
+        window.generateTimeSeriesChart = function(...args) {
+            const result = originalGenerateTimeSeriesChart.apply(this, args);
+            setTimeout(configureSwitchesByDefault, 300);
+            return result;
+        };
+    }
+
+    if (originalGenerateCombinedTimeSeriesChart) {
+        window.generateCombinedTimeSeriesChart = function(...args) {
+            const result = originalGenerateCombinedTimeSeriesChart.apply(this, args);
+            setTimeout(configureSwitchesByDefault, 300);
+            return result;
+        };
+    }
+
+
+})();
+</script>

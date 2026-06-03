@@ -1,0 +1,30 @@
+{
+    "table_formats": {
+        "default": {
+            "type": "number",
+            "decimals": 1
+        },
+        "indicators": {
+            "Coeficiente de Marcha": {
+                "type": "percentage",
+                "decimals": 1
+            },
+            "Recuperación Cu": {
+                "type": "percentage",
+                "decimals": 1
+            },
+            "Recuperación Global Mo": {
+                "type": "percentage",
+                "decimals": 1
+            },
+            "% Sólidos STC": {
+                "type": "percentage",
+                "decimals": 1
+            },
+            "% Sólidos STR": {
+                "type": "percentage",
+                "decimals": 1
+            }
+        }
+    }
+} 

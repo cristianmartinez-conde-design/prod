@@ -1,0 +1,191 @@
+/* Add more specific selectors if needed */
+.dashboard-container .card {
+  border: 1px solid rgba(0,0,0,.125);
+  border-radius: .5rem;
+}
+.card {
+  border: 1px solid rgba(0,0,0,.125);
+  border-radius: .5rem;
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(0,0,0,.125);
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(0,0,0,.03);
+}
+
+.indicator-up {
+  color: #28a745;
+}
+
+.indicator-down {
+  color: #dc3545;
+}
+
+.indicator-neutral {
+  color: #ffc107;
+}
+
+.shadow-sm {
+  box-shadow: 0 .125rem .25rem rgba(0,0,0,.075)!important;
+}
+
+/* Estilos generales */
+.dashboard-container {
+  padding: 10px;
+}
+
+/* Ajustes para las cards */
+.card {
+  height: 100%;
+}
+
+/* Ajustes para las tablas */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-sm td, .table-sm th {
+  padding: 0.3rem;
+  font-size: 0.975rem;
+  white-space: nowrap;
+}
+
+/* Ajustes para los gráficos */
+.chart-container {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.chart-daily{
+  height: 190px;
+}
+
+.chart-monthly {
+  padding: 1em;
+}
+
+/* Media queries para diferentes tamaños de pantalla */
+@media (max-width: 768px) {
+  .card-title {
+      font-size: 1rem;
+  }
+  
+  .table-sm td, .table-sm th {
+      font-size: 0.75rem;
+      padding: 0.2rem;
+  }
+  
+  .table-responsive {
+      overflow-x: auto;
+  }
+  
+  .card-header .d-flex {
+      gap: 10px;
+  }
+  
+  .card-header .card-title {
+      font-size: 0.875rem;
+      flex: 1;
+      text-align: center;
+      min-width: 120px; /* Ensures minimum width for readability */
+  }
+  
+  .table {
+      min-width: 800px; /* Ensures table maintains minimum width for scrolling */
+  }
+}
+
+/* Ajustar el ancho de las columnas */
+.trend-label {
+  width: 40%;
+  font-size: 0.75rem;
+}
+
+
+/* Ajustes para la tabla de tendencias */
+.trend-table {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.trend-label {
+  width: 40%;
+  padding: 1px 5px !important;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Asegurar que la card contenga todo el contenido */
+.trend-card {
+  overflow: hidden;
+}
+
+.trend-card .card-body {
+  padding: 0.5rem !important;
+}
+
+.group-separator {
+  border-top: 1px solid #dee2e6;
+  margin: 8px 0;
+}
+
+.trend-table tr td {
+  border: none;
+}
+
+.trend-label {
+  width: 40%;
+  padding: 1px 5px !important;
+  font-size: 0.75rem;
+}
+
+
+.trend-chart-container {
+  height: 45px !important;
+  width: 100%;
+  background-color: rgba(232, 244, 248, 0.3);
+  margin: 1px 0;
+  border-radius: 4px;
+}
+
+.trend-chart-cell {
+  width: 120px;
+  padding: 2px !important;
+}
+
+.card-body {
+    min-height: 100px;
+    padding: 0.5rem !important;
+}
+
+.main-chart-container {
+    width: 100% !important;
+    height: 100% !important;
+    position: relative;
+}
+
+/* Table header alignment - update these rules */
+.table thead th {
+    text-align: center !important;
+}
+
+/* Align all data cells to center */
+.table tbody td {
+    text-align: center !important;
+}
+
+/* Keep the first column (Indicador) left-aligned */
+.table thead th:first-child,
+.table tbody td:first-child {
+    text-align: left !important;
+}

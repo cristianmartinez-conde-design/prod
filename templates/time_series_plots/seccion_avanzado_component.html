@@ -1,0 +1,1197 @@
+<div id="advanced-controls-container">
+    <div class="overflow-hidden" style="background-color: rgb(234, 242, 244); border: 1px solid rgb(0, 118, 138); border-radius: 8px;">
+        <div class="flex items-center justify-between cursor-pointer transition-colors" style="padding: 16px 20px; cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseControlLimits" aria-expanded="false" aria-controls="collapseControlLimits">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="flex items-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true" style="color: rgb(0, 118, 138);">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0"><span class="truncate block" style="color: rgb(12, 46, 51); font-size: 14px; font-weight: 500;">Límites de Control</span></div>
+            </div>
+            <div class="flex items-center gap-3 flex-shrink-0">
+                <div id="control-limits-kpi-count" class="text-xs px-2 py-1 rounded" style="background-color: rgb(254, 226, 226); color: rgb(153, 27, 27); border: 1px solid rgb(254, 202, 202); display: none;"></div>
+            </div>
+        </div>
+
+        <div class="collapse" id="collapseControlLimits">
+            <div class="p-4" style="border-top: 1px solid rgb(0, 118, 138);">
+                <div id="control-limits-kpi-list" class="accordion">
+                    <p class="text-muted small">Seleccione KPIs y haga clic en "Aplicar" para configurar los límites de control.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="overflow-hidden" style="background-color: rgb(234, 242, 244); border: 1px solid rgb(0, 118, 138); border-radius: 8px; margin-top: 1rem;">
+        <div class="flex items-center justify-between cursor-pointer transition-colors" style="padding: 16px 20px; cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseAxisRanges" aria-expanded="false" aria-controls="collapseAxisRanges">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="flex items-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true" style="color: rgb(0, 118, 138);">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0"><span class="truncate block" style="color: rgb(12, 46, 51); font-size: 14px; font-weight: 500;">Rangos de Ejes</span></div>
+            </div>
+        </div>
+
+        <div class="collapse" id="collapseAxisRanges">
+            <div class="p-4" style="border-top: 1px solid rgb(0, 118, 138);">
+                
+                <label class="font-medium text-sm text-gray-800 mb-2">Configuración Eje X (Global)</label>
+
+                <div class="d-grid gap-2 mb-3">
+                    
+                    <input class="xaxis-spacing-radio form-check-input d-none" type="radio" name="xaxis-spacing" id="xaxis-auto" value="auto" checked>
+                    <label class="axis-radio-card" for="xaxis-auto">
+                        <span class="fw-bold">Automático</span>
+                        <span class="text-muted small d-block">El gráfico optimiza la distancia entre etiquetas.</span>
+                    </label>
+
+                    <input class="xaxis-spacing-radio form-check-input d-none" type="radio" name="xaxis-spacing" id="xaxis-monthly" value="M1">
+                    <label class="axis-radio-card" for="xaxis-monthly">
+                        <span class="fw-bold">Mensual</span>
+                        <span class="text-muted small d-block">Fuerza la agrupación de datos por mes (YYYY-MM).</span>
+                    </label>
+
+                    <input class="xaxis-spacing-radio form-check-input d-none" type="radio" name="xaxis-spacing" id="xaxis-custom" value="custom">
+                    <label class="axis-radio-card" for="xaxis-custom">
+                        <span class="fw-bold">Personalizado</span>
+                        <span class="text-muted small d-block">Define la separación de etiquetas en número de días.</span>
+                    </label>
+                </div>
+                <div id="custom-xaxis-controls" class="row align-items-center bg-light p-3 border rounded-3" style="display: none; margin-left: 0; margin-right: 0;"> 
+                    <div class="col-12 mb-2 p-0">
+                        <label class="form-label-sm col-form-label fw-bold" style="margin-bottom: 0;">Intervalo de Etiquetas:</label>
+                    </div>
+                    <div class="d-flex align-items-center flex-nowrap" style="padding: 0;">
+                        <label for="xaxis-spacing-days" class="form-label-sm col-form-label flex-shrink-0 me-2" style="margin-bottom: 0;">Cada:</label>
+                        
+                        <input type="number" class="form-control form-control-sm flex-shrink-0 me-2" id="xaxis-spacing-days" value="1" min="1" style="width: 70px;">
+                        
+                        <span class="col-form-label form-label-sm flex-shrink-0" style="margin-bottom: 0;">Días</span>
+                    </div>
+                    
+                    <div class="col-12 p-0 mt-2">
+                        <small class="text-muted d-block">El formato de fecha se mantendrá en YYYY-MM-DD.</small>
+                    </div>
+
+                    <div class="col-12 p-0 mt-3">
+                        <button type="button" class="btn btn-primary w-100 btn-sm" id="apply-custom-xaxis">
+                            Aplicar Intervalo
+                        </button>
+                    </div>
+                </div>
+                
+                <hr class="section-divider">
+                
+                <label class="font-medium text-sm text-gray-800 mb-2">Configuración Eje Y (por Unidad)</label>
+                <div id="axis-ranges-unit-list" class="accordion">
+                    <p class="text-muted small">Seleccione KPIs y haga clic en "Aplicar" para configurar los rangos de los ejes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/limites_predefinidos.js') }}"></script>
+<script>
+(function() {
+    let debounceTimer;
+    
+    function toggleCustomControlsVisibility(selectedMode) {
+        const customControls = document.getElementById('custom-xaxis-controls');
+        if (customControls) {
+            // Use 'flex' for the d-flex align-items-center inside the custom controls div
+            customControls.style.display = (selectedMode === 'custom') ? 'flex' : 'none'; 
+        }
+    }
+
+    function debounce(func, delay) {
+        return function(...args) {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                func.apply(this, args);
+            }, delay);
+        };
+    }
+
+    function applyAxisRange(unit, sanitizedUnitId) {
+        const minInput = document.getElementById(`yaxis-min-${sanitizedUnitId}`);
+        const maxInput = document.getElementById(`yaxis-max-${sanitizedUnitId}`);
+        const errorDiv = document.getElementById(`axis-range-error-${sanitizedUnitId}`);
+
+        if (!minInput || !maxInput || !errorDiv) return;
+
+        const minVal = minInput.value;
+        const maxVal = maxInput.value;
+
+        if ((minVal !== '' && maxVal === '') || (minVal === '' && maxVal !== '')) {
+            errorDiv.textContent = 'Debe completar ambos campos (Mínimo y Máximo) o dejar ambos vacíos para el rango automático.';
+            errorDiv.style.display = 'block';
+            minInput.classList.add('is-invalid');
+            maxInput.classList.add('is-invalid');
+            return;
+        }
+
+        const min = minVal !== '' ? parseFloat(minVal) : null;
+        const max = maxVal !== '' ? parseFloat(maxVal) : null;
+
+        if (min !== null && max !== null && min >= max) {
+            errorDiv.textContent = 'El valor mínimo debe ser menor que el máximo.';
+            errorDiv.style.display = 'block';
+            minInput.classList.add('is-invalid');
+            maxInput.classList.add('is-invalid');
+            return;
+        }
+
+        errorDiv.style.display = 'none';
+        minInput.classList.remove('is-invalid');
+        maxInput.classList.remove('is-invalid');
+
+        const range = [min, max];
+        const activePlotType = window.activePlotTab || 'serie-tiempo';
+        const chartId = `chart-${activePlotType}-${sanitizedUnitId}`;
+        const chartDiv = document.getElementById(chartId);
+        const gd = window.chartInstances ? window.chartInstances[chartId] : null;
+
+        if (gd && chartDiv && gd.layout) {
+            try {
+                if (min === null && max === null) {
+                    Plotly.relayout(gd, { 'yaxis.autorange': true });
+                } else {
+                    Plotly.relayout(gd, { 'yaxis.range': range });
+                }
+            } catch (e) {
+                console.error(`Error applying axis range for ${chartId}:`, e);
+            }
+        }
+    }
+
+    function applyTitleUpdates(unit, sanitizedUnitId, isCombined = false) {
+        let plotTitle, yAxisTitle, yAxis2Title;
+        const layoutUpdate = {};
+
+        if (isCombined) {
+            plotTitle = document.getElementById(`title-plot-all-combined`).value;
+            yAxisTitle = document.getElementById(`title-yaxis-primary-all-combined`).value;
+            yAxis2Title = document.getElementById(`title-yaxis-secondary-all-combined`).value;
+            
+            const chartId = 'chart-serie-tiempo-all-combined';
+            const gd = window.chartInstances ? window.chartInstances[chartId] : null;
+
+            if (plotTitle) {
+                layoutUpdate['title.text'] = `<b>${plotTitle}</b>`;
+                if (window.customPlotTitles) window.customPlotTitles[chartId] = plotTitle;
+            }
+            if (yAxisTitle) {
+                layoutUpdate['yaxis.title.text'] = yAxisTitle;
+                const primaryUnit = document.getElementById(`primary-axis-select-${chartId}`)?.value;
+                if (primaryUnit && window.customUnitTitles) window.customUnitTitles[primaryUnit] = yAxisTitle;
+            }
+            if (yAxis2Title) {
+                layoutUpdate['yaxis2.title.text'] = yAxis2Title;
+                const secondaryUnit = document.getElementById(`secondary-axis-select-${chartId}`)?.value;
+                if (secondaryUnit && window.customUnitTitles) window.customUnitTitles[secondaryUnit] = yAxis2Title;
+            }
+
+            if (gd && gd.layout && Object.keys(layoutUpdate).length > 0) {
+                try {
+                    Plotly.relayout(gd, layoutUpdate);
+                } catch (e) {
+                    console.error(`Error applying titles for ${chartId}:`, e);
+                }
+            }
+
+        } else {
+            plotTitle = document.getElementById(`title-plot-${sanitizedUnitId}`).value;
+            yAxisTitle = document.getElementById(`title-yaxis-${sanitizedUnitId}`).value;
+
+            if (plotTitle) {
+                layoutUpdate['title.text'] = `<b>${plotTitle}</b>`;
+            }
+            if (yAxisTitle) {
+                layoutUpdate['yaxis.title.text'] = yAxisTitle;
+                if (window.customUnitTitles) window.customUnitTitles[unit] = yAxisTitle;
+            }
+
+            if (Object.keys(layoutUpdate).length === 0) return;
+
+            for (const chartId in window.chartInstances) {
+                if (chartId.endsWith(`-${sanitizedUnitId}`)) {
+                    const gd = window.chartInstances[chartId];
+                    if (gd && gd.layout) {
+                        try {
+                            Plotly.relayout(gd, layoutUpdate);
+                            if (plotTitle && window.customPlotTitles) {
+                                window.customPlotTitles[chartId] = plotTitle;
+                            }
+                        } catch (e) {
+                            console.error(`Error applying titles for ${chartId}:`, e);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    function calculateTotalDays(startDateStr, endDateStr) {
+        if (!startDateStr || !endDateStr) return 0;
+        const startDate = new Date(startDateStr);
+        const endDate = new Date(endDateStr);
+        // Use UTC values to ensure correct day calculation, avoiding timezone issues
+        const msPerDay = 86400000;
+        const diffTime = endDate.getTime() - startDate.getTime();
+        const diffDays = Math.ceil(diffTime / msPerDay) + 1; // +1 to be inclusive
+            return diffDays;
+    }
+
+    function calculateAutoDtick(totalDays) {
+        const msPerDay = 86400000;
+        let dtickSetting;
+
+        if (totalDays <= 45) {
+            dtickSetting = msPerDay; // Daily
+        } else if (totalDays <= 90) {
+            dtickSetting = msPerDay * 2; // Every 2 days
+        } else if (totalDays <= 120) {
+            dtickSetting = msPerDay * 3; // Every 3 days
+        } else {
+            dtickSetting = msPerDay * 30;
+        }
+        return dtickSetting;
+    }
+
+    function applyGlobalXAxisSettings() {
+        const selectedMode = document.querySelector('.xaxis-spacing-radio:checked')?.value || 'auto';
+        const layoutUpdate = {};
+
+        // 1. Get current date range from application data
+        let totalDays = 0;
+        let startDate = null;
+        let endDate = null;
+
+        if (window.currentPlotData && window.currentPlotData.length > 0) {
+            const firstKpi = window.currentPlotData[0];
+            if (firstKpi.fechas && firstKpi.fechas.length > 1) {
+                startDate = firstKpi.fechas[0];
+                endDate = firstKpi.fechas[firstKpi.fechas.length - 1];
+                totalDays = calculateTotalDays(startDate, endDate);
+            }
+        }
+        
+        // 2. Apply settings based on selected mode
+        if (selectedMode === 'auto') {
+            const dtickSetting = calculateAutoDtick(totalDays);
+            
+            // Set tickformat only if not forcing monthly ('M1')
+            layoutUpdate['xaxis.dtick'] = dtickSetting;
+            if (dtickSetting === 'M1') {
+                layoutUpdate['xaxis.tickformat'] = '%Y-%m';
+            } else {
+                layoutUpdate['xaxis.tickformat'] = '%Y-%m-%d';
+            }
+
+        } else if (selectedMode === 'M1') {
+            layoutUpdate['xaxis.dtick'] = 'M1';
+            layoutUpdate['xaxis.tickformat'] = '%Y-%m';
+        } else if (selectedMode === 'custom') {
+            const days = document.getElementById('xaxis-spacing-days')?.value || 1;
+            const msPerDay = 86400000;
+            layoutUpdate['xaxis.dtick'] = msPerDay * parseInt(days, 10);
+            layoutUpdate['xaxis.tickformat'] = '%Y-%m-%d';
+        }
+
+        if (Object.keys(layoutUpdate).length > 0) {
+            for (const chartId in window.chartInstances) {
+                const gd = window.chartInstances[chartId];
+                if (gd && gd.layout && document.getElementById(chartId)) {
+                    try {
+                        Plotly.relayout(gd, layoutUpdate);
+                    } catch (e) {
+                        console.warn(`Failed to apply X-axis layout to ${chartId}`, e);
+                    }
+                }
+            }
+        }
+    }
+
+    function handleXAxisRadioChange(event) {
+        const selectedMode = event.target.value;
+        
+        // 1. Always handle visibility first
+        toggleCustomControlsVisibility(selectedMode);
+        
+        // 2. Only apply changes immediately for non-custom modes
+        if (selectedMode === 'auto' || selectedMode === 'M1') {
+            applyGlobalXAxisSettings();
+        }
+        // If selectedMode is 'custom', we wait for the 'Aplicar Intervalo' button click.
+    }
+    function getChartAndTraces(kpiId, callback) {
+        if (!window.currentPlotData) return;
+        const kpi = window.currentPlotData.find(k => k.id_kpi === kpiId);
+        if (!kpi) return;
+        const unit = kpi.unidad || 'Sin unidad';
+        const unitId = unit.replace(/[^a-zA-Z0-9]/g, '_');
+        const chartId = `chart-serie-tiempo-${unitId}`;
+        const chartDiv = document.getElementById(chartId);
+        const gd = window.chartInstances ? window.chartInstances[chartId] : null;
+
+        if (gd && gd.data && gd.layout && document.getElementById(chartId)) {
+            callback(gd, kpi);
+        } else {
+            callback(null, kpi);
+        }
+    }
+
+
+    function removeLinesAndAnnotations(chartDiv, uidPrefix) {
+        if (!chartDiv || !chartDiv.data || !chartDiv.layout) {
+            return;
+        }
+        const tracesToDelete = [];
+        chartDiv.data.forEach((trace, index) => {
+            if (trace.uid && trace.uid.startsWith(uidPrefix)) {
+                tracesToDelete.push(index);
+            }
+        });
+        tracesToDelete.sort((a, b) => b - a);
+        if (tracesToDelete.length > 0) {
+            try {
+                Plotly.deleteTraces(chartDiv, tracesToDelete);
+            } catch(e){
+                console.error(`Error deleting traces for prefix ${uidPrefix}:`, e);
+            }
+        }
+        const currentAnnotations = chartDiv.layout.annotations || [];
+        const annotationsToRemove = currentAnnotations.filter(ann => ann.uid && ann.uid.startsWith(uidPrefix));
+        const newAnnotations = currentAnnotations.filter(ann => !ann.uid || !ann.uid.startsWith(uidPrefix));
+        if (annotationsToRemove.length > 0) {
+            try {
+                Plotly.relayout(chartDiv, { annotations: newAnnotations });
+            } catch(e){
+                console.error(`Error removing annotations for prefix ${uidPrefix}:`, e);
+            }
+        }
+    }
+
+
+    function drawOutlierMarkers(kpiId, sanitizedId) {
+        getChartAndTraces(kpiId, (chartDiv, kpi) => {
+            if (!chartDiv) return;
+            const uidPrefix = `outlier-marker-${sanitizedId}`;
+            removeLinesAndAnnotations(chartDiv, uidPrefix);
+
+            const outlierSwitch = document.getElementById(`outlier-switch-${sanitizedId}`);
+            if (!outlierSwitch || !outlierSwitch.checked || !kpi || !kpi.v_r || !kpi.fechas) {
+                return;
+            }
+
+            const limitTraces = chartDiv.data.filter(t => t.uid &&
+                (t.uid.startsWith(`stat-limit-${sanitizedId}`) ||
+                 t.uid.startsWith(`manual-limit-${sanitizedId}`) ||
+                 t.uid.startsWith(`expert-limit-${sanitizedId}`))
+            );
+
+            if (limitTraces.length === 0) return;
+
+            const markerShape = document.getElementById(`outlier-shape-${sanitizedId}`).value;
+            const markerSize = document.getElementById(`outlier-size-${sanitizedId}`).value;
+            const superiorColor = document.getElementById(`outlier-color-superior-${sanitizedId}`).value;
+            const inferiorColor = document.getElementById(`outlier-color-inferior-${sanitizedId}`).value;
+
+            const abovePoints = { x: [], y: [] };
+            const belowPoints = { x: [], y: [] };
+
+            kpi.fechas.forEach((date, i) => {
+                const value = kpi.v_r[i];
+                if (value === null || value === undefined || isNaN(value)) return;
+
+                let upperLimit = null;
+                let lowerLimit = null;
+                const pointDate = new Date(date);
+
+                for (const trace of limitTraces) {
+                    if (!trace.x || trace.x.length === 0) continue;
+                    const traceStartDate = new Date(trace.x[0]);
+                    const traceEndDate = new Date(trace.x[trace.x.length - 1]);
+                    if (isNaN(traceStartDate) || isNaN(traceEndDate)) continue;
+
+                    if (pointDate >= traceStartDate && pointDate <= traceEndDate) {
+                            const xIndex = trace.x.indexOf(date);
+                            const limitValue = (xIndex !== -1 && trace.y && trace.y.length > xIndex) ? trace.y[xIndex] : (trace.y ? trace.y[0] : null);
+
+                            if (limitValue !== null && !isNaN(limitValue)){
+                                if (trace.uid.includes('-upper') && (upperLimit === null || limitValue < upperLimit)) {
+                                    upperLimit = limitValue;
+                                }
+                                if (trace.uid.includes('-lower') && (lowerLimit === null || limitValue > lowerLimit)) {
+                                    lowerLimit = limitValue;
+                                }
+                            }
+                    }
+                }
+
+                if (upperLimit !== null && value > upperLimit) {
+                    abovePoints.x.push(date);
+                    abovePoints.y.push(value);
+                }
+                if (lowerLimit !== null && value < lowerLimit) {
+                    belowPoints.x.push(date);
+                    belowPoints.y.push(value);
+                }
+            });
+
+            const tracesToAdd = [];
+            if (abovePoints.x.length > 0) {
+                tracesToAdd.push({
+                    x: abovePoints.x, y: abovePoints.y,
+                    mode: 'markers', type: 'scatter',
+                    marker: { color: superiorColor, size: markerSize, symbol: markerShape },
+                    hoverinfo: 'skip', showlegend: false, uid: `${uidPrefix}-above`
+                });
+            }
+            if (belowPoints.x.length > 0) {
+                tracesToAdd.push({
+                    x: belowPoints.x, y: belowPoints.y,
+                    mode: 'markers', type: 'scatter',
+                    marker: { color: inferiorColor, size: markerSize, symbol: markerShape },
+                    hoverinfo: 'skip', showlegend: false, uid: `${uidPrefix}-below`
+                });
+            }
+
+            if (tracesToAdd.length > 0) {
+                try {
+                    Plotly.addTraces(chartDiv, tracesToAdd);
+                } catch(e) {
+                    console.error("Error adding outlier traces:", e);
+                }
+            }
+        });
+    }
+
+
+    function drawStatisticalLimits(kpiId, sanitizedId) {
+        getChartAndTraces(kpiId, (chartDiv, kpi) => {
+            if (!chartDiv) return;
+            const uidPrefix = `stat-limit-${sanitizedId}`;
+            removeLinesAndAnnotations(chartDiv, uidPrefix);
+            const stats = kpi?.estadisticas?.v_r;
+            if (!kpi || !kpi.fechas || kpi.fechas.length === 0) {
+                drawOutlierMarkers(kpiId, sanitizedId);
+                return;
+            }
+            if (!stats || stats.promedio === null || stats.desv_est === null || isNaN(stats.promedio) || isNaN(stats.desv_est)) {
+                drawOutlierMarkers(kpiId, sanitizedId);
+                return;
+            }
+
+            const deviations = parseInt(document.getElementById(`desviacion-select-${sanitizedId}`).value, 10);
+            const superiorColor = document.getElementById(`limit-color-superior-${sanitizedId}`).value;
+            const inferiorColor = document.getElementById(`limit-color-inferior-${sanitizedId}`).value;
+            const upperLimit = stats.promedio + (deviations * stats.desv_est);
+            const lowerLimit = stats.promedio - (deviations * stats.desv_est);
+
+            const upperTrace = { x: kpi.fechas, y: Array(kpi.fechas.length).fill(upperLimit), mode: 'lines', line: { color: superiorColor, dash: 'dash' }, hoverinfo: 'y+name', name: `+${deviations}σ`, showlegend: false, uid: `${uidPrefix}-upper` };
+            const lowerTrace = { x: kpi.fechas, y: Array(kpi.fechas.length).fill(lowerLimit), mode: 'lines', line: { color: inferiorColor, dash: 'dash' }, hoverinfo: 'y+name', name: `-${deviations}σ`, showlegend: false, uid: `${uidPrefix}-lower` };
+
+            try {
+                Plotly.addTraces(chartDiv, [upperTrace, lowerTrace]).then(() => {
+                    const newAnnotations = [
+                        { x: kpi.fechas[0], y: upperLimit, text: ``, showarrow: false, font: { color: superiorColor, size: 10 }, xanchor: 'left', yanchor: 'bottom', uid: `${uidPrefix}-upper` },
+                        { x: kpi.fechas[0], y: lowerLimit, text: ``, showarrow: false, font: { color: inferiorColor, size: 10 }, xanchor: 'left', yanchor: 'top', uid: `${uidPrefix}-lower` }
+                    ];
+                    Plotly.relayout(chartDiv, { annotations: [...(chartDiv.layout.annotations || []).filter(ann => !ann.uid || !ann.uid.startsWith(uidPrefix)), ...newAnnotations] })
+                    .then(() => drawOutlierMarkers(kpiId, sanitizedId))
+                    .catch(e => console.error("Error updating statistical annotations:", e));
+                }).catch(e => console.error("Error adding statistical traces:", e));
+            } catch (e) {
+                console.error("General error during drawStatisticalLimits Plotly operations:", e);
+            }
+        });
+    }
+
+    function drawAllManualLimits(kpiId, sanitizedId) {
+        getChartAndTraces(kpiId, (chartDiv, kpi) => {
+            if (!chartDiv) return;
+            const uidPrefix = `manual-limit-${sanitizedId}`;
+            removeLinesAndAnnotations(chartDiv, uidPrefix);
+            const periodContainers = document.querySelectorAll(`#manual-periods-container-${sanitizedId} .manual-period`);
+            const tracesToAdd = [], annotationsToAdd = [], validPeriods = [];
+            let allPeriodsAreValid = true;
+
+            periodContainers.forEach(period => {
+                const [fechaInicioInput, fechaFinInput, limSupInput, limInfInput] = period.querySelectorAll('input');
+                const [dateError, limitError] = period.querySelectorAll('.error-message');
+                [fechaInicioInput, fechaFinInput, limSupInput, limInfInput].forEach(el => el.classList.remove('is-invalid'));
+                [dateError, limitError].forEach(el => el.style.display = 'none');
+                const [fechaInicio, fechaFin, limSupStr, limInfStr] = [fechaInicioInput.value, fechaFinInput.value, limSupInput.value, limInfInput.value];
+                const limSup = parseFloat(limSupStr);
+                const limInf = parseFloat(limInfStr);
+
+                let isThisPeriodValid = true;
+                if (!fechaInicio || !fechaFin || limSupStr === '' || limInfStr === '' ) {
+                    isThisPeriodValid = false;
+                } else {
+                    if (new Date(fechaInicio) > new Date(fechaFin)) {
+                        [fechaInicioInput, fechaFinInput].forEach(el => el.classList.add('is-invalid'));
+                        dateError.style.display = 'block';
+                        isThisPeriodValid = false;
+                    }
+                    if (!isNaN(limSup) && !isNaN(limInf) && limSup <= limInf) {
+                        [limSupInput, limInfInput].forEach(el => el.classList.add('is-invalid'));
+                        limitError.style.display = 'block';
+                        isThisPeriodValid = false;
+                    }
+                }
+
+                if (!isThisPeriodValid) {
+                    allPeriodsAreValid = false;
+                } else if (limSupStr !== '' && limInfStr !== '') {
+                    validPeriods.push({ fechaInicio, fechaFin, limSup, limInf });
+                }
+            });
+
+            if (!allPeriodsAreValid) {
+                drawOutlierMarkers(kpiId, sanitizedId);
+                return;
+            }
+
+            validPeriods.sort((a, b) => new Date(a.fechaInicio) - new Date(b.fechaInicio));
+
+            const superiorColor = document.getElementById(`limit-color-superior-${sanitizedId}`).value;
+            const inferiorColor = document.getElementById(`limit-color-inferior-${sanitizedId}`).value;
+
+            validPeriods.forEach((period, index) => {
+                const { fechaInicio, fechaFin, limSup, limInf } = period;
+                const xDates = [fechaInicio, fechaFin].filter(d => d);
+                if (xDates.length < 2) return;
+
+                const upperTraceStyle = { mode: 'lines', line: { color: superiorColor, dash: 'dash' }, hoverinfo: 'y+name', showlegend: false };
+                const lowerTraceStyle = { mode: 'lines', line: { color: inferiorColor, dash: 'dash' }, hoverinfo: 'y+name', showlegend: false };
+
+                tracesToAdd.push({ ...upperTraceStyle, x: xDates, y: Array(xDates.length).fill(limSup), name: `Manual Sup.`, uid: `${uidPrefix}-upper-p${index}` });
+                tracesToAdd.push({ ...lowerTraceStyle, x: xDates, y: Array(xDates.length).fill(limInf), name: `Manual Inf.`, uid: `${uidPrefix}-lower-p${index}` });
+                annotationsToAdd.push({ x: fechaInicio, y: limSup, text: ``, showarrow: false, font: { color: superiorColor, size: 10 }, xanchor: 'left', yanchor: 'bottom', uid: `${uidPrefix}-upper-p${index}` });
+                annotationsToAdd.push({ x: fechaInicio, y: limInf, text: ``, showarrow: false, font: { color: inferiorColor, size: 10 }, xanchor: 'left', yanchor: 'top', uid: `${uidPrefix}-lower-p${index}` });
+
+                if (index < validPeriods.length - 1) {
+                    const nextPeriod = validPeriods[index + 1];
+                    const currentEndDate = new Date(fechaFin);
+                    const nextStartDate = new Date(nextPeriod.fechaInicio);
+                    const dayDifference = (nextStartDate - currentEndDate) / (1000 * 60 * 60 * 24);
+
+                    if (dayDifference <= 1) {
+                        if (limSup !== nextPeriod.limSup) tracesToAdd.push({ ...upperTraceStyle, x: [fechaFin, nextPeriod.fechaInicio], y: [limSup, nextPeriod.limSup], name: 'Connector', uid: `${uidPrefix}-connector-p${index}-upper` });
+                        if (limInf !== nextPeriod.limInf) tracesToAdd.push({ ...lowerTraceStyle, x: [fechaFin, nextPeriod.fechaInicio], y: [limInf, nextPeriod.limInf], name: 'Connector', uid: `${uidPrefix}-connector-p${index}-lower` });
+                    }
+                }
+            });
+
+            if (tracesToAdd.length > 0) {
+                try {
+                    Plotly.addTraces(chartDiv, tracesToAdd).then(() => {
+                        Plotly.relayout(chartDiv, { annotations: [...(chartDiv.layout.annotations || []).filter(ann => !ann.uid || !ann.uid.startsWith(uidPrefix)), ...annotationsToAdd] })
+                        .then(() => drawOutlierMarkers(kpiId, sanitizedId))
+                        .catch(e => console.error("Error updating manual annotations:", e));
+                    }).catch(e => console.error("Error adding manual traces:", e));
+                } catch (e) {
+                    console.error("General error during drawAllManualLimits Plotly operations:", e);
+                }
+            } else {
+                drawOutlierMarkers(kpiId, sanitizedId);
+            }
+        });
+    }
+
+    function drawExpertLimits(kpiId, sanitizedId) {
+        getChartAndTraces(kpiId, (chartDiv, kpi) => {
+            if (!chartDiv) return;
+            const uidPrefix = `expert-limit-${sanitizedId}`;
+            removeLinesAndAnnotations(chartDiv, uidPrefix);
+            if (!kpi || !kpi.fechas || kpi.fechas.length === 0) {
+                drawOutlierMarkers(kpiId, sanitizedId);
+                return;
+            }
+
+            if (typeof LIMITES_PREDEFINIDOS === 'undefined' || !LIMITES_PREDEFINIDOS[kpiId]) {
+                drawOutlierMarkers(kpiId, sanitizedId);
+                return;
+            }
+
+            const limits = LIMITES_PREDEFINIDOS[kpiId];
+            const ucl = limits.ucl;
+            const lcl = limits.lcl;
+
+            if (typeof ucl !== 'number' || typeof lcl !== 'number' || isNaN(ucl) || isNaN(lcl)) {
+                drawOutlierMarkers(kpiId, sanitizedId);
+                return;
+            }
+
+            const superiorColor = document.getElementById(`limit-color-superior-${sanitizedId}`).value;
+            const inferiorColor = document.getElementById(`limit-color-inferior-${sanitizedId}`).value;
+
+            const upperTrace = { x: kpi.fechas, y: Array(kpi.fechas.length).fill(ucl), mode: 'lines', line: { color: superiorColor, dash: 'dash' }, hoverinfo: 'y+name', name: 'Experto Sup.', showlegend: false, uid: `${uidPrefix}-upper` };
+            const lowerTrace = { x: kpi.fechas, y: Array(kpi.fechas.length).fill(lcl), mode: 'lines', line: { color: inferiorColor, dash: 'dash' }, hoverinfo: 'y+name', name: 'Experto Inf.', showlegend: false, uid: `${uidPrefix}-lower` };
+
+            try {
+                Plotly.addTraces(chartDiv, [upperTrace, lowerTrace]).then(() => {
+                    const newAnnotations = [
+                        { x: kpi.fechas[0], y: ucl, text: ``, showarrow: false, font: { color: superiorColor, size: 10 }, xanchor: 'left', yanchor: 'bottom', uid: `${uidPrefix}-upper` },
+                        { x: kpi.fechas[0], y: lcl, text: ``, showarrow: false, font: { color: inferiorColor, size: 10 }, xanchor: 'left', yanchor: 'top', uid: `${uidPrefix}-lower` }
+                    ];
+                    Plotly.relayout(chartDiv, { annotations: [...(chartDiv.layout.annotations || []).filter(ann => !ann.uid || !ann.uid.startsWith(uidPrefix)), ...newAnnotations] })
+                    .then(() => drawOutlierMarkers(kpiId, sanitizedId))
+                    .catch(e => console.error("Error updating expert annotations:", e));
+                }).catch(e => console.error("Error adding expert traces:", e));
+            } catch (e) {
+                console.error("General error during drawExpertLimits Plotly operations:", e);
+            }
+        });
+    }
+
+
+    const applyLiveColorUpdate = debounce((kpiId, sanitizedId, colorType, newColor) => {
+        getChartAndTraces(kpiId, (chartDiv) => {
+            if (!chartDiv || !chartDiv.data || !chartDiv.layout) return;
+
+            const traceUpdates = { 'marker.color': [], 'line.color': [] };
+            const markerTraceIndices = [];
+            const lineTraceIndices = [];
+
+            const newAnnotations = (chartDiv.layout.annotations || []).map(ann => ({...ann}));
+
+            chartDiv.data.forEach((trace, index) => {
+                let traceMatches = false;
+                if (colorType === 'limit-superior' && trace.uid && (
+                    trace.uid.startsWith(`stat-limit-${sanitizedId}-upper`) ||
+                    trace.uid.startsWith(`manual-limit-${sanitizedId}-upper`) ||
+                    trace.uid.startsWith(`expert-limit-${sanitizedId}-upper`)
+                )) {
+                    traceMatches = true;
+                } else if (colorType === 'limit-inferior' && trace.uid && (
+                    trace.uid.startsWith(`stat-limit-${sanitizedId}-lower`) ||
+                    trace.uid.startsWith(`manual-limit-${sanitizedId}-lower`) ||
+                    trace.uid.startsWith(`expert-limit-${sanitizedId}-lower`)
+                )) {
+                    traceMatches = true;
+                } else if (colorType === 'outlier-superior' && trace.uid === `outlier-marker-${sanitizedId}-above`) {
+                    traceMatches = true;
+                } else if (colorType === 'outlier-inferior' && trace.uid === `outlier-marker-${sanitizedId}-below`) {
+                    traceMatches = true;
+                }
+
+                if (traceMatches) {
+                    if (trace.mode === 'markers') {
+                        markerTraceIndices.push(index);
+                        traceUpdates['marker.color'].push(newColor);
+                    } else {
+                        lineTraceIndices.push(index);
+                        traceUpdates['line.color'].push(newColor);
+                    }
+                }
+            });
+
+            newAnnotations.forEach(ann => {
+                let annMatches = false;
+                if (colorType === 'limit-superior' && ann.uid && (
+                    ann.uid.startsWith(`stat-limit-${sanitizedId}-upper`) ||
+                    ann.uid.startsWith(`manual-limit-${sanitizedId}-upper`) ||
+                    ann.uid.startsWith(`expert-limit-${sanitizedId}-upper`)
+                )) {
+                    annMatches = true;
+                } else if (colorType === 'limit-inferior' && ann.uid && (
+                    ann.uid.startsWith(`stat-limit-${sanitizedId}-lower`) ||
+                    ann.uid.startsWith(`manual-limit-${sanitizedId}-lower`) ||
+                    ann.uid.startsWith(`expert-limit-${sanitizedId}-lower`)
+                )) {
+                    annMatches = true;
+                }
+                if(annMatches && ann.font) {
+                    ann.font.color = newColor;
+                }
+            });
+
+            const promises = [];
+            try {
+                if (markerTraceIndices.length > 0) {
+                    promises.push(Plotly.restyle(chartDiv, { 'marker.color': traceUpdates['marker.color'] }, markerTraceIndices));
+                }
+                if (lineTraceIndices.length > 0) {
+                    promises.push(Plotly.restyle(chartDiv, { 'line.color': traceUpdates['line.color'] }, lineTraceIndices));
+                }
+                promises.push(Plotly.relayout(chartDiv, { annotations: newAnnotations }));
+
+                Promise.all(promises).catch(e => console.error("Error applying live color update:", e));
+            } catch (e) {
+                console.error("General error during applyLiveColorUpdate Plotly calls:", e);
+            }
+        });
+    }, 50);
+
+    function renumberManualPeriods(container) {
+        const periods = container.querySelectorAll('.manual-period');
+        periods.forEach((period, index) => {
+            period.dataset.periodIndex = index;
+            period.querySelector('.manual-period-label').textContent = `Período ${index + 1}`;
+            const deleteBtn = period.querySelector('.delete-period-btn');
+            if (deleteBtn) deleteBtn.style.display = index > 0 ? 'block' : 'none';
+            const startDateInput = period.querySelector('.manual-fecha-inicio');
+            if (index > 0) {
+                const prevEndDateValue = periods[index - 1].querySelector('.manual-fecha-fin').value;
+                startDateInput.value = prevEndDateValue;
+                startDateInput.readOnly = true;
+            } else {
+                startDateInput.readOnly = false;
+            }
+        });
+    }
+
+    function addPeriodEndDateListener(input) {
+        if (!input) return;
+        input.removeEventListener('change', handleEndDateChange);
+        input.addEventListener('change', handleEndDateChange);
+    }
+
+    function handleEndDateChange(e) {
+        const currentPeriod = e.target.closest('.manual-period');
+        if (!currentPeriod) return;
+        const nextPeriod = currentPeriod.nextElementSibling;
+        if (nextPeriod?.classList.contains('manual-period')) {
+            const nextStartDateInput = nextPeriod.querySelector('.manual-fecha-inicio');
+            if (nextStartDateInput) {
+                nextStartDateInput.value = e.target.value;
+            }
+        }
+    }
+
+    window.updateAdvancedControls = function(kpiDataArray) {
+        const limitsContainer = document.getElementById('control-limits-kpi-list');
+        const kpiCountBadge = document.getElementById('control-limits-kpi-count');
+        const axisRangesContainer = document.getElementById('axis-ranges-unit-list');
+
+        if (!limitsContainer || !kpiCountBadge || !axisRangesContainer) return;
+
+        if (!kpiDataArray || kpiDataArray.length === 0) {
+            limitsContainer.innerHTML = `<p class="text-muted small">Seleccione KPIs y haga clic en "Aplicar" para configurar los límites de control.</p>`;
+            axisRangesContainer.innerHTML = `<p class="text-muted small">Seleccione KPIs y haga clic en "Aplicar" para configurar los rangos de los ejes.</p>`;
+            kpiCountBadge.style.display = 'none';
+            return;
+        }
+
+        const uniqueKpis = [...new Map(kpiDataArray.map(kpi => [kpi.id_kpi, kpi])).values()];
+        const colorPalette = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
+        let kpiHtml = '', configuredKpiCount = 0;
+
+        uniqueKpis.forEach((kpi) => {
+            if (kpi.v_r) {
+                configuredKpiCount++;
+                const kpiId = kpi.id_kpi;
+                const sanitizedId = String(kpiId).replace(/[^a-zA-Z0-9]/g, '');
+                const kpiColorIndex = kpiDataArray.findIndex(item => item.id_kpi === kpiId);
+                const defaultColor = window.kpiColorMap && window.kpiColorMap[kpiId]
+                                                                ? window.kpiColorMap[kpiId]
+                                                                : colorPalette[kpiColorIndex % colorPalette.length];
+
+                const hasExpertLimits = typeof LIMITES_PREDEFINIDOS !== 'undefined' && LIMITES_PREDEFINIDOS[kpiId];
+                const expertOptionHtml = hasExpertLimits ? `<option>Experto</option>` : `<option disabled title="Límites predefinidos no disponibles para este KPI">Experto (N/A)</option>`;
+
+                kpiHtml += `
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading-kpi-${sanitizedId}">
+                        <button class="accordion-button collapsed kpi-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-kpi-${sanitizedId}" aria-expanded="false" aria-controls="collapse-kpi-${sanitizedId}">
+                            <div class="color-swatch" style="background-color: ${defaultColor};"></div>
+                            ${kpiId}
+                        </button>
+                    </h2>
+                    <div id="collapse-kpi-${sanitizedId}" class="accordion-collapse collapse" aria-labelledby="heading-kpi-${sanitizedId}" data-bs-parent="#control-limits-kpi-list">
+                        <div class="accordion-body">
+                            <div>
+                                <label class="font-medium text-sm text-gray-800 mb-2">Tipo de Criterio</label>
+                                <select class="form-select criterio-select" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}">
+                                    <option selected>Ninguno</option>
+                                    <option>Estadístico</option>
+                                    <option>Manual</option>
+                                </select>
+                            </div>
+                            <div id="estadistico-options-${sanitizedId}" class="mt-4 pt-4 border-top" style="display: none;">
+                                <label class="font-medium text-sm text-gray-800 mb-2">Desviaciones Estándar</label>
+                                <select id="desviacion-select-${sanitizedId}" class="form-select desviacion-select" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}">
+                                    <option value="1">1 Desviación</option><option value="2">2 Desviaciones</option><option value="3">3 Desviaciones</option>
+                                </select>
+                            </div>
+                            <div id="experto-options-${sanitizedId}" class="mt-4 pt-4 border-top" style="display: none;">
+                                <p class="text-muted small">Se aplicarán los límites predefinidos para <strong>${kpiId}</strong>.</p>
+                                ${hasExpertLimits ? `<p class="text-xs">INFERIOR: ${LIMITES_PREDEFINIDOS[kpiId].lcl}, SUPERIOR: ${LIMITES_PREDEFINIDOS[kpiId].ucl}</p>` : ''}
+                            </div>
+                            <div id="manual-options-${sanitizedId}" class="mt-4 pt-4 border-top" style="display: none;">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="font-medium text-sm text-gray-800">Límites por Período</label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary agregar-periodo-btn" data-sanitized-id="${sanitizedId}">+ Agregar período</button>
+                                </div>
+                                <div id="manual-periods-container-${sanitizedId}">
+                                    <div class="p-3 border rounded manual-period" data-period-index="0">
+                                        <div class="manual-period-header">
+                                            <label class="text-xs font-semibold text-gray-600 manual-period-label">Período 1</label>
+                                            <button type="button" class="btn-close delete-period-btn" style="display: none;" aria-label="Eliminar período"></button>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div><label class="text-xs">Fecha inicio</label><input type="date" class="form-control form-control-sm manual-fecha-inicio"></div>
+                                            <div><label class="text-xs">Fecha fin</label><input type="date" class="form-control form-control-sm manual-fecha-fin"></div>
+                                            <div class="text-danger error-message date-error-message" style="display: none;">Fecha inicio debe ser menor o igual a Fecha fin</div>
+                                            <div><label class="text-xs">Límite superior</label><input type="number" step="any" class="form-control form-control-sm manual-lim-sup" placeholder="Max"></div>
+                                            <div><label class="text-xs">Límite inferior</label><input type="number" step="any" class="form-control form-control-sm manual-lim-inf" placeholder="Min"></div>
+                                            <div class="text-danger error-message limit-error-message" style="display: none;">Límite superior debe ser mayor al inferior</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm mt-3 aplicar-manual-btn" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}">Aplicar Límites Manuales</button>
+                            </div>
+                            <div id="limit-color-options-${sanitizedId}" class="mt-4 pt-4 border-top" style="display: none;">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="font-medium text-sm text-gray-800 mb-2">Color Límite Superior</label>
+                                        <input type="color" class="form-control form-control-color limit-color-picker" id="limit-color-superior-${sanitizedId}" value="#FF0000" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}" data-color-type="limit-superior">
+                                    </div>
+                                    <div>
+                                        <label class="font-medium text-sm text-gray-800 mb-2">Color Límite Inferior</label>
+                                        <input type="color" class="form-control form-control-color limit-color-picker" id="limit-color-inferior-${sanitizedId}" value="#FF0000" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}" data-color-type="limit-inferior">
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="outlier-options-${sanitizedId}" class="mt-4 pt-4 border-top" style="display: none;">
+                                <div class="flex items-center justify-between mb-3">
+                                    <label class="font-medium text-sm text-gray-800">Mostrar marcadores especiales</label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input outlier-switch" type="checkbox" role="switch" id="outlier-switch-${sanitizedId}" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}" checked>
+                                    </div>
+                                </div>
+                                <div id="outlier-controls-${sanitizedId}">
+                                    <div class="mb-3">
+                                        <label class="text-xs d-block mb-2">Forma</label>
+                                        <select class="form-select form-select-sm outlier-control" id="outlier-shape-${sanitizedId}"><option value="circle">Círculo</option><option value="square">Cuadrado</option><option value="diamond">Diamante</option><option value="cross">Cruz</option><option value="x">X</option></select>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="outlier-size-${sanitizedId}" class="text-xs d-block mb-2" id="outlier-size-label-${sanitizedId}">Tamaño: 8px</label>
+                                        <input type="range" class="form-range outlier-control" id="outlier-size-${sanitizedId}" min="4" max="16" value="8">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="text-xs d-block mb-2">Color Superior</label>
+                                            <input type="color" class="form-control form-control-color form-control-sm outlier-control outlier-color-picker" id="outlier-color-superior-${sanitizedId}" value="#E11D48" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}" data-color-type="outlier-superior">
+                                        </div>
+                                        <div>
+                                            <label class="text-xs d-block mb-2">Color Inferior</label>
+                                            <input type="color" class="form-control form-control-color form-control-sm outlier-control outlier-color-picker" id="outlier-color-inferior-${sanitizedId}" value="#059669" data-kpi-id="${kpiId}" data-sanitized-id="${sanitizedId}" data-color-type="outlier-inferior">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+        });
+        limitsContainer.innerHTML = kpiHtml || `<p class="text-muted small">No hay KPIs con datos 'Real' para configurar límites.</p>`;
+        kpiCountBadge.style.display = configuredKpiCount > 0 ? 'inline-block' : 'none';
+        if (configuredKpiCount > 0) kpiCountBadge.textContent = `${configuredKpiCount} KPIs`;
+
+        const unitGroups = window.groupKpisByUnit ? window.groupKpisByUnit(kpiDataArray) : {};
+        let axisRangesHtml = '';
+
+        Object.keys(unitGroups).forEach(unit => {
+            const sanitizedUnitId = unit.replace(/[^a-zA-Z0-9]/g, '_');
+            axisRangesHtml += `
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading-axis-${sanitizedUnitId}">
+                        <button class="accordion-button collapsed kpi-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-axis-${sanitizedUnitId}" aria-expanded="false" aria-controls="collapse-axis-${sanitizedUnitId}">
+                            ${unit}
+                        </button>
+                    </h2>
+                    <div id="collapse-axis-${sanitizedUnitId}" class="accordion-collapse collapse" aria-labelledby="heading-axis-${sanitizedUnitId}" data-bs-parent="#axis-ranges-unit-list">
+                        <div class="accordion-body">
+                            <div class="row g-3">
+                                <div><label for="yaxis-min-${sanitizedUnitId}" class="form-label small">Mínimo (Y)</label><input type="number" step="any" class="form-control form-control-sm axis-range-input" id="yaxis-min-${sanitizedUnitId}" placeholder="Auto" data-unit="${unit}"></div>
+                                <div><label for="yaxis-max-${sanitizedUnitId}" class="form-label small">Máximo (Y)</label><input type="number" step="any" class="form-control form-control-sm axis-range-input" id="yaxis-max-${sanitizedUnitId}" placeholder="Auto" data-unit="${unit}"></div>
+                            </div>
+                                <div class="text-danger small mt-2 axis-range-error" id="axis-range-error-${sanitizedUnitId}" style="display: none;"></div>                            <div class="mt-3">
+                                <button type="button" class="btn btn-primary btn-sm w-100 axis-range-apply-btn" data-unit="${unit}" data-sanitized-unit-id="${sanitizedUnitId}">Aplicar Rango</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        
+        axisRangesContainer.innerHTML = axisRangesHtml || `<p class="text-muted small">No hay unidades para configurar rangos de ejes.</p>`;
+
+
+        // --- Start of Consolidated X-Axis Listener Block ---
+
+        // 1. Handle the radio buttons: Query, Clone, Attach Listener
+        document.querySelectorAll('.xaxis-spacing-radio').forEach(radio => {
+            const clonedRadio = radio.cloneNode(true);
+            
+            // Attach the main change handler which includes showing/hiding custom inputs
+            // AND auto-applying settings for 'Auto' and 'Monthly'.
+            clonedRadio.addEventListener('change', handleXAxisRadioChange);
+            
+            // Replace the old radio element
+            radio.replaceWith(clonedRadio);
+            
+            // Ensure initial state is correct immediately after replacement/render
+            if (clonedRadio.checked) {
+                toggleCustomControlsVisibility(clonedRadio.value);
+            }
+        });
+
+
+        // 2. Handle the numeric day input: Clone and discard old auto-apply logic
+        const dayInput = document.getElementById('xaxis-spacing-days');
+        if (dayInput) {
+            // Cloning clears any pre-existing listeners (like keydown/change auto-apply)
+            const clonedDayInput = dayInput.cloneNode(true);
+            dayInput.replaceWith(clonedDayInput);
+        }
+
+
+        // 3. Handle the 'Aplicar Intervalo' button: Query, Clone, Attach Listener
+        const applyCustomBtn = document.getElementById('apply-custom-xaxis');
+        if (applyCustomBtn) {
+            const clonedBtn = applyCustomBtn.cloneNode(true);
+            
+            clonedBtn.addEventListener('click', function() {
+                // Only apply the global settings if 'Personalizado' is the active radio option
+                if (document.querySelector('#xaxis-custom')?.checked) {
+                    applyGlobalXAxisSettings();
+                }
+            });
+            
+            // Replace the original button element
+            applyCustomBtn.replaceWith(clonedBtn);
+        }
+
+        // --- End of Consolidated X-Axis Listener Block ---
+        document.querySelectorAll('.criterio-select').forEach(select => {
+            const originalSelect = select;
+            const clonedSelect = select.cloneNode(true);
+            originalSelect.replaceWith(clonedSelect);
+            clonedSelect.addEventListener('change', function() {
+                const kpiId = this.dataset.kpiId, sanitizedId = this.dataset.sanitizedId;
+                const parent = this.closest('.accordion-body');
+                const selectedValue = this.value;
+
+                parent.querySelector(`#estadistico-options-${sanitizedId}`).style.display = 'none';
+                parent.querySelector(`#manual-options-${sanitizedId}`).style.display = 'none';
+                parent.querySelector(`#experto-options-${sanitizedId}`).style.display = 'none';
+
+                const showCommonOptions = ['Estadístico', 'Manual', 'Experto'].includes(selectedValue);
+                parent.querySelector(`#limit-color-options-${sanitizedId}`).style.display = showCommonOptions ? 'block' : 'none';
+                parent.querySelector(`#outlier-options-${sanitizedId}`).style.display = showCommonOptions ? 'block' : 'none';
+
+                getChartAndTraces(kpiId, (chartDiv) => {
+                    if (!chartDiv) {
+                        return;
+                    }
+                    removeLinesAndAnnotations(chartDiv, `stat-limit-${sanitizedId}`);
+                    removeLinesAndAnnotations(chartDiv, `manual-limit-${sanitizedId}`);
+                    removeLinesAndAnnotations(chartDiv, `expert-limit-${sanitizedId}`);
+                    removeLinesAndAnnotations(chartDiv, `outlier-marker-${sanitizedId}`);
+
+                    if (selectedValue === 'Estadístico') {
+                        parent.querySelector(`#estadistico-options-${sanitizedId}`).style.display = 'block';
+                        drawStatisticalLimits(kpiId, sanitizedId);
+                    } else if (selectedValue === 'Manual') {
+                        parent.querySelector(`#manual-options-${sanitizedId}`).style.display = 'block';
+                        drawOutlierMarkers(kpiId, sanitizedId);
+                    } else if (selectedValue === 'Experto') {
+                        parent.querySelector(`#experto-options-${sanitizedId}`).style.display = 'block';
+                        drawExpertLimits(kpiId, sanitizedId);
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.desviacion-select').forEach(el => {
+            const clonedEl = el.cloneNode(true);
+            el.replaceWith(clonedEl);
+            clonedEl.addEventListener('change', function() {
+                const sanitizedId = this.dataset.sanitizedId;
+                const criterioSelect = document.querySelector(`.criterio-select[data-sanitized-id="${sanitizedId}"]`);
+                if (criterioSelect?.value === 'Estadístico') {
+                    drawStatisticalLimits(this.dataset.kpiId, sanitizedId);
+                }
+            });
+        });
+
+        document.querySelectorAll('.limit-color-picker, .outlier-color-picker').forEach(el => {
+            const clonedEl = el.cloneNode(true);
+            el.replaceWith(clonedEl);
+            clonedEl.addEventListener('input', function() {
+                applyLiveColorUpdate(this.dataset.kpiId, this.dataset.sanitizedId, this.dataset.colorType, this.value);
+            });
+        });
+
+        document.querySelectorAll('.aplicar-manual-btn').forEach(btn => {
+            const clonedBtn = btn.cloneNode(true);
+            btn.replaceWith(clonedBtn);
+            clonedBtn.addEventListener('click', function() { drawAllManualLimits(this.dataset.kpiId, this.dataset.sanitizedId); });
+        });
+        
+        document.querySelectorAll('.agregar-periodo-btn').forEach(button => {
+            const clonedButton = button.cloneNode(true);
+            button.replaceWith(clonedButton);
+            clonedButton.addEventListener('click', function() {
+                const sanitizedId = this.dataset.sanitizedId;
+                const container = document.getElementById(`manual-periods-container-${sanitizedId}`);
+                if(!container) return;
+                const lastPeriod = container.querySelector('.manual-period:last-child');
+                if (!lastPeriod) return;
+
+                const newPeriod = lastPeriod.cloneNode(true);
+                newPeriod.classList.add('mt-3');
+                newPeriod.querySelectorAll('input').forEach(input => { input.value = ''; input.classList.remove('is-invalid'); });
+                newPeriod.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+
+                const newStartDateInput = newPeriod.querySelector('.manual-fecha-inicio');
+                const prevEndDateValue = lastPeriod.querySelector('.manual-fecha-fin').value;
+                if (prevEndDateValue) {
+                    newStartDateInput.value = prevEndDateValue;
+                    newStartDateInput.readOnly = true;
+                } else {
+                    newStartDateInput.readOnly = false;
+                }
+
+                const deleteBtn = newPeriod.querySelector('.delete-period-btn');
+                if (deleteBtn) {
+                    deleteBtn.style.display = 'block';
+                    const clonedDeleteBtn = deleteBtn.cloneNode(true);
+                    deleteBtn.replaceWith(clonedDeleteBtn);
+                    clonedDeleteBtn.addEventListener('click', function() {
+                        newPeriod.remove();
+                        renumberManualPeriods(container);
+                        document.querySelector(`.aplicar-manual-btn[data-sanitized-id="${sanitizedId}"]`)?.click();
+                    });
+                }
+
+                const newEndDateInput = newPeriod.querySelector('.manual-fecha-fin');
+                const clonedEndDateInput = newEndDateInput.cloneNode(true);
+                newEndDateInput.replaceWith(clonedEndDateInput);
+                addPeriodEndDateListener(clonedEndDateInput);
+
+
+                container.appendChild(newPeriod);
+                renumberManualPeriods(container);
+            });
+        });
+
+        document.querySelectorAll('[id^="manual-periods-container-"]').forEach(container => {
+            renumberManualPeriods(container);
+            container.querySelectorAll('.manual-period').forEach(period => {
+                const deleteBtn = period.querySelector('.delete-period-btn');
+                const sanitizedId = container.id.replace('manual-periods-container-', '');
+                if (deleteBtn) {
+                    const clonedDeleteBtn = deleteBtn.cloneNode(true);
+                    deleteBtn.replaceWith(clonedDeleteBtn);
+                    clonedDeleteBtn.addEventListener('click', function() {
+                        period.remove();
+                        renumberManualPeriods(container);
+                        document.querySelector(`.aplicar-manual-btn[data-sanitized-id="${sanitizedId}"]`)?.click();
+                    });
+                }
+                addPeriodEndDateListener(period.querySelector('.manual-fecha-fin'));
+            });
+        });
+
+        const triggerRedrawOnFinalChange = (e) => {
+            const accordionBody = e.target.closest('.accordion-body');
+            if (!accordionBody) return;
+            const select = accordionBody.querySelector('.criterio-select');
+            if (!select) return;
+
+            const sanitizedId = select.dataset.sanitizedId;
+            const kpiId = select.dataset.kpiId;
+            const criterio = select.value;
+
+            if (criterio === 'Estadístico') {
+                drawStatisticalLimits(kpiId, sanitizedId);
+            } else if (criterio === 'Manual') {
+                accordionBody.querySelector(`.aplicar-manual-btn[data-sanitized-id="${sanitizedId}"]`)?.click();
+            } else if (criterio === 'Experto') {
+                drawExpertLimits(kpiId, sanitizedId);
+            } else {
+                getChartAndTraces(kpiId, (chartDiv) => {
+                    if (!chartDiv) return;
+                    removeLinesAndAnnotations(chartDiv, `outlier-marker-${sanitizedId}`);
+                });
+            }
+        };
+
+        document.querySelectorAll('.outlier-switch').forEach(el => {
+            const clonedEl = el.cloneNode(true);
+            el.replaceWith(clonedEl);
+            clonedEl.addEventListener('change', triggerRedrawOnFinalChange);
+        });
+
+        document.querySelectorAll('.outlier-control').forEach(el => {
+            const clonedElement = el.cloneNode(true);
+            el.replaceWith(clonedElement);
+
+            if (clonedElement.type === 'range' && clonedElement.id.startsWith('outlier-size-')) {
+                const sanitizedId = clonedElement.id.replace('outlier-size-', '');
+                const label = document.getElementById(`outlier-size-label-${sanitizedId}`);
+                clonedElement.addEventListener('input', () => {
+                    if (label) label.textContent = `Tamaño: ${clonedElement.value}px`;
+                });
+                clonedElement.addEventListener('change', triggerRedrawOnFinalChange);
+            } else if (clonedElement.tagName === 'SELECT' && clonedElement.id.startsWith('outlier-shape-')) {
+                clonedElement.addEventListener('change', triggerRedrawOnFinalChange);
+            } else if (clonedElement.classList.contains('outlier-color-picker')) {
+                clonedElement.addEventListener('input', function() {
+                    applyLiveColorUpdate(this.dataset.kpiId, this.dataset.sanitizedId, this.dataset.colorType, this.value);
+                });
+            }
+        });
+
+
+        document.querySelectorAll('.axis-range-apply-btn').forEach(button => {
+            const clonedButton = button.cloneNode(true);
+            button.replaceWith(clonedButton);
+            clonedButton.addEventListener('click', function() {
+                applyAxisRange(this.dataset.unit, this.dataset.sanitizedUnitId);
+            });
+        });
+        document.querySelectorAll('.axis-range-input').forEach(input => {
+            const clonedInput = input.cloneNode(true);
+            input.replaceWith(clonedInput);
+            clonedInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const sanitizedUnitId = this.id.includes('min') ? this.id.replace('yaxis-min-', '') : this.id.replace('yaxis-max-', '');
+                    const unit = this.dataset.unit;
+                    applyAxisRange(unit, sanitizedUnitId);
+                }
+            });
+        });
+
+
+        document.querySelectorAll('#advanced-controls-container .accordion-item .collapse').forEach(collapseEl => {
+            if (!bootstrap.Collapse.getInstance(collapseEl)) {
+                new bootstrap.Collapse(collapseEl, { toggle: false });
+            }
+        });
+        ['#collapseControlLimits', '#collapseAxisRanges'].forEach(selector => {
+            const el = document.querySelector(selector);
+            if (el && !bootstrap.Collapse.getInstance(el)) {
+                new bootstrap.Collapse(el, { toggle: false });
+            }
+        });
+    };
+    
+    window.applyTitleUpdates = applyTitleUpdates;
+    window.getChartAndTraces = getChartAndTraces;
+    window.removeLinesAndAnnotations = removeLinesAndAnnotations;
+    window.drawOutlierMarkers = drawOutlierMarkers;
+    window.drawStatisticalLimits = drawStatisticalLimits;
+    window.drawExpertLimits = drawExpertLimits;
+
+})();
+</script>

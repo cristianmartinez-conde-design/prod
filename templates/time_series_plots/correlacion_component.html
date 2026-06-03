@@ -1,0 +1,240 @@
+<div class="plot-content" id="content-correlacion">
+    <div class="plot-placeholder">
+        <h5>Análisis de Correlación</h5>
+        <p>Aquí se mostrará un scatter plot comparando los valores reales (v_r) de dos KPIs seleccionados.</p>
+        <div class="text-muted">
+            <small>Selecciona al menos 2 KPIs y haz clic en "Aplicar" para generar el análisis.</small>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Generates a correlation plot between two selected KPIs.
+     * This function now receives *all* KPIs and builds its own selectors.
+     * @param {string} chartId - The ID of the div to draw the plot in.
+     * @param {Array} allKpis - The full array of KPI data objects (from window.currentPlotData).
+     * @param {string} unit - This parameter is ignored (present for compatibility).
+     */
+    function generateCorrelationChart(chartId, allKpis, unit) {
+        const container = document.getElementById(chartId);
+        if (!container) {
+            console.error(`Chart container ${chartId} not found.`);
+            return;
+        }
+
+        if (!allKpis || allKpis.length < 2) {
+            return;
+        }
+
+        function calculateBestFitLine(x, y) {
+            const n = x.length;
+            if (n === 0) return { m: 0, b: 0, r2: 0, equation: "y = 0x + 0" };
+
+            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += x[i];
+                sumY += y[i];
+                sumXY += x[i] * y[i];
+                sumX2 += x[i] * x[i];
+                sumY2 += y[i] * y[i];
+            }
+            
+            const denominator = (n * sumX2 - sumX * sumX);
+            if (denominator === 0) {
+                return { m: 0, b: sumY / n, r2: 0, equation: "x = " + (sumX / n).toFixed(2) };
+            }
+
+            const m = (n * sumXY - sumX * sumY) / denominator;
+            const b = (sumY - m * sumX) / n;
+
+            const yMean = sumY / n;
+            let sst = 0;
+            let sse = 0;
+            for (let i = 0; i < n; i++) {
+                const y_i = y[i];
+                const y_hat_i = m * x[i] + b;
+                sst += (y_i - yMean) * (y_i - yMean);
+                sse += (y_i - y_hat_i) * (y_i - y_hat_i);
+            }
+            
+            const r2 = (sst === 0) ? 1 : 1 - (sse / sst);
+            const equation = `y = ${m.toFixed(3)}x + ${b.toFixed(3)}`;
+
+            return { m, b, r2, equation };
+        }
+
+        const chartContainer = container.closest('.chart-container');
+        const selectorId = `corr-selector-${chartId}`;
+        let selectorContainer = document.getElementById(selectorId);
+
+        if (!selectorContainer) {
+            selectorContainer = document.createElement('div');
+            selectorContainer.id = selectorId;
+            selectorContainer.className = 'combined-axis-selector-container';
+            selectorContainer.style.display = 'flex';
+            selectorContainer.style.marginBottom = '20px'; 
+
+            const optionsHTML = allKpis.map(kpi => 
+                `<option value="${kpi.id_kpi}">${kpi.id_kpi_visualizacion || kpi.id_kpi}</option>`
+            ).join('');
+
+            selectorContainer.innerHTML = `
+                <label for="kpi-select-x-${chartId}">Eje X:</label>
+                <select id="kpi-select-x-${chartId}" class="form-select form-select-sm" style="max-width: 250px;">
+                    ${optionsHTML}
+                </select>
+                <label for="kpi-select-y-${chartId}" class="ms-3">Eje Y:</label>
+                <select id="kpi-select-y-${chartId}" class="form-select form-select-sm" style="max-width: 250px;">
+                    ${optionsHTML}
+                </select>
+            `;
+            
+            selectorContainer.querySelector(`#kpi-select-x-${chartId}`).value = allKpis[0].id_kpi;
+            selectorContainer.querySelector(`#kpi-select-y-${chartId}`).value = allKpis[1].id_kpi;
+            
+            chartContainer.parentNode.insertBefore(selectorContainer, chartContainer);
+        }
+        
+        const selectX = selectorContainer.querySelector(`#kpi-select-x-${chartId}`);
+        const selectY = selectorContainer.querySelector(`#kpi-select-y-${chartId}`);
+
+        function updateCorrelationPlot() {
+            const currentSelectX = document.getElementById(`kpi-select-x-${chartId}`);
+            const currentSelectY = document.getElementById(`kpi-select-y-${chartId}`);
+
+            const kpiX_Id = currentSelectX.value;
+            const kpiY_Id = currentSelectY.value;
+
+            const kpiX = allKpis.find(k => k.id_kpi === kpiX_Id);
+            const kpiY = allKpis.find(k => k.id_kpi === kpiY_Id);
+
+            if (!kpiX || !kpiY || !kpiX.v_r || !kpiY.v_r) {
+                Plotly.purge(chartId);
+                container.innerHTML = `<div class="plot-placeholder"><p class="text-danger">Datos 'v_r' no encontrados para los KPIs seleccionados.</p></div>`;
+                return;
+            }
+            
+            const xLabel = kpiX.id_kpi_visualizacion || kpiX.id_kpi;
+            const yLabel = kpiY.id_kpi_visualizacion || kpiY.id_kpi;
+
+            const pairedX = [];
+            const pairedY = [];
+            const hoverText = [];
+
+            const len = Math.min(kpiX.v_r.length, kpiY.v_r.length);
+            for (let i = 0; i < len; i++) {
+                const xVal = kpiX.v_r[i];
+                const yVal = kpiY.v_r[i];
+                const date = (kpiX.fechas && kpiX.fechas[i]) ? kpiX.fechas[i].split(' ')[0] : `Punto ${i+1}`;
+
+                if (xVal !== null && yVal !== null && !isNaN(xVal) && !isNaN(yVal)) {
+                    pairedX.push(xVal);
+                    pairedY.push(yVal);
+                    
+                    // --- FIX: Manually format the numbers with toFixed(2) ---
+                    hoverText.push(
+                        `<b>${date}</b><br>${xLabel}: ${xVal.toFixed(2)}<br>${yLabel}: ${yVal.toFixed(2)}<extra></extra>`
+                    );
+                    // --- END FIX ---
+                }
+            }
+
+            if (pairedX.length === 0) {
+                Plotly.purge(chartId);
+                container.innerHTML = `<div class="plot-placeholder"><p>No hay datos válidos coincidentes para esta correlación.</p></div>`;
+                return;
+            }
+
+            const { m, b, r2, equation } = calculateBestFitLine(pairedX, pairedY);
+
+            const xMin = Math.min(...pairedX);
+            const xMax = Math.max(...pairedX);
+            const lineX = [xMin, xMax];
+            const lineY = [m * xMin + b, m * xMax + b];
+
+            const scatterTrace = {
+                x: pairedX,
+                y: pairedY,
+                text: hoverText,
+                hovertemplate: "%{text}", // This now correctly points to the pre-formatted text
+                type: 'scatter',
+                mode: 'markers',
+                name: 'Datos (Pares)',
+                marker: {
+                    color: '#007A8E',
+                    size: 8,
+                    opacity: 0.7
+                }
+            };
+
+            const lineTrace = {
+                x: lineX,
+                y: lineY,
+                type: 'scatter',
+                mode: 'lines',
+                name: `Ajuste (R² = ${r2.toFixed(3)})`,
+                line: {
+                    color: '#E22D37',
+                    width: 2,
+                    dash: 'dash'
+                },
+                hoverinfo: 'skip'
+            };
+
+            const layout = {
+                title: {
+                    text: `Correlación: ${yLabel} vs. ${xLabel}`,
+                    font: { size: 16, color: '#333' },
+                    y: 0.95,
+                    x: 0.5,
+                    xanchor: 'center',
+                },
+                xaxis: { title: `${xLabel} (${kpiX.unidad || 'N/A'})` },
+                yaxis: { title: `${yLabel} (${kpiY.unidad || 'N/A'})` },
+                hovermode: 'closest',
+                showlegend: true,
+                legend: {
+                    y: -0.2,
+                    x: 0.5,
+                    xanchor: 'center',
+                    orientation: 'h'
+                },
+                margin: { l: 70, r: 40, t: 60, b: 120 },
+                annotations: [{
+                    text: `Ecuación: <b>${equation}</b><br>Puntos: <b>${pairedX.length}</b>`,
+                    xref: 'paper', yref: 'paper',
+                    x: 0.01, y: -0.18,
+                    showarrow: false,
+                    font: { size: 10, color: '#444' },
+                    align: 'left'
+                }],
+                autosize: true
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                modeBarButtonsToRemove: ['select2d', 'lasso2d'],
+                displaylogo: false
+            };
+
+            Plotly.newPlot(chartId, [scatterTrace, lineTrace], layout, config)
+                .then(gd => {
+                    if (window.chartInstances) {
+                        window.chartInstances[chartId] = gd;
+                    }
+                });
+        }
+
+        const newSelectX = selectX.cloneNode(true); 
+        selectX.parentNode.replaceChild(newSelectX, selectX);
+        newSelectX.addEventListener('change', updateCorrelationPlot);
+        
+        const newSelectY = selectY.cloneNode(true); 
+        selectY.parentNode.replaceChild(newSelectY, selectY);
+        newSelectY.addEventListener('change', updateCorrelationPlot);
+
+        updateCorrelationPlot();
+    }
+</script>

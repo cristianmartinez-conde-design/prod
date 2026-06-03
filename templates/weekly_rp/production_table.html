@@ -1,0 +1,328 @@
+{# weekly_rp/production_table.html #}
+<style>
+.prod-table { font-size: 0.9rem; border-collapse: separate; border-spacing: 0; width: 100%; }
+.prod-table th, .prod-table td { padding: 6px 10px; text-align: center; } /* 👈 todo centrado */
+.prod-table thead th { background: #00778B; color: #fff; border-right: 1px solid #ffffff; }
+.prod-table thead th.group { text-align: center; }
+.prod-table tbody td { border-bottom: 1px solid #e9ecef; }
+.prod-table tfoot td { font-weight: 600; background: #f5f7fa; }
+.minw { min-width: 68px; }
+.card {border: none !important;}
+.card-header {background-color: #ffffff !important;}
+
+/* Píldoras */
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.pill-pos { background: rgba(46, 125, 50, 0.12); color: #2e7d32; }
+.pill-neg { background: rgba(198, 40, 40, 0.12); color: #c62828; }
+.pill-zero { background: rgba(120, 120, 120, 0.12); color: #646b73; }
+
+/* Panel columnas */
+.col-filter { background: #f8fafc; border-top: 1px solid #e9ecef; }
+.col-filter .form-check { margin-right: 14px; }
+.col-editor .col-editor-item { margin-right: 16px; margin-bottom: 8px; }
+.col-editor .col-editor-input { width: 140px; }
+@media (max-width: 768px) { .col-editor .col-editor-input { width: 120px; } }
+
+/* Input inline del header (centrado) */
+.th-inline-editor {
+  width: 100%;
+  max-width: 160px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-weight: 600;
+  text-align: center; /* 👈 centrado */
+  color: #0f172a;
+  background: #ffffff;
+}
+</style>
+
+<div class="row justify-content-center" style="margin-top: 10px;">
+	<div class="col-lg-8">
+
+		<div id="prod-table-card" class="card shadow-sm mb-3">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<strong>Producción MTD [t]</strong>
+				<div class="d-flex align-items-center gap-2">
+					<button type="button" class="btn btn-sm btn-outline-secondary"
+						data-role="toggle-panel">Columnas</button>
+					<button type="button" class="btn btn-sm btn-outline-secondary" data-role="reset-labels"
+						style="display:none;">Restablecer nombres</button>
+				</div>
+			</div>
+
+			<!-- Panel: visibilidad + edición de nombres -->
+			<div class="col-filter p-2" data-role="panel" style="display:none;">
+				<div class="d-flex flex-wrap align-items-center" data-role="checks"></div>
+				<div class="col-editor d-flex flex-wrap align-items-center mt-2" data-role="editor"></div>
+			</div>
+
+			<div class="card-body p-2">
+				<div class="table-responsive">
+					<table class="prod-table" data-role="table">
+						<thead>
+							<tr>
+								<th rowspan="2">Operación</th>
+								<th class="group" data-role="th-group-prod" colspan="4">Producción [t]</th>
+								<th class="group" data-role="th-group-diff" colspan="6">Diferencia [t]</th>
+							</tr>
+							<tr>
+								<!-- Doble click para editar inline -->
+								<th class="minw" data-col="ppto" title="PPTO">PPTO</th>
+								<th class="minw" data-col="ol66" title="OL6+6">OL6+6</th>
+								<th class="minw" data-col="pm" title="PM">PM</th>
+								<th class="minw" data-col="real" title="Real">Real</th>
+
+								<th class="minw" data-col="d_ppto" title="R-PPTO">R-PPTO</th>
+								<th class="minw" data-col="p_ppto" title="R/PPTO">R/PPTO</th>
+								<th class="minw" data-col="d_ol66" title="R-OL6+6">R-OL6+6</th>
+								<th class="minw" data-col="p_ol66" title="R/OL6+6">R/OL6+6</th>
+								<th class="minw" data-col="d_pm" title="R-PM">R-PM</th>
+								<th class="minw" data-col="p_pm" title="R/PM">R/PM</th>
+							</tr>
+						</thead>
+						<tbody data-role="tbody"></tbody>
+						<tfoot>
+							<tr data-role="tfooter"></tr>
+						</tfoot>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+(function(){
+  const $card   = document.getElementById('prod-table-card');
+  const $tbody  = $card.querySelector('[data-role="tbody"]');
+  const $tfooter= $card.querySelector('[data-role="tfooter"]');
+  const $panel  = $card.querySelector('[data-role="panel"]');
+  const $checks = $card.querySelector('[data-role="checks"]');
+  const $editor = $card.querySelector('[data-role="editor"]');
+  const $btnPanel = $card.querySelector('[data-role="toggle-panel"]');
+  const $btnReset = $card.querySelector('[data-role="reset-labels"]');
+  const $thGroupProd = $card.querySelector('[data-role="th-group-prod"]');
+  const $thGroupDiff = $card.querySelector('[data-role="th-group-diff"]');
+
+  const payloadAll = {{ prod_table_payload|default({})|tojson }};
+  const mtdPack = (payloadAll && payloadAll.mtd) ? payloadAll.mtd : { rows: [], total: null };
+
+  // Sin alineaciones por columna: todo centrado
+  const COLS = [
+    { key:'ppto',   label:'PPTO',     group:'prod' },
+    { key:'ol66',   label:'OL6+6',    group:'prod' },
+    { key:'pm',     label:'PM',       group:'prod' },
+    { key:'real',   label:'Real',     group:'prod' },
+    { key:'d_ppto', label:'R-PPTO',   group:'diff' },
+    { key:'p_ppto', label:'R/PPTO',   group:'diff' },
+    { key:'d_ol66', label:'R-OL6+6',  group:'diff' },
+    { key:'p_ol66', label:'R/OL6+6',  group:'diff' },
+    { key:'d_pm',   label:'R-PM',     group:'diff' },
+    { key:'p_pm',   label:'R/PM',     group:'diff' },
+  ];
+
+  const STORAGE_KEY = 'prodTblColsVisible_v2';
+  const defaultVisibility = () => COLS.reduce((a,c)=> (a[c.key]=true,a), {});
+  const loadVisibility = () => { try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultVisibility();
+      const p = JSON.parse(raw); const b = defaultVisibility();
+      for (const k in b) if (typeof p[k]==='boolean') b[k]=p[k];
+      return b;
+    } catch { return defaultVisibility(); } };
+  const saveVisibility = (v) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch {} };
+
+  let colVisibility = loadVisibility();
+  const defaultLabels = COLS.reduce((a,c)=> (a[c.key]=c.label,a), {});
+  let runtimeLabels = {...defaultLabels}; // no persistente
+  let thEditingKey = null;
+
+  const fmtN = (v) => (v==null) ? '—' : Number(v).toLocaleString('es-CL',{maximumFractionDigits:0, minimumFractionDigits:0});
+  const fmtP = (v) => (v==null) ? '—' : `${(Number(v)).toFixed(1)}%`;
+
+  function pill(num, val){
+    if (val==null) return `<span class="pill pill-zero">${num}</span>`;
+    const n = Number(val);
+    if (n>0)  return `<span class="pill pill-pos">${num}</span>`;
+    if (n<0)  return `<span class="pill pill-neg">${num}</span>`;
+    return `<span class="pill pill-zero">${num}</span>`;
+  }
+
+  // Todos los TD centrados (no usamos clases de alineación)
+  function td(key, html){ return `<td data-col="${key}">${html}</td>`; }
+
+  function rowHTML(r){
+    return [
+      `<td>${r.op ?? ''}</td>`,
+      td('ppto',   fmtN(r.ppto)),
+      td('ol66',   fmtN(r.ol66)),
+      td('pm',     fmtN(r.pm)),
+      td('real',   fmtN(r.real)),
+      td('d_ppto', pill(fmtN(r.d_ppto), r.d_ppto)),
+      td('p_ppto', pill(fmtP(r.p_ppto), r.p_ppto)),
+      td('d_ol66', pill(fmtN(r.d_ol66), r.d_ol66)),
+      td('p_ol66', pill(fmtP(r.p_ol66), r.p_ol66)),
+      td('d_pm',   pill(fmtN(r.d_pm), r.d_pm)),
+      td('p_pm',   pill(fmtP(r.p_pm), r.p_pm))
+    ].join('');
+  }
+
+  function paintTable(){
+    const rows = Array.isArray(mtdPack.rows) ? mtdPack.rows : [];
+    $tbody.innerHTML = rows.map(r => `<tr>${rowHTML(r)}</tr>`).join('');
+    $tfooter.innerHTML = mtdPack.total ? rowHTML(mtdPack.total) : '';
+    applyVisibility();
+    applyHeaderLabels();
+    bindHeaderInlineEditing();
+  }
+
+  function applyVisibility(){
+    COLS.forEach(c=>{
+      const show = !!colVisibility[c.key];
+      $card.querySelectorAll(`th[data-col="${c.key}"], td[data-col="${c.key}"]`).forEach(el=>{
+        el.style.display = show ? '' : 'none';
+      });
+    });
+    const prodCount = COLS.filter(c=>c.group==='prod' && colVisibility[c.key]).length;
+    const diffCount = COLS.filter(c=>c.group==='diff' && colVisibility[c.key]).length;
+    if ($thGroupProd){ $thGroupProd.colSpan = Math.max(prodCount,1); $thGroupProd.style.display = prodCount? '' : 'none'; }
+    if ($thGroupDiff){ $thGroupDiff.colSpan = Math.max(diffCount,1); $thGroupDiff.style.display = diffCount? '' : 'none'; }
+  }
+
+  function applyHeaderLabels(){
+    COLS.forEach(c=>{
+      const th = $card.querySelector(`thead th[data-col="${c.key}"]`);
+      if (!th) return;
+      const text = runtimeLabels[c.key] ?? c.label;
+      th.textContent = text;
+      th.title = text;
+      // sin clases de alineación: todo centrado por CSS
+    });
+    // actualizar etiquetas de los checks
+    $checks.querySelectorAll('label[data-for-col]').forEach(lbl=>{
+      const key = lbl.getAttribute('data-for-col');
+      if (key && runtimeLabels[key]) lbl.textContent = runtimeLabels[key];
+    });
+  }
+
+  function renderChecks(){
+    const html = COLS.map(c=>{
+      const id = `chk-${c.key}`;
+      const checked = colVisibility[c.key] ? 'checked' : '';
+      return `
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="${id}" ${checked} data-col="${c.key}">
+          <label class="form-check-label" for="${id}" data-for-col="${c.key}">${runtimeLabels[c.key]}</label>
+        </div>
+      `;
+    }).join('');
+    $checks.innerHTML = html;
+
+    $checks.querySelectorAll('input[type="checkbox"][data-col]').forEach(inp=>{
+      inp.addEventListener('change', (e)=>{
+        const k = e.target.getAttribute('data-col');
+        colVisibility[k] = !!e.target.checked;
+        saveVisibility(colVisibility);
+        applyVisibility();
+      });
+    });
+  }
+
+  function renderEditor(){
+    const html = COLS.map(c=>{
+      const id = `edit-${c.key}`;
+      return `
+        <div class="col-editor-item d-flex align-items-center">
+          <label class="me-1" for="${id}" style="min-width:70px;">${c.label}</label>
+          <input type="text" id="${id}" class="form-control form-control-sm col-editor-input"
+                 maxlength="24" data-col="${c.key}"
+                 placeholder="${c.label}" value="${runtimeLabels[c.key]}">
+        </div>
+      `;
+    }).join('');
+    $editor.innerHTML = html;
+
+    const onInput = debounce((e)=>{
+      const k = e.target.getAttribute('data-col');
+      const v = sanitizeLabel(e.target.value);
+      runtimeLabels[k] = v ?? defaultLabels[k];
+      applyHeaderLabels();
+      if (v !== e.target.value) e.target.value = runtimeLabels[k];
+    }, 120);
+
+    $editor.querySelectorAll('input[data-col]').forEach(inp=>{
+      inp.addEventListener('input', onInput);
+    });
+  }
+
+  function bindHeaderInlineEditing(){
+    $card.querySelectorAll('thead th[data-col]').forEach(th=>{
+      th.addEventListener('dblclick', ()=>{
+        const key = th.getAttribute('data-col');
+        if (!key || thEditingKey) return;
+        thEditingKey = key;
+
+        const original = runtimeLabels[key] ?? defaultLabels[key];
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = original;
+        input.maxLength = 24;
+        input.className = 'th-inline-editor';
+        input.setAttribute('data-inline-for', key);
+
+        const finish = (save)=>{
+          const newVal = save ? sanitizeLabel(input.value) : original;
+          runtimeLabels[key] = newVal ?? defaultLabels[key];
+          thEditingKey = null;
+          applyHeaderLabels();
+          renderChecks();
+        };
+
+        input.addEventListener('keydown', (e)=>{
+          if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+          else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', ()=> finish(true));
+
+        th.textContent = '';
+        th.appendChild(input);
+        input.focus();
+        input.select();
+      });
+    });
+  }
+
+  function sanitizeLabel(s){
+    let v = (s||'').replace(/[\r\n\t\f\v]/g,' ').replace(/\s+/g,' ').trim();
+    if (!v) return null;
+    if (v.length > 24) v = v.slice(0,24);
+    return v;
+  }
+  function debounce(fn, ms=150){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); }; }
+
+  // Panel toggle + reset
+  $btnPanel.addEventListener('click', ()=>{
+    const showing = ($panel.style.display === 'block');
+    $panel.style.display = showing ? 'none' : 'block';
+    $btnReset.style.display = showing ? 'none' : 'inline-block';
+    if (!showing) { renderChecks(); renderEditor(); }
+  });
+  $btnReset.addEventListener('click', ()=>{
+    runtimeLabels = {...defaultLabels};
+    applyHeaderLabels();
+    renderChecks();
+    renderEditor();
+  });
+
+  window.addEventListener('load', ()=>{
+    // Render inicial
+    const rows = Array.isArray(mtdPack.rows) ? mtdPack.rows : [];
+    $tbody.innerHTML = rows.map(r => `<tr>${rowHTML(r)}</tr>`).join('');
+    $tfooter.innerHTML = mtdPack.total ? rowHTML(mtdPack.total) : '';
+    applyVisibility();
+    applyHeaderLabels();
+    bindHeaderInlineEditing();
+  });
+})();
+</script>

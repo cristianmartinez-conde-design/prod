@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}GIO - Reportes de Producción{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1>Reporte pendiente</h1>
+            <div style="width: 50px; height: 50px;">
+                <canvas id="myChart"></canvas>
+            </div>
+            <p>Contenido de reportes aquí</p>
+            <a href="{{ url_for('reports.index') }}" class="btn btn-primary">Volver a reportes</a>
+        </div>
+    </div>
+</div>
+<script>
+    const ctx = document.getElementById('myChart');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+            datasets: [{
+                label: '',
+                data: [12, 19, 3, 5, 2, 3],
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    display: false
+                },
+                y: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endblock %} 

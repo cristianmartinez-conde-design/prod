@@ -1,0 +1,382 @@
+/* Estilos compartidos para tablas dinámicas */
+.dynamic-table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.dynamic-table-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.dynamic-table-container::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 4px;
+}
+
+.text-centered {
+    text-align: center !important;
+}
+
+.dynamic-table-container::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 4px;
+}
+
+.dynamic-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    font-size: 0.813rem;
+    table-layout: fixed;
+}
+
+.dynamic-table th {
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 600;
+    padding: 6px 12px;
+    text-align: center;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.dynamic-table td {
+    padding: 6px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    transition: background-color 0.2s;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.dynamic-table tr:hover td {
+    background-color: #f8fafc;
+}
+
+.dynamic-table .sticky-col {
+    position: sticky;
+    background: white;
+    z-index: 1;
+}
+
+.dynamic-table .first-col {
+    left: 0;
+    font-weight: 500;
+    border-right: 2px solid #e2e8f0;
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+}
+
+.dynamic-table .second-col {
+    left: 120px;
+    border-right: 2px solid #e2e8f0;
+    width: 50px;
+    min-width: 50px;
+    max-width: 50px;
+}
+
+.dynamic-table .value-cell {
+    font-family: 'Roboto Mono', monospace;
+    text-align: right;
+    width: 35px;
+    min-width: 35px;
+    max-width: 35px;
+    padding: 6px 4px;
+}
+
+.dynamic-table .variation-cell {
+    text-align: right;
+    font-weight: 500;
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+    padding: 6px 4px;
+}
+
+.dynamic-table .trend-cell {
+    padding: 2px 4px;
+}
+
+.trend-chart-container {
+    background: white;
+    border-radius: 4px;
+    padding: 2px;
+    height: 70px !important;
+}
+
+/* Estilos para el configurador de columnas */
+.column-config {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.column-config h3 {
+    color: #1e293b;
+    font-size: 0.875rem;
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.column-config h3 i {
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.column-config-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    margin: 4px 0;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.column-config-item:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    transform: translateX(2px);
+}
+
+.column-config-content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+}
+
+.drag-handle {
+    color: #94a3b8;
+    cursor: grab;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.drag-handle:hover {
+    color: #64748b;
+    background: #e2e8f0;
+}
+
+.column-title {
+    flex: 1;
+    font-weight: 500;
+    color: #334155;
+}
+
+.visibility-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #94a3b8;
+}
+
+.visibility-btn:hover {
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+.visibility-btn.visible {
+    color: #3b82f6;
+}
+
+.visibility-btn.visible:hover {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.column-config-item.hidden {
+    opacity: 0.6;
+}
+
+.column-config-item.hidden .column-title {
+    text-decoration: line-through;
+    color: #94a3b8;
+}
+
+.columns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 4px;
+}
+
+.column-toggle {
+    display: flex;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.column-toggle:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.column-toggle input[type="checkbox"] {
+    margin-right: 8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 2px solid #94a3b8;
+    cursor: pointer;
+    position: relative;
+    appearance: none;
+    background: white;
+    transition: all 0.2s;
+}
+
+.column-toggle input[type="checkbox"]:checked {
+    background: #3b82f6;
+    border-color: #3b82f6;
+}
+
+.column-toggle input[type="checkbox"]:checked::after {
+    content: '✓';
+    color: white;
+    position: absolute;
+    top: -2px;
+    left: 2px;
+    font-size: 10px;
+}
+
+.column-toggle label {
+    color: #334155;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    flex: 1;
+    font-size: 0.813rem;
+}
+
+/* Estilos específicos para Real vs Plan */
+.real-vs-plan-table .trend-cell {
+    width: 400px;
+    min-width: 400px;
+    max-width: 400px;
+    padding: 2px 4px;
+}
+
+.real-vs-plan-table .trend-chart-container {
+    height: 80px !important;
+    padding: 2px;
+}
+
+/* Estilos específicos para WTD */
+.wtd-table .trend-cell {
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
+    padding: 2px 4px;
+}
+
+.wtd-table .trend-chart-container {
+    height: 50px !important;
+    padding: 2px;
+}
+
+@media (max-width: 1366px) {
+    .dynamic-table {
+        font-size: 0.75rem;
+    }
+    
+    .dynamic-table th,
+    .dynamic-table td {
+        padding: 4px 4px;
+    }
+
+    .dynamic-table .first-col {
+        width: 110px;
+        min-width: 110px;
+        max-width: 110px;
+    }
+
+    .dynamic-table .second-col {
+        left: 110px;
+        width: 45px;
+        min-width: 45px;
+        max-width: 45px;
+    }
+
+    .real-vs-plan-table .value-cell {
+        width: 28px;
+        min-width: 28px;
+        max-width: 28px;
+        padding: 4px 1px;
+    }
+
+    .real-vs-plan-table .variation-cell {
+        width: 23px;
+        min-width: 23px;
+        max-width: 23px;
+        padding: 4px 1px;
+    }
+
+    .real-vs-plan-table .trend-cell {
+        width: 350px;
+        min-width: 350px;
+        max-width: 350px;
+    }
+
+    .real-vs-plan-table .trend-chart-container {
+        height: 70px !important;
+    }
+
+    .wtd-table .trend-cell {
+        width: 160px;
+        min-width: 160px;
+        max-width: 160px;
+    }
+
+    .wtd-table .trend-chart-container {
+        height: 45px !important;
+    }
+} 
+
+/* Estilos específicos para Real vs Plan */
+.real-vs-plan-table .value-cell {
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+    padding: 6px 2px;
+}
+
+.real-vs-plan-table .variation-cell {
+    width: 25px;
+    min-width: 25px;
+    max-width: 25px;
+    padding: 6px 2px;
+}
+
+.real-vs-plan-table .trend-cell {
+    width: 400px;
+    min-width: 400px;
+    max-width: 400px;
+    padding: 2px 4px;
+}
+
+.real-vs-plan-table .trend-chart-container {
+    height: 80px !important;
+    padding: 2px;
+} 

@@ -1,0 +1,632 @@
+import pandas as pd
+import numpy as np
+from datetime import datetime, timedelta
+import logging
+from app.databricks.repositories.mine_to_port_repository import MineToPortRepository
+import locale
+from collections import OrderedDict
+
+class MineToPortService:
+    """Servicio para procesar datos del reporte Mine to Port"""
+    
+    def __init__(self):
+        self.repository = MineToPortRepository()
+        self.logger = logging.getLogger(__name__)
+        
+        # Configuración de la estructura de la tabla Mine to Port
+        self.sections = {
+            'Mina': [
+                {'display_name': 'Extracción Mina (Ex Pit)', 'kpi_id': 'EXTRACCION_MINA', 'unit': 'kt'},
+                {'display_name': 'Remanejo', 'kpi_id': 'REMANEJO', 'unit': 'kt'},
+                {'display_name': 'Movimiento Mina', 'kpi_id': 'MOVIMIENTO_MINA', 'unit': 'kt'},
+                {'display_name': 'Movimiento F9SE', 'kpi_id': 'MOVIMIENTO_F9SE', 'unit': 'kt'},
+                {'display_name': 'Movimiento F10N', 'kpi_id': 'MOVIMIENTO_F10N', 'unit': 'kt'},
+                {'display_name': 'Movimiento F11W', 'kpi_id': 'MOVIMIENTO_F11W', 'unit': 'kt'},
+                {'display_name': 'Movimiento F12', 'kpi_id': 'MOVIMIENTO_F12N', 'unit': 'kt'},
+                {'display_name': 'DF CAEX', 'kpi_id': 'DISPONIBILIDAD_FISICA_CAEX', 'unit': '%'},
+                {'display_name': 'Rendimiento CAEX', 'kpi_id': 'RENDIMIENTO_CAEX', 'unit': 'Tph'},
+                {'display_name': 'Factor de Carga', 'kpi_id': 'FACTOR_DE_CARGA', 'unit': 'kt'},
+                {'display_name': 'UEBD CAEX', 'kpi_id': 'UEBD_CAEX', 'unit': '%'},
+                {'display_name': 'Metros Perforados', 'kpi_id': None, 'unit': 'm'},
+                {'display_name': 'Distancia Equivalente', 'kpi_id': 'DISTANCIA_EQUIVALENTE', 'unit': 'Km'},
+                {'display_name': 'Velocidad', 'kpi_id': 'VELOCIDAD_CAEX', 'unit': 'km/h'},
+                {'display_name': 'Transportado STMG', 'kpi_id': 'TRANSPORTADO_STMG', 'unit': 'kt'},
+                {'display_name': 'Stockpile Planta', 'kpi_id': 'STOCKPILE_PLANTA', 'unit': 'kt'},
+                {'display_name': 'Ley Cu Mina - Blockgrade', 'kpi_id': 'LEY_CU_MINA_CONCILIADO', 'unit': '%'}
+            ],
+            'Concentradora': [
+                {'display_name': 'Tratamiento', 'kpi_id': 'PLANTA_CONCENTRADORA_TRATAMIENTO', 'unit': 'kt'},
+                {'display_name': 'Rendimiento', 'kpi_id': 'RENDIMIENTO', 'unit': 'tph'},
+                {'display_name': 'Coeficiente Marcha', 'kpi_id': 'COEFICIENTE_DE_MARCHA', 'unit': '%'},
+                {'display_name': 'AxB', 'kpi_id': 'AXB', 'unit': '-'},
+                {'display_name': 'F80', 'kpi_id': 'F80', 'unit': 'pulg'},
+                {'display_name': 'Ley Cu - Laboratorio', 'kpi_id': 'PLANTA_CONCENTRADORA_LEY_CU', 'unit': '%'},
+                {'display_name': 'Ley Mo- Laboratorio', 'kpi_id': 'PLANTA_CONCENTRADORA_LEY_MO', 'unit': 'ppm'},
+                {'display_name': 'Recuperación Cu', 'kpi_id': 'PLANTA_CONCENTRADORA_RECUPERACION_CU', 'unit': '%'},
+                {'display_name': 'Recuperación Global Mo', 'kpi_id': 'PLANTA_CONCENTRADORA_RECUPERACION_MO', 'unit': '%'},
+                {'display_name': 'P80', 'kpi_id': 'P80', 'unit': 'μm'},
+                {'display_name': 'Ley Concentrado Cu', 'kpi_id': 'LEY_CONCENTRADO_CU', 'unit': '%'},
+                {'display_name': 'Concentrado Producido', 'kpi_id': 'CONCENTRADO_PRODUCIDO', 'unit': 't'},
+                {'display_name': 'Cu fino producido', 'kpi_id': 'PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO', 'unit': 'tmf'},
+                {'display_name': 'Fino Moly producido', 'kpi_id': 'PLANTA_CONCENTRADORA_MO_FINO_PRODUCIDO', 'unit': 'tmf'},
+                {'display_name': 'Fino moly env pagable', 'kpi_id': 'PUERTO_FINO_MOLY_ENV_PAGABLE', 'unit': 'tmf'}
+            ],
+            'Aguas y Tranques': [
+                {'display_name': 'Transportado STC', 'kpi_id': 'TRANSPORTADO_STC', 'unit': 't'},
+                {'display_name': '% Sólidos STC', 'kpi_id': 'PORC_SOLIDOS_STC', 'unit': '%'},
+                {'display_name': '% Sólidos STR', 'kpi_id': 'PORC_SOLIDOS_STR', 'unit': '%'},
+                {'display_name': 'Captación Total', 'kpi_id': 'CAPTACION_TOTAL', 'unit': 'l/s'},
+                {'display_name': 'Captación Sist. Choapa', 'kpi_id': 'CAPTACION_SIST_CHOAPA', 'unit': 'l/s'},
+                {'display_name': 'Pozos SCR', 'kpi_id': 'POZOS_SCR', 'unit': 'l/s'},
+                {'display_name': 'Envío Aguas Mina- Planta', 'kpi_id': 'ENVIO_AGUAS_MINA_PLANTA', 'unit': 'l/s'},
+                {'display_name': 'Agua Fresca a Proceso', 'kpi_id': 'AGUA_FRESCA_A_PROCESO', 'unit': 'l/s'},
+                {'display_name': 'Batimetría Mauro', 'kpi_id': 'BATIMETRIA_MAURO', 'unit': 'Hm3'},
+                {'display_name': 'Recirculación Mauro', 'kpi_id': 'RECIRCULACION_MAURO', 'unit': 'l/s'},
+                {'display_name': 'CM EB1', 'kpi_id': 'CM_EB1', 'unit': 'hr'},
+                {'display_name': 'Arenas Producidas', 'kpi_id': 'ARENAS_PRODUCIDAS', 'unit': 't'},
+                {'display_name': 'Arenas Compactadas', 'kpi_id': 'ARENAS_COMPACTADAS', 'unit': 't'}
+            ],
+            'Puerto': [
+                {'display_name': 'Envío Desaladora Promedio Día', 'kpi_id': 'ENVIO_DESALADORA_PROMEDIO_DIA', 'unit': 'l/s'},
+                {'display_name': 'Cu fino filtrado pagable', 'kpi_id': 'PUERTO_CU_FINO_FILTRADO_PAGABLE', 'unit': 'tmf'}
+            ]
+        }
+    
+    def get_mine_to_port_data(self, start_date=None, end_date=None):
+        """
+        Obtiene y procesa los datos para el reporte Mine to Port
+        
+        Args:
+            start_date: Fecha de inicio en formato YYYY-MM-DD
+            end_date: Fecha de fin en formato YYYY-MM-DD
+            
+        Returns:
+            Diccionario con datos procesados para la tabla
+        """
+        try:
+            # Log para diagnóstico
+            self.logger.info(f"Obteniendo datos Mine to Port del {start_date} al {end_date}")
+            
+            # Obtener datos crudos
+            try:
+                raw_data = self.repository.get_daily_indicators(start_date, end_date)
+            except Exception as repo_error:
+                self.logger.error(f"Error al obtener datos del repositorio: {str(repo_error)}")
+                import traceback
+                self.logger.error(traceback.format_exc())
+                return self._get_empty_response()
+            
+            if raw_data.empty:
+                self.logger.warning(f"No se encontraron datos para el período {start_date} al {end_date}")
+                return self._get_empty_response()
+            
+            # Convertir columna de fecha a datetime
+            raw_data['fecha'] = pd.to_datetime(raw_data['fecha'])
+            
+            # Procesar los datos para obtener la estructura base
+            result = self._process_raw_data(raw_data)
+            
+            # Para cada sección e indicador definidos en self.sections
+            processed_sections = {}
+            
+            # Procesar primero las secciones en un diccionario temporal
+            for section_name, indicators in self.sections.items():
+                section_data = []
+                
+                for indicator in indicators:
+                    indicator_id = indicator['kpi_id']
+                    indicator_name = indicator['display_name']
+                    indicator_unit = indicator['unit']
+                    
+                    # Si el KPI no existe, continuar al siguiente
+                    if not indicator_id:
+                        continue
+                    
+                    # Filtrar datos para este indicador
+                    indicator_data = raw_data[raw_data['id_kpi'] == indicator_id]
+                    
+                    if indicator_data.empty:
+                        self.logger.debug(f"No hay datos para el indicador {indicator_id}")
+                        continue
+                    
+                    # Procesar indicador
+                    try:
+                        indicator_dict = self._process_indicator(indicator_id, indicator_name, indicator_data, result['headers'], indicator_unit)
+                        
+                        # Solo agregar si hay datos
+                        if indicator_dict:
+                            section_data.append(indicator_dict)
+                    except Exception as indicator_error:
+                        self.logger.error(f"Error procesando indicador {indicator_id}: {str(indicator_error)}")
+                        import traceback
+                        self.logger.error(traceback.format_exc())
+                        # Continuar con el siguiente indicador
+                        continue
+                
+                # Solo agregar la sección si tiene al menos un indicador con datos
+                if section_data:
+                    processed_sections[section_name] = section_data
+            
+            # Ordenar las secciones en el orden deseado
+            # Usar OrderedDict para mantener el orden
+            
+            # Definir el orden específico de las secciones
+            section_order = ['Mina', 'Concentradora', 'Aguas y Tranques', 'Puerto']
+            ordered_sections = OrderedDict()
+            
+            # Agregar las secciones en el orden definido
+            for section_name in section_order:
+                if section_name in processed_sections:
+                    ordered_sections[section_name] = processed_sections[section_name]
+                    self.logger.info(f"Agregando sección en orden: {section_name}")
+            
+            # Verificar si hay secciones adicionales (no especificadas en el orden)
+            for section_name, section_data in processed_sections.items():
+                if section_name not in ordered_sections:
+                    ordered_sections[section_name] = section_data
+                    self.logger.info(f"Agregando sección adicional: {section_name}")
+            
+            # Imprimir el orden final para verificación
+            self.logger.info(f"Orden final de secciones: {list(ordered_sections.keys())}")
+            
+            # Asignar las secciones ordenadas al resultado
+            result['sections'] = ordered_sections
+            
+            # Verificar que el resultado tenga datos
+            if not result['sections']:
+                self.logger.warning("No se pudieron procesar secciones con datos válidos")
+                return self._get_empty_response()
+            
+            return result
+            
+        except Exception as e:
+            self.logger.error(f"Error obteniendo datos Mine to Port: {str(e)}")
+            import traceback
+            self.logger.error(traceback.format_exc())
+            return self._get_empty_response()
+    
+    def _calculate_compliance(self, real_values, plan_values):
+        """
+        Calcula el porcentaje de cumplimiento entre valores reales y planificados
+        
+        Args:
+            real_values: Lista de valores reales
+            plan_values: Lista de valores planificados
+            
+        Returns:
+            Porcentaje de cumplimiento o None si no hay datos suficientes
+        """
+        # Filtrar valores None
+        valid_pairs = [(r, p) for r, p in zip(real_values, plan_values) if r is not None and p is not None and p != 0]
+        
+        if not valid_pairs:
+            return None
+        
+        # Calcular el acumulado de valores reales y planificados
+        total_real = sum(r for r, _ in valid_pairs)
+        total_plan = sum(p for _, p in valid_pairs)
+        
+        if total_plan == 0:
+            return None
+        
+        # Calcular el porcentaje de cumplimiento
+        return round((total_real / total_plan) * 100, 0)
+    
+    def _get_empty_response(self):
+        """
+        Crea una respuesta vacía con la estructura esperada
+        
+        Returns:
+            Diccionario con estructura vacía
+        """
+        today = datetime.now().date()
+        last_week = today - timedelta(days=7)
+        dates = [last_week + timedelta(days=i) for i in range(8)]
+        
+        # Crear headers sin punto al final y en español
+        headers = []
+        for date in dates:
+            # Formato de fecha en español pero sin el punto final
+            date_str = date.strftime('%d %b')
+            # Eliminar posible punto al final
+            date_str = date_str.replace('.', '')
+            headers.append(date_str)
+        
+        result = {
+            'headers': headers,
+            'start_date': last_week.strftime('%Y-%m-%d'),
+            'end_date': today.strftime('%Y-%m-%d'),
+            'sections': {}
+        }
+        
+        # Preparar datos por sección
+        sections_data = {}
+        for section_name, indicators in self.sections.items():
+            section_data = []
+            for indicator in indicators:
+                section_data.append({
+                    'name': indicator['display_name'],
+                    'unit': indicator['unit'],
+                    'factory_name': indicator['kpi_id'],
+                    'real': [None] * len(dates),
+                    'plan_semanal': [None] * len(dates),
+                    'plan_mensual': [None] * len(dates),
+                    'cumplimiento': None,
+                    'rows': [
+                        {'name': 'Plan', 'values': [None] * len(dates)},
+                        {'name': 'Real', 'values': [None] * len(dates)}
+                    ]
+                })
+            sections_data[section_name] = section_data
+        
+        # Añadir las secciones en el orden específico
+        section_order = ['Mina', 'Concentradora', 'Aguas y Tranques', 'Puerto']
+        for section_name in section_order:
+            if section_name in sections_data:
+                result['sections'][section_name] = sections_data[section_name]
+        
+        return result
+    
+    def save_edited_value(self, date, indicator_id, value_type, new_value):
+        """
+        Guarda un valor editado manualmente para un indicador específico
+        
+        Args:
+            date: Fecha del valor en formato DD MMM (ej: 10 Ene)
+            indicator_id: ID del indicador (factory_name)
+            value_type: Tipo de valor ('Real' o 'Plan')
+            new_value: Nuevo valor numérico
+            
+        Returns:
+            Boolean indicando si la operación fue exitosa
+        """
+        try:
+            self.logger.info(f"Guardando valor editado: {indicator_id} - {date} - {value_type} = {new_value}")
+            
+            # Convertir tipo de valor al formato usado en la BD
+            db_value_type = value_type
+            if value_type == 'Plan':
+                # En la base de datos, el Plan se guarda como 'St' (Standard - Plan Mensual)
+                db_value_type = 'St'
+            
+            # Convertir la fecha del formato de visualización al formato de BD
+            # Convertir '10 Ene' a una fecha completa utilizando el año actual
+            try:
+                # Extraer el día y mes
+                day, month_abbr = date.split(' ')
+                
+                # Mapeo de abreviaturas de mes a número
+                month_map = {
+                    'Ene': 1, 'Feb': 2, 'Mar': 3, 'Abr': 4, 'May': 5, 'Jun': 6,
+                    'Jul': 7, 'Ago': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dic': 12
+                }
+                
+                # Obtener número de mes
+                month = month_map.get(month_abbr, 1)  # Default a enero si no se encuentra
+                
+                # Usar el año actual
+                year = datetime.now().year
+                
+                # Crear fecha completa
+                db_date = datetime(year, month, int(day)).strftime('%Y-%m-%d')
+                
+                self.logger.info(f"Fecha convertida: {date} -> {db_date}")
+            except Exception as e:
+                self.logger.error(f"Error al convertir la fecha: {e}")
+                return False
+            
+            # Llamar al repositorio para guardar el valor
+            result = self.repository.save_indicator_value(
+                indicator_id=indicator_id,
+                date=db_date,
+                value_type=db_value_type,
+                value=new_value
+            )
+            
+            return result
+            
+        except Exception as e:
+            self.logger.error(f"Error al guardar valor editado: {str(e)}")
+            return False 
+
+    def _process_raw_data(self, raw_data):
+        """
+        Procesa los datos crudos y los estructura para el dashboard
+        
+        Args:
+            raw_data: DataFrame con datos crudos
+            
+        Returns:
+            Diccionario con datos procesados, incluyendo cabeceras y secciones
+        """
+        if raw_data.empty:
+            return self._get_empty_response()
+        
+        # Obtener fechas únicas ordenadas
+        dates = sorted(raw_data['fecha'].dt.date.unique())
+        
+        # Crear headers con formato DD MMM sin punto
+        # Es crucial usar el mismo formato que en el frontend
+        try:
+            # Intentar establecer el locale en español
+            locale.setlocale(locale.LC_TIME, 'es_ES.UTF-8')
+        except:
+            try:
+                # Alternativa si no está disponible la configuración específica
+                locale.setlocale(locale.LC_TIME, 'es_ES')
+            except:
+                # Si todo falla, usar la configuración por defecto
+                locale.setlocale(locale.LC_TIME, '')
+        
+        # Crear headers sin punto al final
+        headers = []
+        for date in dates:
+            # Formato de fecha en español pero sin el punto final
+            date_str = date.strftime('%d %b')
+            # Eliminar posible punto al final
+            date_str = date_str.replace('.', '')
+            headers.append(date_str)
+        
+        # Debug: asegurar consistencia en formatos de fecha
+        print(f"Formatos de fecha generados para headers: {headers}")
+        
+        # Estructura para los datos finales
+        result = {
+            'headers': headers,
+            'start_date': dates[0].strftime('%Y-%m-%d'),
+            'end_date': dates[-1].strftime('%Y-%m-%d'),
+            'sections': {}
+        }
+        
+        return result
+
+    def _process_indicator(self, indicator_id, indicator_name, indicator_data, headers, unit):
+        """
+        Procesa los datos de un indicador específico
+        
+        Args:
+            indicator_id: ID del indicador
+            indicator_name: Nombre del indicador para mostrar
+            indicator_data: DataFrame con datos del indicador
+            headers: Lista de encabezados de fecha
+            unit: Unidad de medida del indicador
+            
+        Returns:
+            Diccionario con datos procesados del indicador
+        """
+        try:
+            # Log para depuración
+            self.logger.debug(f"Procesando indicador: {indicator_id} - {indicator_name}")
+            self.logger.debug(f"Formato de headers: {headers}")
+            
+            # Inicializar arrays para valores
+            real_values = [None] * len(headers)
+            weekly_plan_values = [None] * len(headers)
+            monthly_plan_values = [None] * len(headers)
+            
+            # Fechas de la base de datos
+            db_dates = indicator_data['fecha'].dt.date.unique()
+            self.logger.debug(f"Fechas de BD para {indicator_id}: {db_dates}")
+            
+            # Para cada fecha en los headers
+            for i, header in enumerate(headers):
+                try:
+                    # Extraer día y mes del header (formato 'DD MMM')
+                    parts = header.split(' ')
+                    if len(parts) == 2:
+                        day_str, month_abbr = parts
+                        
+                        # Buscar fecha correspondiente en los datos
+                        for db_date in db_dates:
+                            # Obtener día y mes de la fecha de BD
+                            db_day = db_date.day
+                            # Obtener abreviatura del mes sin punto
+                            db_month_abbr = db_date.strftime('%b').replace('.', '')
+                            
+                            # Comparar día y mes abreviado (ignorando mayúsculas/minúsculas)
+                            if (int(day_str) == db_day and 
+                                db_month_abbr.lower() == month_abbr.lower()):
+                                
+                                # Filtrar datos para esta fecha
+                                date_data = indicator_data[indicator_data['fecha'].dt.date == db_date]
+                                
+                                # Datos Reales
+                                real_row = date_data[date_data['tipo_dato'] == 'Real']
+                                if not real_row.empty:
+                                    real_values[i] = float(real_row.iloc[0]['valor']) if pd.notna(real_row.iloc[0]['valor']) else None
+                                
+                                # Plan Semanal
+                                ps_row = date_data[date_data['tipo_dato'] == 'Ps']
+                                if not ps_row.empty:
+                                    weekly_plan_values[i] = float(ps_row.iloc[0]['valor']) if pd.notna(ps_row.iloc[0]['valor']) else None
+                                
+                                # Plan Mensual
+                                st_row = date_data[date_data['tipo_dato'] == 'St']
+                                if not st_row.empty:
+                                    monthly_plan_values[i] = float(st_row.iloc[0]['valor']) if pd.notna(st_row.iloc[0]['valor']) else None
+                                
+                                break
+                except Exception as date_error:
+                    self.logger.error(f"Error procesando fecha {header} para {indicator_id}: {str(date_error)}")
+                    # Continuar con la siguiente fecha
+                    continue
+            
+            # Debug: imprimir valores obtenidos
+            self.logger.debug(f"Valores reales para {indicator_id}: {real_values}")
+            self.logger.debug(f"Valores plan para {indicator_id}: {monthly_plan_values}")
+            
+            # Determinar el método de cálculo según el tipo de KPI
+            calculation_method = self._get_calculation_method(indicator_id)
+            
+            # Calcular acumulado de 7 días según el método adecuado
+            acumulado_7dias = self._calculate_7days_value(real_values, calculation_method, indicator_id)
+            
+            # Calcular cumplimiento
+            cumplimiento = self._calculate_compliance(real_values, monthly_plan_values)
+            
+            # Calcular diferencias para gráfico
+            diffs = [None] * len(headers)
+            for i in range(len(headers)):
+                if real_values[i] is not None and monthly_plan_values[i] is not None:
+                    diffs[i] = real_values[i] - monthly_plan_values[i]
+            
+            # Crear arreglo de filas (Plan/Real)
+            rows = []
+            
+            # Fila para Plan (Mensual tiene prioridad sobre Semanal si ambos están disponibles)
+            plan_row = {
+                'name': 'Plan',
+                'values': []
+            }
+            
+            # Fila para Real
+            real_row = {
+                'name': 'Real',
+                'values': []
+            }
+            
+            # Llenar los valores para cada fecha
+            for i in range(len(headers)):
+                # Priorizar Plan Mensual, si no está disponible usar Plan Semanal
+                plan_value = monthly_plan_values[i] if monthly_plan_values[i] is not None else weekly_plan_values[i]
+                plan_row['values'].append(plan_value)
+                real_row['values'].append(real_values[i])
+            
+            rows.append(plan_row)
+            rows.append(real_row)
+            
+            # Verificar si tenemos al menos un valor real o un valor de plan
+            has_real_data = any(v is not None for v in real_values)
+            has_plan_data = any(v is not None for v in monthly_plan_values) or any(v is not None for v in weekly_plan_values)
+            
+            if not has_real_data and not has_plan_data:
+                self.logger.warning(f"No hay datos válidos para el indicador {indicator_id}")
+                return None
+            
+            # Agregar a los datos de la sección
+            return {
+                'name': indicator_name,
+                'unit': unit,
+                'factory_name': indicator_id,
+                'real': real_values,
+                'plan_semanal': weekly_plan_values,
+                'plan_mensual': monthly_plan_values,
+                'cumplimiento': cumplimiento,
+                'acumulado_7dias': acumulado_7dias,
+                'calculation_method': calculation_method,
+                'diferencias': diffs,
+                'rows': rows
+            }
+            
+        except Exception as e:
+            self.logger.error(f"Error procesando indicador {indicator_id}: {str(e)}")
+            import traceback
+            self.logger.error(traceback.format_exc())
+            return None
+            
+    def _get_calculation_method(self, indicator_id):
+        """
+        Determina el método de cálculo para el acumulado de 7 días según el indicador
+        
+        Args:
+            indicator_id: ID del indicador
+            
+        Returns:
+            String con el método de cálculo ('sum', 'avg', 'last', 'custom')
+        """
+        # Mapeo de indicadores a métodos de cálculo
+        calculation_methods = {
+            # Indicadores con suma simple
+            'EXTRACCION_MINA': 'sum',
+            'REMANEJO': 'sum',
+            'MOVIMIENTO_MINA': 'sum',
+            'EXTRACCION_MINA_F9SE': 'sum',
+            'EXTRACCION_MINA_F10N': 'sum',
+            'EXTRACCION_MINA_F11W': 'sum',
+            'EXTRACCION_MINA_F12N': 'sum',
+            'TRANSPORTADO_STMG': 'sum',
+            'PLANTA_CONCENTRADORA_TRATAMIENTO': 'sum',
+            'CONCENTRADO_PRODUCIDO': 'sum',
+            'PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO': 'sum',
+            'PLANTA_CONCENTRADORA_MO_FINO_PRODUCIDO': 'sum',
+            'PUERTO_FINO_MOLY_ENV_PAGABLE': 'sum',
+            'TRANSPORTADO_STC': 'sum',
+            'CAPTACION_TOTAL': 'sum',
+            'RECIRCULACION_MAURO': 'sum',
+            'ARENAS_PRODUCIDAS': 'sum',
+            'ARENAS_COMPACTADAS': 'sum',
+            'PUERTO_CU_FINO_FILTRADO_PAGABLE': 'sum',
+            
+            # Indicadores con promedio
+            'DISPONIBILIDAD_FISICA_CAEX': 'avg',
+            'RENDIMIENTO_CAEX': 'avg',
+            'FACTOR_DE_CARGA': 'avg',
+            'UEBD_CAEX': 'avg',
+            'DISTANCIA_EQUIVALENTE': 'avg',
+            'VELOCIDAD_CAEX': 'avg',
+            'RENDIMIENTO': 'avg',
+            'COEFICIENTE_DE_MARCHA': 'avg',
+            'AXB': 'avg',
+            'F80': 'avg',
+            'P80': 'avg',
+            'PORC_SOLIDOS_STR': 'avg',
+            'CAPTACION_SIST_CHOAPA': 'avg',
+            'PORC_SOLIDOS_STC': 'avg',
+            
+            # Indicadores con último valor
+            'STOCKPILE_PLANTA': 'last',
+            'BATIMETRIA_MAURO': 'last',
+            
+            # Indicadores con cálculos personalizados
+            'LEY_CU_MINA_CONCILIADO': 'custom',
+            'PLANTA_CONCENTRADORA_LEY_CU': 'custom',
+            'PLANTA_CONCENTRADORA_RECUPERACION_CU': 'custom',
+            'LEY_CONCENTRADO_CU': 'custom'
+        }
+        
+        # Retornar método de cálculo o default a suma simple
+        return calculation_methods.get(indicator_id, 'sum')
+        
+    def _calculate_7days_value(self, values, calculation_method, indicator_id=None):
+        """
+        Calcula el valor acumulado de 7 días según el método especificado
+        
+        Args:
+            values: Lista de valores a acumular
+            calculation_method: Método de cálculo ('sum', 'avg', 'last', 'custom')
+            indicator_id: ID del indicador (opcional, para cálculos personalizados)
+            
+        Returns:
+            Valor acumulado calculado
+        """
+        # Filtrar valores no nulos
+        valid_values = [v for v in values if v is not None]
+        
+        # Si no hay valores válidos, retornar None
+        if not valid_values:
+            return None
+            
+        # Aplicar el método de cálculo apropiado
+        if calculation_method == 'sum':
+            # Suma simple de los valores
+            return sum(valid_values)
+        
+        elif calculation_method == 'avg':
+            # Promedio de los valores
+            return sum(valid_values) / len(valid_values)
+        
+        elif calculation_method == 'last':
+            # Último valor disponible
+            for val in reversed(values):
+                if val is not None:
+                    return val
+            return None
+        
+        elif calculation_method == 'custom':
+            # Por ahora simplemente retornar la suma para cálculos personalizados
+            # En el futuro, implementar cálculos específicos para cada indicador
+            self.logger.debug(f"Usando cálculo personalizado para {indicator_id}")
+            return sum(valid_values)
+        
+        # Default a suma simple
+        return sum(valid_values) 

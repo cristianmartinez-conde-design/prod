@@ -1,0 +1,67 @@
+{% from "components/icons.html" import 
+    brand_logo,
+    calendario,
+    cerrar_sesion_v2,
+    centro_ayuda,
+    collapse_arrow
+%}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+
+<header>
+    <div class="navbar sticky-top flex-md-nowrap p-0">
+        <div class="container-fluid bg-header">
+            <div class="d-flex align-items-center justify-content-between w-100 py-2">
+                <!-- Left section -->
+                <div class="d-flex align-items-center" style="margin-left: 1rem;">
+                    <a href="/" class="d-flex align-items-center link-light text-decoration-none">
+                        {{ brand_logo("bi me-2", color="#ECA928") }}
+                    </a>
+                    <div class="text-white">
+                        <h5 class="header-text mb-0">Plataforma <span class="fw-bold">ERA</span></h5>
+                        <span style="font-size: 1em;">
+                            Ecosistema de Reportabilidad y Análisis
+                        </span>
+                    </div>
+                    <div class="vr mx-4" style="height: 40px; background-color: #fff; opacity: 0.9; width: 2px; min-width: 2px; border-radius: 2px;"></div>
+                    <div class="text-white ms-3">
+                        {{ calendario("me-2", color="#ECA928") }}
+                        <span style="font-size: 1em;">
+                            Última actualización: {{ g.last_update if g.last_update else 'No disponible' }}
+                        </span>
+                    </div>
+                </div>
+                <!-- Right section: usuario y menú -->
+                <div class="me-3 d-none d-md-flex align-items-center position-relative">
+                    <div class="dropdown">
+                        <a href="#" class="text-white d-flex align-items-center" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="font-weight:400; text-decoration:none;">
+                            Hola, {{ current_user.name }}
+                            <span class="dropdown-arrow ms-2">{{ collapse_arrow("", color="#ECA928") }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end custom-dropdown" aria-labelledby="userDropdown">
+                            <li>
+                                <div class="user-info d-flex flex-column align-items-center p-3">
+                                    <div class="fw-bold text-center" style="font-size:1.05rem; line-height:1.2; color:#fff;">{{ current_user.name }}</div>
+                                    <div class="fw-bold small text-center" style="color:#fff; opacity:0.8;">{{ current_user.email }}</div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 disabled" href="#" tabindex="-1" aria-disabled="true" style="opacity:0.6; pointer-events:none;">
+                                    {{ centro_ayuda("icon-dropdown", color="#bde9e9") }}
+                                    <span>Centro de ayuda</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ url_for('views.welcome') }}">
+                                    {{ cerrar_sesion_v2("icon-dropdown", color="#bde9e9") }}
+                                    <span>Cerrar sesión</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

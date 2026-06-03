@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}VPST - Presentaciones{% endblock %}
+
+{% block main_class %}no-bg-image{% endblock %}
+
+{% block styles %}
+<!-- Slides CSS -->
+<link href="{{ url_for('static', filename='css/slides.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Presentaciones</h1>
+            <p class="text-muted">Gestiona tus presentaciones</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" id="newPresentationBtn">
+                <i class="fas fa-plus me-2"></i>Nueva Presentación
+            </button>
+        </div>
+    </div>
+
+    <div id="presentationsContainer">
+        <!-- Las presentaciones se cargarán aquí dinámicamente -->
+    </div>
+</div>
+
+<!-- Modal de confirmación de eliminación -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Eliminar Presentación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar esta presentación?</p>
+                <p class="text-danger"><small>Esta acción no se puede deshacer.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadPresentations();
+    
+    document.getElementById('newPresentationBtn').addEventListener('click', () => {
+        window.location.href = '/slides/editor';
+    });
+});
+
+async function loadPresentations() {
+    try {
+        const response = await fetch('/api/slides/list');
+        const presentations = await response.json();
+        
+        const container = document.getElementById('presentationsContainer');
+        
+        if (presentations.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-presentation mb-3"></i>
+                    <h3>No hay presentaciones</h3>
+                    <p class="text-muted">Crea tu primera presentación haciendo clic en el botón "Nueva Presentación"</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = '<div class="presentations-grid">' + 
+            presentations.map(presentation => `
+                <div class="presentation-card">
+                    <div class="presentation-preview">
+                        ${renderPreview(presentation)}
+                    </div>
+                    <div class="presentation-info">
+                        <div class="presentation-title">${presentation.title}</div>
+                        <div class="presentation-meta">
+                            <span>Slides: ${presentation.slides?.length || 0}</span>
+                            <span>Actualizado: ${formatDate(presentation.updated_at)}</span>
+                        </div>
+                    </div>
+                    <div class="presentation-actions">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editPresentation('${presentation.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deletePresentation('${presentation.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('') + '</div>';
+            
+    } catch (error) {
+        console.error('Error cargando presentaciones:', error);
+        showError('Error al cargar las presentaciones');
+    }
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('es-ES', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
+}
+
+function editPresentation(id) {
+    window.location.href = `/slides/editor?id=${id}`;
+}
+
+function startPresentation(id) {
+    window.location.href = `/slides/present/${id}`;
+}
+
+function deletePresentation(id) {
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+    
+    confirmBtn.onclick = async () => {
+        try {
+            const response = await fetch(`/api/slides/${id}`, {
+                method: 'DELETE'
+            });
+            
+            if (response.ok) {
+                modal.hide();
+                loadPresentations();
+                showSuccess('Presentación eliminada correctamente');
+            } else {
+                throw new Error('Error al eliminar la presentación');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showError('Error al eliminar la presentación');
+        }
+    };
+    
+    modal.show();
+}
+
+function showError(message) {
+    // Implementar notificación de error
+    alert(message);
+}
+
+function showSuccess(message) {
+    // Implementar notificación de éxito
+    alert(message);
+}
+
+function renderPreview(presentation) {
+    // Si no hay slides, mostrar un ícono por defecto
+    if (!presentation.slides || presentation.slides.length === 0) {
+        return '<i class="fas fa-desktop"></i>';
+    }
+
+    // Obtener el primer slide
+    const firstSlide = presentation.slides[0];
+    
+    // Crear un div para la previsualización con el fondo adecuado
+    let preview = '<div class="slide-preview-container">';
+    
+    // Aplicar el fondo del slide
+    if (firstSlide.background) {
+        if (firstSlide.background.type === 'color') {
+            preview = `<div class="slide-preview-container" style="background-color: ${firstSlide.background.value};">`;
+        } else if (firstSlide.background.type === 'image') {
+            preview = `<div class="slide-preview-container" style="background-image: url('${firstSlide.background.value}'); background-size: cover; background-position: center;">`;
+        }
+    }
+    
+    // Renderizar los componentes del primer slide
+    if (firstSlide.components && firstSlide.components.length > 0) {
+        // Calcular la escala para la miniatura (240px de ancho)
+        const scale = 240 / 1280; // 240px / 1280px (ancho base de slide)
+        
+        firstSlide.components.forEach(component => {
+            // Verificar que component.position existe y tiene valores válidos
+            if (!component.position) {
+                component.position = { x: 0, y: 0 };
+            }
+            
+            // Verificar que component.size existe y tiene valores válidos
+            if (!component.size) {
+                component.size = { width: 300, height: 200 };
+            }
+            
+            const style = `
+                position: absolute;
+                left: ${component.position.x * scale}px;
+                top: ${component.position.y * scale}px;
+                width: ${component.size.width * scale}px;
+                height: ${component.size.height * scale}px;
+                overflow: hidden;
+            `;
+            
+            switch (component.type) {
+                case 'text':
+                    preview += `
+                        <div class="thumbnail-component" style="${style}">
+                            <div style="
+                                font-size: ${Math.max(8, (component.content.fontSize || 16) * scale)}px;
+                                color: ${component.content.color || '#000'};
+                                text-align: ${component.content.align || 'left'};
+                                background-color: ${component.content.backgroundColor || 'rgba(255, 255, 255, 0.7)'};
+                                width: 100%;
+                                height: 100%;
+                                overflow: hidden;
+                                padding: 2px;
+                            ">${component.content.text || ''}</div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'image':
+                    preview += `
+                        <div class="thumbnail-component" style="${style}">
+                            <img src="${component.content.url}" style="width: 100%; height: 100%; object-fit: contain;">
+                        </div>
+                    `;
+                    break;
+                    
+                case 'control_chart':
+                case 'time_series':
+                    if (component.content.chart_image) {
+                        preview += `
+                            <div class="thumbnail-component" style="${style}">
+                                <img src="data:image/png;base64,${component.content.chart_image}" 
+                                     style="width: 100%; height: 100%; object-fit: contain;">
+                            </div>
+                        `;
+                    }
+                    break;
+                    
+                case 'value_tree':
+                    if (component.content.image) {
+                        preview += `
+                            <div class="thumbnail-component" style="${style}">
+                                <img src="data:image/png;base64,${component.content.image}" 
+                                     style="width: 100%; height: 100%; object-fit: contain;">
+                            </div>
+                        `;
+                    }
+                    break;
+            }
+        });
+    } else {
+        // Si el slide está vacío, mostrar un mensaje
+        preview += '<div class="empty-slide-message">Slide vacío</div>';
+    }
+    
+    preview += '</div>';
+    return preview;
+}
+</script>
+{% endblock %} 

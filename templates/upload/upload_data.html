@@ -1,0 +1,612 @@
+{% extends "base.html" %}
+
+{% block title %}CEN - Carga de datos{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="mb-0">Carga de Datos</h1>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Filtros a la izquierda -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <!-- Selector de Reporte -->
+                    <div class="mb-3">
+                        <label class="form-label">Reporte</label>
+                        <select class="form-select" id="selector-reporte">
+                            <option value="">Seleccione un reporte</option>
+                        </select>
+                    </div>
+
+                    <!-- Selector de Sección -->
+                    <div class="mb-3">
+                        <label class="form-label">Sección</label>
+                        <select class="form-select" id="selector-seccion" disabled>
+                            <option value="">Primero seleccione un reporte</option>
+                        </select>
+                    </div>
+
+                    <!-- Selector de fecha (solo lunes) -->
+                    <div class="mb-3">
+                        <label class="form-label" id="label-semana">Semana desde el Lunes</label>
+                        <input type="date" class="form-control" id="semana-lunes">
+                    </div>
+                    
+                    <hr>
+
+                    <!-- Botones -->
+                    <div class="row">
+                        <div class="col">
+                            <button class="btn btn-primary w-100" id="aplicar-filtros" disabled>
+                                <i class="fas fa-check me-2"></i>Aplicar
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button class="btn btn-success w-100" id="guardar-cambios" disabled>
+                                <i class="fas fa-save me-2"></i>Guardar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla principal a la derecha -->
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-body p-0 position-relative" style="height: 70vh;">
+                    <div class="loading-overlay d-none" id="loading-overlay">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <div class="mt-2">Actualizando Datos...</div>
+                    </div>
+                    
+                    <!-- Contenedor para Handsontable -->
+                    <div id="hot-container" style="height: 100%; width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+    
+    #hot-container {
+        height: 100%;
+        width: 100%;
+        overflow: auto;
+    }
+
+    #hot-container .handsontable th {
+        background-color: #f5f5f5 !important;
+        color: #333 !important;
+    }
+
+    #hot-container .handsontable td {
+        border-color: #ddd !important;
+    }
+
+    #hot-container .handsontable th,
+    #hot-container .handsontable td {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        box-sizing: border-box !important;
+        line-height: normal !important;
+    }
+
+    #hot-container .table,
+    #hot-container .table-striped,
+    #hot-container .table-hover {
+        all: revert !important;
+    }
+
+    .celda-invalida {
+        background-color: #fff3cd !important;
+    }
+
+    .handsontable td.celda-invalida {
+        background-color: #fff3cd !important;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Moment.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+
+<!-- Bootstrap Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Handsontable CSS y JS -->
+<link href="https://cdn.jsdelivr.net/npm/handsontable@14.0.0/dist/handsontable.full.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/handsontable@14.0.0/dist/handsontable.full.min.js"></script>
+
+<script>
+(function() {
+    // Elementos del DOM
+    const reporteSelect = document.getElementById('selector-reporte');
+    const seccionSelect = document.getElementById('selector-seccion');
+    const fechaInput = document.getElementById('semana-lunes');
+    const aplicarBtn = document.getElementById('aplicar-filtros');
+    const guardarBtn = document.getElementById('guardar-cambios');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const hotContainer = document.getElementById('hot-container');
+
+    // Variables de estado
+    let hot = null;
+    let cambiosPendientes = [];
+    let idReporteActual = null;
+    let seccionActual = null;
+
+    // Configurar selector de fecha para SOLO permitir lunes
+    function configurarSelectorLunes() {
+        const fechaInput = document.getElementById('semana-lunes');
+        
+        // Función para obtener el lunes de la semana actual
+        function getLunesActual() {
+            const ahora = new Date();
+            const dia = ahora.getDay();
+            const diff = dia === 0 ? 6 : dia - 1;
+            const lunes = new Date(ahora);
+            lunes.setDate(ahora.getDate() - diff);
+            
+            const año = lunes.getFullYear();
+            const mes = String(lunes.getMonth() + 1).padStart(2, '0');
+            const diaMes = String(lunes.getDate()).padStart(2, '0');
+            return `${año}-${mes}-${diaMes}`;
+        }
+        
+        // Función para obtener el próximo lunes
+        function getProximoLunes(fecha) {
+            const date = new Date(fecha);
+            const dia = date.getDay();
+            const diff = dia === 1 ? 0 : dia === 0 ? 1 : 8 - dia;
+            const proximoLunes = new Date(date);
+            proximoLunes.setDate(date.getDate() + diff);
+            
+            const año = proximoLunes.getFullYear();
+            const mes = String(proximoLunes.getMonth() + 1).padStart(2, '0');
+            const diaMes = String(proximoLunes.getDate()).padStart(2, '0');
+            return `${año}-${mes}-${diaMes}`;
+        }
+        
+        // Establecer valor por defecto (lunes actual)
+        const lunesActual = getLunesActual();
+        fechaInput.value = lunesActual;
+        
+        // Configurar el datepicker para que SOLO permita seleccionar lunes
+        fechaInput.addEventListener('focus', function() {
+            // Cambiar temporalmente el step para permitir navegación por semanas
+            this.step = 7;
+        });
+        
+        // Validar al cambiar
+        fechaInput.addEventListener('input', function(e) {
+            const fecha = new Date(this.value);
+            const dia = fecha.getDay();
+            
+            if (dia !== 1) {
+                const diff = dia === 0 ? 1 : 8 - dia;
+                const proximoLunes = new Date(fecha);
+                proximoLunes.setDate(fecha.getDate() + diff);
+                
+                const año = proximoLunes.getFullYear();
+                const mes = String(proximoLunes.getMonth() + 1).padStart(2, '0');
+                const diaMes = String(proximoLunes.getDate()).padStart(2, '0');
+                
+                this.value = `${año}-${mes}-${diaMes}`;
+            }
+        });
+        
+        // Usar el atributo 'min' y 'max' para limitar a lunes
+        const hoy = new Date();
+        const unAñoAtras = new Date(hoy);
+        unAñoAtras.setFullYear(hoy.getFullYear() - 1);
+        const unAñoAdelante = new Date(hoy);
+        unAñoAdelante.setFullYear(hoy.getFullYear() + 1);
+        
+        fechaInput.min = getProximoLunes(unAñoAtras);
+        fechaInput.max = getProximoLunes(unAñoAdelante);
+    }
+
+    // Cargar reportes disponibles
+    async function cargarReportes() {
+        try {
+            const response = await fetch('/api/get_reportes');
+            const reportes = await response.json();
+            
+            reporteSelect.innerHTML = '<option value="">Seleccione un reporte</option>';
+            reportes.forEach(reporte => {
+                const option = document.createElement('option');
+                option.value = reporte.id_reporte;
+                option.textContent = reporte.nombre_reporte;
+                reporteSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error cargando reportes:', error);
+        }
+    }
+
+    // Cargar secciones al seleccionar reporte
+    reporteSelect.addEventListener('change', async function() {
+        const id_reporte = this.value;
+        seccionSelect.disabled = !id_reporte;
+        aplicarBtn.disabled = !id_reporte;
+        
+        if (!id_reporte) {
+            seccionSelect.innerHTML = '<option value="">Primero seleccione un reporte</option>';
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/get_secciones/${id_reporte}`);
+            const secciones = await response.json();
+            
+            seccionSelect.innerHTML = '<option value="">Seleccione una sección</option>';
+            secciones.forEach(seccion => {
+                const option = document.createElement('option');
+                option.value = seccion;
+                option.textContent = seccion;
+                seccionSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error cargando secciones:', error);
+        }
+    });
+
+    // Configurar columnas de Handsontable
+    function construirConfiguracionColumnas(origenNivel, fechaSeleccionada) {
+        // Calcular rango de semana (lunes a domingo)
+        const fechaLunes = moment(fechaSeleccionada);
+        const fechaDomingo = moment(fechaSeleccionada).add(6, 'days');
+        
+        // Formatear fechas
+        const fechaLunesStr = fechaLunes.format('DD-MM-YYYY');
+        const fechaDomingoStr = fechaDomingo.format('DD-MM-YYYY');
+        
+        // Calcular número de semana
+        const semana = fechaLunes.week();
+        
+        // Columna fija de KPI y Unidad (SIN validator)
+        const columns = [
+            {
+                data: 'kpi',
+                type: 'text',
+                readOnly: true,
+                width: 350
+            },
+            {
+                data: 'unidad',
+                type: 'text',
+                readOnly: true,
+                width: 80,
+                className: 'htCenter'
+            }
+        ];
+        
+        // Usar origenNivel tal como viene del backend
+        const origenNivelOrdenado = origenNivel;
+        
+        // Calcular total de columnas de datos
+        let totalColumnasDatos = 0;
+        origenNivelOrdenado.forEach(item => {
+            totalColumnasDatos += item.nivel.length;
+        });
+        
+        // FILA 1: "Nombre kpi" + "Unidad" + "Semana X"
+        const headerFila1 = [
+            { label: 'Nombre kpi', colspan: 1 },
+            { label: 'Unidad', colspan: 1 },
+            { label: `Semana ${semana}`, colspan: totalColumnasDatos }
+        ];
+        
+        // FILA 2: Vacío + Vacío + Rango de fechas
+        const headerFila2 = [
+            { label: '' },
+            { label: '' },
+            { label: `${fechaLunesStr} - ${fechaDomingoStr}`, colspan: totalColumnasDatos }
+        ];
+        
+        // FILA 3: Vacío + Vacío + Orígenes (Real, Plan, etc.)
+        const headerFila3 = [
+            { label: '' },
+            { label: '' }
+        ];
+        
+        // FILA 4: Vacío + Vacío + Niveles
+        const headerFila4 = [
+            { label: '' },
+            { label: '' }
+        ];
+        
+        // Construir columnas de datos y las filas 3 y 4
+        origenNivelOrdenado.forEach(item => {
+            const origen = item.origen;
+            const niveles = item.nivel;
+            
+            // Fila 3: El origen ocupa tantas columnas como niveles tenga
+            headerFila3.push({ 
+                label: origen, 
+                colspan: niveles.length 
+            });
+            
+            // Fila 4: Cada nivel individual
+            niveles.forEach(nivel => {
+                // 👇 AGREGAMOS VALIDATOR SOLO A LAS COLUMNAS NUMÉRICAS
+                columns.push({
+                    data: `${origen.toLowerCase()}_${nivel.toLowerCase()}`,
+                    type: 'numeric',
+                    width: 100,
+                    numericFormat: { pattern: '0,0.00' },
+                    className: 'htRight',
+                    // Validator específico para valores vacíos
+                    validator: function(value, callback) {
+                        // Si es vacío, null o undefined, es inválido
+                        if (value === '' || value === null || value === undefined) {
+                            callback(false); // Inválido - se pondrá amarillo
+                        } else {
+                            callback(true);  // Válido
+                        }
+                    }
+                });
+                headerFila4.push({ label: nivel });
+            });
+        });
+        
+        console.log('📊 Header Fila 3 (Orígenes):', headerFila3);
+        console.log('📊 Header Fila 4 (Niveles):', headerFila4);
+        
+        return {
+            columns: columns,
+            colHeaders: true,
+            nestedHeaders: [headerFila1, headerFila2, headerFila3, headerFila4]
+        };
+    }    
+ 
+    // Inicializar Handsontable
+    function initHandsontable(data, origenNivel) {
+        if (hot) {
+            hot.destroy();
+            hot = null;
+        }
+
+        if (!data || data.length === 0) {
+            hotContainer.innerHTML = '<div class="p-4 text-center text-muted">No hay datos para la selección</div>';
+            return;
+        }
+
+        // Obtener la fecha seleccionada para el encabezado
+        const fechaSeleccionada = fechaInput.value;
+        const { columns, nestedHeaders } = construirConfiguracionColumnas(origenNivel, fechaSeleccionada);
+
+        hot = new Handsontable(hotContainer, {
+            data: data,
+            columns: columns,
+            colHeaders: true,
+            nestedHeaders: nestedHeaders,
+            rowHeaders: true,
+            height: '100%',
+            width: '100%',
+            licenseKey: 'non-commercial-and-evaluation',
+            
+            // Fijar las columnas KPI y Unidad
+            fixedColumnsLeft: 2,
+            
+            // 👇 DESHABILITAR CTRL+Z
+            undo: false,
+            
+            // Clase para celdas inválidas
+            invalidCellClassName: 'celda-invalida',
+            allowInvalid: true,
+            
+            afterChange: function(changes, source) {
+                const sourcesAceptados = ['edit', 'paste', 'CopyPaste.paste'];
+                
+                if (sourcesAceptados.includes(source) && changes) {
+                    changes.forEach(change => {
+                        const [row, prop, oldVal, newVal] = change;
+                        
+                        if (String(oldVal) !== String(newVal)) {
+                            const rowData = hot.getSourceDataAtRow(row);
+                            
+                            // prop viene como "real_wtd" o "plan_mtd"
+                            const [origen, nivel] = prop.split('_');
+                            
+                            const nuevoCambio = {
+                                id_reporte: parseInt(idReporteActual),
+                                seccion: seccionActual,
+                                fecha: fechaInput.value,
+                                id_kpi: rowData.id_kpi,
+                                origen: origen,
+                                nivel: nivel.toUpperCase(),
+                                valor: newVal
+                            };
+                            
+                            // Buscar si ya existe este cambio
+                            const existeIndex = cambiosPendientes.findIndex(c => 
+                                c.id_reporte === nuevoCambio.id_reporte &&
+                                c.seccion === nuevoCambio.seccion &&
+                                c.fecha === nuevoCambio.fecha &&
+                                c.id_kpi === nuevoCambio.id_kpi &&
+                                c.origen === nuevoCambio.origen &&
+                                c.nivel === nuevoCambio.nivel
+                            );
+                            
+                            if (existeIndex >= 0) {
+                                cambiosPendientes[existeIndex] = nuevoCambio;
+                                console.log('🔄 Cambio actualizado:', nuevoCambio);
+                            } else {
+                                cambiosPendientes.push(nuevoCambio);
+                                console.log('✅ Cambio agregado:', nuevoCambio);
+                            }
+                        }
+                    });
+                    
+                    guardarBtn.disabled = cambiosPendientes.length === 0;
+                }
+            }
+        });
+    }
+
+    // Evento Aplicar
+    aplicarBtn.addEventListener('click', async function() {
+        const id_reporte = reporteSelect.value;
+        const seccion = seccionSelect.value;
+        const lunesSemana = fechaInput.value;
+
+        if (!id_reporte || !seccion || !lunesSemana) {
+            alert('Debe seleccionar reporte, sección y fecha');
+            return;
+        }
+
+        idReporteActual = id_reporte;
+        seccionActual = seccion;
+        cambiosPendientes = [];
+        guardarBtn.disabled = true;
+        loadingOverlay.classList.remove('d-none');
+
+        try {
+            const response = await fetch('/api/get_upload_data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    id_reporte: parseInt(id_reporte),
+                    seccion: seccion,
+                    lunesSemana: lunesSemana 
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}`);
+            }
+
+            const result = await response.json();  // <-- Aquí es "result"
+            initHandsontable(result.data, result.origen_nivel);  // <-- Usar result.data y result.origen_nivel
+            guardarBtn.disabled = false;
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al cargar datos: ' + error.message);
+            hotContainer.innerHTML = '';
+        } finally {
+            loadingOverlay.classList.add('d-none');
+        }
+    });
+
+    // Evento Guardar con guardado por lotes
+    guardarBtn.addEventListener('click', async function() {
+        if (cambiosPendientes.length === 0) {
+            alert('No hay cambios para guardar');
+            return;
+        }
+        
+        // ===== VALIDACIÓN: Verificar celdas vacías =====
+        const celdasVacias = [];
+        const datos = hot.getData();
+        
+        for (let row = 0; row < datos.length; row++) {
+            for (let col = 2; col < hot.countCols(); col++) {
+                const cellMeta = hot.getCellMeta(row, col);
+                if (cellMeta.valid === false || datos[row][col] === '' || datos[row][col] === null) {
+                    const kpi = datos[row][0];
+                    const nombreColumna = hot.getColHeader(col);
+                    
+                    celdasVacias.push({
+                        row: row,
+                        col: col,
+                        kpi: kpi,
+                        columna: nombreColumna
+                    });
+                }
+            }
+        }
+        
+        if (celdasVacias.length > 0) {
+            const primera = celdasVacias[0];
+            hot.selectCell(primera.row, primera.col);
+            hot.scrollViewportTo(primera.row, primera.col);
+            
+            alert(`❌ No se puede guardar:\n${celdasVacias.length} celda(s) tienen valor vacío.\n\nComplete los valores marcados en amarillo.\nLa primera celda vacía ha sido seleccionada.`);
+            return;
+        }
+        // ===== FIN VALIDACIÓN =====
+
+        if (!confirm(`¿Guardar ${cambiosPendientes.length} cambio(s)?`)) {
+            return;
+        }
+
+        loadingOverlay.classList.remove('d-none');
+        if (hot) hot.updateSettings({ readOnly: true });
+
+        // ===== GUARDADO POR LOTES DE 20 =====
+        const BATCH_SIZE = 20;
+        let totalExitosos = 0;
+        let errores = [];
+
+        for (let i = 0; i < cambiosPendientes.length; i += BATCH_SIZE) {
+            const batch = cambiosPendientes.slice(i, i + BATCH_SIZE);
+            
+            try {
+                const response = await fetch('/api/save_upload_data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cambios: batch })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    totalExitosos += batch.length;
+                } else {
+                    throw new Error(result.error || 'Error al guardar');
+                }
+            } catch (error) {
+                console.error('Error en lote:', error);
+                errores.push(...batch);
+            }
+        }
+        // ===== FIN GUARDADO POR LOTES =====
+
+        if (hot) hot.updateSettings({ readOnly: false });
+        loadingOverlay.classList.add('d-none');
+
+        if (errores.length === 0) {
+            alert(`✅ ${totalExitosos} cambios guardados correctamente`);
+            cambiosPendientes = [];
+            guardarBtn.disabled = true;
+        } else {
+            alert(`⚠️ Se guardaron ${totalExitosos} cambios, pero fallaron ${errores.length}`);
+            cambiosPendientes = errores;
+        }
+    });
+
+    // Inicializar
+    configurarSelectorLunes();
+    cargarReportes();
+})();
+</script>
+{% endblock %}

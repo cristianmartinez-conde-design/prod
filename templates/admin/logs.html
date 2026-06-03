@@ -1,0 +1,65 @@
+{% extends "admin/panel.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Registros de Actividad</h5>
+        <div>
+            <button class="btn btn-success me-2" onclick="exportLogs()">
+                <i class="fas fa-file-excel"></i> Exportar
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Grupo</th>
+                        <th>Área</th>
+                        <th>Acción</th>
+                        <th>Ruta</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.name }}</td>
+                        <td>{{ log.email }}</td>
+                        <td>{{ log.role }}</td>
+                        <td>{{ log.group }}</td>
+                        <td>{{ log.area }}</td>
+                        <td>{{ log.action }}</td>
+                        <td>{{ log.route }}</td>
+                        <td>{{ log.timestamp|datetime }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportLogs() {
+    // Obtener los parámetros de filtro actuales de la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Construir la URL de exportación con los mismos parámetros
+    let exportUrl = '/admin/logs/export?';
+    urlParams.forEach((value, key) => {
+        exportUrl += `${key}=${encodeURIComponent(value)}&`;
+    });
+    
+    // Eliminar el último '&' si existe
+    exportUrl = exportUrl.replace(/&$/, '');
+    
+    // Descargar el archivo
+    window.location.href = exportUrl;
+}
+</script>
+{% endblock %}

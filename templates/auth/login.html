@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}CEN - Login{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card mt-5">
+                <div class="card-body">
+                    <h2 class="text-center mb-4">Bienvenido a plataforma CEN v2</h2>
+                    <p>{{ current_user.name }}</p>
+                    <p></p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('views.home') }}" 
+                           class="btn btn-primary">
+                            Ingresar al home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

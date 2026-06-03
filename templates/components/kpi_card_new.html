@@ -1,0 +1,43 @@
+<!-- {% macro kpi_card(config) %}
+{% set today = g.config['today'] %}
+{% set spanish_months = {
+    1: 'Ene', 2: 'Feb', 3: 'Mar', 4: 'Abr', 5: 'May', 6: 'Jun',
+    7: 'Jul', 8: 'Ago', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dic'
+} %}
+<div class="kpi-card">
+    <div class="kpi-header">
+        <h6 class="kpi-title">{{ config.title }} {{ config.unit }}</h6>
+        <div class="kpi-percentage {% if config.difference >= 0 %}positive{% else %}negative{% endif %}">
+            {% if config.difference >= 0 %}+{% endif %}{{ "%.1f"|format(config.difference) }}%
+        </div>
+    </div>
+    
+    <div class="kpi-value">
+        {{ "{:,}".format(config.value|int).replace(',', '.') }} 
+        <span class="kpi-plan">&nbsp;| {{ "{:,}".format(config.previous_value|int).replace(',', '.') }}</span>
+    </div>
+    <div class="kpi-target">
+        <span>Objetivo {{ spanish_months[today.month] }} St: {{ "{:,}".format(config.target|int).replace(',', '.') }}</span>
+    </div>
+    <div class="kpi-progress">
+        
+        {% set progress = (config.value/config.target * 100)|round(2) %}
+        {% set plan_progress = (config.previous_value/config.target * 100)|round(2) %}
+        {% set plan_progress_value = config.value - config.previous_value %}
+        <div class="kpi-progress-bar {% if config.difference >= 0 %}positive{% else %}negative{% endif %}"
+             style="width: {{ progress }}%">
+        </div>
+        <div class="plan-indicator" style="left: {{ plan_progress }}%; top: -2px;">
+            <div class="plan-value {% if config.difference >= 0 %}positive{% else %}negative{% endif %}">{{ plan_progress_value|int }} {{ config.unit }}</div>
+        </div>
+    </div>
+    
+    <div class="kpi-details">
+        {% set next_month = today.replace(day=1, month=today.month + 1) if today.month < 12 else today.replace(day=1, month=1, year=today.year + 1) %}
+        {% set last_day = next_month - g.config['timedelta'](days=1) %}
+        {% set days_left = (last_day.day - today.day) + 1 %}
+        {% set target_per_day = 0 if days_left == 0 else (config.target - config.value) / days_left %}
+        <span>Quedan: {{ days_left }} días ≈ {{ "{:,}".format(target_per_day|int).replace(',', '.') }} {{ config.unit_calc }} | <span class="avg-icon">x̄</span> = {{ "{:,}".format(config.mtd_prom|int).replace(',', '.') }} {{ config.unit_calc }}</span>
+    </div>
+</div>
+{% endmacro %}  -->

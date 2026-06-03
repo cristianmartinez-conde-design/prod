@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block title %}VPST - Mine to Port - Proceso Integrado{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mine_to_port/tree.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid tree-container">
+    <h1 class="page-title">Proceso Integrado - Plan Diario</h1>
+    <p class="page-subtitle">Monitorea el cumplimiento diario de los KPIs operacionales y su desviación frente al plan semanal.</p>
+    <div class="mine-to-port-tree">
+        <div class="page-header">
+            <button class="btn btn-primary custom-btn" id="toggleForm">Agregar una consideración</button>
+            <button class="btn btn-primary custom-btn" id="downloadImage">Capturar pantalla</button>
+
+            <div class="row" id="captura" style="background-color: white; padding: 20px;">
+                <h1 class="page-title" style="margin-top: 30px;margin-bottom: 30px;"> PROCESO INTEGRADO - PLAN DIARIO | {{
+                    fecha_formateada }}</h1>
+
+                <div class="col">
+                    <!-- Tabla para df_mina -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th rowspan="{{ df_mina|length }}"
+                                        style="background-color: rgb(0, 122, 148); color: white;">Mina</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Indicador</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Diario</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Semanal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <td rowspan="{{ df_mina|length + 1}}">
+                                    <img src="{{ url_for('static', filename='pictures/mina_circulo.png') }}" alt="Mina"
+                                        width="64" height="64">
+                                </td>
+                                {% for row in df_mina %}
+                                <tr>                                    
+                                    <td class="left-align">{{ row.indicador }}</td>
+                                    <td class="center-align">{{ row.valor_diario }}</td>
+                                    <td class="center-align">{{ row.valor_semanal }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Tabla para df_chancado -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th rowspan="{{ df_chancado|length }}"
+                                        style="background-color: rgb(0, 122, 148); color: white;">Chancado y Correas</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Indicador</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Diario</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Semanal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <td rowspan="{{ df_chancado|length +1 }}">
+                                    <img src="{{ url_for('static', filename='pictures/chancado_circulo.png') }}"
+                                        alt="Chancado" width="64" height="64">
+                                </td>
+                                {% for row in df_chancado %}
+                                <tr>
+                                    
+                                    <td class="left-align">{{ row.indicador }}</td>
+                                    <td class="center-align">{{ row.valor_diario }}</td>
+                                    <td class="center-align">{{ row.valor_semanal }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Tabla para df_concentradora -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th rowspan="{{ df_concentradora|length }}"
+                                        style="background-color: rgb(0, 122, 148); color: white;">Concentradora</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Indicador</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Diario</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Semanal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <td rowspan="{{ df_concentradora|length +1 }}">
+                                    <img src="{{ url_for('static', filename='pictures/concentradora_circulo.png') }}"
+                                        alt="Concentradora" width="64" height="64">
+                                </td>
+                                {% for row in df_concentradora %}
+                                <tr>
+                                    
+                                    <td class="left-align">{{ row.indicador }}</td>
+                                    <td class="center-align">{{ row.valor_diario }}</td>
+                                    <td class="center-align">{{ row.valor_semanal }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Tabla para df_transporte -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th rowspan="{{ df_transporte|length }}"
+                                        style="background-color: rgb(0, 122, 148); color: white;">Transporte y Fluidos</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Indicador</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Diario</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Semanal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <td rowspan="{{ df_transporte|length +1 }}">
+                                    <img src="{{ url_for('static', filename='pictures/tft_circulo.png') }}" alt="Transporte"
+                                        width="64" height="64">
+                                </td>
+                                {% for row in df_transporte %}
+                                <tr>
+                                    
+                                    <td class="left-align">{{ row.indicador }}</td>
+                                    <td class="center-align">{{ row.valor_diario }}</td>
+                                    <td class="center-align">{{ row.valor_semanal }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Tabla para df_puerto -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th rowspan="{{ df_puerto|length }}"
+                                        style="background-color: rgb(0, 122, 148); color: white;">Puerto</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Indicador</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Diario</th>
+                                    <th style="background-color: rgb(0, 122, 148); color: white;">Plan Semanal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <td rowspan="{{ df_puerto|length +1 }}">
+                                    <img src="{{ url_for('static', filename='pictures/puerto_circulo.png') }}"
+                                        alt="Puerto" width="64" height="64">
+                                </td>
+                                {% for row in df_puerto %}
+                                <tr>
+                                    
+                                    <td class="left-align">{{ row.indicador }}</td>
+                                    <td class="center-align">{{ row.valor_diario }}</td>
+                                    <td class="center-align">{{ row.valor_semanal }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col"
+                    style="background-color: #f0f5f4e5; border-radius: 10px; padding: 20px; border: 2px solid rgb(0, 122, 148);">
+                    <h2 class="page-title" style="margin-top: 0px; margin-bottom: 10px; padding: 0px; text-align: center;">
+                        Consideraciones:
+                    </h2>
+
+                    <div>
+                        <div id="editorContainer" style="display: none;">
+                            <div id="editor" style="height: 200px;"></div>
+                            <button class="btn btn-primary" id="agregarConsideracion">Insertar Consideración</button>
+                        </div>
+
+                        <div>
+                            <div id="listadoConsideraciones"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .mine-to-port-tree {
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        color: #006064;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: #666;
+    }
+
+    .content-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        min-height: calc(100vh - 200px);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Estilo para cada tabla */
+    .table-container {
+        margin-bottom: 10px;
+        /* Espacio entre las tablas */
+    }
+
+    /* Asegurarnos de que todas las tablas tengan el mismo layout */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        /* Para que las celdas se muestren con bordes unidos */
+        table-layout: fixed;
+        /* Fija el tamaño de las columnas */
+    }
+
+    /* Estilo de celdas y títulos */
+    th,
+    td {
+        border: 1px solid #ddd;
+        /* Bordes entre las celdas */
+        padding: 6px;
+        font-size: 12px;
+        font-family: Arial, sans-serif;
+        word-wrap: break-word;
+        /* Rompe el texto largo dentro de las celdas */
+    }
+
+    /* Alinear los títulos de las celdas a la izquierda */
+    th {
+        text-align: left;
+    }
+
+    /* Alinear los valores de la columna 'indicador' a la izquierda */
+    td:first-child {
+        text-align: left;
+    }
+
+    /* Alinear los valores de las columnas 'Plan Diario' y 'Plan Semanal' al centro */
+    td:nth-child(2),
+    td:nth-child(3) {
+        text-align: center;
+    }
+
+    /* Mejorar la apariencia de las celdas */
+    td,
+    th {
+        font-size: 12px;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Agregar un color de fondo alterno a las filas para mejorar la legibilidad */
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    tr:hover {
+        background-color: #f1f1f1;
+        /* Resaltar fila al pasar el ratón */
+    }
+
+    /* Alineación izquierda */
+    .left-align {
+        text-align: left !important;
+    }
+
+    /* Para centrar el texto */
+    .center-align {
+        text-align: center;
+    }
+
+    /* Anchos fijos para las columnas */
+    th:nth-child(1),
+    td:nth-child(1) {
+        width: 120px;
+        /* Ancho fijo para la columna "Mina" */
+    }
+
+    th:nth-child(2),
+    td:nth-child(2) {
+        width: 200px;
+        /* Ancho fijo para la columna "Indicador" */
+    }
+
+    th:nth-child(3),
+    td:nth-child(3) {
+        width: 150px;
+        /* Ancho fijo para la columna "Plan Diario" */
+    }
+
+    th:nth-child(4),
+    td:nth-child(4) {
+        width: 150px;
+        /* Ancho fijo para la columna "Plan Semanal" */
+    }
+
+    /* Opcional: Estilo para el contenedor gris en la columna derecha */
+    .right-column {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .grey-rectangle {
+        width: 100%;
+        height: 100%;
+        background-color: #ccc;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-sizing: border-box;
+    }
+</style>
+<style>
+    /* Estilo para el botón de eliminar */
+    .eliminarConsideracion {
+        background-color: transparent;
+        color: red;
+        border: none;
+        font-size: 20px;
+        /* Ajustar tamaño del ícono */
+        cursor: pointer;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        /* Alinea el botón a la esquina superior derecha */
+    }
+
+    .eliminarConsideracion:hover {
+        color: darkred;
+        /* Cambiar color al pasar el mouse */
+    }
+
+    /* Estilo para las consideraciones */
+    .consideracion {
+        margin-bottom: 20px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        position: relative;
+        /* Para que el botón se posicione dentro del contenedor */
+    }
+
+    /* Estilo para el botón de mostrar/ocultar */
+    .btn-toggle-form {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        cursor: pointer;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .btn-toggle-form:hover {
+        background-color: #45a049;
+    }
+
+    .custom-btn {
+        background-color: #006064;
+        border-color: #006064;
+        margin-right: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .custom-btn:hover {
+        background-color: #004d4d;
+        border-color: #004d4d;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- Cargar librería FontAwesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+<!-- Cargar librería html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.2/html2canvas.min.js"></script>
+
+<!-- Cargar librería dom-to-image -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+
+<script>
+    window.addEventListener('load', function () {
+        const btnDownload = document.getElementById('downloadImage');
+        const toggleFormBtn = document.getElementById('toggleForm');
+        const editorContainer = document.getElementById('editorContainer');
+
+        btnDownload.addEventListener('click', function () {
+            console.log("Ingreso en capturar pantalla");
+
+            // Ocultar el editor y cambiar el texto del botón
+            editorContainer.style.display = 'none';
+            toggleFormBtn.textContent = 'Agregar una consideración';
+
+            const captura = document.getElementById('captura');
+
+            // Asegurarnos de que solo la sección 'captura' sea capturada
+            captura.style.backgroundColor = "white"; // Fondo blanco para la captura
+
+            try {
+                // Usar dom-to-image para capturar la sección 'captura' y descargarla como imagen .jpg
+                domtoimage.toJpeg(captura, { quality: 0.95 }) // Usamos 'toJpeg' para formato .jpg
+                    .then(function (dataUrl) {
+                        const link = document.createElement('a');
+                        link.href = dataUrl;
+                        link.download = 'captura_de_pantalla.jpg'; // Cambiar a '.jpg'
+                        link.click(); // Simula el clic para descargar el archivo
+                    })
+                    .catch(function (error) {
+                        console.error('Error capturando la imagen:', error);
+                    });
+            } catch (error) {
+                console.error("Error capturando la pantalla:", error);
+            }
+        });
+    });
+</script>
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+    window.addEventListener('load', function () {
+        // Inicializar el editor de texto Quill
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    [{ 'header': '1' }, { 'header': '2' }, { 'font': [] }],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    ['bold', 'italic', 'underline'],
+                    [{ 'align': [] }],
+                    ['link', 'image'],
+                    [{ 'color': [] }, { 'background': [] }],
+                    ['blockquote']
+                ]
+            }
+        });
+
+        // Establecer el contenido por defecto con los títulos solicitados
+        quill.root.innerHTML = `<h2>MP10:</h2><h2>TRONADURA:</h2><h2>CLIMA:</h2><h2>EQUIPOS MANTENIMIENTO:</h2><h2>PRÓXIMO EMBARQUE:</h2>`;
+
+        // Función para agregar una nueva consideración
+        document.getElementById('agregarConsideracion').addEventListener('click', function () {
+            var contenido = quill.root.innerHTML; // Obtener el contenido con formato HTML
+
+            if (contenido.trim() !== "") {
+                var nuevaConsideracion = document.createElement('div');
+                nuevaConsideracion.classList.add('consideracion');
+                nuevaConsideracion.innerHTML = `
+                    ${contenido}
+                    <button class="eliminarConsideracion"><i class="fas fa-times"></i></button>
+                `;
+
+                document.getElementById('listadoConsideraciones').appendChild(nuevaConsideracion);
+
+                // Limpiar el editor y establecer el contenido por defecto nuevamente
+                quill.root.innerHTML = `<h2>MP10:</h2><h2>TRONADURA:</h2><h2>CLIMA:</h2><h2>EQUIPOS MANTENIMIENTO:</h2><h2>PRÓXIMO EMBARQUE:</h2>`;
+            }
+        });
+
+        // Función para eliminar una consideración
+        document.getElementById('listadoConsideraciones').addEventListener('click', function (e) {
+            if (e.target && e.target.closest('.eliminarConsideracion')) {
+                var consideracion = e.target.closest('.consideracion');
+                consideracion.remove();
+            }
+        });
+
+        // Función para mostrar u ocultar el formulario de agregar consideraciones
+        document.getElementById('toggleForm').addEventListener('click', function () {
+            var editorContainer = document.getElementById('editorContainer');
+            if (editorContainer.style.display === 'none') {
+                editorContainer.style.display = 'block'; // Mostrar el formulario
+                this.textContent = 'Ocultar Recuadro'; // Cambiar texto del botón
+            } else {
+                editorContainer.style.display = 'none'; // Ocultar el formulario
+                this.textContent = 'Agregar una consideración'; // Restaurar texto original del botón
+            }
+        });
+    });
+</script>
+
+{% endblock %}

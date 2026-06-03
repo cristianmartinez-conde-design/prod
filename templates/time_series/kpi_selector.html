@@ -1,0 +1,437 @@
+{% macro kpi_selector(config) %}
+<!-- Modal de Información de KPI -->
+<div class="modal fade" id="kpiInfoModal" tabindex="-1" aria-labelledby="kpiInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <!-- El contenido del modal se llenará dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<div style="max-height:80vh; overflow-y:auto;" class="custom-scroll-container">
+    <div class="d-flex justify-content-end align-items-center mb-2 me-2 gap-2 flex-wrap">
+        <span id="btnCloseAllAccordion" class="text-secondary" style="cursor: pointer;" title="Cerrar todas las secciones">X Cerrar</span>
+    </div>
+    <div class="accordion" id="customAccordionPasosArbol">
+        <div class="accordion-item custom-accordion-item">
+            <h2 class="accordion-header custom-accordion-header">
+            <button class="accordion-button custom-accordion-btn step-card" type="button" data-bs-toggle="collapse" data-bs-target="#stepOne" aria-expanded="true" aria-controls="stepOne">
+                <span class="step-number">1</span>
+                <span class="step-icon" aria-hidden="true"><i class="fas fa-cog"></i></span>
+                <span class="step-label">Básico</span>
+                <span class="step-status" title="Pendiente"></span>
+            </button>
+            </h2>
+            <div id="stepOne" class="accordion-collapse collapse" data-bs-parent="#customAccordionPasosArbol">
+                <div class="accordion-body p-0">
+                    <div class="card shadow-sm border-0 rounded-3 p-3" style="background: #fff;">
+                        <div class="mb-3">
+                            <label class="form-label">Seleccionar Proceso</label>
+                            <select class="form-select" id="proceso-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Seleccionar Subproceso</label>
+                            <select class="form-select" id="subproceso-select">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <h6>KPI Seleccionado</h6>
+                            <select multiple="multiple" id="kpi-select" style="width: 100%;">
+                            </select>
+                            <div id="selected-kpi-tags" class="mt-2"></div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="custom-radio-group" role="group" aria-label="Intervalo de fechas">
+                            <input type="radio" class="custom-radio" name="date-range" id="radio7dias">
+                            <label class="custom-radio-label" for="radio7dias">Últimos 7 días</label>
+
+                            <input type="radio" class="custom-radio" name="date-range" id="radioMes">
+                            <label class="custom-radio-label" for="radioMes">Último mes</label>
+
+                            <input type="radio" class="custom-radio" name="date-range" id="radioAno">
+                            <label class="custom-radio-label" for="radioAno">Último año</label>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label">Fecha Inicio</label>
+                                    <input type="date" class="form-control" id="fecha-inicio-a">
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label">Fecha Fin</label>
+                                    <input type="date" class="form-control" id="fecha-fin-a">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 border-top">
+                            <div class="d-grid">
+                                <p>Agregación de Datos</p>
+                                <div class="mb-4">
+                                    <div class="custom-radio-group" role="group" aria-label="Agregación Datos">
+                                    <input type="radio" class="custom-radio" name="period-group-select" id="diario" checked>
+                                    <label class="custom-radio-label" for="diario">Diario</label>
+
+                                    <input type="radio" class="custom-radio" name="period-group-select" id="semanal">
+                                    <label class="custom-radio-label" for="semanal">Semanal</label>
+
+                                    <input type="radio" class="custom-radio" name="period-group-select" id="mensual">
+                                    <label class="custom-radio-label" for="mensual">Mensual</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 border-top">
+                            <div class="d-grid">
+                                <p>Opciones de comparación (Planes)</p>
+                                <div class="mb-4 d-flex gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="planSemanal" checked>
+                                        <label class="form-check-label" for="planSemanal">
+                                            PS
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="planMensual" checked>
+                                        <label class="form-check-label" for="planMensual">
+                                            PM
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="budget">
+                                        <label class="form-check-label" for="budget">
+                                            BUD
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 border-top">
+                            <div class="d-grid">
+                                <p>Cálculos sobre la serie</p>
+                                <div class="mb-4 d-flex gap-3">
+                                    <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="promMensual">
+                                    <label class="form-check-label" for="promMensual">Mostrar Promedio Mensual</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 border-top">
+                            <div class="d-flex gap-2 flex-wrap align-items-center">
+                                <button class="btn custom-btn-secondary" id="downloadBtn" title="Descargar">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="btn custom-btn-primary" id="aplicar-filtros">
+                                    <i class="fas fa-sync-alt me-2"></i>Aplicar
+                                </button>
+                                <button class="custom-btn-other" id="saveTimeSeriesConfigBtn">
+                                    <i class="fas fa-bookmark me-2"></i>Guardar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item custom-accordion-item">
+            <h2 class="accordion-header custom-accordion-header">
+            <button class="accordion-button collapsed custom-accordion-btn step-card" type="button" data-bs-toggle="collapse" data-bs-target="#stepFour" aria-expanded="false" aria-controls="stepFour">
+                <span class="step-number">2</span>
+                <span class="step-icon" aria-hidden="true"><i class="fas fa-palette"></i></span>
+                <span class="step-label">Apariencia</span>
+                <span class="step-status" title="Pendiente"></span>
+            </button>
+            </h2>
+            <div id="stepFour" class="accordion-collapse collapse" data-bs-parent="#customAccordionPasosArbol">
+                <div class="accordion-body p-0">
+                    <div class="card shadow-sm border-0 rounded-3 p-3" style="background: #fff;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item custom-accordion-item">
+            <h2 class="accordion-header custom-accordion-header">
+            <button class="accordion-button collapsed custom-accordion-btn step-card" type="button" data-bs-toggle="collapse" data-bs-target="#stepTwo" aria-expanded="false" aria-controls="stepTwo">
+                <span class="step-number">3</span>
+                <span class="step-icon" aria-hidden="true"><i class="fas fa-sliders-h"></i></span>
+                <span class="step-label">Avanzado</span>
+                <span class="step-status" title="Pendiente"></span>
+            </button>
+            </h2>
+            <div id="stepTwo" class="accordion-collapse collapse" data-bs-parent="#customAccordionPasosArbol">
+                <div class="accordion-body p-0">
+                    <div class="card shadow-sm border-0 rounded-3 p-3" style="background: #fff;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+<style>
+    /* Estilos para el selector de KPI */
+    .kpi-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding-right: 8px;
+    }
+    /* Scroll personalizado para el contenedor */
+    .custom-scroll-container {
+        scrollbar-width: thin;
+        scrollbar-color: #00748d #e2e8f0;
+    }
+    .custom-scroll-container::-webkit-scrollbar {
+        width: 8px;
+        background: #e2e8f0;
+    }
+    .custom-scroll-container::-webkit-scrollbar-thumb {
+        background: #00748d;
+        border-radius: 4px;
+    }
+
+    .circles-container {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        margin-left: 12px;
+        padding: 2px;
+        cursor: pointer;
+    }
+
+    .certification-circle {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-left: 2px;
+        transition: transform 0.2s ease;
+    }
+
+    .circles-container:hover .certification-circle {
+        transform: scale(1.2);
+    }
+
+    /* Estilos del tooltip */
+    .tooltip.custom-tooltip {
+        opacity: 1;
+        pointer-events: auto !important;
+        position: absolute;
+        width: 300px !important;
+    }
+
+    .tooltip.custom-tooltip .tooltip-inner {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+        width: 300px;
+        max-width: 300px;
+        min-width: 300px;
+        text-align: left;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: #1a202c;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Estilos del modal */
+    .modal-dialog {
+        max-width: 600px;
+    }
+
+    .modal-dialog-centered {
+        display: flex;
+        align-items: center;
+        min-height: calc(100% - 1rem);
+    }
+
+    @media (min-width: 576px) {
+        .modal-dialog-centered {
+            min-height: calc(100% - 3.5rem);
+        }
+    }
+
+    .kpi-info {
+        padding: 1rem;
+    }
+
+    .info-section {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background-color: #f8fafc;
+        border-radius: 0.5rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-title {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+    }
+
+    .info-section p {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    .info-section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section strong {
+        color: #4a5568;
+    }
+
+    /* Reset and override Select2 styles */
+    #kpi-select+.select2-container {
+        width: 100% !important;
+    }
+
+    #kpi-select+.select2-container .select2-selection {
+        min-height: 35px !important;
+        height: auto;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+    }
+
+    #kpi-select+.select2-container .select2-selection__choice {
+        background: #f0f0f0 !important;
+        border: 1px solid #ddd !important;
+        border-radius: 3px !important;
+        padding: 2px 6px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+
+    #kpi-select+.select2-container .select2-selection__choice__remove {
+        border: none !important;
+        background: none !important;
+        padding: 0 3px !important;
+        margin-right: 3px !important;
+        color: #666 !important;
+        font-size: 12px !important;
+    }
+
+    #kpi-select+.select2-container .select2-selection__choice__remove:hover {
+        color: #333 !important;
+        background: none !important;
+    }
+
+    .select2-dropdown {
+        border-color: #ced4da !important;
+    }
+
+    .select2-results__option {
+        padding: 4px 8px !important;
+        font-size: 13px !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const accordion = document.getElementById('customAccordionPasosArbol');
+    if (accordion) {
+        accordion.addEventListener('show.bs.collapse', function (e) {
+            const header = e.target.previousElementSibling;
+            const item = header ? header.parentElement : null;
+            if (item && item.classList.contains('custom-accordion-item')) {
+                item.classList.add('expanded');
+                const status = item.querySelector('.step-status');
+                if (status && !status.classList.contains('active')) {
+                    status.classList.add('active');
+                }
+            }
+        });
+        accordion.addEventListener('hide.bs.collapse', function (e) {
+            const header = e.target.previousElementSibling;
+            const item = header ? header.parentElement : null;
+            if (item && item.classList.contains('custom-accordion-item')) {
+                item.classList.remove('expanded');
+            }
+        });
+    }
+
+    const closeAllBtn = document.getElementById('btnCloseAllAccordion');
+    if (closeAllBtn) {
+        closeAllBtn.addEventListener('click', function() {
+            const openItems = document.querySelectorAll('#customAccordionPasosArbol .accordion-collapse.show');
+            if (window.bootstrap && bootstrap.Collapse) {
+                openItems.forEach(el => {
+                    const instance = bootstrap.Collapse.getOrCreateInstance(el, { toggle: false });
+                    instance.hide();
+                });
+            } else {
+                // Fallback si Bootstrap no está disponible en el global
+                openItems.forEach(el => {
+                    el.classList.remove('show');
+                    const header = el.previousElementSibling;
+                    const btn = header ? header.querySelector('button.accordion-button') : null;
+                    if (btn) {
+                        btn.classList.add('collapsed');
+                        btn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+        });
+    }
+
+    // Función para permitir deseleccionar radio buttons
+    const dateRangeRadios = document.querySelectorAll('input[name="date-range"]');
+    const fechaInicio = document.getElementById('fecha-inicio-a');
+    const fechaFin = document.getElementById('fecha-fin-a');
+    let lastChecked = null;
+    
+    // Función para habilitar/deshabilitar campos de fecha
+    function toggleDateFields() {
+        const hasSelected = Array.from(dateRangeRadios).some(radio => radio.checked);
+        
+        if (hasSelected) {
+            // Si hay algún radio seleccionado, deshabilitar campos de fecha
+            fechaInicio.disabled = true;
+            fechaFin.disabled = true;
+            fechaInicio.style.opacity = '0.6';
+            fechaFin.style.opacity = '0.6';
+        } else {
+            // Si no hay ningún radio seleccionado, habilitar campos de fecha
+            fechaInicio.disabled = false;
+            fechaFin.disabled = false;
+            fechaInicio.style.opacity = '1';
+            fechaFin.style.opacity = '1';
+        }
+    }
+    
+    dateRangeRadios.forEach(radio => {
+        radio.addEventListener('click', function() {
+            // Si es el mismo radio que estaba seleccionado, lo deseleccionamos
+            if (lastChecked === this && this.checked) {
+                this.checked = false;
+                lastChecked = null;
+            } else {
+                // Si es un radio diferente, lo marcamos como el último seleccionado
+                lastChecked = this.checked ? this : null;
+            }
+            
+            // Actualizar el estado de los campos de fecha
+            toggleDateFields();
+        });
+    });
+    
+    // Inicializar el estado de los campos de fecha al cargar la página
+    toggleDateFields();
+});
+</script>
+
+{% endmacro %}

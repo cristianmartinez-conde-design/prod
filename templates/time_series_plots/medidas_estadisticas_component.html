@@ -1,0 +1,92 @@
+<!-- medidas_estadisticas_component.html -->
+<style>
+    .config-card-header {
+        background-color: rgb(234, 242, 244);
+        padding: 12px 16px;
+        border-bottom: 1px solid rgb(0, 118, 138);
+        cursor: pointer;
+        transition: border-color 0.3s ease-in-out;
+    }
+    .config-card-header.collapsed {
+        border-bottom-color: transparent;
+    }
+    .config-card-header .lucide-chevron-down {
+        transition: transform 0.3s ease-in-out;
+    }
+    .config-card-header .lucide-chevron-down.rotated {
+        transform: rotate(180deg);
+    }
+    .config-card-content {
+        padding: 16px;
+        background-color: rgb(255, 255, 255);
+        max-height: 500px; 
+        overflow: hidden;
+        transition: max-height 0.3s ease-in-out, padding-top 0.3s ease-in-out, padding-bottom 0.3s ease-in-out;
+    }
+    .config-card-content.collapsed {
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+    }
+</style>
+
+<div class="mb-4">
+    <label class="rango-temporal-label fw-bold mb-3">Análisis Estadístico Descriptivo</label>
+    <div class="config-card" style="background-color: rgb(255, 255, 255); border: 1px solid rgb(0, 118, 138); border-radius: 8px; overflow: hidden; margin-bottom: 1rem;">
+        <div class="config-card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center" style="gap: 12px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: rgb(0, 118, 138);">
+                        <path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path>
+                    </svg>
+                    <h5 style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 600; margin: 0; flex: 1;">Medidas de Tendencia Central</h5>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true" style="color: rgb(0, 118, 138);"><path d="m6 9 6 6 6-6"></path></svg>
+            </div>
+        </div>
+        <div class="config-card-content">
+            <div class="d-grid" style="gap: 12px;">
+                <div class="d-flex align-items-center justify-content-between p-2 rounded border" style="background-color: rgb(250, 252, 254); border-color: rgb(226, 232, 240);">
+                    <label for="statistical-average" class="form-check-label" style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;">Promedio</label>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="statistical-average"></div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2 rounded border" style="background-color: rgb(250, 252, 254); border-color: rgb(226, 232, 240);">
+                    <label for="statistical-median" class="form-check-label" style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;">Mediana</label>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="statistical-median"></div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2 rounded border" style="background-color: rgb(250, 252, 254); border-color: rgb(226, 232, 240);">
+                    <label for="statistical-sum" class="form-check-label" style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;">Suma Total</label>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="statistical-sum"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="config-card" style="background-color: rgb(255, 255, 255); border: 1px solid rgb(0, 118, 138); border-radius: 8px; overflow: hidden;">
+        <div class="config-card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center" style="gap: 12px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: rgb(0, 118, 138);"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>
+                    <h5 style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 600; margin: 0; flex: 1;">Medidas de Dispersión</h5>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true" style="color: rgb(0, 118, 138);"><path d="m6 9 6 6 6-6"></path></svg>
+            </div>
+        </div>
+        <div class="config-card-content">
+            <div class="d-grid" style="gap: 12px;">
+                <div class="d-flex align-items-center justify-content-between p-2 rounded border" style="background-color: rgb(250, 252, 254); border-color: rgb(226, 232, 240);">
+                    <label for="statistical-maxmin" class="form-check-label" style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;">Máximo/Mínimo</label>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="statistical-maxmin"></div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2 rounded border" style="background-color: rgb(250, 252, 254); border-color: rgb(226, 232, 240);">
+                    <label for="statistical-std" class="form-check-label" style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;">Desviación Estándar</label>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="statistical-std"></div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2 rounded border" style="background-color: rgb(250, 252, 254); border-color: rgb(226, 232, 240);">
+                    <label for="statistical-percentiles" class="form-check-label" style="color: rgb(12, 46, 51); font-size: 13px; font-weight: 500; cursor: pointer; flex: 1;">Percentiles</label>
+                    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="statistical-percentiles"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

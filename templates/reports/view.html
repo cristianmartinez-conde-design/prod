@@ -1,0 +1,1262 @@
+{% extends "base.html" %}
+
+{% block title %}GIO - Visor de Reporte{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/reports.css') }}" rel="stylesheet">
+<style>
+    .kpi-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+    
+    .kpi-table th, .kpi-table td {
+        padding: 8px 12px;
+        text-align: left;
+        border: 1px solid #dee2e6;
+    }
+    
+    .kpi-table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    .kpi-group-header {
+        background-color: #e9ecef;
+        font-weight: 600;
+    }
+    
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .report-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .report-info {
+        margin-bottom: 2rem;
+    }
+    
+    .report-date {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .kpi-value {
+        text-align: right;
+        font-family: monospace;
+    }
+    
+    .kpi-value.real {
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="report-header">
+        <div>
+            <h1 class="h3 mb-0" id="reportTitle">Cargando reporte...</h1>
+            <span class="report-date" id="reportDate">-</span>
+        </div>
+        <div class="report-actions">
+            <a href="/automatic-reports" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Volver
+            </a>
+            <button id="exportTableBtn" class="btn btn-primary">
+                <i class="fas fa-file-image me-1"></i>Exportar Tabla
+            </button>
+            <a href="/slides/present/report/{{ report_id }}" id="presentReportBtn" class="btn btn-success">
+                <i class="fas fa-play me-1"></i>Presentar
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Indicadores KPI: Mine to Port</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div id="reportContent">
+                        <!-- La tabla se cargará dinámicamente aquí -->
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <h5 class="mt-3">Cargando datos del reporte...</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="text-center">
+        <div class="spinner-border text-primary mb-3" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <h5>Cargando presentación...</h5>
+    </div>
+</div>
+
+<!-- Modal para opciones de exportación -->
+<div class="modal fade" id="exportOptionsModal" tabindex="-1" aria-labelledby="exportOptionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exportOptionsModalLabel">Opciones de Exportación</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Seleccione formato y secciones a exportar:</p>
+                
+                <!-- Selección de formato -->
+                <div class="form-group mb-3">
+                    <label class="form-label"><strong>Formato:</strong></label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="exportFormat" id="exportFormatImage" value="image" checked>
+                        <label class="form-check-label" for="exportFormatImage">
+                            <i class="fas fa-file-image me-1"></i> Imagen PNG
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="exportFormat" id="exportFormatCSV" value="csv">
+                        <label class="form-check-label" for="exportFormatCSV">
+                            <i class="fas fa-file-csv me-1"></i> Tabla CSV (para Excel)
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Selección de secciones -->
+                <div class="form-group mb-3">
+                    <label class="form-label"><strong>Secciones:</strong></label>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="exportOption" id="exportOptionComplete" value="complete" checked>
+                        <label class="form-check-label" for="exportOptionComplete">
+                            Tabla completa (una sola)
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="exportOption" id="exportOptionSections" value="sections">
+                        <label class="form-check-label" for="exportOptionSections">
+                            Por secciones (Mina, Concentradora, etc.)
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="exportOption" id="exportOptionBoth" value="both">
+                        <label class="form-check-label" for="exportOptionBoth">
+                            Tabla completa y secciones (todas)
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="exportStatusMessage" class="alert alert-info d-none mt-3">
+                    <span id="exportStatusText">Exportando...</span>
+                    <div class="progress mt-2">
+                        <div id="exportProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="confirmExportBtn" class="btn btn-primary">Exportar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Cargar html2canvas con crossorigin="anonymous" para evitar problemas CORS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" 
+        integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Verificar que html2canvas esté disponible
+    if (typeof html2canvas !== 'function') {
+        console.error('La biblioteca html2canvas no está disponible. La exportación de imágenes no funcionará correctamente.');
+        
+        // Crear una fallback simple para prevenir errores si html2canvas no está disponible
+        window.html2canvas = function(element, options) {
+            console.error('html2canvas no está disponible. Usando función de fallback.');
+            return new Promise((resolve) => {
+                // Crear un canvas vacío para evitar errores
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 600;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ff0000';
+                ctx.font = '20px Arial';
+                ctx.fillText('Error: No se pudo cargar html2canvas', 50, 50);
+                resolve(canvas);
+            });
+        };
+    }
+    
+    const reportId = '{{ report_id }}';
+    const reportTitle = document.getElementById('reportTitle');
+    const reportDate = document.getElementById('reportDate');
+    const reportContent = document.getElementById('reportContent');
+    const presentReportBtn = document.getElementById('presentReportBtn');
+    const exportTableBtn = document.getElementById('exportTableBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    
+    // Cargar datos del reporte
+    loadReport(reportId);
+    
+    // Event listeners
+    presentReportBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        loadingOverlay.classList.remove('d-none');
+        window.location.href = `/slides/present/report/${reportId}`;
+    });
+
+    // Listener para exportar tabla
+    exportTableBtn.addEventListener('click', function(event) {
+        // Prevenir comportamiento por defecto
+        event.preventDefault();
+        
+        // Mostrar modal de opciones
+        try {
+            $('#exportOptionsModal').modal('show');
+        } catch (modalError) {
+            console.error('Error al mostrar modal:', modalError);
+            // Si falla el modal, intentar exportar directamente
+            exportTableAsImage('complete');
+        }
+    });
+    
+    // Confirmar exportación desde el modal
+    document.getElementById('confirmExportBtn').addEventListener('click', function(event) {
+        // Prevenir comportamiento por defecto
+        event.preventDefault();
+        
+        // Obtener el formato seleccionado
+        const exportFormat = document.querySelector('input[name="exportFormat"]:checked').value;
+        
+        // Obtener la opción seleccionada
+        const exportOption = document.querySelector('input[name="exportOption"]:checked').value;
+        
+        // Cerrar el modal antes de proceder
+        try {
+            $('#exportOptionsModal').modal('hide');
+        } catch (modalError) {
+            console.error('Error al cerrar modal:', modalError);
+            // Ignorar error y continuar
+        }
+        
+        // Ejecutar exportación según el formato seleccionado
+        if (exportFormat === 'csv') {
+            exportTableAsCSV(exportOption);
+        } else {
+            exportTableAsImage(exportOption);
+        }
+    });
+    
+    async function loadReport(reportId) {
+        try {
+            const response = await fetch(`/api/reports/${reportId}`);
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                const report = data.data;
+                
+                // Actualizar título y fecha
+                reportTitle.textContent = report.title;
+                
+                // Mostrar período del reporte si está disponible
+                if (report.report_data && report.report_data.date_range) {
+                    const start = formatDate(report.report_data.date_range.start);
+                    const end = formatDate(report.report_data.date_range.end);
+                    reportDate.textContent = `Período: ${start} - ${end}`;
+                } else {
+                    reportDate.textContent = `Creado: ${formatDate(report.created_at)}`;
+                }
+                
+                // Actualizar botón de presentación
+                presentReportBtn.href = `/slides/present/report/${reportId}`;
+                
+                // Generar contenido del reporte
+                renderReportContent(report);
+            } else {
+                throw new Error(data.message || 'Error al cargar el reporte');
+            }
+        } catch (error) {
+            console.error('Error cargando reporte:', error);
+            
+            // Mostrar error
+            reportContent.innerHTML = `
+            <div class="text-center py-5 text-danger">
+                <i class="fas fa-exclamation-circle fa-3x mb-3"></i>
+                <h5>Error al cargar el reporte</h5>
+                <p>${error.message || 'Error desconocido'}</p>
+                <a href="/automatic-reports" class="btn btn-outline-primary mt-3">
+                    <i class="fas fa-arrow-left me-1"></i>Volver a reportes
+                </a>
+            </div>
+            `;
+        }
+    }
+    
+    function renderReportContent(report) {
+        // Verificar que el reporte tenga los datos necesarios
+        if (!report.report_data || !report.report_data.kpi_groups) {
+            reportContent.innerHTML = `
+            <div class="text-center py-5 text-warning">
+                <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                <h5>Datos del reporte incompletos</h5>
+                <p>El reporte no contiene la información necesaria para su visualización</p>
+            </div>
+            `;
+            return;
+        }
+        
+        // Generar tabla KPI
+        let tableHtml = `
+        <table class="kpi-table">
+            <thead>
+                <tr>
+                    <th style="width: 35%;">Indicador</th>
+                    <th style="width: 10%;">Unidad</th>
+                    <th style="width: 15%;">Dato Real</th>
+                    <th style="width: 20%;">Plan Semanal</th>
+                    <th style="width: 20%;">Plan Mensual</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+        
+        // Iterar por cada grupo y sus KPIs
+        const kpiGroups = report.report_data.kpi_groups;
+        Object.keys(kpiGroups).forEach(groupName => {
+            // Añadir encabezado del grupo
+            tableHtml += `
+            <tr class="kpi-group-header">
+                <td colspan="5">${groupName}</td>
+            </tr>
+            `;
+            
+            // Añadir cada KPI del grupo
+            const kpis = kpiGroups[groupName];
+            kpis.forEach(kpi => {
+                tableHtml += `
+                <tr>
+                    <td>${kpi.name}</td>
+                    <td>${kpi.unit || '-'}</td>
+                    <td class="kpi-value real">${formatValue(kpi.real)}</td>
+                    <td class="kpi-value">${formatValue(kpi.plan_semanal)}</td>
+                    <td class="kpi-value">${formatValue(kpi.plan_mensual)}</td>
+                </tr>
+                `;
+            });
+        });
+        
+        tableHtml += `
+            </tbody>
+        </table>
+        `;
+        
+        // Actualizar contenido
+        reportContent.innerHTML = tableHtml;
+    }
+    
+    function formatValue(value) {
+        if (value === null || value === undefined || value === 'null' || value === 'undefined' || value === '') {
+            return '-';
+        }
+        
+        // Si es un número, formatearlo con 2 decimales
+        if (!isNaN(value)) {
+            const num = parseFloat(value);
+            
+            // Si es un entero, mostrarlo sin decimales
+            if (Number.isInteger(num)) {
+                return num.toLocaleString();
+            }
+            
+            // Si es decimal, mostrar con 2 decimales
+            return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        return value;
+    }
+    
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        
+        const date = new Date(dateString);
+        return date.toLocaleDateString();
+    }
+
+    // Función para exportar la tabla como imagen (sin usar fetch)
+    async function exportTableAsImage(exportOption = 'complete') {
+        try {
+            // Mostrar indicador de carga en el botón
+            const originalButtonText = exportTableBtn.innerHTML;
+            exportTableBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Exportando...';
+            exportTableBtn.disabled = true;
+            
+            console.log('Iniciando exportación con opción:', exportOption);
+            
+            // Para mostrar progreso
+            const statusMessage = document.getElementById('exportStatusMessage');
+            const statusText = document.getElementById('exportStatusText');
+            const progressBar = document.getElementById('exportProgressBar');
+            
+            // Obtener el título del reporte para el nombre del archivo
+            const reportTitleText = reportTitle.textContent || 'reporte';
+            const dateText = new Date().toISOString().split('T')[0];
+            const baseFileName = `${reportTitleText.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${dateText}`;
+            
+            // Verificar que el reporte existe directamente en el DOM
+            const reportContentElement = document.getElementById('reportContent');
+            if (!reportContentElement) {
+                throw new Error("No se encontró el contenido del reporte en la página.");
+            }
+            
+            // Verificar que la tabla KPI está presente en el DOM
+            const kpiTable = reportContentElement.querySelector('.kpi-table');
+            if (!kpiTable) {
+                throw new Error("No se encontró la tabla de KPI en la página. Por favor, asegúrese de que los datos del reporte están cargados correctamente.");
+            }
+            
+            console.log('Tabla KPI encontrada, dimensiones:', kpiTable.offsetWidth, 'x', kpiTable.offsetHeight);
+            
+            // Extraer datos de la tabla
+            const tableData = extractTableData(kpiTable);
+            console.log('Datos extraídos:', tableData);
+            
+            // Proceder con la exportación según la opción seleccionada
+            if (exportOption === 'complete') {
+                console.log('Exportando tabla completa...');
+                const canvas = await renderTableToCanvas(tableData, "Tabla completa de Indicadores KPI: Mine to Port");
+                await downloadCanvasAsImage(canvas, `tabla_completa_${baseFileName}.png`);
+            } else if (exportOption === 'sections') {
+                console.log('Exportando por secciones...');
+                
+                // Mostrar modal de progreso
+                if (statusMessage) statusMessage.classList.remove('d-none');
+                if (statusText) statusText.textContent = 'Preparando secciones...';
+                if (progressBar) progressBar.style.width = '0%';
+                
+                try {
+                    $('#exportOptionsModal').modal('show');
+                } catch (modalError) {
+                    console.error('Error al mostrar modal:', modalError);
+                }
+                
+                // Extraer las secciones
+                const sections = extractTableSections(tableData);
+                
+                for (let i = 0; i < sections.length; i++) {
+                    const section = sections[i];
+                    const progress = Math.round(((i) / sections.length) * 100);
+                    
+                    if (statusText) statusText.textContent = `Exportando sección ${i+1} de ${sections.length}...`;
+                    if (progressBar) {
+                        progressBar.style.width = `${progress}%`;
+                        progressBar.setAttribute('aria-valuenow', progress);
+                    }
+                    
+                    const canvas = await renderTableToCanvas(section.data, `Indicadores KPI: ${section.title}`);
+                    await downloadCanvasAsImage(canvas, `seccion_${section.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${baseFileName}.png`);
+                    
+                    // Pausa breve entre cada sección
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                
+                // Actualizar progreso
+                if (statusText) statusText.textContent = '¡Exportación completada!';
+                if (progressBar) {
+                    progressBar.style.width = '100%';
+                    progressBar.setAttribute('aria-valuenow', 100);
+                }
+                
+                // Cerrar modal después de un momento
+                setTimeout(() => {
+                    try {
+                        $('#exportOptionsModal').modal('hide');
+                    } catch (modalError) {
+                        console.error('Error al cerrar modal:', modalError);
+                    }
+                    if (statusMessage) statusMessage.classList.add('d-none');
+                }, 1500);
+                
+            } else if (exportOption === 'both') {
+                console.log('Exportando tabla completa y secciones...');
+                
+                // Mostrar modal de progreso
+                if (statusMessage) statusMessage.classList.remove('d-none');
+                if (statusText) statusText.textContent = 'Exportando tabla completa...';
+                if (progressBar) progressBar.style.width = '0%';
+                
+                try {
+                    $('#exportOptionsModal').modal('show');
+                } catch (modalError) {
+                    console.error('Error al mostrar modal de progreso:', modalError);
+                }
+                
+                // Primero exportar la tabla completa
+                const canvas = await renderTableToCanvas(tableData, "Tabla completa de Indicadores KPI: Mine to Port");
+                await downloadCanvasAsImage(canvas, `tabla_completa_${baseFileName}.png`);
+                
+                // Actualizar progreso
+                if (statusText) statusText.textContent = 'Tabla completa exportada. Preparando secciones...';
+                if (progressBar) {
+                    progressBar.style.width = '25%';
+                    progressBar.setAttribute('aria-valuenow', 25);
+                }
+                
+                // Permitir que la interfaz se actualice
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Luego exportar todas las secciones
+                const sections = extractTableSections(tableData);
+                
+                for (let i = 0; i < sections.length; i++) {
+                    const section = sections[i];
+                    const progress = Math.round(25 + ((i) / sections.length) * 75);
+                    
+                    if (statusText) statusText.textContent = `Exportando sección ${i+1} de ${sections.length}...`;
+                    if (progressBar) {
+                        progressBar.style.width = `${progress}%`;
+                        progressBar.setAttribute('aria-valuenow', progress);
+                    }
+                    
+                    const canvas = await renderTableToCanvas(section.data, `Indicadores KPI: ${section.title}`);
+                    await downloadCanvasAsImage(canvas, `seccion_${section.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${baseFileName}.png`);
+                    
+                    // Pausa breve entre cada sección
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                
+                // Actualizar progreso final
+                if (statusText) statusText.textContent = '¡Exportación completada!';
+                if (progressBar) {
+                    progressBar.style.width = '100%';
+                    progressBar.setAttribute('aria-valuenow', 100);
+                }
+                
+                // Cerrar modal después de un momento
+                setTimeout(() => {
+                    try {
+                        $('#exportOptionsModal').modal('hide');
+                    } catch (modalError) {
+                        console.error('Error al cerrar modal de progreso:', modalError);
+                    }
+                    if (statusMessage) statusMessage.classList.add('d-none');
+                }, 1500);
+            }
+            
+            console.log('Exportación de tabla completada exitosamente');
+            
+        } catch (error) {
+            console.error('Error al exportar la tabla:', error);
+            try {
+                $('#exportOptionsModal').modal('hide');
+            } catch (modalError) {
+                console.error('Error al cerrar modal:', modalError);
+            }
+            alert('Error al exportar la tabla: ' + error.message);
+        } finally {
+            // Siempre restaurar el estado del botón
+            if (exportTableBtn) {
+                exportTableBtn.innerHTML = originalButtonText || '<i class="fas fa-file-image me-1"></i>Exportar Tabla';
+                exportTableBtn.disabled = false;
+            }
+        }
+    }
+
+    // Nueva función para extraer datos de la tabla
+    function extractTableData(table) {
+        const result = {
+            headers: [],
+            rows: []
+        };
+        
+        // Extraer encabezados
+        const headerRow = table.querySelector('thead tr');
+        if (headerRow) {
+            result.headers = Array.from(headerRow.querySelectorAll('th')).map(th => {
+                return {
+                    text: th.textContent.trim(),
+                    style: {
+                        align: th.style.textAlign || 'left',
+                        background: '#f8f9fa',
+                        bold: true
+                    }
+                };
+            });
+        }
+        
+        // Extraer filas
+        const rows = table.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const isGroupHeader = row.querySelector('.kpi-group-header');
+            const rowData = [];
+            
+            if (isGroupHeader) {
+                // Es un encabezado de grupo
+                const groupCell = row.querySelector('.kpi-group-header');
+                rowData.push({
+                    text: groupCell.textContent.trim(),
+                    colSpan: 5,
+                    style: {
+                        align: 'left',
+                        background: '#e9ecef',
+                        bold: true
+                    }
+                });
+                
+                result.rows.push({
+                    cells: rowData,
+                    isGroupHeader: true
+                });
+            } else {
+                // Es una fila normal
+                const cells = row.querySelectorAll('td');
+                cells.forEach((cell, index) => {
+                    const isValueCell = cell.classList.contains('kpi-value');
+                    const isRealValue = cell.classList.contains('real');
+                    
+                    rowData.push({
+                        text: cell.textContent.trim(),
+                        style: {
+                            align: isValueCell ? 'right' : 'left',
+                            bold: isRealValue,
+                            monospace: isValueCell
+                        }
+                    });
+                });
+                
+                result.rows.push({
+                    cells: rowData,
+                    isGroupHeader: false
+                });
+            }
+        });
+        
+        return result;
+    }
+
+    // Nueva función para extraer secciones de la tabla
+    function extractTableSections(tableData) {
+        const sections = [];
+        let currentSection = null;
+        
+        for (let i = 0; i < tableData.rows.length; i++) {
+            const row = tableData.rows[i];
+            
+            if (row.isGroupHeader) {
+                // Si ya teníamos una sección, la guardamos
+                if (currentSection) {
+                    sections.push(currentSection);
+                }
+                
+                // Iniciamos una nueva sección
+                currentSection = {
+                    title: row.cells[0].text,
+                    data: {
+                        headers: tableData.headers,
+                        rows: [row]  // Incluimos el encabezado de grupo
+                    }
+                };
+            } else if (currentSection) {
+                // Añadimos la fila a la sección actual
+                currentSection.data.rows.push(row);
+            }
+        }
+        
+        // Guardar la última sección
+        if (currentSection) {
+            sections.push(currentSection);
+        }
+        
+        return sections;
+    }
+
+    // Nueva función para renderizar los datos de la tabla a un canvas
+    async function renderTableToCanvas(tableData, title = "Tabla KPI") {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Configurar dimensiones
+        const cellPadding = 10;
+        const headerHeight = 40;
+        const rowHeight = 30;
+        const titleHeight = 60;
+        
+        // Calcular columnas y ancho total
+        const columnCount = tableData.headers.length;
+        const columnWidths = calculateColumnWidths(tableData, ctx);
+        const tableWidth = columnWidths.reduce((sum, width) => sum + width, 0) + (cellPadding * 2 * columnCount);
+        
+        // Calcular altura total
+        const tableHeight = titleHeight + headerHeight + (rowHeight * tableData.rows.length) + (cellPadding * 2);
+        
+        // Configurar canvas
+        canvas.width = tableWidth + 40;  // 20px de margen en cada lado
+        canvas.height = tableHeight + 40;  // 20px de margen en cada lado
+        
+        // Rellenar fondo
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Dibujar título
+        ctx.fillStyle = '#333333';
+        ctx.font = 'bold 18px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, canvas.width / 2, 30);
+        
+        // Dibujar fecha de generación
+        ctx.font = '12px Arial';
+        ctx.fillStyle = '#666666';
+        ctx.fillText(`Generado: ${new Date().toLocaleDateString()}`, canvas.width / 2, 55);
+        
+        // Establecer coordenadas iniciales para dibujar la tabla
+        let x = 20;  // Comenzar desde el margen izquierdo
+        let y = 80;  // Posición Y después del título
+        
+        // Dibujar encabezados
+        let currentX = x;
+        ctx.fillStyle = '#f8f9fa';
+        ctx.fillRect(x, y, tableWidth, headerHeight);
+        
+        ctx.strokeStyle = '#dee2e6';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, tableWidth, headerHeight);
+        
+        tableData.headers.forEach((header, index) => {
+            const width = columnWidths[index];
+            
+            // Dibujar el borde de la celda
+            ctx.strokeRect(currentX, y, width, headerHeight);
+            
+            // Dibujar el texto de la celda
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = header.style.align || 'left';
+            
+            let textX = currentX + (header.style.align === 'right' ? width - cellPadding : cellPadding);
+            if (header.style.align === 'center') {
+                textX = currentX + (width / 2);
+            }
+            
+            ctx.fillText(header.text, textX, y + headerHeight/2 + 5);
+            
+            currentX += width;
+        });
+        
+        // Dibujar filas
+        y += headerHeight;
+        
+        tableData.rows.forEach(row => {
+            currentX = x;
+            
+            // Si es encabezado de grupo, usar estilo especial
+            if (row.isGroupHeader) {
+                // Fondo para encabezado de grupo
+                ctx.fillStyle = '#e9ecef';
+                ctx.fillRect(x, y, tableWidth, rowHeight);
+                
+                // Borde
+                ctx.strokeStyle = '#dee2e6';
+                ctx.strokeRect(x, y, tableWidth, rowHeight);
+                
+                // Texto
+                ctx.fillStyle = '#000000';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText(row.cells[0].text, x + cellPadding, y + rowHeight/2 + 5);
+            } else {
+                // Fila normal
+                row.cells.forEach((cell, index) => {
+                    const width = columnWidths[index];
+                    
+                    // Dibujar el borde de la celda
+                    ctx.strokeStyle = '#dee2e6';
+                    ctx.strokeRect(currentX, y, width, rowHeight);
+                    
+                    // Establecer la fuente según el estilo
+                    let fontStyle = cell.style.bold ? 'bold' : 'normal';
+                    let fontFamily = cell.style.monospace ? 'monospace' : 'Arial';
+                    ctx.font = `${fontStyle} 12px ${fontFamily}`;
+                    
+                    // Dibujar el texto de la celda
+                    ctx.fillStyle = '#000000';
+                    ctx.textAlign = cell.style.align || 'left';
+                    
+                    let textX = currentX + (cell.style.align === 'right' ? width - cellPadding : cellPadding);
+                    if (cell.style.align === 'center') {
+                        textX = currentX + (width / 2);
+                    }
+                    
+                    ctx.fillText(cell.text, textX, y + rowHeight/2 + 5);
+                    
+                    currentX += width;
+                });
+            }
+            
+            y += rowHeight;
+        });
+        
+        return canvas;
+    }
+
+    // Función auxiliar para calcular anchos de columna adecuados
+    function calculateColumnWidths(tableData, ctx) {
+        // Definir anchos base (porcentajes del total)
+        const baseWidths = [35, 10, 15, 20, 20]; // Porcentajes para cada columna
+        const totalWidth = 800; // Ancho total de referencia
+        
+        // Calcular anchos iniciales
+        const columnWidths = baseWidths.map(percent => Math.floor(totalWidth * percent / 100));
+        
+        return columnWidths;
+    }
+
+    // Función para descargar el canvas como imagen
+    async function downloadCanvasAsImage(canvas, fileName) {
+        try {
+            // Crear un enlace para descargar
+            const link = document.createElement('a');
+            link.download = fileName;
+            
+            // Convertir el canvas a blob
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+            if (!blob) {
+                throw new Error('No se pudo convertir el canvas a blob');
+            }
+            
+            // Crear URL para el blob
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            
+            // Añadir al DOM y simular clic
+            document.body.appendChild(link);
+            link.click();
+            
+            // Limpiar
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+                document.body.removeChild(link);
+            }, 100);
+            
+            console.log(`Imagen descargada: ${fileName}`);
+            return true;
+        } catch (error) {
+            console.error('Error al descargar imagen:', error);
+            
+            // Método alternativo de descarga
+            try {
+                const dataURL = canvas.toDataURL('image/png', 1.0);
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = dataURL;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                console.log(`Imagen descargada con método alternativo: ${fileName}`);
+                return true;
+            } catch (fallbackError) {
+                console.error('Error en método alternativo:', fallbackError);
+                throw fallbackError;
+            }
+        }
+    }
+
+    // Función para exportar tabla a CSV
+    function exportTableAsCSV(exportOption = 'complete') {
+        try {
+            // Mostrar indicador de carga en el botón
+            const originalButtonText = exportTableBtn.innerHTML;
+            exportTableBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Exportando...';
+            exportTableBtn.disabled = true;
+            
+            console.log('Iniciando exportación CSV con opción:', exportOption);
+            
+            // Obtener el título del reporte para el nombre del archivo
+            const reportTitleText = reportTitle.textContent || 'reporte';
+            const dateText = new Date().toISOString().split('T')[0];
+            const baseFileName = `${reportTitleText.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${dateText}`;
+            
+            // Verificar que la tabla existe
+            const reportContentElement = document.getElementById('reportContent');
+            if (!reportContentElement) {
+                throw new Error("No se encontró el contenido del reporte en la página.");
+            }
+            
+            const kpiTable = reportContentElement.querySelector('.kpi-table');
+            if (!kpiTable) {
+                throw new Error("No se encontró la tabla de KPI en la página.");
+            }
+            
+            // Exportar según la opción seleccionada
+            if (exportOption === 'complete' || exportOption === 'both') {
+                console.log('Exportando tabla completa como CSV...');
+                const csvContent = exportTableToCSV(kpiTable);
+                downloadCSV(csvContent, `tabla_completa_${baseFileName}.csv`);
+            }
+            
+            if (exportOption === 'sections' || exportOption === 'both') {
+                console.log('Exportando secciones como CSV...');
+                const sections = getSectionsFromTable(kpiTable);
+                
+                for (const section of sections) {
+                    const csvContent = exportSectionToCSV(section.name, section.rows, kpiTable);
+                    downloadCSV(csvContent, `seccion_${section.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${dateText}.csv`);
+                }
+            }
+            
+        } catch (error) {
+            console.error('Error al exportar CSV:', error);
+            alert('Error al exportar la tabla: ' + error.message);
+        } finally {
+            // Restaurar el estado del botón
+            if (exportTableBtn) {
+                exportTableBtn.innerHTML = originalButtonText || '<i class="fas fa-file-image me-1"></i>Exportar Tabla';
+                exportTableBtn.disabled = false;
+            }
+        }
+    }
+
+    // Función para convertir tabla a CSV
+    function exportTableToCSV(table) {
+        const rows = Array.from(table.querySelectorAll('tr'));
+        const csvRows = [];
+        
+        // Procesar cada fila
+        rows.forEach(row => {
+            const cells = Array.from(row.querySelectorAll('th, td'));
+            
+            // Si es un encabezado de grupo (tiene un colspan)
+            if (row.querySelector('.kpi-group-header')) {
+                const groupHeader = row.querySelector('.kpi-group-header').textContent.trim();
+                csvRows.push([`"Sección: ${groupHeader}"`]);
+                return;
+            }
+            
+            // Obtener texto de cada celda
+            const csvCells = cells.map(cell => {
+                // Escapar comillas y obtener texto limpio
+                let text = cell.textContent.trim().replace(/"/g, '""');
+                return `"${text}"`;
+            });
+            
+            csvRows.push(csvCells.join(','));
+        });
+        
+        return csvRows.join('\n');
+    }
+
+    // Función para extraer secciones de la tabla
+    function getSectionsFromTable(table) {
+        const sections = [];
+        const groupHeaders = table.querySelectorAll('.kpi-group-header');
+        
+        groupHeaders.forEach((header, index) => {
+            const sectionName = header.textContent.trim();
+            const sectionRows = [];
+            
+            // Añadir fila de encabezado
+            const headerRow = table.querySelector('thead tr');
+            if (headerRow) {
+                sectionRows.push(headerRow);
+            }
+            
+            // Añadir la fila del grupo
+            const groupRow = header.closest('tr');
+            sectionRows.push(groupRow);
+            
+            // Añadir las filas siguientes hasta el próximo encabezado de grupo
+            let nextRow = groupRow.nextElementSibling;
+            while (nextRow && !nextRow.querySelector('.kpi-group-header')) {
+                sectionRows.push(nextRow);
+                nextRow = nextRow.nextElementSibling;
+            }
+            
+            sections.push({
+                name: sectionName,
+                rows: sectionRows
+            });
+        });
+        
+        return sections;
+    }
+
+    // Función para exportar una sección específica a CSV
+    function exportSectionToCSV(sectionName, rows, originalTable) {
+        const csvRows = [];
+        
+        // Añadir nombre de la sección como primera fila
+        csvRows.push([`"Sección: ${sectionName}"`]);
+        
+        // Procesar cada fila
+        rows.forEach(row => {
+            const cells = Array.from(row.querySelectorAll('th, td'));
+            
+            // Omitir la fila si no tiene celdas (como precaución)
+            if (cells.length === 0) return;
+            
+            // Obtener texto de cada celda
+            const csvCells = cells.map(cell => {
+                let text = cell.textContent.trim().replace(/"/g, '""');
+                return `"${text}"`;
+            });
+            
+            csvRows.push(csvCells.join(','));
+        });
+        
+        return csvRows.join('\n');
+    }
+
+    // Función para descargar el contenido CSV
+    function downloadCSV(csvContent, fileName) {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        
+        // Intentar descargar con URL.createObjectURL
+        try {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            
+            // Limpiar
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+                document.body.removeChild(link);
+            }, 100);
+            
+            console.log(`CSV descargado: ${fileName}`);
+            return true;
+        } catch (error) {
+            console.error('Error al descargar CSV:', error);
+            
+            // Fallback para navegadores más antiguos
+            try {
+                const url = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                return true;
+            } catch (fallbackError) {
+                console.error('Error en método alternativo:', fallbackError);
+                alert(`No se pudo descargar automáticamente. Copie el contenido al portapapeles y péguelo en un archivo de texto.`);
+                return false;
+            }
+        }
+    }
+
+    // Al inicio del script, después de document.addEventListener('DOMContentLoaded'...)
+    // Mensaje informativo sobre la exportación
+    console.log('IMPORTANTE: Usando exportación del lado del cliente para las tablas KPI');
+    console.log('La aplicación no realizará peticiones al servidor para exportar, todo se procesa localmente');
+
+    // Bloqueo preventivo de cualquier solicitud a endpoints de exportación del servidor
+    const originalFetch = window.fetch;
+    window.fetch = function(url, options) {
+        // Si la URL contiene 'export', es posible que sea una solicitud a un endpoint que causa el error
+        if (typeof url === 'string' && (url.includes('/export') || url.includes('export'))) {
+            console.warn('⚠️ Solicitud bloqueada a endpoint de exportación view:', url);
+            console.warn('Se utilizará la exportación del lado del cliente en su lugar');
+            // Devolver una promesa rechazada para que el código maneje el error correctamente
+            return Promise.reject(new Error('Solicitud bloqueada para prevenir el error Failed to fetch'));
+        }
+        // Para cualquier otra URL, permitir la solicitud original
+        return originalFetch.apply(this, arguments);
+    };
+
+    // Función para extraer y exportar secciones de la tabla
+    async function exportKpiTableSections(table, baseFileName, isPartOfBoth) {
+        console.log('Exportando secciones de tabla KPI...');
+        
+        try {
+            // Obtener todas las secciones (grupos de KPI)
+            const kpiGroups = table.querySelectorAll('.kpi-group-header');
+            
+            if (kpiGroups.length === 0) {
+                console.log('No se encontraron secciones, exportando tabla completa');
+                // Si no hay secciones, exportar la tabla completa
+                await exportKpiTable(table, `tabla_completa_${baseFileName}.png`, "Tabla completa de Indicadores KPI: Mine to Port");
+                return;
+            }
+            
+            // Mostrar modal de progreso si no es parte de exportación "both"
+            if (!isPartOfBoth) {
+                const statusMessage = document.getElementById('exportStatusMessage');
+                const statusText = document.getElementById('exportStatusText');
+                const progressBar = document.getElementById('exportProgressBar');
+                
+                if (statusMessage) statusMessage.classList.remove('d-none');
+                if (statusText) statusText.textContent = 'Preparando exportación...';
+                if (progressBar) progressBar.style.width = '0%';
+                
+                try {
+                    $('#exportOptionsModal').modal('show');
+                } catch (modalError) {
+                    console.error('Error al mostrar modal:', modalError);
+                }
+            }
+            
+            console.log(`Procesando ${kpiGroups.length} secciones...`);
+            
+            // Procesar cada sección
+            for (let i = 0; i < kpiGroups.length; i++) {
+                // Actualizar progreso
+                const statusText = document.getElementById('exportStatusText');
+                const progressBar = document.getElementById('exportProgressBar');
+                
+                const progress = Math.round(((i) / kpiGroups.length) * 100);
+                if (statusText) statusText.textContent = `Exportando sección ${i+1} de ${kpiGroups.length}...`;
+                if (progressBar) {
+                    progressBar.style.width = `${progress}%`;
+                    progressBar.setAttribute('aria-valuenow', progress);
+                }
+                
+                const groupHeader = kpiGroups[i];
+                const sectionName = groupHeader.textContent.trim();
+                const sectionFileName = `seccion_${sectionName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${baseFileName}.png`;
+                
+                console.log(`Exportando sección: ${sectionName}`);
+                
+                try {
+                    // Crear una tabla independiente para esta sección
+                    const sectionTable = document.createElement('table');
+                    sectionTable.className = 'kpi-table';
+                    sectionTable.style.width = '100%';
+                    sectionTable.style.borderCollapse = 'collapse';
+                    sectionTable.style.fontFamily = '"Segoe UI", Arial, sans-serif';
+                    
+                    // Crear encabezado para la tabla
+                    const thead = document.createElement('thead');
+                    const headerRow = document.createElement('tr');
+                    
+                    // Crear encabezados de columna
+                    const headers = ['Indicador', 'Unidad', 'Real', 'Plan Semanal', 'Plan Mensual'];
+                    headers.forEach(headerText => {
+                        const th = document.createElement('th');
+                        th.textContent = headerText;
+                        th.style.padding = '8px 12px';
+                        th.style.backgroundColor = '#f5f5f5';
+                        th.style.borderBottom = '2px solid #ddd';
+                        th.style.fontWeight = 'bold';
+                        headerRow.appendChild(th);
+                    });
+                    
+                    thead.appendChild(headerRow);
+                    sectionTable.appendChild(thead);
+                    
+                    // Crear cuerpo de la tabla
+                    const tbody = document.createElement('tbody');
+                    
+                    // Añadir encabezado de sección
+                    const sectionRow = document.createElement('tr');
+                    const sectionCell = document.createElement('td');
+                    sectionCell.textContent = sectionName;
+                    sectionCell.colSpan = 5;
+                    sectionCell.style.backgroundColor = '#e9ecef';
+                    sectionCell.style.padding = '8px 12px';
+                    sectionCell.style.fontWeight = 'bold';
+                    sectionCell.style.textAlign = 'left';
+                    sectionRow.appendChild(sectionCell);
+                    tbody.appendChild(sectionRow);
+                    
+                    // Encontrar todas las filas que pertenecen a esta sección
+                    let currentRow = groupHeader.closest('tr');
+                    if (!currentRow) {
+                        throw new Error(`No se pudo encontrar la fila para la sección ${sectionName}`);
+                    }
+                    
+                    // Añadir las filas KPI hasta la próxima sección
+                    let nextRow = currentRow.nextElementSibling;
+                    while (nextRow && !nextRow.querySelector('.kpi-group-header')) {
+                        const rowClone = nextRow.cloneNode(true);
+                        tbody.appendChild(rowClone);
+                        nextRow = nextRow.nextElementSibling;
+                    }
+                    
+                    sectionTable.appendChild(tbody);
+                    
+                    // Exportar la sección como imagen
+                    await exportKpiTable(sectionTable, sectionFileName, `Indicadores KPI: ${sectionName}`);
+                    
+                } catch (sectionError) {
+                    console.error(`Error exportando la sección ${sectionName}:`, sectionError);
+                    // Continuar con la siguiente sección
+                }
+                
+                // Breve pausa para que la interfaz se actualice
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+            
+            // Exportación completa, actualizar progreso
+            const statusText = document.getElementById('exportStatusText');
+            const progressBar = document.getElementById('exportProgressBar');
+            
+            if (statusText) statusText.textContent = '¡Exportación completada!';
+            if (progressBar) {
+                progressBar.style.width = '100%';
+                progressBar.setAttribute('aria-valuenow', 100);
+            }
+            
+            // Cerrar modal si no es parte de "both"
+            if (!isPartOfBoth) {
+                setTimeout(() => {
+                    try {
+                        $('#exportOptionsModal').modal('hide');
+                    } catch (modalError) {
+                        console.error('Error al cerrar modal:', modalError);
+                    }
+                    
+                    // Mostrar mensaje de éxito
+                    const statusMessage = document.getElementById('exportStatusMessage');
+                    if (statusMessage) statusMessage.classList.add('d-none');
+                    
+                    alert(`Se han exportado ${kpiGroups.length} secciones correctamente.`);
+                }, 1500);
+            }
+            
+        } catch (error) {
+            console.error('Error exportando secciones:', error);
+            throw error;
+        }
+    }
+});
+</script>
+{% endblock %} 

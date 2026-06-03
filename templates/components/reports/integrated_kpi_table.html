@@ -1,0 +1,84 @@
+{% from 'macros/formatting.html' import format_number, format_percentage %}
+{% macro integrated_kpi_table(title_day, title_wtd, title_mtd, data_types, daily_view_data, kpi_dict, table_formats) %}
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover border-light mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th colspan="2">
+                            <h5 class="card-title text-secondary mb-0" style="text-align: center">Resultados Globales</h5>
+                        </th>
+                        <th colspan="4">
+                            <h5 class="card-title text-secondary mb-0">{{ title_day }}</h5>
+                        </th>
+                        <th colspan="4">
+                            <h5 class="card-title text-secondary mb-0">{{ title_wtd }}</h5>
+                        </th>
+                        <th colspan="4">
+                            <h5 class="card-title text-secondary mb-0">{{ title_mtd }}</h5>
+                        </th>
+                        <th>
+                            <h5 class="card-title text-secondary mb-0">Tendencia Últimos 7 días</h5>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>Indicador</th>
+                        <th>Unidad</th>
+                        {% for type in data_types %}
+                        <th>Real</th>
+                        <th>Plan</th>
+                        <th>Dif</th>
+                        <th>%</th>
+                        {% endfor %}
+                        <th>Tendencia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    {% for id_kpi, kpi_info in kpi_dict.items() %}
+                        {% set filtered_data = daily_view_data[daily_view_data.id_kpi == id_kpi] %}
+                        {% if filtered_data|length > 0 %}
+                            {% set row = filtered_data.iloc[0] %}
+                            {% set format = table_formats.indicators.get(kpi_info.name, table_formats.indicators.default) %}
+                            <tr>
+                                <td>{{ kpi_info.name }}</td>
+                                <td>{{ kpi_info.unit }}</td>
+                                
+                                {% for type in data_types %}
+                                    {% set real_value = row['valor_real_' + type] %}
+                                    {% set plan_value = row['valor_plan_' + type] %}
+                                    {% set diff_value = row['dif_' + type] %}
+                                    {% set percentage = row['percentage_' + type] %}
+                                    
+                                    <td>{{ format_number(real_value|float, format) }}</td>
+                                    <td>{{ format_number(plan_value|float, format) }}</td>
+                                    <td>{{ format_number(diff_value|float, format) }}</td>
+                                    <td class="{% if percentage > 0 %}text-success{% elif percentage >= -3 %}text-warning{% else %}text-danger{% endif %}">
+                                        {{ format_percentage(percentage) }}
+                                    </td>
+                                {% endfor %}
+                                
+                                <td class="trend-chart-cell">
+                                    <div class="trend-chart-container">
+                                        <canvas id="trendChart{{ loop.index }}" 
+                                               data-trend-values="{{ [
+                                                   row.n7, row.n6, row.n5, 
+                                                   row.n4, row.n3, row.n2, row.n1
+                                               ]|join(',') }}">
+                                        </canvas>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                        
+                        {% if loop.index == 7 or loop.index == 11 %}
+                            <tr><td colspan="15"><hr style="margin: 0;"></td></tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endmacro %} 

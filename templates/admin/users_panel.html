@@ -1,0 +1,279 @@
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Grupo</label>
+                <select class="form-select" name="group">
+                    <option value="">Todos</option>
+                    {% for group in groups %}
+                        <option value="{{ group }}">{{ group }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Área</label>
+                <select class="form-select" name="area">
+                    <option value="">Todas</option>
+                    {% for area in areas %}
+                        <option value="{{ area }}">{{ area }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Rol</label>
+                <select class="form-select" name="role">
+                    <option value="">Todos</option>
+                    <option value="admin">Administrador</option>
+                    <option value="user">Usuario</option>
+                    <option value="guest">Invitado</option>
+					<option value="cen">CEN</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Limpiar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de Usuarios -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Usuarios</h5>
+        <div>
+            <button class="btn btn-info me-2" onclick="exportLogsToExcel()">
+                <i class="fas fa-history"></i> Logs
+            </button>
+            <button class="btn btn-success me-2" onclick="exportToExcel()">
+                <i class="fas fa-file-excel"></i> Exportar
+            </button>
+            <button class="btn btn-primary" onclick="refreshTable()">
+                <i class="fas fa-sync-alt"></i> Actualizar
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;" class="text-center">
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <th style="width: 20%;" class="text-start">Nombre</th>
+                        <th style="width: 20%;" class="text-start">Email</th>
+                        <th style="width: 15%;" class="text-start">Rol</th>
+                        <th style="width: 15%;" class="text-start">Grupo</th>
+                        <th style="width: 15%;" class="text-start">Área</th>
+                        <th style="width: 15%;" class="text-start">Último Acceso</th>
+                        <th style="width: 100px;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input user-checkbox" value="{{ user.id }}">
+                        </td>
+                        <td class="text-start text-nowrap">{{ user.name }}</td>
+                        <td class="text-start text-nowrap">{{ user.email }}</td>
+                        <td class="text-start">
+                            {% if user.role == 'admin' %}
+                                <span class="badge bg-danger">Administrador</span>
+                            {% elif user.role == 'user' %}
+                                <span class="badge bg-primary">Usuario</span>
+                            {% elif user.role == 'guest' %}
+                                <span class="badge bg-secondary">Invitado</span>
+							{% elif user.role == 'cen' %}
+                                <span class="badge bg-info">CEN</span>
+                            {% else %}
+                                {% for role in roles %}
+                                    {% if role.id == user.role %}
+                                        <span class="badge bg-info">{{ role.name }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        </td>
+                        <td class="text-start text-nowrap">{{ user.settings.group or '-' }}</td>
+                        <td class="text-start text-nowrap">{{ user.settings.area or '-' }}</td>
+                        <td class="text-start text-nowrap">
+							{% if user.last_login %}
+								<span class="local-cl-time" data-utc-timestamp="{{ user.last_login }}">
+									{{ user.last_login|datetime }}
+								</span>
+							{% else %}
+								<span class="text-muted">Nunca</span>
+							{% endif %}
+						</td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editUser('{{ user.id }}')" title="Editar usuario">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                {% if user.role != 'admin' or current_user.is_admin() %}
+                                <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('{{ user.id }}', '{{ user.name }}')" title="Eliminar usuario">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Edición de Usuario -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Usuario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    
+                    <div class="mb-3">
+                        <label for="editUserName" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editUserName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editUserRole" class="form-label">Rol</label>
+                        <select class="form-select" id="editUserRole" required>
+                            <option value="">Seleccione un rol</option>
+                            <option value="admin">Administrador</option>
+                            <option value="user">Usuario</option>
+                            <option value="guest">Invitado</option>
+							<option value="cen">CEN</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editUserGroup" class="form-label">Grupo</label>
+                        <input type="text" class="form-control" id="editUserGroup">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editUserArea" class="form-label">Área</label>
+                        <input type="text" class="form-control" id="editUserArea">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveUserChanges()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para la tabla */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.75rem;
+}
+
+/* Ajustes para los badges */
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5em 0.8em;
+    white-space: nowrap;
+}
+
+/* Ajustes para los botones de acción */
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+    margin: 0 2px;
+}
+
+.btn-group .btn i {
+    font-size: 0.875rem;
+}
+
+/* Efectos hover para los botones */
+.btn-outline-primary:hover {
+    color: #fff;
+    background-color: #0d6efd;
+}
+
+.btn-outline-danger:hover {
+    color: #fff;
+    background-color: #dc3545;
+}
+
+/* Ajustes para el checkbox */
+.form-check-input {
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Ajustes para el texto */
+.text-nowrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+/* Ajustes para el responsive */
+@media (max-width: 768px) {
+    .table-responsive {
+        border: 0;
+    }
+    
+    .text-nowrap {
+        max-width: 150px;
+    }
+}
+
+/* Estilos adicionales para las notificaciones */
+.swal2-popup.swal2-toast {
+    padding: 0.625em;
+    font-size: 0.85em;
+}
+
+.swal2-popup.swal2-toast .swal2-title {
+    margin: 0;
+    padding: 0;
+}
+
+/* Personalización de colores para las notificaciones */
+.swal2-popup.swal2-toast.swal2-icon-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.swal2-popup.swal2-toast.swal2-icon-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ url_for('static', filename='js/tables.js') }}"></script> 

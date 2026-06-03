@@ -1,0 +1,169 @@
+{
+  "nodes": [
+    {
+      "id": "Mineral Beneficiado",
+      "label": "Mineral Beneficiado",
+      "x": -1720,
+      "y": 1217.3957523693348,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Beneficiado Ley Cut",
+      "label": "Ley CuT Beneficio [%]",
+      "x": -1720,
+      "y": 1392.8775150033646,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Apilado Ley Cus",
+      "label": "Ley CuS Apilado [%]",
+      "x": -1335,
+      "y": 1006.7066500929743,
+      "isGray": false
+    },
+    {
+      "id": "Ley Cut Apilado",
+      "label": "Ley CuT Apilado [%]",
+      "x": -1720,
+      "y": 1006.7066500929743,
+      "isGray": false
+    },
+    {
+      "id": "Chancado Tonelaje",
+      "label": "Mineral Chancado [kt]",
+      "x": -1720,
+      "y": 747.6305687027284,
+      "isGray": false
+    },
+    {
+      "id": "Produccion Catodos",
+      "label": "Producción Catodos [t]",
+      "x": -2348.8644385854886,
+      "y": 1422.387340480816,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Beneficiado Ley Cus",
+      "label": "Ley CuS Beneficio [%]",
+      "x": -1335,
+      "y": 1392.8775150033646,
+      "isGray": false
+    },
+    {
+      "id": "ÁREA SECA",
+      "label": "ÁREA SECA",
+      "x": -2055,
+      "y": 949.4358481666859,
+      "isGray": true
+    },
+    {
+      "id": "LIXIVIACIÓN",
+      "label": "LIXIVIACIÓN",
+      "x": -2055,
+      "y": 1287.7708030639437,
+      "isGray": true
+    },
+    {
+      "id": "EXTRACCIÓN POR SOLVENTES",
+      "label": "EXTRACCIÓN POR SOLVENTES",
+      "x": -2055,
+      "y": 1692.6758128299955,
+      "isGray": true
+    },
+    {
+      "id": "ELECTRO OBTENCIÓN",
+      "label": "ELECTRO OBTENCIÓN",
+      "x": -2055,
+      "y": 1946.0705811594219,
+      "isGray": true
+    },
+    {
+      "id": "Produccion Cobre Flujo Pls ANT",
+      "label": "Cobre PLS [gpl]",
+      "x": -1720,
+      "y": 1690.3337935729573,
+      "isGray": false
+    },
+    {
+      "id": "Flujo Pls Sx Dia",
+      "label": "Flujo PLS [m3h]",
+      "x": -1335,
+      "y": 1796.2278740340982,
+      "isGray": false
+    },
+    {
+      "id": "Eficiencia Sx Ext",
+      "label": "Eficiencia SX [%]",
+      "x": -1335,
+      "y": 1611.7154611093817,
+      "isGray": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "Produccion Catodos",
+      "target": "ÁREA SECA",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Catodos",
+      "target": "LIXIVIACIÓN",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Catodos",
+      "target": "EXTRACCIÓN POR SOLVENTES",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Catodos",
+      "target": "ELECTRO OBTENCIÓN",
+      "side": "right"
+    },
+    {
+      "source": "LIXIVIACIÓN",
+      "target": "Mineral Beneficiado",
+      "side": "right"
+    },
+    {
+      "source": "LIXIVIACIÓN",
+      "target": "Mineral Beneficiado Ley Cut",
+      "side": "right"
+    },
+    {
+      "source": "Mineral Beneficiado Ley Cut",
+      "target": "Mineral Beneficiado Ley Cus",
+      "side": "right"
+    },
+    {
+      "source": "ÁREA SECA",
+      "target": "Ley Cut Apilado",
+      "side": "right"
+    },
+    {
+      "source": "ÁREA SECA",
+      "target": "Chancado Tonelaje",
+      "side": "right"
+    },
+    {
+      "source": "Ley Cut Apilado",
+      "target": "Mineral Apilado Ley Cus",
+      "side": "right"
+    },
+    {
+      "source": "EXTRACCIÓN POR SOLVENTES",
+      "target": "Produccion Cobre Flujo Pls ANT",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Flujo Pls ANT",
+      "target": "Flujo Pls Sx Dia",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Flujo Pls ANT",
+      "target": "Eficiencia Sx Ext",
+      "side": "right"
+    }
+  ]
+}

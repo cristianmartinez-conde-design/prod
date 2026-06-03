@@ -1,0 +1,511 @@
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestión de Roles</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#roleModal">
+        <i class="fas fa-plus"></i> Nuevo Rol
+    </button>
+</div>
+
+<!-- Tabla de Roles -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="rolesTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th class="text-start" style="width: 20%">Nombre</th>
+                        <th class="text-start" style="width: 50%">Permisos</th>
+                        <th class="text-start" style="width: 15%">Usuarios</th>
+                        <th class="text-start" style="width: 15%">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Roles del sistema -->
+                    <tr>
+                        <td class="text-start"><span class="badge bg-danger">Administrador</span></td>
+                        <td class="text-start"><span class="badge bg-secondary">Todos los permisos</span></td>
+                        <td class="text-start">{{ admin_count }}</td>
+                        <td class="text-start">
+                            <button class="btn btn-sm btn-outline-secondary" disabled>
+                                <i class="fas fa-lock"></i> Rol del Sistema
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-start"><span class="badge bg-primary">Usuario</span></td>
+                        <td class="text-start">
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for permission in user_permissions %}
+                                    <span class="badge bg-info">{{ permission }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="text-start">{{ user_count }}</td>
+                        <td class="text-start">
+                            <button class="btn btn-sm btn-outline-secondary" disabled>
+                                <i class="fas fa-lock"></i> Rol del Sistema
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-start"><span class="badge bg-secondary">Invitado</span></td>
+                        <td class="text-start">
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for permission in guest_permissions %}
+                                    <span class="badge bg-info">{{ permission }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="text-start">{{ guest_count }}</td>
+                        <td class="text-start">
+                            <button class="btn btn-sm btn-outline-secondary" disabled>
+                                <i class="fas fa-lock"></i> Rol del Sistema
+                            </button>
+                        </td>
+                    </tr>
+                    
+                    <!-- Roles personalizados -->
+                    {% for role in custom_roles %}
+                    <tr>
+                        <td class="text-start"><span class="badge bg-info">{{ role.name }}</span></td>
+                        <td class="text-start">
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for permission in role.permissions %}
+                                    <span class="badge bg-info">{{ permission }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="text-start">{{ role.user_count }}</td>
+                        <td class="text-start">
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editRole('{{ role.id }}')" title="Editar rol">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRole('{{ role.id }}')" title="Eliminar rol">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Crear/Editar Rol -->
+<div class="modal fade" id="roleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Crear Nuevo Rol</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="roleForm">
+                    <input type="hidden" id="roleId" name="roleId">
+                    
+                    <div class="mb-3">
+                        <label for="roleName" class="form-label">Nombre del Rol</label>
+                        <input type="text" class="form-control" id="roleName" name="name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="roleDescription" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="roleDescription" name="description" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Permisos</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Visualización</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_dashboard" id="perm_dashboard">
+                                            <label class="form-check-label" for="perm_dashboard">Ver Dashboard</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_reportes" id="perm_reports">
+                                            <label class="form-check-label" for="perm_reports">Ver Reportes</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_analisis" id="perm_analysis">
+                                            <label class="form-check-label" for="perm_analysis">Ver Análisis</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_series_tiempo" id="perm_time_series">
+                                            <label class="form-check-label" for="perm_time_series">Ver Series de Tiempo</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_arboles_valor" id="perm_value_trees">
+                                            <label class="form-check-label" for="perm_value_trees">Ver Árboles de Valor</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_tabla_dinamica" id="perm_pivot">
+                                            <label class="form-check-label" for="perm_pivot">Ver Tabla Dinámica</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_cartas_control" id="perm_control">
+                                            <label class="form-check-label" for="perm_control">Ver Cartas de Control</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="ver_datos_reales" id="perm_true_data">
+                                            <label class="form-check-label" for="perm_true_data">Ver Datos Reales</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Acciones</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="descargar_datos" id="perm_download">
+                                            <label class="form-check-label" for="perm_download">Descargar Datos</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="crear_tickets" id="perm_tickets">
+                                            <label class="form-check-label" for="perm_tickets">Crear Tickets</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Administración</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="gestionar_usuarios" id="perm_users">
+                                            <label class="form-check-label" for="perm_users">Gestionar Usuarios</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="gestionar_roles" id="perm_roles">
+                                            <label class="form-check-label" for="perm_roles">Gestionar Roles</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="gestionar_configuracion" id="perm_settings">
+                                            <label class="form-check-label" for="perm_settings">Gestionar Configuración</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveRole()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.text-start {
+    text-align: left !important;
+}
+
+.gap-1 {
+    gap: 0.25rem !important;
+}
+
+.d-flex {
+    display: flex !important;
+}
+
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5em 0.8em;
+    margin: 0.125rem;
+    display: inline-block;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    max-width: 0;
+    overflow: visible;
+}
+
+/* Ajustes para los permisos en la tabla */
+td .d-flex {
+    margin: -0.125rem;
+}
+
+/* Tooltip para los botones de acción */
+[title] {
+    position: relative;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5em 0.8em;
+    margin-right: 0.25rem;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    padding: 1rem;
+}
+
+.table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+.badge.bg-primary {
+    background-color: #0d6efd !important;
+}
+
+.badge.bg-secondary {
+    background-color: #6c757d !important;
+}
+
+.badge.bg-info {
+    background-color: #0dcaf0 !important;
+    color: #000;
+}
+
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+    margin: 0 2px;
+}
+
+.btn-group .btn i {
+    font-size: 0.875rem;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem;
+}
+
+.form-check {
+    margin-bottom: 0.75rem;
+}
+
+.form-check-label {
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .table-responsive {
+        border: 0;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+        white-space: normal;
+    }
+    
+    .btn-group .btn {
+        padding: 0.2rem 0.4rem;
+    }
+}
+</style>
+
+<script>
+let roleModal;
+
+document.addEventListener('DOMContentLoaded', function() {
+    roleModal = new bootstrap.Modal(document.getElementById('roleModal'));
+    loadRoles(); // Cargar roles al iniciar
+});
+
+function loadRoles() {
+    console.log('Cargando roles...');
+    fetch('/admin/roles', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        console.log('Respuesta recibida:', response);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Datos recibidos:', data);
+        
+        // Obtener la tabla específica de roles
+        const rolesTableBody = document.querySelector('#rolesTable tbody');
+        if (!rolesTableBody) {
+            console.error('No se encontró la tabla de roles');
+            return;
+        }
+        
+        // Obtener los roles del sistema (los primeros 3 tr)
+        const systemRoles = Array.from(rolesTableBody.children).slice(0, 3);
+        
+        // Limpiar solo los roles personalizados (después de los primeros 3)
+        while (rolesTableBody.children.length > 3) {
+            rolesTableBody.removeChild(rolesTableBody.lastChild);
+        }
+        
+        // Agregar roles personalizados
+        if (data.custom_roles && data.custom_roles.length > 0) {
+            console.log('Roles personalizados encontrados:', data.custom_roles);
+            data.custom_roles.forEach(role => {
+                console.log('Procesando rol:', role);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-start"><span class="badge bg-info">${role.name}</span></td>
+                    <td class="text-start">
+                        <div class="d-flex flex-wrap gap-1">
+                            ${role.permissions.map(perm => `
+                                <span class="badge bg-info">${perm}</span>
+                            `).join('')}
+                        </div>
+                    </td>
+                    <td class="text-start">${role.user_count || 0}</td>
+                    <td class="text-start">
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editRole('${role.id}')" title="Editar rol">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteRole('${role.id}')" title="Eliminar rol">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                rolesTableBody.appendChild(tr);
+            });
+        } else {
+            console.log('No se encontraron roles personalizados');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading roles:', error);
+    });
+}
+
+function clearRoleForm() {
+    document.getElementById('roleId').value = '';
+    document.getElementById('roleName').value = '';
+    document.getElementById('roleDescription').value = '';
+    document.querySelectorAll('input[name="permissions"]').forEach(cb => cb.checked = false);
+    document.querySelector('#roleModal .modal-title').textContent = 'Crear Nuevo Rol';
+}
+
+function editRole(roleId) {
+    clearRoleForm();
+    document.querySelector('#roleModal .modal-title').textContent = 'Editar Rol';
+    
+    fetch(`/admin/roles/${roleId}`)
+        .then(response => response.json())
+        .then(role => {
+            document.getElementById('roleId').value = role.id;
+            document.getElementById('roleName').value = role.name;
+            document.getElementById('roleDescription').value = role.description;
+            
+            // Marcar los permisos existentes
+            document.querySelectorAll('input[name="permissions"]').forEach(cb => {
+                cb.checked = role.permissions.includes(cb.value);
+            });
+            
+            roleModal.show();
+        })
+        .catch(error => {
+            console.error('Error loading role:', error);
+            alert('Error al cargar el rol');
+        });
+}
+
+function saveRole() {
+    const form = document.getElementById('roleForm');
+    const roleId = document.getElementById('roleId').value;
+    
+    const permissions = Array.from(form.querySelectorAll('input[name="permissions"]:checked'))
+        .map(cb => cb.value);
+    
+    const data = {
+        name: document.getElementById('roleName').value,
+        description: document.getElementById('roleDescription').value,
+        permissions: permissions
+    };
+    
+    console.log('Guardando rol con datos:', data);
+    
+    const method = roleId ? 'PUT' : 'POST';
+    const url = roleId ? `/admin/roles/${roleId}` : '/admin/roles';
+    
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        console.log('Respuesta al guardar:', response);
+        if (!response.ok) {
+            return response.json().then(err => {
+                throw new Error(err.message || 'Error al guardar el rol');
+            });
+        }
+        return response.json();
+    })
+    .then(role => {
+        console.log('Rol guardado exitosamente:', role);
+        loadRoles(); // Recargar todos los roles
+        roleModal.hide();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert(error.message || 'Error al guardar el rol');
+    });
+}
+
+function deleteRole(roleId) {
+    if (confirm('¿Estás seguro de que deseas eliminar este rol?')) {
+        fetch(`/admin/roles/${roleId}`, {
+            method: 'DELETE'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Error deleting role');
+            loadRoles(); // Cargar roles en lugar de recargar la página
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al eliminar el rol');
+        });
+    }
+}
+
+// Inicializar el modal cuando se hace clic en el botón "Nuevo Rol"
+document.querySelector('[data-bs-target="#roleModal"]').addEventListener('click', clearRoleForm);
+</script> 

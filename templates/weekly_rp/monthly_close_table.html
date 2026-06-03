@@ -1,0 +1,805 @@
+{# Tabla horizontal: meses como columnas (REAL / BG / Δ / [Mes] Acum REAL / BG Acum / Δ Acum) #}
+{# La macro round_half_up ya no se usa aquí; el JS se encarga del formato #}
+<div class="row justify-content-center" style="margin-top: 10px;">
+	<div class="col-lg-8">
+		<div class="card shadow-sm mb-3" id="mc-close-month-card">
+			<div class="card-header d-flex align-items-center justify-content-between">
+				<div class="fw-semibold">
+					<i class="fas fa-table me-2"></i>
+					<span data-role="editable-card-title" title="Doble click para editar" style="cursor: pointer;">
+						Cierre mensual: Real vs Budget
+					</span>
+					{% if monthly_close_payload.year %}<span class="text-muted ms-2">Año {{ monthly_close_payload.year }}</span>{% endif %}
+				</div>
+				<div class="d-flex gap-2 align-items-center">
+				<label for="mc-month-select" class="me-1 mb-0 small text-muted">Mes:</label>
+				<select id="mc-month-select" class="form-select form-select-sm" style="width:auto;">
+					{% for m in (monthly_close_payload.months or []) %}
+					<option value="{{ m.month }}" {% if loop.last %}selected{% endif %}>{{ m.label }}</option>
+					{% endfor %}
+				</select>
+				<button class="btn btn-sm btn-outline-secondary" id="mc-show-all">Mostrar todos</button>
+				
+				<button type="button" class="btn btn-sm btn-outline-secondary ms-2" data-role="toggle-panel">Columnas</button>
+				<button type="button" class="btn btn-sm btn-outline-secondary" data-role="reset-labels" style="display:none;">Restablecer nombres</button>
+				</div>
+			</div>
+
+		<!-- NUEVO: Panel de 'production_table.html' (solo para editor) -->
+		<div class="col-filter p-2" data-role="panel" style="display:none; background: #f8fafc; border-top: 1px solid #e9ecef; border-bottom: 1px solid #e9ecef;">
+			<div class="col-editor d-flex flex-wrap align-items-center" data-role="editor"></div>
+		</div>
+
+		<div class="card-body p-0">
+			{% set months = monthly_close_payload.months or [] %}
+			{% if months|length == 0 %}
+			<div class="text-muted p-3">No hay meses cerrados disponibles.</div>
+			{% else %}
+			<div class="table-responsive" style="overflow-x:auto;">
+			<table class="table table-sm mb-0 align-middle mc-table" style="min-width: 900px;">
+				<colgroup>
+				<col class="mc-col-first">
+				{% for m in months %}
+					{# 3 columnas base: REAL, BG, Δ #}
+					<col class="mc-col-val mc-col-m{{m.month}}">
+					<col class="mc-col-val mc-col-m{{m.month}}">
+					<col class="mc-col-val mc-col-m{{m.month}}">
+					{# 3 columnas de acumulados: REAL_acum, BG_acum, Δ_acum (solo en mes seleccionado) #}
+					<col class="mc-col-val mc-col-acum mc-col-m{{m.month}}-acum-real">
+					<col class="mc-col-val mc-col-acum mc-col-m{{m.month}}-acum-bg">
+					<col class="mc-col-val mc-col-acum mc-col-m{{m.month}}-acum-delta">
+				{% endfor %}
+				</colgroup>
+
+				<thead>
+				<tr class="mc-head">
+					<th class="mc-cell mc-first">Producción (t)</th>
+					{% for m in months %}
+					<th class="text-center mc-th mc-cell mc-col-m{{m.month}}-grp">{{ m.label }}</th>
+					{% endfor %}
+				</tr>
+				<tr class="mc-head">
+					<th class="mc-cell"></th>
+					{% for m in months %}
+					<th class="text-center mc-col mc-col-m{{m.month}} mc-cell" data-col="real">REAL</th>
+					<th class="text-center mc-col mc-col-m{{m.month}} mc-cell" data-col="bg">BG</th>
+					<th class="text-center mc-col mc-col-m{{m.month}} mc-cell" data-col="delta">Δ</th>
+					<th class="text-center mc-col mc-col-acum mc-col-m{{m.month}}-acum-real mc-cell">Acum. a {{ m.label }}</th>
+					<th class="text-center mc-col mc-col-acum mc-col-m{{m.month}}-acum-bg mc-cell" data-col="acum_bg">BG Acum</th>
+					<th class="text-center mc-col mc-col-acum mc-col-m{{m.month}}-acum-delta mc-cell" data-col="acum_delta">Δ Acum</th>
+					{% endfor %}
+				</tr>
+				</thead>
+
+				<tbody>
+				{% set cias = ['MLP','CEN','ANT','CMZ'] %}
+				{% for cia in cias %}
+					<tr>
+					<td class="mc-cell mc-first">{{ cia }}</td>
+					{% for m in months %}
+						{% set r = (m.rows | selectattr('cia','equalto', cia) | first) %}
+							{# ----- NOTA: {{ r.real }} ya no usa round_half_up. JS lo formatea ----- #}
+							<td class="mc-col mc-col-m{{m.month}} mc-cell mc-editable" tabindex="0"
+								data-cia="{{ cia }}" data-month="{{ m.month }}" data-field="real"
+								data-original="{{ r.real if r.real is not none else '' }}">
+							{{ r.real }}
+							</td>
+							<td class="mc-col mc-col-m{{m.month}} mc-cell mc-editable" tabindex="0"
+								data-cia="{{ cia }}" data-month="{{ m.month }}" data-field="budget"
+								data-original="{{ r.budget if r.budget is not none else '' }}">
+							{{ r.budget }}
+							</td>
+						
+							<td class="mc-col mc-col-m{{m.month}} mc-cell" data-cia="{{ cia }}" data-month="{{ m.month }}" data-field="delta" data-delta>
+							{{ r.delta if r.delta is not none else '—' }}
+							</td>
+							{# Acumulados: REAL, BG y Δ (rellenos por JS) #}
+							<td class="mc-col mc-col-acum mc-col-m{{m.month}}-acum-real mc-cell"  data-cia="{{ cia }}" data-month="{{ m.month }}" data-field="acum"></td>
+							<td class="mc-col mc-col-acum mc-col-m{{m.month}}-acum-bg mc-cell"    data-cia="{{ cia }}" data-month="{{ m.month }}" data-field="acum_bg"></td>
+							<td class="mc-col mc-col-acum mc-col-m{{m.month}}-acum-delta mc-cell" data-cia="{{ cia }}" data-month="{{ m.month }}" data-field="acum_delta" data-delta></td>
+					{% endfor %}
+					</tr>
+				{% endfor %}
+				</tbody>
+
+				<tfoot>
+				<tr class="table-secondary">
+					<td class="fw-semibold mc-cell mc-first">TOTAL AMSA</td>
+					{% for m in months %}
+					{# ----- MODIFICADO: Quitados mc-editable, tabindex y data-original ----- #}
+					<th class="mc-col mc-col-m{{m.month}} mc-cell" data-cia="TOTAL" data-month="{{ m.month }}" data-field="real">
+						{{ m.total.real }}
+					</th>
+					<th class="mc-col mc-col-m{{m.month}} mc-cell" data-cia="TOTAL" data-month="{{ m.month }}" data-field="budget">
+						{{ m.total.budget }}
+					</th>
+					<th class="mc-col mc-col-m{{m.month}} mc-cell" data-cia="TOTAL" data-month="{{ m.month }}" data-field="delta" data-delta>
+						{{ m.total.delta if m.total.delta is not none else '—' }}
+					</th>
+					{# Acumulados TOTAL (rellenos por JS) #}
+					<th class="mc-col mc-col-acum mc-col-m{{m.month}}-acum-real mc-cell"  data-cia="TOTAL" data-month="{{ m.month }}" data-field="acum"></th>
+					<th class="mc-col mc-col-acum mc-col-m{{m.month}}-acum-bg mc-cell"    data-cia="TOTAL" data-month="{{ m.month }}" data-field="acum_bg"></th>
+					<th class="mc-col mc-col-acum mc-col-m{{m.month}}-acum-delta mc-cell" data-cia="TOTAL" data-month="{{ m.month }}" data-field="acum_delta" data-delta></th>
+					{% endfor %}
+				</tr>
+				</tfoot>
+			</table>
+			</div>
+			{% endif %}
+		</div>
+		</div>
+	</div>
+</div>
+
+<style>
+  /* ===== Look & feel compartido con production_table ===== */
+  /* .mc-head th.mc-first {
+  white-space: normal; 
+  } */
+  .mc-table { font-size: 0.9rem; border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+  .mc-table th, .mc-table td { padding: 6px 10px; }
+  .mc-head th { background: #00778B !important; color: #fff !important; border-right: 1px solid #ffffff; text-align: center; vertical-align: middle; white-space: nowrap; }
+
+  .mc-table tbody td { border-bottom: 1px solid #e9ecef; }
+  .mc-table tfoot th { font-weight: 600; background: #f5f7fa; } /* tfoot usa <th> para semántica */
+  .mc-table tfoot td { font-weight: 600; background: #f5f7fa; } /* (fallback si se usa td) */
+
+  .mc-cell    { vertical-align: middle; }
+  .mc-col-first { width: 100px; text-align: left !important; }
+  .mc-col-val   { width: 110px; }
+  .mc-col-acum  { font-weight: 600; }
+  .mc-hidden    { display: none !important; }
+  .mc-col-hidden  { width: 0 !important; }
+
+  /* Alineación: 1ª columna izq, resto centrado */
+  .mc-table thead th:first-child,
+  .mc-table tbody td:first-child,
+  .mc-table tfoot td:first-child,
+  .mc-table tfoot th:first-child { text-align: left !important; }
+  .mc-table thead th:not(:first-child),
+  .mc-table tbody td:not(:first-child),
+  .mc-table tfoot td:not(:first-child),
+  .mc-table tfoot th:not(:first-child) { text-align: center !important; }
+
+  /* Píldoras de delta */
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .pill-pos { background: rgba(46, 125, 50, 0.12); color: #2e7d32; }
+  .pill-neg { background: rgba(198, 40, 40, 0.12); color: #c62828; }
+  .pill-zero { background: rgba(120, 120, 120, 0.12); color: #646b73; }
+
+  /* (Opcional) estado visual del toggle */
+  #mc-show-all.active { border-color: #00778B; color: #00778B; }
+  
+  /* --- ESTADO EDICIÓN/PISADO (Adaptado del Canvas) --- */
+  .mc-editable { cursor: pointer; }
+  /* Marcador visual para celdas pisadas -- REMOVIDO */
+  
+  /* Input de edición */
+  .mc-edit-input { 
+    width: 100%; 
+    max-width: 100px;
+    box-sizing: border-box; 
+    padding: 2px 4px; 
+    border: 1px solid #007bff;
+    border-radius: 6px;
+    font: inherit; 
+    text-align:center; 
+    font-weight: 600;
+    color: #0f172a;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+    outline: none;
+  }
+  /* Celda mientras se edita */
+  .mc-editing { 
+    outline: 2px solid rgba(0,119,139,0.25); 
+    background-color: #ffffff !important;
+  }
+
+  /* --- NUEVO: Estilos de 'production_table.html' --- */
+  .col-filter .form-check { margin-right: 14px; }
+  .col-editor .col-editor-item { margin-right: 16px; margin-bottom: 8px; }
+  .col-editor .col-editor-input { width: 140px; }
+  @media (max-width: 768px) { .col-editor .col-editor-input { width: 120px; } }
+
+  .th-inline-editor {
+    width: 100%;
+    max-width: 160px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-weight: 600;
+    text-align: center;
+    color: #0f172a;
+    background: #ffffff;
+  }
+</style>
+
+<script>
+(function(){
+    const root = document.getElementById('mc-close-month-card');
+    if (!root) {
+        console.error("monthly_close_table.html: No se encontró el div raíz 'mc-close-month-card'.");
+        return;
+    }
+    
+    const months = {{ (monthly_close_payload.months | map(attribute='month') | list) | tojson }};
+    const lastMonth = months.length ? months[months.length - 1] : null;
+
+    const DEBUG = false;
+    let isApplyingChanges = false;
+    let cellEditingKey = null;
+    let thEditingKey = null;
+	let isEditingTitle = false;
+    const $cardTitleEl = root.querySelector('[data-role="editable-card-title"]');
+    const DEFAULT_CARD_TITLE = "Cierre mensual: Real vs Budget";
+    let runtimeCardTitle = DEFAULT_CARD_TITLE;
+
+    const $panel = root.querySelector('[data-role="panel"]');
+    const $editor = root.querySelector('[data-role="editor"]');
+    const $btnPanel = root.querySelector('[data-role="toggle-panel"]');
+    const $btnReset = root.querySelector('[data-role="reset-labels"]');
+
+    const COLS = [
+        { key: 'real',       label: 'REAL' },
+        { key: 'bg',         label: 'BG' },
+        { key: 'delta',      label: 'Δ' },
+        { key: 'acum_bg',    label: 'BG Acum' },
+        { key: 'acum_delta', label: 'Δ Acum' }
+    ];
+    
+    const defaultLabels = COLS.reduce((a,c)=> (a[c.key]=c.label,a), {});
+    let runtimeLabels = {...defaultLabels};
+
+    // === Utils ===
+    
+    function parseCellNumber(txt) {
+        if (txt == null) return null;
+        let s = String(txt).trim();
+        if (s === '' || s === '—') return null;
+        s = s.replace(/[^\d.,\-+]/g, '');
+        const hasDot = s.indexOf('.') !== -1;
+        const hasComma = s.indexOf(',') !== -1;
+        if (hasDot && hasComma) {
+            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                s = s.replace(/\./g, '').replace(',', '.');
+            } else {
+                s = s.replace(/,/g, '');
+            }
+        }
+        else if (hasComma) {
+            s = s.replace(/\./g, '').replace(',', '.');
+        }
+        else if (hasDot) {
+            const parts = s.split('.');
+            if (parts.length > 2) {
+                s = parts.join('');
+            } else {
+                const intPart = parts[0];
+                const decPart = parts[1] || '';
+                if (decPart.length === 3 && intPart.length > 0) {
+                     s = parts.join('');
+                }
+            }
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+    }
+    
+    function parseInput(val) {
+        if (val == null || val.trim() === '') return null;
+        const s = val.replace(/\./g, '').replace(/\s+/g, '').replace(',', '.');
+        const n = parseFloat(s);
+        return isNaN(n) ? null : n;
+    }
+
+    const fmtIntCL = (n) => {
+        if (n==null) return '—';
+        const rounded = Math.round(Number(n));
+        return rounded.toLocaleString('es-CL',{maximumFractionDigits:0, minimumFractionDigits:0});
+    };
+    
+    function pillHTML(val){
+        if (val == null) return '<span class="pill pill-zero">—</span>';
+        const n = Math.round(Number(val));
+        const txt = fmtIntCL(n);
+        if (n > 0)  return `<span class="pill pill-pos">${txt}</span>`;
+        if (n < 0)  return `<span class="pill pill-neg">${txt}</span>`;
+        return `<span class="pill pill-zero">${txt}</span>`;
+    }
+
+    function setCellValueIfChanged(td, value, isDelta){
+        if (!td) return false;
+        if (cellEditingKey === td.dataset.key) return false;
+        const newContent = isDelta ? pillHTML(value) : fmtIntCL(value);
+        const cur = td.innerHTML && td.innerHTML.trim();
+        if (cur === newContent) return false;
+        isApplyingChanges = true;
+        if (isDelta) td.innerHTML = newContent;
+        else td.textContent = newContent;
+        return true;
+    }
+
+    function getNumericFromCell(td){
+        if (!td) return null;
+        const ov = td.dataset.override;
+        if (ov !== undefined && ov !== '') {
+            const n = parseFloat(ov);
+            if (n !== null && Number.isFinite(n)) return n;
+        }
+        const orig = td.dataset.original;
+        if (orig !== undefined && orig !== '') {
+            const n = parseCellNumber(orig);
+            if (n !== null) return n;
+        }
+        return parseCellNumber(td.textContent);
+    }
+	/** Sanitizer para el título principal de la tarjeta */
+    function sanitizeCardTitle(s) {
+        let v = (s||'').replace(/[\r\n\t\f\v]/g,' ').replace(/\s+/g,' ').trim();
+        if (!v) return null; // Si está vacío, se revertirá al default
+        if (v.length > 100) v = v.slice(0,100); // Límite de 100 caracteres
+        return v;
+    }
+
+    /** Vincula la lógica de edición al título de la tarjeta */
+    function bindTitleEditing() {
+        if (!$cardTitleEl) return;
+        
+        // Función para aplicar el título actual al <span>
+        function applyTitle() {
+            if (isEditingTitle) return;
+            $cardTitleEl.textContent = runtimeCardTitle;
+        }
+        
+        applyTitle(); // Aplicar al cargar
+
+        $cardTitleEl.addEventListener('dblclick', () => {
+            // Prevenir edición si otra edición ya está activa
+            if (cellEditingKey || thEditingKey || isEditingTitle) return;
+            isEditingTitle = true;
+
+            const original = $cardTitleEl.textContent.trim();
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = original;
+            input.maxLength = 100;
+            input.className = 'th-inline-editor'; // Reutilizar estilo de editor de header
+            input.style.minWidth = '250px'; // Darle más espacio que a un header de columna
+
+            const finish = (save) => {
+                const newVal = save ? sanitizeCardTitle(input.value) : original;
+                runtimeCardTitle = newVal ?? DEFAULT_CARD_TITLE; // Revertir a default si está vacío
+                
+                isEditingTitle = false;
+                input.remove(); // Quitar el input
+                applyTitle(); // Establecer el nuevo texto en el span
+            };
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+                else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+            });
+            input.addEventListener('blur', () => finish(true));
+
+            // Limpiar el span y meter el input dentro
+            $cardTitleEl.innerHTML = ''; 
+            $cardTitleEl.appendChild(input);
+            input.focus();
+            input.select();
+        });
+    }
+
+    function recomputeAcum(){
+        if (DEBUG) console.log('recomputeAcum start');
+        if (cellEditingKey || thEditingKey || isEditingTitle) { // <-- MODIFICADO
+            if (DEBUG) console.log('recomputeAcum skipped because editing active');
+            return;
+        }
+        isApplyingChanges = true;
+        
+        let dataChangedInStore = false;
+
+        try {
+            const cias = ['MLP', 'CEN', 'ANT', 'CMZ'];
+            const allCias = ['MLP', 'CEN', 'ANT', 'CMZ', 'TOTAL'];
+            const orderedMonths = months.slice().sort((a,b)=>a-b);
+
+            const baseRealByCia = {};
+            const baseBudgetByCia = {};
+            const acumRealByCia = {};
+            const acumBudgetByCia = {};
+
+            cias.forEach(cia => {
+                let runReal = 0, runBg = 0;
+                let seenR = false, seenB = false;
+                baseRealByCia[cia] = {}; baseBudgetByCia[cia] = {};
+                acumRealByCia[cia] = {}; acumBudgetByCia[cia] = {};
+
+                orderedMonths.forEach(m => {
+                    const cellR = root.querySelector(`tbody [data-field="real"][data-cia="${cia}"][data-month="${m}"]`);
+                    const cellB = root.querySelector(`tbody [data-field="budget"][data-cia="${cia}"][data-month="${m}"]`);
+                    const vR = getNumericFromCell(cellR);
+                    const vB = getNumericFromCell(cellB);
+                    baseRealByCia[cia][m] = vR;
+                    baseBudgetByCia[cia][m] = vB;
+                    if (vR !== null){ runReal += vR; seenR = true; }
+                    if (vB !== null){ runBg  += vB; seenB = true; }
+                    acumRealByCia[cia][m] = seenR ? runReal : null;
+                    acumBudgetByCia[cia][m] = seenB ? runBg : null;
+                });
+            });
+
+            const totalCIA = "TOTAL";
+            let runTotalReal = 0, runTotalBg = 0;
+            let seenTotalR = false, seenTotalB = false;
+            baseRealByCia[totalCIA] = {}; baseBudgetByCia[totalCIA] = {};
+            acumRealByCia[totalCIA] = {}; acumBudgetByCia[totalCIA] = {};
+
+            orderedMonths.forEach(m => {
+                let monthReal = 0, monthBg = 0;
+                let monthSeenR = false, monthSeenB = false;
+
+                cias.forEach(cia => {
+                    const vR = baseRealByCia[cia][m];
+                    const vB = baseBudgetByCia[cia][m];
+                    if (vR !== null && Number.isFinite(vR)) { monthReal += vR; monthSeenR = true; }
+                    else if (vR !== null) { monthSeenR = true; }
+                    if (vB !== null && Number.isFinite(vB)) { monthBg += vB; monthSeenB = true; }
+                    else if (vB !== null) { monthSeenB = true; }
+                });
+
+                const finalMonthReal = monthSeenR ? monthReal : null;
+                const finalMonthBg = monthSeenB ? monthBg : null;
+                baseRealByCia[totalCIA][m] = finalMonthReal;
+                baseBudgetByCia[totalCIA][m] = finalMonthBg;
+                if (finalMonthReal !== null) { runTotalReal += finalMonthReal; seenTotalR = true; }
+                if (finalMonthBg !== null) { runTotalBg += finalMonthBg; seenTotalB = true; }
+                acumRealByCia[totalCIA][m] = seenTotalR ? runTotalReal : null;
+                acumBudgetByCia[totalCIA][m] = seenTotalB ? runTotalBg : null;
+            });
+
+            allCias.forEach(cia => {
+                const selectorPrefix = (cia === 'TOTAL') ? 'tfoot' : 'tbody';
+                orderedMonths.forEach(m => {
+                    const r = acumRealByCia[cia][m];
+                    const b = acumBudgetByCia[cia][m];
+                    const baseR = baseRealByCia[cia][m];
+                    const baseB = baseBudgetByCia[cia][m];
+                    const $cellAcumR = root.querySelector(`${selectorPrefix} [data-field="acum"][data-cia="${cia}"][data-month="${m}"]`);
+                    const $cellAcumB = root.querySelector(`${selectorPrefix} [data-field="acum_bg"][data-cia="${cia}"][data-month="${m}"]`);
+                    const $cellAcumD = root.querySelector(`${selectorPrefix} [data-field="acum_delta"][data-cia="${cia}"][data-month="${m}"]`);
+                    const $cellBaseR = root.querySelector(`${selectorPrefix} [data-field="real"][data-cia="${cia}"][data-month="${m}"]`);
+                    const $cellBaseB = root.querySelector(`${selectorPrefix} [data-field="budget"][data-cia="${cia}"][data-month="${m}"]`);
+                    const $cellBaseD = root.querySelector(`${selectorPrefix} [data-field="delta"][data-cia="${cia}"][data-month="${m}"]`);
+                    setCellValueIfChanged($cellAcumR, r, false);
+                    setCellValueIfChanged($cellAcumB, b, false);
+                    const dAcum = (r==null || b==null) ? null : (r - b);
+                    setCellValueIfChanged($cellAcumD, dAcum, true);
+                    setCellValueIfChanged($cellBaseR, baseR, false);
+                    setCellValueIfChanged($cellBaseB, baseB, false);
+                    const dBase = (baseR==null || baseB==null) ? null : (baseR - baseB);
+                    setCellValueIfChanged($cellBaseD, dBase, true);
+                });
+            });
+
+            // --- ACTUALIZACIÓN CLAVE: Integración con projectionAppStore ---
+            if (window.projectionAppStore && lastMonth != null) {
+                // Asegurar que el store exista
+                window.projectionAppStore.monthlyCloseAcum = window.projectionAppStore.monthlyCloseAcum || {};
+                const store = window.projectionAppStore.monthlyCloseAcum;
+                
+                allCias.forEach(cia => {
+                    const acumVal = (acumRealByCia[cia] && acumRealByCia[cia][lastMonth] !== undefined) 
+                        ? acumRealByCia[cia][lastMonth] 
+                        : null;
+                    if (store[cia] !== acumVal) {
+                        store[cia] = acumVal;
+                        dataChangedInStore = true;
+                    }
+                });
+            }
+
+        } finally {
+            setTimeout(()=> { 
+                isApplyingChanges = false; 
+                if (DEBUG) console.log('recomputeAcum end');
+                
+                // --- NOTIFICAR CON NOMBRE CONSISTENTE ---
+                if (dataChangedInStore && window.projectionAppStore) {
+                    window.projectionAppStore.notifyUpdate('monthlyClose');
+                }
+            }, 0);
+        }
+    }
+
+    // === Edición en línea ===
+    function attachEditHandlers(){
+        root.querySelectorAll('tbody .mc-editable').forEach(td=>{
+            if (td._editAttached) return;
+            td._editAttached = true;
+            const key = `edit-${td.dataset.cia}-${td.dataset.month}-${td.dataset.field}`;
+            td.dataset.key = key;
+            td.addEventListener('dblclick', ()=> beginEdit(td, key));
+            td.addEventListener('keydown', (e)=>{
+                if (e.key === 'Enter') { e.preventDefault(); beginEdit(td, key); }
+            });
+        });
+    }
+
+    function beginEdit(td, key){
+        if (cellEditingKey || thEditingKey || isEditingTitle) return; // <-- MODIFICADO
+        cellEditingKey = key;
+        td.classList.add('mc-editing');
+        const currentNum = getNumericFromCell(td);
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'mc-edit-input';
+        input.value = (currentNum === null) ? '' : fmtIntCL(currentNum); 
+        const prevHTML = td.innerHTML;
+        td.innerHTML = '';
+        td.appendChild(input);
+        input.focus();
+        input.select();
+
+        function finishEditingCleanup(){
+            cellEditingKey = null;
+            td.classList.remove('mc-editing');
+        } 
+
+        function commit(){
+            const rawInput = input.value.trim();
+            if (rawInput === ''){
+                delete td.dataset.override;
+            } else {
+                const n = parseInput(rawInput);
+                if (n === null || !Number.isFinite(n)){ cancel(); return; }
+                td.dataset.override = String(n);
+            }
+            finishEditingCleanup();
+            recomputeAcum();
+        }
+
+        function cancel(){
+            td.innerHTML = prevHTML;
+            finishEditingCleanup();
+        }
+
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', (e)=>{
+            if (e.key === 'Enter') { e.preventDefault(); commit(); }
+            else if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+        });
+    }
+    
+    // --- Funciones de Edición de Headers ---
+    function sanitizeLabel(s){
+        let v = (s||'').replace(/[\r\n\t\f\v]/g,' ').replace(/\s+/g,' ').trim();
+        if (!v) return null;
+        if (v.length > 24) v = v.slice(0,24);
+        return v;
+    }
+    function debounce(fn, ms=150){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); }; }
+    
+    function applyHeaderLabels(){
+        if(isApplyingChanges) return;
+        COLS.forEach(c=>{
+            const ths = root.querySelectorAll(`thead th[data-col="${c.key}"]`);
+            if (!ths || ths.length === 0) return;
+            const text = runtimeLabels[c.key] ?? c.label;
+            ths.forEach(th => {
+                if (th.textContent !== text) {
+                    th.textContent = text;
+                    th.title = text;
+                }
+            });
+        });
+        if ($editor) {
+            $editor.querySelectorAll('label[data-for-col]').forEach(lbl=>{
+                const key = lbl.getAttribute('data-for-col');
+                if (key && runtimeLabels[key] && lbl.textContent !== runtimeLabels[key]) {
+                    lbl.textContent = runtimeLabels[key];
+                }
+            });
+        }
+    }
+
+    function renderEditor(){
+        const html = COLS.map(c=>{
+            const id = `mc-edit-${c.key}`;
+            return `
+            <div class="col-editor-item d-flex align-items-center">
+                <label class="me-1" for="${id}" style="min-width:70px;" data-for-col="${c.key}">${c.label}</label>
+                <input type="text" id="${id}" class="form-control form-control-sm col-editor-input"
+                       maxlength="24" data-col="${c.key}"
+                       placeholder="${c.label}" value="${runtimeLabels[c.key]}">
+            </div>
+            `;
+        }).join('');
+        $editor.innerHTML = html;
+
+        const onInput = debounce((e)=>{
+            const k = e.target.getAttribute('data-col');
+            if (!k) return;
+            const v = sanitizeLabel(e.target.value);
+            runtimeLabels[k] = v ?? defaultLabels[k];
+            applyHeaderLabels();
+            if (v !== e.target.value) e.target.value = runtimeLabels[k];
+        }, 120);
+
+        $editor.querySelectorAll('input[data-col]').forEach(inp=>{
+            inp.addEventListener('input', onInput);
+        });
+    }
+
+    function bindHeaderInlineEditing(){
+        root.querySelectorAll('thead th[data-col]').forEach(th=>{
+            if (th._headerEditAttached) return;
+            th._headerEditAttached = true;
+            th.addEventListener('dblclick', ()=>{
+				if (cellEditingKey || thEditingKey || isEditingTitle) return; // <-- MODIFICADO
+                const key = th.getAttribute('data-col');
+                if (!key) return;
+                thEditingKey = key;
+                const original = runtimeLabels[key] ?? defaultLabels[key];
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = original;
+                input.maxLength = 24;
+                input.className = 'th-inline-editor';
+                input.setAttribute('data-inline-for', key);
+                const finish = (save)=>{
+                    const newVal = save ? sanitizeLabel(input.value) : original;
+                    runtimeLabels[key] = newVal ?? defaultLabels[key];
+                    thEditingKey = null;
+                    applyHeaderLabels();
+                    if ($editor.innerHTML) renderEditor();
+                };
+                input.addEventListener('keydown', (e)=>{
+                    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+                    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+                });
+                input.addEventListener('blur', ()=> finish(true));
+                th.textContent = '';
+                th.appendChild(input);
+                input.focus();
+                input.select();
+            });
+        });
+    }
+
+    function formatAllCellsOnLoad(){
+        root.querySelectorAll('[data-field="real"], [data-field="budget"]').forEach(td=>{
+            const val = parseCellNumber(td.textContent);
+            const ov = td.dataset.override;
+            if (ov === undefined || ov === '') {
+                setCellValueIfChanged(td, val, false);
+            }
+        });
+        root.querySelectorAll('[data-delta]').forEach(td=>{
+            const val = parseCellNumber(td.textContent);
+            setCellValueIfChanged(td, val, true);
+        });
+    }
+
+    // ===== Init =====
+    formatAllCellsOnLoad();
+    recomputeAcum();
+    attachEditHandlers();
+	bindTitleEditing();
+    
+    const select = document.getElementById('mc-month-select');
+    const btnToggle = document.getElementById('mc-show-all');
+    let current = (lastMonth !== null ? lastMonth : null);
+    if (select && select.value) current = Number(select.value) || current;
+    let isShowingAll = false;
+    let monthBeforeShowAll = current;
+
+    function setMonthGroupColspan(m, includeAcum){
+        const th = root.querySelector('.mc-col-m'+m+'-grp');
+        if (th) th.colSpan = includeAcum ? 6 : 3;
+    }
+    function setMonthVisible(m, visible, includeAcum){
+        root.querySelectorAll('.mc-col-m'+m).forEach(el=> visible ? el.classList.remove('mc-hidden') : el.classList.add('mc-hidden'));
+        root.querySelectorAll('col.mc-col-m'+m).forEach(col=> visible ? col.classList.remove('mc-col-hidden') : col.classList.add('mc-col-hidden'));
+        const acumClasses = ['-acum-real','-acum-bg','-acum-delta'];
+        acumClasses.forEach(suf=>{
+            root.querySelectorAll('.mc-col-m'+m+suf).forEach(el=> (visible && includeAcum) ? el.classList.remove('mc-hidden') : el.classList.add('mc-hidden'));
+            root.querySelectorAll('col.mc-col-m'+m+suf).forEach(col=> (visible && includeAcum) ? col.classList.remove('mc-hidden') : col.classList.add('mc-hidden'));
+        });
+        const grp = root.querySelector('.mc-col-m'+m+'-grp');
+        if (grp){
+            if (visible){ grp.classList.remove('mc-hidden'); }
+            else         { grp.classList.add('mc-hidden'); }
+            if (visible) setMonthGroupColspan(m, includeAcum);
+        }
+    }
+    function showOnlyMonth(targetMonth){
+        months.forEach(m => {
+            const isTarget = (m === targetMonth);
+            setMonthVisible(m, isTarget, isTarget);
+        });
+    }
+    function showAll(){
+        months.forEach(m => setMonthVisible(m, true, false));
+    }
+    function setButtonState(){
+        if (!btnToggle) return;
+        if (isShowingAll){
+            btnToggle.classList.add('active');
+            btnToggle.textContent = 'Volver al mes';
+            btnToggle.setAttribute('aria-pressed','true');
+        } else {
+            btnToggle.classList.remove('active');
+            btnToggle.textContent = 'Mostrar todos';
+            btnToggle.setAttribute('aria-pressed','false');
+        }
+    }
+    if (current != null) showOnlyMonth(current);
+    setButtonState();
+
+    select?.addEventListener('change', ()=> {
+        const chosen = Number(select.value);
+        current = chosen;
+        if (isShowingAll){ isShowingAll = false; setButtonState(); }
+        recomputeAcum();
+        showOnlyMonth(chosen);
+    });
+
+    btnToggle?.addEventListener('click', ()=>{
+        if (!isShowingAll){
+            monthBeforeShowAll = (select && select.value) ? Number(select.value) : current;
+            recomputeAcum();
+            showAll();
+            isShowingAll = true;
+            setButtonState();
+        } else {
+            const backMonth = monthBeforeShowAll ?? current ?? lastMonth;
+            if (select) select.value = String(backMonth);
+            current = backMonth;
+            recomputeAcum();
+            showOnlyMonth(backMonth);
+            isShowingAll = false;
+            setButtonState();
+        }
+    });
+    
+    const table = root.querySelector('.mc-table');
+    if (table){
+		let observerTimer;
+        const mo = new MutationObserver((mutationsList) => {
+            if (observerTimer) clearTimeout(observerTimer);
+            observerTimer = setTimeout(()=>{
+                if (cellEditingKey || thEditingKey || isEditingTitle) return;
+                if (isApplyingChanges) return;
+                formatAllCellsOnLoad();
+                applyHeaderLabels();
+                recomputeAcum();
+                attachEditHandlers();
+                bindHeaderInlineEditing();
+				bindTitleEditing();
+            }, 40);
+        });
+        mo.observe(table, { childList: true, subtree: true });
+        window._mcMutationObserver = mo;
+    }
+    
+    applyHeaderLabels();
+    bindHeaderInlineEditing();
+    
+    $btnPanel?.addEventListener('click', ()=>{
+        const showing = ($panel.style.display === 'block');
+        $panel.style.display = showing ? 'none' : 'block';
+        $btnReset.style.display = showing ? 'none' : 'inline-block';
+        if (!showing) { 
+            renderEditor(); 
+        }
+    });
+    $btnReset?.addEventListener('click', ()=>{
+        runtimeLabels = {...defaultLabels};
+        applyHeaderLabels();
+        renderEditor();
+    });
+    
+})();
+</script>

@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex flex-wrap align-items-center mb-3 gap-2">
+        <nav aria-label="breadcrumb" class="me-3">
+            <ol class="breadcrumb mb-0" style="background: none; padding: 0;">
+                <li class="breadcrumb-item"><a href="#">Análisis</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Resultados globales</li>
+            </ol>
+        </nav>
+    </div>
+    <h2 style="margin-bottom: 2rem;">Resultados Globales</h2>
+    <div class="d-flex flex-wrap align-items-center mb-3 gap-2">
+        <div class="input-group" style="max-width: 260px;">
+            <input type="text" class="form-control" placeholder="Buscar contenido" aria-label="Buscar contenido">
+            <button class="btn btn-outline-secondary" type="button"><span class="bi bi-search"></span></button>
+        </div>
+        <select class="form-select" style="width: 120px; min-width: 100px;">
+            <option selected>Todos</option>
+            <option value="1">Series de Tiempo</option>
+        </select>
+        <button class="btn btn-outline-primary">Recientes</button>
+        <button class="btn btn-primary">Favoritos</button>
+        <button class="btn btn-teal" style="background: #17808a; color: #fff;"><span class="bi bi-arrow-clockwise me-1"></span> Limpiar Filtro</button>
+    </div>
+
+    <!-- CSS necesario para los gráficos -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/time_series.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <table class="table table-bordered table-hover mt-3">
+        <thead>
+            <tr style="background: rgba(55,163,163,1); color: #fff;">
+                <th style="background: rgba(55,163,163,1); color: #fff;">Tipo</th>
+                <th style="background: rgba(55,163,163,1); color: #fff;">Nombre</th>
+                <th style="background: rgba(55,163,163,1); color: #fff;">Descripción</th>
+                <th style="background: rgba(55,163,163,1); color: #fff;">Fecha de creación</th>
+                <th style="background: rgba(55,163,163,1); color: #fff;">Estado</th>
+                <th style="background: rgba(55,163,163,1); color: #fff;">Tipo de actualización</th>
+                <th style="background: rgba(55,163,163,1); color: #fff;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for serie in series %}
+            {% if serie.type == 'time_series_config' %}
+            <tr>
+                <td>Serie de tiempo</td>
+                <td>{{ serie.title }}</td>
+                <td>{{ serie.description }}</td>
+                <td>{{ serie.created_at|default('') }}</td>
+                <td>Actualizado</td>
+                <td>Diaria</td>
+                <td>
+                    <!-- Ojo: Ver -->
+                    <button class="btn btn-link p-0 view-config-btn" data-config-id="{{ serie.id }}" title="Ver">
+                        <span class="bi bi-eye" style="font-size: 1.2em; color: #222; font-weight: bold;"></span>
+                    </button>
+                    <!-- Lápiz: Editar -->
+                    <button class="btn btn-link p-0 ms-2" title="Editar">
+                        <span class="bi bi-pencil" style="font-size: 1.2em; color: #222; font-weight: bold;"></span>
+                    </button>
+                    <!-- Estrella: Favorito -->
+                    <button class="btn btn-link p-0 ms-2" title="Favorito">
+                        <span class="bi bi-star" style="font-size: 1.2em; color: #222; font-weight: bold;"></span>
+                    </button>
+                    <!-- Tres puntos: Menú -->
+                    <div class="btn-group ms-2">
+                        <button type="button" class="btn btn-link p-0" data-bs-toggle="dropdown" aria-expanded="false" title="Más opciones" style="box-shadow: none;">
+                            <span class="bi bi-three-dots" style="font-size: 1.2em; color: #222; font-weight: bold;"></span>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="alert('Renombrar no implementado'); return false;">Renombrar</a></li>
+                            <li><a class="dropdown-item text-danger delete-config-btn" href="#" data-config-id="{{ serie.id }}">Eliminar</a></li>
+                        </ul>
+                    </div>
+                </td>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+            </tr>
+            {% endif %}
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">No hay series de tiempo guardadas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Modal para mostrar la serie de tiempo con Plotly -->
+    <div class="modal fade" id="viewConfigModal" tabindex="-1" aria-labelledby="viewConfigModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" style="max-width: 75vw; min-width: 40vw;">
+            <div class="modal-content" style="min-height: 95vh;">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewConfigModalLabel">Serie de Tiempo Guardada</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="height: 95vh; display: flex; flex-direction: column;">
+                    <div id="modalConfigInfo" class="mb-3"></div>
+                    <div id="modalPlotlyChart" style="flex: 1 1 auto; width: 100%; height: 100%; min-height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Scripts necesarios ANTES del script principal -->
+
+<script>
+// Mostrar la serie de tiempo con Plotly al apretar "Ver"
+async function showConfigInModal(configId) {
+    try {
+        // 1. Obtener la configuración de la serie de tiempo
+        const resp = await fetch(`/api/time-series/config/${configId}`);
+        if (!resp.ok) throw new Error('No encontrada');
+        console.log('Respuesta configuración:', resp);
+        const configData = await resp.json();
+        console.log('Datos configuración:', configData);
+        if (!configData || !configData.config.kpis || !configData.config.periodoA) {
+            throw new Error('Configuración inválida');
+        }
+
+        // 2. Construir el payload para la API de datos
+
+        // Clonar periodoA y forzar fecha fin a hoy
+        const periodoA = Object.assign({}, configData.config.periodoA || {});
+        // Obtener fecha de hoy en formato YYYY-MM-DD
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        periodoA.fin = `${yyyy}-${mm}-${dd}`;
+
+        const filtros = {
+            kpi: configData.config.kpis,
+            kpiNames: configData.config.kpiNames,
+            proceso: configData.config.proceso,
+            subproceso: configData.config.subproceso,
+            periodGroup: configData.config.periodGroup,
+            periodoA: periodoA
+        };
+
+        console.log('Filtros para datos:', filtros);
+
+        // 3. Llamar a la API para obtener los datos de la serie de tiempo
+        const dataResp = await fetch('/api/time-series/data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(filtros)
+        });
+        if (!dataResp.ok) throw new Error('No se pudieron obtener los datos de la serie de tiempo');
+        const timeSeriesData = await dataResp.json();
+        console.log('Datos de la serie de tiempo:', timeSeriesData);
+
+        // 4. Mostrar info
+        const infoDiv = document.getElementById('modalConfigInfo');
+        infoDiv.innerHTML = '';
+        if (configData && configData.title) {
+            infoDiv.innerHTML = `<h4>${configData.title}</h4><p>${configData.description||''}</p>`;
+        }
+
+        // 5. Renderizar el gráfico Plotly
+        const chartDiv = document.getElementById('modalPlotlyChart');
+        chartDiv.innerHTML = '';
+        chartDiv.style.width = '100%';
+        chartDiv.style.height = '100%';
+        // Cargar Plotly si no está cargado
+        function drawAndFixPlotly() {
+            renderPlotlyChart(timeSeriesData, chartDiv);
+            // Forzar resize y modo pan después de mostrar el modal
+            setTimeout(() => {
+                window.Plotly.Plots.resize(chartDiv);
+                window.Plotly.relayout(chartDiv, {dragmode: 'pan'});
+            }, 300);
+        }
+        if (typeof window.Plotly === 'undefined') {
+            const plotlyScript = document.createElement('script');
+            plotlyScript.src = 'https://cdn.plot.ly/plotly-latest.min.js';
+            plotlyScript.onload = drawAndFixPlotly;
+            document.body.appendChild(plotlyScript);
+        } else {
+            drawAndFixPlotly();
+        }
+
+        // 6. Mostrar el modal y forzar resize al abrir
+        const modalEl = document.getElementById('viewConfigModal');
+        const modal = new bootstrap.Modal(modalEl);
+        modalEl.addEventListener('shown.bs.modal', function handler() {
+            setTimeout(() => {
+                if (window.Plotly) {
+                    window.Plotly.Plots.resize(chartDiv);
+                    window.Plotly.relayout(chartDiv, {dragmode: 'pan'});
+                }
+            }, 200);
+            modalEl.removeEventListener('shown.bs.modal', handler);
+        });
+        modal.show();
+    } catch (e) {
+        alert('No se pudo cargar la configuración o los datos.');
+        console.error(e);
+    }
+}
+
+// Función para renderizar el gráfico Plotly
+function renderPlotlyChart(timeSeriesData, chartDiv) {
+    // Extraer datos principales
+    const periodoA = timeSeriesData.periodoA || {};
+    const labels = periodoA.labels || [];
+    const datasets = periodoA.datasets || [];
+    const traces = [];
+    let captacionIndex = -1;
+    datasets.forEach((ds, idx) => {
+        const y = (ds.data || []).map(v => (v === null || v === 'null' || v === 'None') ? null : parseFloat(v));
+        let visible = false;
+        if ((ds.label || '').toLowerCase().includes('captación total - real')) {
+            captacionIndex = traces.length;
+            visible = true;
+        }
+        traces.push({
+            x: labels,
+            y: y,
+            mode: 'lines+markers',
+            name: ds.label || '',
+            line: {
+                color: ds.borderColor || undefined,
+                width: ds.borderWidth || 2,
+                dash: (ds.borderDash && ds.borderDash.length) ? 'dot' : 'solid'
+            },
+            marker: { size: 6 },
+            connectgaps: true,
+            visible: visible ? true : 'legendonly'
+        });
+    });
+    // Agregar diferencias si existen
+    if (timeSeriesData.diff_datasets && Array.isArray(timeSeriesData.diff_datasets.datasets)) {
+        timeSeriesData.diff_datasets.datasets.forEach(diffGroup => {
+            const diffLabels = diffGroup.labels || labels;
+            (diffGroup.datasets || []).forEach(ds => {
+                const y = (ds.data || []).map(v => (v === null || v === 'null' || v === 'None') ? null : parseFloat(v));
+                traces.push({
+                    x: diffLabels,
+                    y: y,
+                    mode: 'lines+markers',
+                    name: ds.label || '',
+                    line: {
+                        color: ds.borderColor || undefined,
+                        width: ds.borderWidth || 1,
+                        dash: (ds.borderDash && ds.borderDash.length) ? 'dot' : 'solid'
+                    },
+                    marker: { size: 6, symbol: 'diamond' },
+                    connectgaps: true,
+                    visible: 'legendonly'
+                });
+            });
+        });
+    }
+    const layout = {
+        title: 'Serie de Tiempo',
+        xaxis: {
+            title: 'Fecha',
+            tickangle: 45,
+            tickformat: undefined, // No formatear, mostrar como viene
+            tickvals: labels, // Forzar los labels tal cual
+            ticktext: labels
+        },
+        yaxis: { title: 'Valor' },
+        legend: { orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'right', x: 1 },
+        margin: { l: 50, r: 20, t: 180, b: 80 },
+        autosize: true,
+        width: chartDiv.offsetWidth,
+        height: chartDiv.offsetHeight,
+        dragmode: 'pan'
+    };
+    Plotly.newPlot(chartDiv, traces, layout, {responsive: true});
+}
+
+// Asignar evento a los botones "Ver" y Eliminar al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.view-config-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const configId = this.getAttribute('data-config-id');
+            showConfigInModal(configId);
+        });
+    });
+
+    document.querySelectorAll('.delete-config-btn').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const configId = this.getAttribute('data-config-id');
+            if (!configId) return;
+            if (!confirm('¿Estás seguro de que deseas eliminar esta serie de tiempo? Esta acción no se puede deshacer.')) return;
+            try {
+                const resp = await fetch(`/api/time-series/config/${configId}`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await resp.json();
+                if (resp.ok && result.success) {
+                    // Eliminar la fila de la tabla sin recargar
+                    const row = this.closest('tr');
+                    if (row) row.remove();
+                } else {
+                    alert(result.error || 'No se pudo eliminar la serie de tiempo.');
+                }
+            } catch (err) {
+                alert('Error al eliminar la serie de tiempo.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

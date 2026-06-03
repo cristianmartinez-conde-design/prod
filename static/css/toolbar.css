@@ -1,0 +1,92 @@
+.slides-toolbar {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    border-right: 1px solid #e5e7eb;
+}
+
+.toolbar-group:last-child {
+    border-right: none;
+}
+
+.toolbar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+}
+
+.toolbar-btn:hover {
+    background: #f3f4f6;
+    color: #4f46e5;
+}
+
+.toolbar-btn.active {
+    background: #e5edff;
+    color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+.toolbar-btn i {
+    margin-right: 6px;
+}
+
+.toolbar-insert-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+}
+
+.toolbar-insert-item:hover {
+    background: #f3f4f6;
+    color: #4f46e5;
+}
+
+.toolbar-insert-item i {
+    margin-right: 6px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .slides-toolbar {
+        overflow-x: auto;
+        justify-content: flex-start;
+    }
+    
+    .toolbar-btn, .toolbar-insert-item {
+        padding: 6px 8px;
+    }
+    
+    .toolbar-btn span, .toolbar-insert-item span {
+        display: none;
+    }
+    
+    .toolbar-btn i, .toolbar-insert-item i {
+        margin-right: 0;
+    }
+} 

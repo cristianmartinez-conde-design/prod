@@ -1,0 +1,90 @@
+{% macro charts_container() %}
+<div class="chart-container">
+    <!-- Mensaje de validación -->
+    <div id="validation-message" class="alert alert-warning d-none">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Por favor, seleccione un KPI y complete los filtros para visualizar los gráficos.</span>
+    </div>
+
+    <!-- Contenedor de gráficos -->
+    <div id="charts-container" class="d-none">
+        <!-- Tabs de navegación -->
+        <ul class="nav nav-tabs" id="chartTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" 
+                        data-bs-target="#overview-content" type="button" role="tab" 
+                        aria-controls="overview-content" aria-selected="true">
+                    Series de tiempo
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="distribution-tab" data-bs-toggle="tab" 
+                        data-bs-target="#distribution-content" type="button" role="tab" 
+                        aria-controls="distribution-content" aria-selected="false">
+                    Histograma
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="boxplot-tab" data-bs-toggle="tab" 
+                        data-bs-target="#boxplot-content" type="button" role="tab" 
+                        aria-controls="boxplot-content" aria-selected="false">
+                    Boxplot
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="analysis-tab" data-bs-toggle="tab" 
+                        data-bs-target="#analysis-content" type="button" role="tab" 
+                        aria-controls="analysis-content" aria-selected="false">
+                    Correlación
+                </button>
+            </li>
+        </ul>
+
+        <!-- Contenido de las tabs -->
+        <div class="tab-content" id="chartTabsContent">
+            <!-- Vista General Tab -->
+            <div class="tab-pane fade show active" id="overview-content" role="tabpanel" 
+                 aria-labelledby="overview-tab">
+                <div class="chart-wrapper">
+                    <h5 class="chart-title">Series de tiempo</h5>
+                    <canvas id="overview-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Distribución Tab -->
+            <div class="tab-pane fade" id="distribution-content" role="tabpanel" 
+                 aria-labelledby="distribution-tab">
+                <div class="chart-wrapper">
+                    <h5 class="chart-title">Histograma</h5>
+                    <canvas id="distribution-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Diagrama de Caja Tab -->
+            <div class="tab-pane fade" id="boxplot-content" role="tabpanel" 
+                 aria-labelledby="boxplot-tab">
+                <div class="chart-wrapper">
+                    <h5 class="chart-title">Boxplot</h5>
+                    <canvas id="boxplot-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Análisis Tab -->
+            <div class="tab-pane fade" id="analysis-content" role="tabpanel" 
+                 aria-labelledby="analysis-tab">
+                <div class="chart-wrapper">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="chart-title mb-0">Correlación</h5>
+                        <div id="scatter-kpi-selector" class="d-none">
+                            <select id="scatter-kpi-select" class="form-select form-select-sm" style="width: 200px;">
+                            </select>
+                        </div>
+                    </div>
+                    <canvas id="scatter-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endmacro %} 

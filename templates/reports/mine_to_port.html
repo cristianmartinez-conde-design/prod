@@ -1,0 +1,1950 @@
+{% extends "base.html" %}
+
+{% block title %}GIO - Mine to Port - Diario{% endblock %}
+
+{% block styles %}
+<style>
+    .mine-to-port-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        height: 100%;
+        min-height: calc(100vh - 100px);
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .date-range-form {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .date-info {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+    
+    .nav-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .table-container {
+        overflow: auto;
+        margin-bottom: 1.5rem;
+        position: relative;
+        min-height: 300px; /* Altura mínima para asegurar que el spinner sea visible */
+    }
+    
+    .mine-to-port-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .mine-to-port-table th,
+    .mine-to-port-table td {
+        padding: 0.5rem;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+        white-space: nowrap;
+    }
+    
+    .mine-to-port-table th {
+        background-color: #006064;
+        color: white;
+        font-weight: 500;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    
+    /* Estilos para tabla con secciones verticales */
+    .section-column {
+        margin-bottom: 1rem;
+        display: flex;
+    }
+    
+    .section-title {
+        background-color: #006064;
+        color: white;
+        font-weight: 600;
+        width: 40px;
+        min-width: 40px;
+        writing-mode: vertical-rl;
+        transform: rotate(0deg);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+        border-right: none;
+        padding: 10px 0;
+        letter-spacing: 1px;
+    }
+    
+    /* Estilos para filas Real y Plan */
+    .row-real td {
+        text-align: right;
+        color: #111827;
+        font-weight: 500;
+    }
+    
+    .row-plan td {
+        text-align: right;
+        color: #4b5563;
+        background-color: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .td-kpi {
+        text-align: left !important;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .td-tipo {
+        text-align: left !important;
+        padding-left: 1rem !important;
+    }
+    
+    .real-label {
+        font-weight: 500;
+    }
+    
+    .plan-label {
+        color: #4b5563;
+    }
+    
+    /* Indicadores de cumplimiento */
+    .good-compliance {
+        background-color: #c6efce;
+    }
+    
+    .medium-compliance {
+        background-color: #ffeb9c;
+    }
+    
+    .bad-compliance {
+        background-color: #ffc7ce;
+    }
+    
+    /* Indicadores de Real vs Plan */
+    .real-vs-plan {
+        text-align: center;
+    }
+    
+    .positive-diff {
+        color: #70ad47;
+    }
+    
+    .negative-diff {
+        color: #c00000;
+    }
+    
+    /* Gráfico de barras para Real vs Plan */
+    .diff-chart {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        height: 30px;
+    }
+    
+    .diff-bar-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        width: 8px;
+        position: relative;
+    }
+    
+    .diff-bar {
+        width: 100%;
+        max-height: 20px;
+        border-radius: 1px;
+    }
+    
+    .diff-bar.positive {
+        background-color: #70ad47;
+        margin-bottom: 0;
+        align-self: center;
+        transform-origin: bottom;
+        transform: translateY(-50%);
+    }
+    
+    .diff-bar.negative {
+        background-color: #c00000;
+        margin-top: 0;
+        align-self: center;
+        transform-origin: top;
+        transform: translateY(50%);
+    }
+    
+    .diff-bar-empty {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #666;
+        opacity: 0.5;
+    }
+    
+    /* Spinner y overlay de carga */
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        min-height: 200px; /* Altura mínima para asegurar visibilidad */
+    }
+    
+    .spinner-text {
+        margin-top: 0.5rem;
+        color: #4f46e5;
+        font-weight: 600;
+        font-size: 1.25rem;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    }
+    
+    /* Contenedor de exportación */
+    .export-container {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+    }
+    
+    .preview-image {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #e5e7eb;
+        margin-top: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Estilos para filas sin datos */
+    .empty-row {
+        display: none;
+    }
+    
+    /* Estilos para celdas editables - sin mostrar lápiz por defecto */
+    .editable-cell {
+        cursor: default;
+        position: relative;
+    }
+    
+    /* Estilo específico para celdas editables del último día */
+    .last-day-cell {
+        cursor: pointer;
+        background-color: rgba(79, 70, 229, 0.02) !important;
+        border-left: 1px solid rgba(79, 70, 229, 0.3) !important;
+        border-right: 1px solid rgba(79, 70, 229, 0.3) !important;
+    }
+    
+    .row-real .last-day-cell {
+        border-top: 1px solid rgba(79, 70, 229, 0.3) !important;
+    }
+    
+    .row-plan .last-day-cell {
+        border-bottom: 1px solid rgba(79, 70, 229, 0.3) !important;
+    }
+    
+    .last-day-cell:hover {
+        background-color: rgba(79, 70, 229, 0.05) !important;
+    }
+    
+    /* Solo las celdas del último día muestran lápiz al hacer hover */
+    .last-day-cell:hover::after {
+        content: '\f040';
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        font-size: 10px;
+        color: #4f46e5;
+    }
+    
+    /* Modal de edición */
+    .edit-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    /* Estilos para SweetAlert */
+    .swal-overlay-high-z {
+        z-index: 9999 !important;
+    }
+    
+    .swal-popup-high-z {
+        z-index: 10000 !important;
+    }
+    
+    /* Asegurarnos que Sweet Alert siempre esté por encima de otros componentes */
+    .swal2-container {
+        z-index: 9999 !important;
+    }
+    
+    .swal2-popup {
+        z-index: 10000 !important;
+    }
+    
+    .edit-modal-content {
+        background-color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        width: 400px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .edit-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .edit-modal-close {
+        cursor: pointer;
+        font-size: 1.5rem;
+        color: #666;
+    }
+    
+    .edit-modal-body {
+        margin-bottom: 1.5rem;
+    }
+    
+    .edit-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+    
+    /* Estilos para exportación por secciones */
+    .section-exports {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .section-export-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        width: 100%;
+        max-width: 300px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .section-export-header {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #006064;
+    }
+    
+    .section-export-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+    }
+    
+    .section-content {
+        flex-grow: 1;
+    }
+    
+    .section-content table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    /* Estilos adicionales para las exportaciones */
+    .export-section-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .export-section-table th,
+    .export-section-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col">
+            <div class="mine-to-port-container">
+                <h2 class="mb-4">Tablero de Indicadores Mine to Port - Diario</h2>
+                
+                <div class="date-range-form">
+                    <div class="date-info" id="dateInfo">Período: <span id="dateRangeText"></span></div>
+                    <div class="nav-buttons">
+                        <button id="prevDayBtn" class="btn btn-outline-primary">
+                            <i class="fas fa-chevron-left"></i> Día Anterior
+                        </button>
+                        <button id="nextDayBtn" class="btn btn-outline-primary" disabled>
+                            Día Siguiente <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button id="currentDayBtn" class="btn btn-primary">
+                            Día Actual
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container position-relative">
+                    <div id="tableLoading" class="loading-overlay">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status" style="width: 4rem; height: 4rem; border-width: 0.35em;">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <div class="spinner-text">Cargando datos...</div>
+                        </div>
+                    </div>
+                    
+                    <div id="sectionsContainer"></div>
+                </div>
+                
+                <div class="export-container">
+                    <h4>Exportar Tabla</h4>
+                    <p class="text-muted">Se generará una imagen por cada sección de la tabla.</p>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <button id="exportTableBtn" class="btn btn-success">
+                                <i class="fas fa-file-image me-2"></i>Exportar como Imágenes
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="sectionExportsContainer" class="section-exports d-none">
+                        <!-- Las exportaciones por sección se mostrarán aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de edición de valores -->
+<div id="editModal" class="edit-modal">
+    <div class="edit-modal-content">
+        <div class="edit-modal-header">
+            <h5 id="editModalTitle">Editar Valor</h5>
+            <span class="edit-modal-close" id="editModalClose">&times;</span>
+        </div>
+        <div class="edit-modal-body">
+            <div class="mb-3">
+                <label for="editKpiName" class="form-label">Indicador:</label>
+                <input type="text" id="editKpiName" class="form-control" readonly>
+            </div>
+            <div class="mb-3">
+                <label for="editValueType" class="form-label">Tipo:</label>
+                <input type="text" id="editValueType" class="form-control" readonly>
+            </div>
+            <div class="mb-3">
+                <label for="editValueDate" class="form-label">Fecha:</label>
+                <input type="text" id="editValueDate" class="form-control" readonly>
+            </div>
+            <div class="mb-3">
+                <label for="editValue" class="form-label">Valor:</label>
+                <input type="number" id="editValue" class="form-control" step="0.01">
+            </div>
+            <!-- Campos ocultos para almacenar información adicional -->
+            <input type="hidden" id="editIndicatorId">
+            <input type="hidden" id="editDateIndex">
+        </div>
+        <div class="edit-modal-footer">
+            <button type="button" class="btn btn-secondary" id="editModalCancel">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="editModalSave">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de previsualización de imágenes -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">Previsualización de Imágenes</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info mb-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Seleccione las imágenes que desea descargar o use el botón "Descargar todas" para obtener todas las imágenes.
+                </div>
+                <div id="previewImages" class="row"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="downloadAllImages">
+                    <i class="fas fa-download me-2"></i>Descargar todas
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Librerías para exportación -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" 
+        integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- SweetAlert para alertas más atractivas -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elementos del DOM
+    const dateRangeText = document.getElementById('dateRangeText');
+    const prevDayBtn = document.getElementById('prevDayBtn');
+    const nextDayBtn = document.getElementById('nextDayBtn');
+    const currentDayBtn = document.getElementById('currentDayBtn');
+    const sectionsContainer = document.getElementById('sectionsContainer');
+    const exportTableBtn = document.getElementById('exportTableBtn');
+    const sectionExportsContainer = document.getElementById('sectionExportsContainer');
+    const tableLoading = document.getElementById('tableLoading');
+    
+    // Elementos del modal de edición
+    const editModal = document.getElementById('editModal');
+    const editModalTitle = document.getElementById('editModalTitle');
+    const editKpiName = document.getElementById('editKpiName');
+    const editValueType = document.getElementById('editValueType');
+    const editValueDate = document.getElementById('editValueDate');
+    const editValue = document.getElementById('editValue');
+    const editIndicatorId = document.getElementById('editIndicatorId');
+    const editDateIndex = document.getElementById('editDateIndex');
+    const editModalClose = document.getElementById('editModalClose');
+    const editModalCancel = document.getElementById('editModalCancel');
+    const editModalSave = document.getElementById('editModalSave');
+    
+    // Fecha actual para cálculos
+    const today = new Date();
+    
+    // Fecha inicial: hoy
+    let endDate = new Date(today);
+    
+    // Fecha de inicio: 6 días antes de endDate
+    let startDate = new Date(endDate);
+    startDate.setDate(endDate.getDate() - 6);
+    
+    // Datos actuales de la tabla
+    let currentTableData = null;
+    
+    // Cargar datos iniciales
+    updateDateDisplay();
+    loadTableData();
+    
+    // Event listeners
+    prevDayBtn.addEventListener('click', () => {
+        // Mover un día hacia atrás
+        endDate.setDate(endDate.getDate() - 1);
+        startDate.setDate(startDate.getDate() - 1);
+        updateDateDisplay();
+        loadTableData();
+        nextDayBtn.disabled = false;
+    });
+    
+    nextDayBtn.addEventListener('click', () => {
+        // Mover un día hacia adelante
+        endDate.setDate(endDate.getDate() + 1);
+        startDate.setDate(startDate.getDate() + 1);
+        updateDateDisplay();
+        
+        // Verificar si estamos en el día actual
+        const currentDate = new Date(today);
+        if (formatDate(endDate) >= formatDate(currentDate)) {
+            endDate = new Date(currentDate);
+            startDate = new Date(endDate);
+            startDate.setDate(endDate.getDate() - 6);
+            nextDayBtn.disabled = true;
+        }
+        
+        loadTableData();
+    });
+    
+    currentDayBtn.addEventListener('click', () => {
+        // Restablecer al día actual
+        endDate = new Date(today);
+        startDate = new Date(endDate);
+        startDate.setDate(endDate.getDate() - 6);
+        nextDayBtn.disabled = true;
+        updateDateDisplay();
+        loadTableData();
+    });
+    
+    exportTableBtn.addEventListener('click', exportTable);
+    
+    // Event listeners para el modal de edición
+    editModalClose.addEventListener('click', closeEditModal);
+    editModalCancel.addEventListener('click', closeEditModal);
+    editModalSave.addEventListener('click', saveEditedValue);
+    
+    // Función para actualizar la visualización de fechas
+    function updateDateDisplay() {
+        const formattedStartDate = formatDateDisplay(startDate);
+        const formattedEndDate = formatDateDisplay(endDate);
+        dateRangeText.textContent = `${formattedStartDate} al ${formattedEndDate}`;
+    }
+    
+    // Función para cargar datos de la tabla
+    function loadTableData() {
+        // Mostrar spinner de carga
+        tableLoading.classList.remove('d-none');
+        tableLoading.style.display = 'flex';
+        
+        // Ocultar exportaciones previas
+        sectionExportsContainer.classList.add('d-none');
+        sectionExportsContainer.innerHTML = '';
+        
+        // Obtener fechas seleccionadas formateadas para la API
+        const formattedStartDate = formatDate(startDate);
+        const formattedEndDate = formatDate(endDate);
+        
+        console.log(`Consultando datos desde ${formattedStartDate} hasta ${formattedEndDate}`);
+        
+        // Realizar petición a la API
+        fetch(`/api/mine-to-port/data?start_date=${formattedStartDate}&end_date=${formattedEndDate}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Error al cargar los datos: ${response.status} ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Verificar si hay mensaje de error en la respuesta
+                if (data.error) {
+                    console.error('Error en respuesta del servidor:', data.error);
+                    
+                    // Mostrar mensaje de error
+                    sectionsContainer.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            ${data.error}
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Intente seleccionar un rango de fechas diferente o contacte al administrador del sistema.
+                        </div>
+                    `;
+                    
+                    // Actualizar currentTableData pero con estructura vacía para evitar errores subsecuentes
+                    currentTableData = {
+                        headers: [],
+                        sections: {}
+                    };
+                    
+                    // Ocultar spinner de carga
+                    tableLoading.classList.add('d-none');
+                    tableLoading.style.display = 'none';
+                    return; // Salir de la función
+                }
+                
+                // Procesar datos normalmente
+                currentTableData = data;
+                // Imprimir encabezados para depuración
+                console.log('Encabezados de fecha recibidos:', data.headers);
+                console.log('Secciones recibidas:', Object.keys(data.sections));
+                renderSections(data);
+                
+                // Ocultar spinner de carga
+                tableLoading.classList.add('d-none');
+                tableLoading.style.display = 'none';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                
+                // Mostrar mensaje de error en la interfaz
+                const errorMessage = error.message || 'Error al cargar los datos. Por favor, intente nuevamente.';
+                
+                // Actualizar el contenedor de secciones para mostrar el error
+                sectionsContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        ${errorMessage}
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Intente seleccionar un rango de fechas diferente o contacte al administrador del sistema.
+                    </div>
+                `;
+                
+                // Ocultar spinner de carga
+                tableLoading.classList.add('d-none');
+                tableLoading.style.display = 'none';
+            });
+    }
+    
+    // Función para renderizar las secciones con formato de columna vertical
+    function renderSections(data) {
+        // Verificar si tenemos datos válidos
+        if (!data || !data.headers || !data.sections) {
+            console.error('Formato de datos inválido o incompleto:', data);
+            
+            // Mostrar mensaje informativo
+            sectionsContainer.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    No hay datos disponibles para mostrar en este período.
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Intente seleccionar un rango de fechas diferente.
+                </div>
+            `;
+            return;
+        }
+        
+        // Verificar si hay datos en las secciones
+        const hasData = Object.keys(data.sections).length > 0;
+        if (!hasData) {
+            console.warn('No hay secciones con datos:', data);
+            
+            // Mostrar mensaje informativo
+            sectionsContainer.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    No se encontraron datos para el período seleccionado.
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Intente seleccionar un rango de fechas diferente.
+                </div>
+            `;
+            return;
+        }
+        
+        console.log('Renderizando secciones con datos:', data);
+        console.log('Encabezados:', data.headers);
+        console.log('Secciones disponibles:', Object.keys(data.sections));
+        
+        // Limpiar el contenedor de secciones
+        sectionsContainer.innerHTML = '';
+        
+        // Añadir nota informativa sobre la edición
+        const lastDateText = data.headers[data.headers.length - 1].replace(/\.$/, '');
+        const infoAlert = document.createElement('div');
+        infoAlert.className = 'alert alert-light border border-info';
+        infoAlert.style.borderLeftWidth = '4px';
+        infoAlert.style.borderLeftColor = '#4f46e5';
+        infoAlert.style.backgroundColor = 'rgba(79, 70, 229, 0.03)';
+        infoAlert.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div>
+                    <small>Solo se pueden editar los valores hasta el 15 de abril (${lastDateText}).</small>
+                </div>
+            </div>
+        `;
+        sectionsContainer.appendChild(infoAlert);
+        
+        // Definir el orden específico de las secciones
+        const sectionOrder = ['Mina', 'Concentradora', 'Aguas y Tranques', 'Puerto'];
+        
+        // Renderizar las secciones en el orden especificado
+        for (const sectionName of sectionOrder) {
+            // Verificar si la sección existe en los datos
+            if (data.sections[sectionName]) {
+                const indicators = data.sections[sectionName];
+                console.log(`Procesando sección: ${sectionName} con ${indicators.length} indicadores`);
+                
+                // Filtrar indicadores que no tienen datos (vacíos)
+                const validIndicators = indicators.filter(indicator => {
+                    // Verificar si hay al menos un valor real o un valor de plan
+                    if (!indicator.rows || indicator.rows.length === 0) return false;
+                    
+                    let hasRealData = false;
+                    let hasPlanData = false;
+                    
+                    for (const row of indicator.rows) {
+                        if (row.name === 'Real') {
+                            hasRealData = row.values.some(value => value !== null && value !== undefined);
+                        } else if (row.name === 'Plan') {
+                            hasPlanData = row.values.some(value => value !== null && value !== undefined);
+                        }
+                    }
+                    
+                    return hasRealData || hasPlanData;
+                });
+                
+                console.log(`Indicadores válidos en ${sectionName}: ${validIndicators.length}`);
+                
+                // Si no hay indicadores válidos en esta sección, omitirla
+                if (validIndicators.length === 0) {
+                    console.log(`Omitiendo sección vacía: ${sectionName}`);
+                    continue;
+                }
+                
+                // Crear y añadir la sección
+                createSectionElement(sectionName, validIndicators, data.headers);
+            } else {
+                console.log(`Sección no encontrada en datos: ${sectionName}`);
+            }
+        }
+        
+        // Renderizar cualquier otra sección adicional (no especificada en el orden)
+        for (const [sectionName, indicators] of Object.entries(data.sections)) {
+            if (!sectionOrder.includes(sectionName)) {
+                console.log(`Procesando sección adicional: ${sectionName}`);
+                
+            // Filtrar indicadores que no tienen datos (vacíos)
+            const validIndicators = indicators.filter(indicator => {
+                // Verificar si hay al menos un valor real o un valor de plan
+                if (!indicator.rows || indicator.rows.length === 0) return false;
+                
+                let hasRealData = false;
+                let hasPlanData = false;
+                
+                for (const row of indicator.rows) {
+                    if (row.name === 'Real') {
+                        hasRealData = row.values.some(value => value !== null && value !== undefined);
+                    } else if (row.name === 'Plan') {
+                        hasPlanData = row.values.some(value => value !== null && value !== undefined);
+                    }
+                }
+                
+                return hasRealData || hasPlanData;
+            });
+            
+            // Si no hay indicadores válidos en esta sección, omitirla
+                if (validIndicators.length === 0) {
+                    console.log(`Omitiendo sección adicional vacía: ${sectionName}`);
+                    continue;
+                }
+                
+                // Crear y añadir la sección
+                createSectionElement(sectionName, validIndicators, data.headers);
+            }
+        }
+    }
+    
+    // Función para crear un elemento de sección
+    function createSectionElement(sectionName, indicators, headers) {
+            // Crear contenedor para la sección
+            const sectionColumn = document.createElement('div');
+            sectionColumn.className = 'section-column';
+            
+            // Determinar el índice de la última fecha (para destacar que solo esas celdas son editables)
+            const lastDateIndex = headers.length - 1;
+            const lastDateText = headers[lastDateIndex].replace(/\.$/, '');
+            
+            // Crear el título vertical de la sección
+            const sectionTitle = document.createElement('div');
+            sectionTitle.className = 'section-title';
+            sectionTitle.textContent = sectionName;
+            sectionColumn.appendChild(sectionTitle);
+            
+            // Crear contenedor para la tabla de indicadores
+            const sectionContent = document.createElement('div');
+            sectionContent.className = 'section-content';
+            
+            // Crear tabla para los indicadores
+            const table = document.createElement('table');
+            table.className = 'mine-to-port-table';
+            
+            // Crear encabezados
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            
+            // Encabezado para KPI y Tipo
+            const thKPI = document.createElement('th');
+            thKPI.textContent = 'KPI';
+            headerRow.appendChild(thKPI);
+            
+            const thTipo = document.createElement('th');
+            thTipo.textContent = 'Tipo';
+            headerRow.appendChild(thTipo);
+            
+            // Agregar encabezados de fecha
+        for (let i = 0; i < headers.length; i++) {
+                const th = document.createElement('th');
+            // Normalizar el formato de fecha (eliminar puntos)
+            const headerText = headers[i].replace(/\.$/, '');
+            th.textContent = headerText;
+                headerRow.appendChild(th);
+            }
+            
+            // Encabezados para Real vs Plan, 7 días y Cumplimiento
+            const thRealVsPlan = document.createElement('th');
+            thRealVsPlan.textContent = 'Real vs Plan';
+            headerRow.appendChild(thRealVsPlan);
+            
+            const th7Days = document.createElement('th');
+            th7Days.textContent = '7 días (R/P)';
+            headerRow.appendChild(th7Days);
+            
+            const thCompliance = document.createElement('th');
+            thCompliance.textContent = 'Cumpl.';
+            headerRow.appendChild(thCompliance);
+            
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+            
+            // Crear cuerpo de la tabla
+            const tbody = document.createElement('tbody');
+            
+            // Agregar filas para cada indicador
+        indicators.forEach(indicator => {
+                // Valores reales y plan para cada fecha
+                let realValues = [];
+                let planValues = [];
+                
+                // Obtener datos para Plan y Real
+                if (indicator.rows && indicator.rows.length > 0) {
+                    for (const row of indicator.rows) {
+                        if (row.name === 'Real') {
+                            realValues = row.values;
+                        } else if (row.name === 'Plan') {
+                            planValues = row.values;
+                        }
+                    }
+                }
+                
+                // --- Fila para REAL ---
+                const realRow = document.createElement('tr');
+                realRow.className = 'row-real';
+                
+                // Celda para nombre del indicador (que ahora abarca una sola fila)
+                const kpiCell = document.createElement('td');
+                kpiCell.textContent = indicator.name;
+                kpiCell.className = 'td-kpi';
+                kpiCell.rowSpan = 2; // Abarcar 2 filas: Real y Plan
+                realRow.appendChild(kpiCell);
+                
+                // Celda para tipo (Real)
+                const tipoRealCell = document.createElement('td');
+                tipoRealCell.textContent = 'Real';
+                tipoRealCell.className = 'td-tipo real-label';
+                realRow.appendChild(tipoRealCell);
+                
+                // Celdas para valores reales por fecha
+                for (let i = 0; i < realValues.length; i++) {
+                    const valueCell = document.createElement('td');
+                    if (realValues[i] !== null) {
+                        const formattedValue = formatValue(realValues[i], indicator.unit);
+                        valueCell.textContent = formattedValue;
+                        
+                        // Agregar unidad si está disponible
+                        if (indicator.unit) {
+                            valueCell.textContent += ` ${indicator.unit}`;
+                        }
+                    } else {
+                        valueCell.textContent = '';
+                    }
+                    
+                    // Hacer la celda editable
+                    valueCell.className = 'editable-cell';
+                    
+                    // Añadir clase especial para el último día
+                    if (i === realValues.length - 1) {
+                        valueCell.classList.add('last-day-cell');
+                    }
+                    
+                    valueCell.dataset.indicatorId = indicator.factory_name || indicator.name;
+                    valueCell.dataset.indicatorName = indicator.name;
+                    valueCell.dataset.valueType = 'Real';
+                    valueCell.dataset.dateIndex = i;
+                    valueCell.dataset.date = headers[i];
+                    valueCell.dataset.originalValue = realValues[i];
+                    valueCell.dataset.unit = indicator.unit;
+                    
+                    // Agregar evento de clic para editar
+                    valueCell.addEventListener('click', openEditModal);
+                    
+                    realRow.appendChild(valueCell);
+                }
+                
+                // Celda para Real vs Plan (gráfico de barras)
+                const rvpCell = document.createElement('td');
+                rvpCell.className = 'real-vs-plan';
+                rvpCell.rowSpan = 2; // Abarcar 2 filas: Real y Plan
+                
+                // Crear mini gráfico de barras para mostrar diferencias
+                const barChart = document.createElement('div');
+                barChart.className = 'diff-chart';
+                
+                // Calcular diferencias y crear barras
+                for (let i = 0; i < realValues.length; i++) {
+                    if (realValues[i] === null || planValues[i] === null) {
+                        // Si no hay datos para comparar, mostrar una barra vacía
+                        const emptyBar = document.createElement('div');
+                        emptyBar.className = 'diff-bar-container';
+                        const barPlaceholder = document.createElement('div');
+                        barPlaceholder.className = 'diff-bar-empty';
+                        emptyBar.appendChild(barPlaceholder);
+                        barChart.appendChild(emptyBar);
+                    } else {
+                        // Calcular la diferencia
+                        const diff = realValues[i] - planValues[i];
+                        
+                        // Crear contenedor para la barra
+                        const barContainer = document.createElement('div');
+                        barContainer.className = 'diff-bar-container';
+                        
+                        // Crear la barra con altura proporcional a la diferencia
+                        const bar = document.createElement('div');
+                        
+                        // Calcular altura de la barra proporcional a la diferencia
+                        const height = Math.max(Math.min(Math.abs(diff) * 7, 24), 3);
+                        
+                        // Determinar clase de barra según sea positiva o negativa
+                        if (diff >= 0) {
+                            bar.className = 'diff-bar positive';
+                            bar.style.height = height + 'px';
+                        } else {
+                            bar.className = 'diff-bar negative';
+                            bar.style.height = height + 'px';
+                        }
+                        
+                        barContainer.appendChild(bar);
+                        barChart.appendChild(barContainer);
+                    }
+                }
+                
+                rvpCell.appendChild(barChart);
+                realRow.appendChild(rvpCell);
+                
+                // Celda para acumulado de 7 días
+                const sevenDayCell = document.createElement('td');
+                sevenDayCell.className = 'col-7days';
+                sevenDayCell.rowSpan = 2; // Abarcar 2 filas: Real y Plan
+                
+                // Crear contenido estructurado para mostrar Real y Plan
+                if (indicator.acumulado_7dias_real !== null && indicator.acumulado_7dias_real !== undefined) {
+                    const sevenDaysDiv = document.createElement('div');
+                    sevenDaysDiv.style.display = 'flex';
+                    sevenDaysDiv.style.flexDirection = 'column';
+                    
+                    // Crear elemento para Real
+                    const realDiv = document.createElement('div');
+                    realDiv.style.fontWeight = '500';
+                    realDiv.style.marginBottom = '2px';
+                    realDiv.style.textAlign = 'right';
+                    realDiv.textContent = `R: ${formatValue(indicator.acumulado_7dias_real, indicator.unit)}`;
+                    if (indicator.unit) {
+                        realDiv.textContent += ` ${indicator.unit}`;
+                    }
+                    
+                    // Crear elemento para Plan
+                    const planDiv = document.createElement('div');
+                    planDiv.style.color = '#4b5563';
+                    planDiv.style.textAlign = 'right';
+                    planDiv.textContent = `P: ${formatValue(indicator.acumulado_7dias_plan, indicator.unit)}`;
+                    if (indicator.unit) {
+                        planDiv.textContent += ` ${indicator.unit}`;
+                    }
+                    
+                    // Agregar al contenedor
+                    sevenDaysDiv.appendChild(realDiv);
+                    sevenDaysDiv.appendChild(planDiv);
+                    
+                    // Agregar al celda
+                    sevenDayCell.appendChild(sevenDaysDiv);
+                }
+                
+                realRow.appendChild(sevenDayCell);
+                
+                // Celda para cumplimiento
+                const complianceCell = document.createElement('td');
+                complianceCell.className = 'col-compliance';
+                complianceCell.rowSpan = 2; // Abarcar 2 filas: Real y Plan
+                
+                // Mostrar cumplimiento de 7 días si está disponible, sino usar el cumplimiento diario
+                const cumplimientoValue = indicator.cumplimiento_7dias !== null ? 
+                    indicator.cumplimiento_7dias : indicator.cumplimiento;
+                
+                if (cumplimientoValue !== null) {
+                    complianceCell.textContent = `${cumplimientoValue}%`;
+                    
+                    // Aplicar color según cumplimiento
+                    if (cumplimientoValue >= 100) {
+                        complianceCell.className += ' good-compliance';
+                    } else if (cumplimientoValue >= 95) {
+                        complianceCell.className += ' medium-compliance';
+                    } else {
+                        complianceCell.className += ' bad-compliance';
+                    }
+                }
+                
+                realRow.appendChild(complianceCell);
+                
+                // --- Fila para PLAN ---
+                const planRow = document.createElement('tr');
+                planRow.className = 'row-plan';
+                
+                // Celda para tipo (Plan)
+                const tipoPlanCell = document.createElement('td');
+                tipoPlanCell.textContent = 'Plan';
+                tipoPlanCell.className = 'td-tipo plan-label';
+                planRow.appendChild(tipoPlanCell);
+                
+                // Celdas para valores plan por fecha
+                for (let i = 0; i < planValues.length; i++) {
+                    const valueCell = document.createElement('td');
+                    if (planValues[i] !== null) {
+                        const formattedValue = formatValue(planValues[i], indicator.unit);
+                        valueCell.textContent = formattedValue;
+                        
+                        // Agregar unidad si está disponible
+                        if (indicator.unit) {
+                            valueCell.textContent += ` ${indicator.unit}`;
+                        }
+                    } else {
+                        valueCell.textContent = '';
+                    }
+                    
+                    // Hacer la celda editable
+                    valueCell.className = 'editable-cell';
+                    
+                    // Añadir clase especial para el último día
+                    if (i === planValues.length - 1) {
+                        valueCell.classList.add('last-day-cell');
+                    }
+                    
+                    valueCell.dataset.indicatorId = indicator.factory_name || indicator.name;
+                    valueCell.dataset.indicatorName = indicator.name;
+                    valueCell.dataset.valueType = 'Plan';
+                    valueCell.dataset.dateIndex = i;
+                    valueCell.dataset.date = headers[i];
+                    valueCell.dataset.originalValue = planValues[i];
+                    valueCell.dataset.unit = indicator.unit;
+                    
+                    // Agregar evento de clic para editar
+                    valueCell.addEventListener('click', openEditModal);
+                    
+                    planRow.appendChild(valueCell);
+                }
+                
+                // Agregar filas a la tabla
+                tbody.appendChild(realRow);
+                tbody.appendChild(planRow);
+            });
+            
+            table.appendChild(tbody);
+            sectionContent.appendChild(table);
+            sectionColumn.appendChild(sectionContent);
+            sectionsContainer.appendChild(sectionColumn);
+    }
+    
+    // Función para exportar la tabla como imágenes por sección
+    function exportTable() {
+        if (!currentTableData) {
+            alert('No hay datos para exportar');
+            return;
+        }
+        
+        // Mostrar spinner de carga
+        tableLoading.classList.remove('d-none');
+        tableLoading.style.display = 'flex';
+        
+        try {
+            console.log('Iniciando exportación de tablas');
+            
+            // Fecha para nombres de archivo
+            const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
+            
+            // Limpiamos el contenedor de exportaciones
+            sectionExportsContainer.innerHTML = '';
+                
+            // Inicializamos la barra de progreso
+            const progressContainer = document.createElement('div');
+            progressContainer.innerHTML = `
+                <div class="progress mb-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%" 
+                         aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                </div>
+                <div class="text-center mb-3">Exportando secciones: <span class="export-status">Preparando...</span></div>
+            `;
+            sectionExportsContainer.appendChild(progressContainer);
+            sectionExportsContainer.classList.remove('d-none');
+            
+            const progressBar = progressContainer.querySelector('.progress-bar');
+            const statusText = progressContainer.querySelector('.export-status');
+            
+            // Array para almacenar los resultados de cada sección
+            const exportResults = [];
+            
+            // Crear un contenedor temporal para las exportaciones
+            const exportContainer = document.createElement('div');
+            exportContainer.style.position = 'absolute';
+            exportContainer.style.left = '-9999px';
+            exportContainer.style.top = '-9999px';
+            document.body.appendChild(exportContainer);
+            
+            // Timeout global para evitar que la exportación se bloquee indefinidamente
+            const globalTimeoutId = setTimeout(() => {
+                console.warn('Timeout global de la exportación');
+                if (document.body.contains(exportContainer)) {
+                    document.body.removeChild(exportContainer);
+                }
+                
+                // Mostrar mensaje de timeout
+                sectionExportsContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        La exportación está tomando demasiado tiempo. Se ha cancelado para evitar bloqueos.
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Intente exportar una sección a la vez o reducir el rango de fechas.
+                    </div>
+                `;
+                
+            tableLoading.classList.add('d-none');
+                tableLoading.style.display = 'none';
+            }, 60000); // 1 minuto de timeout global
+            
+            // Obtener todas las secciones
+            const allSections = Array.from(document.querySelectorAll('.section-column'));
+            console.log(`Procesando ${allSections.length} secciones`);
+            
+            // Procesamos cada sección secuencialmente en lugar de en paralelo
+            // Esto evita sobrecargar el navegador y es más confiable
+            processNextSection(0);
+            
+            function processNextSection(index) {
+                // Si ya procesamos todas las secciones, finalizamos
+                if (index >= allSections.length) {
+                    clearTimeout(globalTimeoutId);
+                    finishExport();
+                    return;
+                }
+                
+                const originalSection = allSections[index];
+                const sectionTitle = originalSection.querySelector('.section-title');
+                const sectionName = sectionTitle ? sectionTitle.textContent.trim() : `Sección ${index + 1}`;
+                const sectionContent = originalSection.querySelector('.section-content');
+                
+                // Actualizar progreso
+                const progress = Math.round(((index + 1) / allSections.length) * 100);
+                progressBar.style.width = `${progress}%`;
+                progressBar.setAttribute('aria-valuenow', progress);
+                progressBar.textContent = `${progress}%`;
+                statusText.textContent = `Procesando: ${sectionName} (${index + 1}/${allSections.length})`;
+                
+                // Crear un clon de la sección para exportar
+                const exportSection = document.createElement('div');
+                exportSection.style.backgroundColor = '#ffffff';
+                exportSection.style.padding = '15px';
+                exportSection.style.boxSizing = 'border-box';
+                exportSection.style.width = '2000px'; // Aumentamos el ancho para tablas más grandes
+                
+                // Crear un encabezado horizontal con el nombre de la sección
+                const headerDiv = document.createElement('div');
+                headerDiv.style.backgroundColor = '#006064';
+                headerDiv.style.color = 'white';
+                headerDiv.style.padding = '12px 15px';
+                headerDiv.style.fontSize = '20px';
+                headerDiv.style.fontWeight = 'bold';
+                headerDiv.style.textAlign = 'center';
+                headerDiv.style.marginBottom = '15px';
+                headerDiv.textContent = sectionName;
+                exportSection.appendChild(headerDiv);
+                
+                // Clonar el contenido de la tabla
+                if (sectionContent) {
+                    const contentClone = sectionContent.cloneNode(true);
+                    
+                    // Mejorar los estilos de la tabla para la exportación
+                    const table = contentClone.querySelector('table');
+                    if (table) {
+                        // Asegurar que la tabla tenga el ancho completo
+                        table.style.width = '100%';
+                        table.style.borderCollapse = 'collapse';
+                        table.style.fontSize = '14px';
+                        table.style.fontFamily = 'Arial, sans-serif';
+                        
+                        // Aplicar estilos a las celdas
+                        const cells = table.querySelectorAll('th, td');
+                        cells.forEach(cell => {
+                            cell.style.border = '1px solid #ddd';
+                            cell.style.padding = '10px';
+                            cell.style.textAlign = 'center';
+                            
+                            if (cell.tagName === 'TH') {
+                                cell.style.backgroundColor = '#006064';
+                                cell.style.color = 'white';
+                                cell.style.fontWeight = 'bold';
+                                cell.style.position = 'static'; // Evitar problemas con position: sticky
+                            }
+                        });
+                    }
+                    
+                    exportSection.appendChild(contentClone);
+                }
+                
+                // Agregar al contenedor temporal
+                exportContainer.innerHTML = '';
+                exportContainer.appendChild(exportSection);
+                
+                // Generar imagen usando html2canvas
+                const sectionTimeoutId = setTimeout(() => {
+                    console.warn(`Timeout al procesar sección ${sectionName}`);
+                    // Continuar con la siguiente sección a pesar del timeout
+                    processNextSection(index + 1);
+                }, 15000); // 15 segundos máximo por sección
+                
+                html2canvas(exportSection, {
+                    scale: 1, // Reducir escala para mayor velocidad
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    useCORS: false,
+                    allowTaint: true,
+                    windowWidth: 2000,
+                    width: 2000,
+                    height: null,
+                    onclone: function(clonedDoc) {
+                        // Corregir la orientación del texto vertical en el documento clonado
+                        const sectionTitles = clonedDoc.querySelectorAll('.section-title');
+                        sectionTitles.forEach(title => {
+                            // Revertir la orientación para que el texto se muestre correctamente en la exportación
+                            title.style.writingMode = 'vertical-rl';
+                            title.style.transform = 'none';
+                        });
+                    }
+                }).then(canvas => {
+                    clearTimeout(sectionTimeoutId);
+                    
+                    // Definir un nombre de archivo para esta sección
+                    const fileName = `mine_to_port_${sectionName.toLowerCase().replace(/\s+/g, '_')}_${timestamp}.png`;
+                    
+                    // Guardar el resultado
+                    exportResults.push({
+                        name: sectionName,
+                        canvas,
+                        fileName,
+                        dataUrl: canvas.toDataURL('image/png')
+                    });
+                    
+                    // Continuar con la siguiente sección
+                    processNextSection(index + 1);
+                }).catch(err => {
+                    clearTimeout(sectionTimeoutId);
+                    console.error(`Error exportando sección ${sectionName}:`, err);
+                    // Continuar con la siguiente sección a pesar del error
+                    processNextSection(index + 1);
+                });
+            }
+            
+            function finishExport() {
+                // Limpiar
+                if (document.body.contains(exportContainer)) {
+                    document.body.removeChild(exportContainer);
+                }
+                
+                // Filtrar resultados nulos
+                const validResults = exportResults.filter(result => result !== null);
+                console.log(`Exportadas ${validResults.length} secciones`);
+                
+                if (validResults.length > 0) {
+                    // Mostrar el modal de previsualización
+                    showPreviewModal(validResults);
+            } else {
+                    // Mostrar mensaje de error si no se exportó ninguna sección
+                    sectionExportsContainer.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            No se pudo exportar ninguna sección de la tabla.
+                        </div>
+                    `;
+                }
+                
+                // Ocultar spinner
+            tableLoading.classList.add('d-none');
+                tableLoading.style.display = 'none';
+            }
+            
+        } catch (error) {
+            console.error('Error al exportar la tabla:', error);
+            alert('Error al exportar la tabla: ' + error.message);
+            
+            // Limpiar
+            const exportContainer = document.querySelector('[id^="exportContainer"]');
+            if (exportContainer && exportContainer.parentNode) {
+                exportContainer.parentNode.removeChild(exportContainer);
+            }
+            
+            tableLoading.classList.add('d-none');
+            tableLoading.style.display = 'none';
+        }
+    }
+    
+    // Función para mostrar el modal de previsualización de imágenes
+    function showPreviewModal(results) {
+        if (!results || results.length === 0) {
+            alert('No se pudieron generar imágenes para previsualizar');
+            return;
+        }
+        
+        // Obtener el contenedor de imágenes en el modal
+        const previewImages = document.getElementById('previewImages');
+        previewImages.innerHTML = '';
+        
+        // Agregar cada imagen al modal
+        results.forEach((result, index) => {
+            const previewCard = document.createElement('div');
+            previewCard.className = 'col-md-6 mb-4';
+            previewCard.innerHTML = `
+                <div class="card">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">${result.name}</h6>
+                        <div class="form-check">
+                            <input class="form-check-input preview-checkbox" type="checkbox" 
+                                   id="previewCheck${index}" checked data-index="${index}">
+                            <label class="form-check-label" for="previewCheck${index}">
+                                Seleccionar
+                            </label>
+                        </div>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="${result.dataUrl}" class="img-fluid preview-img border" alt="${result.name}">
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-sm btn-primary download-single" data-index="${index}">
+                            <i class="fas fa-download me-1"></i>Descargar
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            previewImages.appendChild(previewCard);
+        });
+        
+        // Mostrar el modal
+        const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+        previewModal.show();
+        
+        // Event listeners para botones de descarga
+        document.querySelectorAll('.download-single').forEach(button => {
+            button.addEventListener('click', function() {
+                const index = parseInt(this.dataset.index);
+                if (results[index]) {
+                    downloadImage(results[index].canvas, results[index].fileName);
+                }
+            });
+        });
+        
+        // Event listener para botón de descargar todas
+        document.getElementById('downloadAllImages').addEventListener('click', function() {
+            // Obtener todas las imágenes seleccionadas
+            const selectedIndexes = Array.from(document.querySelectorAll('.preview-checkbox:checked'))
+                .map(checkbox => parseInt(checkbox.dataset.index));
+            
+            if (selectedIndexes.length === 0) {
+                alert('Por favor seleccione al menos una imagen para descargar');
+                return;
+            }
+            
+            // Descargar secuencialmente
+            selectedIndexes.reduce((promise, index) => {
+                return promise.then(() => {
+                    return new Promise(resolve => {
+                        if (results[index]) {
+                            downloadImage(results[index].canvas, results[index].fileName)
+                                .then(resolve);
+            } else {
+                            resolve();
+                        }
+                    });
+                });
+            }, Promise.resolve())
+            .then(() => {
+                showExportResult(selectedIndexes.map(index => {
+                    return {
+                        name: results[index].name,
+                        fileName: results[index].fileName
+                    };
+                }));
+                
+                // Cerrar el modal
+                previewModal.hide();
+            });
+        });
+    }
+    
+    // Función auxiliar para descargar una imagen desde un canvas
+    function downloadImage(canvas, fileName) {
+        return new Promise((resolve, reject) => {
+            try {
+                canvas.toBlob(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = url;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    
+                    // Limpiar
+                    setTimeout(() => {
+                        document.body.removeChild(link);
+                        window.URL.revokeObjectURL(url);
+                        resolve();
+                    }, 100);
+                }, 'image/png');
+            } catch (error) {
+                console.error('Error descargando imagen:', error);
+                reject(error);
+            }
+        });
+    }
+    
+    // Función para mostrar los resultados de la exportación
+    function showExportResult(results) {
+        // Si no hay resultados, mostrar un mensaje
+        if (!results || results.length === 0) {
+            sectionExportsContainer.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    No se pudo exportar ninguna sección de la tabla.
+                </div>
+            `;
+            return;
+        }
+        
+        // Crear contenedor de resultados
+        const resultsContainer = document.createElement('div');
+        resultsContainer.className = 'export-results';
+        
+        // Añadir mensaje de éxito
+        const successMessage = document.createElement('div');
+        successMessage.className = 'alert alert-success mb-4';
+        successMessage.innerHTML = `
+            <i class="fas fa-check-circle me-2"></i>
+            Se han exportado <strong>${results.length}</strong> secciones de la tabla exitosamente.
+        `;
+        resultsContainer.appendChild(successMessage);
+        
+        // Añadir lista de secciones exportadas
+        const sectionsList = document.createElement('div');
+        sectionsList.className = 'list-group mb-3';
+        
+        results.forEach(result => {
+            const item = document.createElement('div');
+            item.className = 'list-group-item d-flex justify-content-between align-items-center';
+            item.innerHTML = `
+                <span>
+                    <i class="fas fa-file-image text-primary me-2"></i>
+                    ${result.name}
+                </span>
+                <span class="badge bg-success rounded-pill">Exportada</span>
+            `;
+            sectionsList.appendChild(item);
+        });
+        
+        resultsContainer.appendChild(sectionsList);
+        
+        // Actualizar el contenedor de exportaciones
+        sectionExportsContainer.innerHTML = '';
+        sectionExportsContainer.appendChild(resultsContainer);
+    }
+    
+    // Función para abrir el modal de edición
+    function openEditModal(event) {
+        const cell = event.currentTarget;
+        
+        // Obtener datos de la celda
+        const indicatorId = cell.dataset.indicatorId;
+        const indicatorName = cell.dataset.indicatorName;
+        const valueType = cell.dataset.valueType;
+        const date = cell.dataset.date;
+        const dateIndex = cell.dataset.dateIndex;
+        const value = cell.dataset.originalValue;
+        
+        // Verificar si es el último día (el índice más alto)
+        const isLastDay = parseInt(dateIndex) === currentTableData.headers.length - 1;
+        
+        if (!isLastDay) {
+            Swal.fire({
+                title: 'Solo se permite editar el último día',
+                text: 'Por políticas de la empresa, solo se pueden editar los valores del último día disponible.',
+                icon: 'info',
+                confirmButtonText: 'Entendido'
+            });
+            return;
+        }
+        
+        // Llenar campos del modal
+        editKpiName.value = indicatorName;
+        editValueType.value = valueType;
+        editValueDate.value = date;
+        editValue.value = value;
+        
+        // Guardar datos adicionales
+        editIndicatorId.value = indicatorId;
+        editDateIndex.value = dateIndex;
+        
+        // Mostrar modal
+        editModal.style.display = 'flex';
+        
+        // Enfocar el campo del valor para edición inmediata
+        editValue.focus();
+        editValue.select();
+    }
+    
+    // Función para cerrar el modal de edición
+    function closeEditModal() {
+        editModal.style.display = 'none';
+    }
+    
+    // Función para guardar el valor editado
+    function saveEditedValue() {
+        // Obtener valores del modal
+        const indicatorId = editIndicatorId.value;
+        const indicatorName = editKpiName.value;
+        const valueType = editValueType.value;
+        const date = editValueDate.value;
+        const newValue = parseFloat(editValue.value);
+        const dateIndex = parseInt(editDateIndex.value);
+        const unit = document.querySelector(`[data-indicator-id="${indicatorId}"][data-value-type="${valueType}"][data-date-index="${dateIndex}"]`).dataset.unit;
+        
+        // Validar datos
+        if (isNaN(newValue)) {
+            Swal.fire({
+                title: 'Valor inválido',
+                text: 'Por favor, ingrese un valor numérico válido',
+                icon: 'error',
+                confirmButtonText: 'Corregir'
+            });
+            return;
+        }
+        
+        // Verificar nuevamente que es el último día
+        if (dateIndex !== currentTableData.headers.length - 1) {
+            Swal.fire({
+                title: 'Solo se permite editar el último día',
+                text: 'Por políticas de la empresa, solo se pueden editar los valores del último día disponible.',
+                icon: 'info',
+                confirmButtonText: 'Entendido'
+            });
+            return;
+        }
+
+        // Verificar si el usuario ha elegido no mostrar más la advertencia
+        const skipWarning = localStorage.getItem('skipEditWarning') === 'true';
+        
+        if (skipWarning) {
+            // Proceder directamente con la edición sin mostrar advertencia
+            proceedWithEdit();
+            return;
+        }
+        
+        // Mostrar advertencia y pedir confirmación
+        Swal.fire({
+            title: 'Advertencia importante',
+            html: `
+                <div class="text-start">
+                    <p><strong>Este dato quedará editado solo para la visualización actual.</strong></p>
+                    <p>Esta acción no actualizará los valores en la fuente de datos original.</p>
+                    <p>El cambio afectará únicamente a la presentación de la información.</p>
+                    <p>Por favor, actúe con responsabilidad al realizar estas modificaciones.</p>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="dontShowAgain">
+                        <label class="form-check-label" for="dontShowAgain">
+                            No mostrar esta advertencia nuevamente
+                        </label>
+                    </div>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Confirmar cambio',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            allowOutsideClick: false,
+            backdrop: true,
+            customClass: {
+                container: 'swal-overlay-high-z',
+                popup: 'swal-popup-high-z'
+            },
+            didOpen: () => {
+                // Asignar evento al checkbox
+                document.getElementById('dontShowAgain').addEventListener('change', function() {
+                    localStorage.setItem('skipEditWarning', this.checked);
+                });
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                proceedWithEdit();
+            }
+        });
+        
+        console.log(`Editando valor: ${indicatorId} - ${valueType} - ${date} - ${newValue}`);
+        
+        function proceedWithEdit() {
+            // Cerrar modal
+            closeEditModal();
+            
+            // Actualizar los valores en la tabla actual (sin persistencia en el servidor)
+            const cells = document.querySelectorAll(`[data-indicator-id="${indicatorId}"][data-value-type="${valueType}"][data-date-index="${dateIndex}"]`);
+            
+            cells.forEach(cell => {
+                // Actualizar el valor visible
+                const formattedValue = formatValue(newValue, unit);
+                cell.textContent = formattedValue;
+                
+                // Agregar unidad si está disponible
+                if (unit) {
+                    cell.textContent += ` ${unit}`;
+                }
+                
+                // Actualizar el valor guardado en el dataset
+                cell.dataset.originalValue = newValue;
+                
+                // Resaltar la celda editada
+                cell.style.backgroundColor = 'rgba(79, 70, 229, 0.1)';
+                setTimeout(() => {
+                    cell.style.backgroundColor = '';
+                }, 1000);
+            });
+            
+            // También actualizar los cálculos derivados (cumplimiento, valores de 7 días)
+            updateDerivedCalculations(indicatorId, valueType, dateIndex, newValue);
+            
+            // Mostrar mensaje de éxito
+            Swal.fire({
+                title: 'Valor actualizado',
+                text: 'El valor ha sido actualizado solo para esta vista',
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+    }
+    
+    // Función para actualizar los cálculos derivados después de editar un valor
+    function updateDerivedCalculations(indicatorId, valueType, dateIndex, newValue) {
+        // Encontrar la sección y el indicador en los datos
+        if (!currentTableData || !currentTableData.sections) {
+            return;
+        }
+        
+        // Para cada sección
+        for (const [sectionName, indicators] of Object.entries(currentTableData.sections)) {
+            // Para cada indicador en la sección
+            for (let i = 0; i < indicators.length; i++) {
+                const indicator = indicators[i];
+                
+                // Si este es el indicador que estamos buscando
+                if (indicator.factory_name === indicatorId || indicator.name === indicatorId) {
+                    // Actualizar el valor correspondiente
+                    if (valueType === 'Real') {
+                        indicator.real[dateIndex] = newValue;
+                        indicator.rows.find(r => r.name === 'Real').values[dateIndex] = newValue;
+                    } else if (valueType === 'Plan') {
+                        indicator.plan_mensual[dateIndex] = newValue;
+                        indicator.rows.find(r => r.name === 'Plan').values[dateIndex] = newValue;
+                    }
+                    
+                    // Recalcular acumulado de 7 días
+                    const calculationMethod = indicator.calculation_method || 'sum';
+                    
+                    if (valueType === 'Real') {
+                        indicator.acumulado_7dias_real = calculate7DaysValue(indicator.real, calculationMethod);
+                    } else if (valueType === 'Plan') {
+                        indicator.acumulado_7dias_plan = calculate7DaysValue(indicator.plan_mensual, calculationMethod);
+                    }
+                    
+                    // Recalcular cumplimiento
+                    if (indicator.acumulado_7dias_real !== null && 
+                        indicator.acumulado_7dias_plan !== null && 
+                        indicator.acumulado_7dias_plan !== 0) {
+                        indicator.cumplimiento_7dias = Math.round((indicator.acumulado_7dias_real / indicator.acumulado_7dias_plan) * 100);
+                    }
+                    
+                    // Actualizar la visualización de estos valores
+                    updateIndicatorDisplay(indicator);
+                    break;
+                }
+            }
+        }
+    }
+    
+    // Función para calcular el valor acumulado de 7 días (igual que en el backend)
+    function calculate7DaysValue(values, calculationMethod) {
+        // Filtrar valores no nulos
+        const validValues = values.filter(v => v !== null && v !== undefined);
+        
+        // Si no hay valores válidos, retornar null
+        if (validValues.length === 0) {
+            return null;
+        }
+        
+        // Aplicar el método de cálculo correspondiente
+        switch (calculationMethod) {
+            case 'sum':
+                return validValues.reduce((a, b) => a + b, 0);
+            case 'avg':
+                return validValues.reduce((a, b) => a + b, 0) / validValues.length;
+            case 'last':
+                // Devolver el último valor no nulo
+                for (let i = values.length - 1; i >= 0; i--) {
+                    if (values[i] !== null && values[i] !== undefined) {
+                        return values[i];
+                    }
+                }
+                return null;
+            default:
+                return validValues.reduce((a, b) => a + b, 0); // Default a suma
+        }
+    }
+    
+    // Función para actualizar la visualización de un indicador
+    function updateIndicatorDisplay(indicator) {
+        // Obtener la fila del indicador
+        const rows = document.querySelectorAll(`[data-indicator-id="${indicator.factory_name || indicator.name}"]`);
+        if (!rows.length) return;
+        
+        // Obtener la celda de 7 días
+        const sevenDaysCell = rows[0].closest('tr').querySelector('.col-7days');
+        if (sevenDaysCell) {
+            // Actualizar el contenido con los nuevos valores
+            sevenDaysCell.innerHTML = '';
+            
+            if (indicator.acumulado_7dias_real !== null && indicator.acumulado_7dias_real !== undefined) {
+                const sevenDaysDiv = document.createElement('div');
+                sevenDaysDiv.style.display = 'flex';
+                sevenDaysDiv.style.flexDirection = 'column';
+                
+                // Crear elemento para Real
+                const realDiv = document.createElement('div');
+                realDiv.style.fontWeight = '500';
+                realDiv.style.marginBottom = '2px';
+                realDiv.style.textAlign = 'right';
+                realDiv.textContent = `R: ${formatValue(indicator.acumulado_7dias_real, indicator.unit)}`;
+                if (indicator.unit) {
+                    realDiv.textContent += ` ${indicator.unit}`;
+                }
+                
+                // Crear elemento para Plan
+                const planDiv = document.createElement('div');
+                planDiv.style.color = '#4b5563';
+                planDiv.style.textAlign = 'right';
+                planDiv.textContent = `P: ${formatValue(indicator.acumulado_7dias_plan, indicator.unit)}`;
+                if (indicator.unit) {
+                    planDiv.textContent += ` ${indicator.unit}`;
+                }
+                
+                // Agregar al contenedor
+                sevenDaysDiv.appendChild(realDiv);
+                sevenDaysDiv.appendChild(planDiv);
+                
+                // Agregar al celda
+                sevenDaysCell.appendChild(sevenDaysDiv);
+            }
+        }
+        
+        // Obtener la celda de cumplimiento
+        const complianceCell = rows[0].closest('tr').querySelector('.col-compliance');
+        if (complianceCell) {
+            // Mostrar cumplimiento de 7 días si está disponible, sino usar el cumplimiento diario
+            const cumplimientoValue = indicator.cumplimiento_7dias !== null ? 
+                indicator.cumplimiento_7dias : indicator.cumplimiento;
+            
+            if (cumplimientoValue !== null) {
+                complianceCell.textContent = `${cumplimientoValue}%`;
+                
+                // Quitar clases existentes
+                complianceCell.classList.remove('good-compliance', 'medium-compliance', 'bad-compliance');
+                
+                // Aplicar color según cumplimiento
+                if (cumplimientoValue >= 100) {
+                    complianceCell.classList.add('good-compliance');
+                } else if (cumplimientoValue >= 95) {
+                    complianceCell.classList.add('medium-compliance');
+                } else {
+                    complianceCell.classList.add('bad-compliance');
+                }
+            }
+        }
+    }
+    
+    // Función de formato de valor
+    function formatValue(value, unit) {
+        // Devolver cadena vacía solo para valores nulos o indefinidos
+        if (value === null || value === undefined) {
+            return '';
+        }
+        
+        // Tratar los valores como números
+        const numValue = parseFloat(value);
+        
+        // Para valores numéricos, aplicar formato según la unidad
+        if (!isNaN(numValue)) {
+            if (numValue === 0) {
+                // Para el valor exacto de cero, mostrar '0' o '0.0' según corresponda
+                if (unit === '%' || unit === 'Hm3') {
+                    return '0.0';
+                }
+                return '0';
+        }
+        
+        // Aplicar formato según la unidad
+        if (unit === '%') {
+                return numValue.toFixed(1);
+        } else if (['kt', 't', 'tmf'].includes(unit)) {
+            // Mostrar valor completo sin abreviación
+                return Math.round(numValue);
+        } else if (unit === 'Hm3') {
+                return numValue.toFixed(2);
+        } else {
+            // Formato general para otras unidades
+                return Number.isInteger(numValue) ? numValue : numValue.toFixed(1);
+        }
+        }
+        
+        // Si no es un número o es algún otro tipo de dato, devolverlo como está
+        return value;
+    }
+    
+    // Función para formatear fecha en YYYY-MM-DD (para API)
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+    
+    // Función para formatear fecha en formato legible (DD-MM-YYYY)
+    function formatDateDisplay(date) {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
+    
+    // Manejar clic fuera del modal para cerrarlo
+    window.addEventListener('click', function(event) {
+        if (event.target === editModal) {
+            closeEditModal();
+        }
+    });
+});
+</script>
+{% endblock %} 

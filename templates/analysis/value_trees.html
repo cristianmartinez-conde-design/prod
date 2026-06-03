@@ -1,0 +1,3426 @@
+{% extends "base.html" %}
+
+{% block title %}CEN - Arbol de Valor{% endblock %}
+
+{% block content %}
+<div class="container-fluid config-card-2">
+    <!-- Modal de Información de KPI -->
+    <div class="modal fade" id="kpiInfoModal" tabindex="-1" aria-labelledby="kpiInfoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <!-- El contenido del modal se llenará dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="mb-0">Árbol de Valor</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="config-card">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#criteria-content" type="button"
+                            role="tab">
+                            Cargar o Guardar Árbol
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation" style="display: none;">  <!--style="display: none;" Borrar para ver este menú-->
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#kpis-tab" type="button"
+                            role="tab">
+                            Diseñar Árbol
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content p-3" id="filterTabsContent">
+                        <div class="tab-pane fade show active" id="criteria-content" role="tabpanel">
+
+                        <div id="upload-container" class="d-none">
+                            <label class="form-label">Selecciona un archivo .json</label>
+                            <input type="file" id="upload-file"
+                                style="width: 100%;  border-width: 1px; border-style: dashed; border-radius: 5px; font-size: 12px; display: block;"
+                                multiple="false" />
+                        </div>
+                        <div class="mb-4 d-none">
+                            <label class="form-label">Seleccionar CIA</label>
+                            <select class="form-select" id="filtro-cia">
+                                {% for cia in cia_options %}
+                                <option value="{{ cia }}" {% if cia == 'CEN' %}selected{% endif %}>{{ cia }}</option>
+                                {% endfor %}
+                            </select>
+                            </div>
+                        <div class="mb-4">
+                            <label class="form-label">Seleccionar un Árbol</label>
+                            <select class="form-select" id="filtro-proceso">
+                                {% for proceso in proceso_options %}
+                                <option value="{{ proceso }}" {% if proceso == 'planta' %}selected{% endif %}>{{ proceso }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label d-none">Seleccionar un Árbol</label>
+                            <select class="form-select d-none " id="options-tree-select">
+                                <option value="">Seleccione un Árbol</option>
+                            </select>
+                            <!-- <select class="form-select" id="options-tree-select">
+                                {% for tree in tree_options %}
+                                <option value="{{ tree }}">{{ tree }}</option>
+                                {% endfor %}
+                            </select> -->
+                        </div>
+                        <!-- Filtros de Inicializar (Planificación, Nivel, Fecha Fin) -->
+                        <div class="mb-4">
+                            <label class="form-label">Planificación</label>
+                            <select class="form-select" id="plan-select">
+                                {% for plan in plan_options %}
+                                {% if plan != 'plan semanal' %}
+                                <option value="{{ plan }}">{{ plan }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Nivel</label>
+                            <select class="form-select" id="level-select">
+                                {% for level in level_options %}
+                                <option value="{{ level }}">{{ level }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <label class="form-label">Fecha Fin</label>
+                                    <input type="date" class="form-control" id="date-selected" 
+                                            onfocus="configurarFechaMaxima()" 
+                                            onchange="validarFecha(this)">
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <!-- Botones juntos en una fila -->
+                        <div class="d-flex justify-content-end mb-3">
+                            <button class="btn btn-primary me-2" id="aplicar-filtros">
+                                Cargar Datos
+                            </button>
+                            <button class="btn btn-primary d-none" id="saveTreeBtn">
+                                <i class="fas fa-save me-2"></i>Guardar Árbol
+                            </button>
+                            <button class="btn btn-secondary d-none" id="btn-save-json-2" type="button">
+                                Guardar Json
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="kpis-tab" role="tabpanel">
+                        <div>
+                            <div class="mb-3">
+                                <label class="form-label">Visualización</label>
+                                <select class="form-select" id="visualizacion-select">
+                                    {% for visualizacion in visualizacion_options %}
+                                    <option value="{{ visualizacion }}">{{ visualizacion }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <div>
+                            <div class="mb-3">
+                                <label class="form-label">Proceso Origen</label>
+                                <select class="form-select" id="proceso-ori-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Sub Proceso Origen</label>
+                                <select class="form-select" id="subproceso-ori-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Nodo Origen</label>
+                                <select class="form-select" id="kpi-ori-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <div>
+                            <div class="mb-3">
+                                <label class="form-label">Proceso Destino</label>
+                                <select class="form-select" id="proceso-dest-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Sub Proceso Destino</label>
+                                <select class="form-select" id="subproceso-dest-select">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Nodo Destino</label>
+                                <div class="form-select-container w-100">
+                                    <select class="form-select w-100" id="kpi-dest-select">
+                                        <option value="">Todos</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <div class="d-grid">
+                            <div>
+                                <button class="btn btn-primary" id="btn-delete">
+                                    </i>Eliminar Nodo
+                                </button>
+                                <button class="btn btn-primary" id="btn-clean-all">
+                                    </i>Limpiar Todo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-9">
+            <div class="chart-container">
+                <div>
+                    <div class="loading-overlay d-none" id="loading-overlay">
+                        <div class="spinner-container">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <div class="spinner-text">Actualizando Nodos...</div>
+                        </div>
+                    </div>
+
+                    <!-- Botón para guardar árbol de valor -->
+                    <div class="d-flex justify-content-end mb-3">
+                        <button class="btn btn-primary d-none" id="saveTreeBtn">
+                            <i class="fas fa-save me-2"></i>Guardar Árbol
+                        </button>
+                        <button class="btn btn-secondary" id="fullscreenTreeBtn">
+                            <i class="fas fa-expand me-2"></i>Ver en Pantalla Completa
+                        </button>
+                    </div>
+
+                    <div id="loading-indicator" style="position: relative;">
+                        <div class="circle-loader"></div>
+                    </div>
+                    <div id="cytoscape-arbol-valor"
+                        style="width: 100%; height: 68vh; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background-color: #ffffff;">
+                    </div>
+                    <div id="cytoscape-tapNodeData-output" style="
+                        color: white;
+                        padding: 0px;
+                        font-family: Raleway, sans-serif;
+                        background-color: rgba(0, 116, 141, 0.5);
+                        border-radius: 5px;
+                        margin-top: 10px;
+                        text-align: center;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para guardar árbol de valor -->
+<div class="modal fade" id="saveTreeModal" tabindex="-1" aria-labelledby="saveTreeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="saveTreeModalLabel">Guardar Árbol de Valor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="treeTitle" class="form-label">Título</label>
+                    <input type="text" class="form-control" id="treeTitle"
+                        placeholder="Ingrese un título para el árbol">
+                </div>
+                <div class="mb-3">
+                    <label for="treeDescription" class="form-label">Descripción (opcional)</label>
+                    <textarea class="form-control" id="treeDescription" rows="2"
+                        placeholder="Ingrese una descripción"></textarea>
+                </div>
+                <div class="chart-previews">
+                    <h6>Vista previa</h6>
+                    <div class="preview-row">
+                        <div class="preview-card">
+                            <div class="preview-title">Árbol de Valor</div>
+                            <img id="previewTree" class="preview-image" alt="Árbol de Valor">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="confirmSaveTree">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for fullscreen tree view -->
+
+<div class="modal fade" id="fullscreenTreeModal" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div id="fullscreenTreeModalContent" class="modal-content">
+            <button type="button" class="btn-close fullscreenModalCloseBtn"
+                    style="position: fixed !important; 
+                           right: 20px !important; 
+                           top: 20px !important; 
+                           z-index: 99999 !important; 
+                           background-color: rgba(255,255,255,0.9) !important; 
+                           border-radius: 50% !important; 
+                           width: 40px !important; 
+                           height: 40px !important; 
+                           opacity: 1 !important;
+                           padding: 12px !important;
+                           box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;"
+                    aria-label="Close"></button>
+
+                        <!-- NEW: Fullscreen Capture Button -->
+            <button type="button" id="fullscreenCaptureBtn"
+                    style="position: fixed !important;
+                           right: 100px !important; /* Positioned to the left of the close button */
+                           top: 20px !important;
+                           z-index: 99999 !important;
+                           background-color: rgba(255,255,255,0.9) !important;
+                           border-radius: 50% !important;
+                           width: 65px !important;
+                           height: 65px !important;
+                           opacity: 1 !important;
+                           padding: 12px !important;
+                           box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+                           border: none; /* Remove default button border */
+                           cursor: pointer; /* Ensure it looks clickable */
+                           display: flex; /* Center content */
+                           align-items: center; /* Center content */
+                           justify-content: center; /* Center content */"
+                    title="Capturar Pantalla">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-camera" viewBox="0 0 16 16">
+                   <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1v6zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2z"/>
+                   <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/>
+                 </svg>
+            
+            </button>
+            <!-- END NEW: Fullscreen Capture Button -->
+            <div class="modal-body-fullscreen">
+                <div id="cytoscape-fullscreen-view" style="width: 100%; height: 130vh;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .config-card-2 {
+        background: none;
+        overflow-y: auto;
+        height: 100vh;
+    }
+
+    .config-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow-y: auto;
+        height: auto;
+    }
+
+    .chart-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        height: calc(100vh - 200px);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    #cy {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        background: #f8fafc;
+    }
+
+    .card-container {
+        position: absolute;
+        transform-origin: center;
+        z-index: 10;
+        user-select: none;
+    }
+
+    .value-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        width: 220px;
+        pointer-events: all;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .value-card.success {
+        border-left: 4px solid #10b981;
+    }
+
+    .value-card.error {
+        border-left: 4px solid #ef4444;
+    }
+
+    .card-drag-bar {
+        background: #f9fafb;
+        cursor: grab;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2937;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card-drag-bar:active {
+        cursor: grabbing;
+    }
+
+    .card-content {
+        padding: 12px;
+    }
+
+    .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 8px;
+    }
+
+    .card-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1f2937;
+        line-height: 1.2;
+    }
+
+    .status {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .status.success {
+        color: #10b981;
+    }
+
+    .status.error {
+        color: #ef4444;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .metric {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .metric-label {
+        font-size: 11px;
+        color: #6b7280;
+    }
+
+    .metric-value {
+        font-size: 13px;
+        font-weight: 500;
+        color: #1f2937;
+    }
+
+    .select2-container {
+        width: 100% !important;
+        /* Fuerza que el contenedor de select2 use el 100% del ancho disponible */
+    }
+
+    .select2-selection {
+        width: 100% !important;
+        /* Fuerza que la selección de select2 use el 100% del ancho */
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .spinner-container {
+        text-align: center;
+    }
+
+    .spinner-text {
+        margin-top: 1rem;
+        color: #4f46e5;
+        font-weight: 500;
+    }
+
+    .kpi-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 4px;
+    }
+
+    .certification-icon {
+        width: 20px;
+        height: 20px;
+        margin-left: 8px;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-selection {
+        height: auto !important;
+        min-height: 38px !important;
+    }
+
+    .select2-selection__rendered {
+        line-height: 38px !important;
+    }
+
+    .select2-container .select2-selection--single {
+        height: auto;
+        padding: 4px;
+    }
+
+    /* Estilos para los círculos de certificación */
+    .certification-circle {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 8px;
+    }
+
+    .certified-circle {
+        background-color: #22c55e;
+    }
+
+    .not-certified-circle {
+        background-color: #9ca3af;
+    }
+
+    /* Estilos para el contenedor de Select2 */
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-selection {
+        height: auto !important;
+        min-height: 38px !important;
+    }
+
+    .select2-selection__rendered {
+        line-height: 38px !important;
+        padding-right: 30px !important;
+    }
+
+    .select2-container .select2-selection--single {
+        height: auto;
+        padding: 4px;
+    }
+
+    /* Estilos para las opciones del KPI */
+    .kpi-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 4px;
+    }
+
+    .kpi-text {
+        flex: 1;
+        margin-right: 8px;
+    }
+
+    /* Ajustes para el tooltip */
+    [data-bs-toggle="tooltip"] {
+        cursor: help;
+    }
+
+    /* Mantener y asegurar que estos estilos tengan prioridad */
+    .tooltip.custom-tooltip {
+        opacity: 1;
+        pointer-events: auto !important;
+        position: absolute;
+        width: 300px !important;
+    }
+
+    .tooltip.custom-tooltip .tooltip-inner {
+        background: white !important;
+        border: 1px solid #e2e8f0 !important;
+        padding: 12px !important;
+        width: 300px !important;
+        max-width: 300px !important;
+        min-width: 300px !important;
+        text-align: left !important;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+        color: #1a202c !important;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    }
+
+    .tooltip.custom-tooltip .tooltip-arrow::before,
+    .tooltip.custom-tooltip .tooltip-arrow::after {
+        border-top-color: white !important;
+    }
+
+    .tooltip-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tooltip-title {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .tooltip-status {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .tooltip-body {
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+
+    .certification-tooltip {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .tooltip-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .tooltip-text {
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        color: #1a202c;
+        margin-bottom: 8px;
+        width: 100%;
+    }
+
+    .tooltip-button {
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    .tooltip-button .btn {
+        font-size: 0.75rem;
+        padding: 6px 12px;
+        transition: all 0.2s ease;
+        background-color: #4a5568;
+        color: white;
+        border: none;
+        width: auto;
+        display: inline-block;
+    }
+
+    .tooltip-button .btn:hover {
+        transform: translateY(-1px);
+        background-color: #2d3748;
+    }
+
+    .kpi-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding-right: 8px;
+    }
+
+    .circles-container {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        margin-left: 12px;
+        padding: 2px;
+        cursor: pointer;
+    }
+
+    .certification-circle {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-left: 2px;
+        transition: transform 0.2s ease;
+    }
+
+    .circles-container:hover .certification-circle {
+        transform: scale(1.2);
+    }
+
+    /* Estilos del modal */
+    .modal-dialog {
+        max-width: 600px;
+    }
+
+    .modal-dialog-centered {
+        display: flex;
+        align-items: center;
+        min-height: calc(100% - 1rem);
+    }
+
+    @media (min-width: 576px) {
+        .modal-dialog-centered {
+            min-height: calc(100% - 3.5rem);
+        }
+    }
+
+    .kpi-info {
+        padding: 1rem;
+    }
+
+    .info-section {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background-color: #f8fafc;
+        border-radius: 0.5rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-title {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+    }
+
+    .info-section p {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    .info-section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section strong {
+        color: #4a5568;
+    }
+
+    /* Estilos para el modal de guardado */
+    .chart-previews {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .preview-row {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 10px 0;
+    }
+
+    .preview-card {
+        flex: 1;
+        min-width: 200px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: white;
+        padding: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .preview-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background: white;
+    }
+
+    .modal-body {
+        height:  100% !important;
+        overflow-y: auto;
+        padding: 0 !important;
+        margin: 0 !important;
+
+    }
+
+    #saveTreeBtn {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Ajustes para pantallas pequeñas */
+    @media (max-width: 768px) {
+        .preview-row {
+            flex-direction: column;
+        }
+
+        .preview-card {
+            width: 100%;
+        }
+    }
+
+    /* Fullscreen tree modal styles */
+    #fullscreenTreeModal {
+        padding: 0 !important;
+        overflow: hidden !important;
+        z-index: 1050 !important;
+    }
+
+    #fullscreenTreeModal .modal-dialog {
+        margin: 0 !important;
+        max-width: none !important;
+        height: 100vh !important;
+        width: 100vw !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    #fullscreenTreeModalContent .modal-content {
+        height: 100vh !important;
+        width: 100vw !important;
+        border: none !important;
+        border-radius: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding:  0 !important;
+        margin:  0 !important;
+    }
+
+    #fullscreenTreeModal .modal-content {
+        height: 100vh !important;
+        width: 100vw !important;
+        border: none !important;
+        border-radius: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding:  0 !important;
+        margin:  0 !important;
+    }
+
+    #fullscreenTreeModal .modal-body-fullscreen {
+        flex: 1 !important;
+        height: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    #cytoscape-fullscreen-view {
+        width: 100% !important;
+        height: 100% !important;
+        background-color: black;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    #fullscreenTreeModal .btn-close {
+        position: absolute;  /* Position relative to modal content */
+        right: 20px;
+        top: 20px;
+        z-index: 9999;  /* Ensure high z-index */
+        background-size: 1.5rem;
+        opacity: 1;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 50%;
+        padding: 0.5rem;
+        width: 2rem;
+        height: 2rem;
+    }
+
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.19.0/cytoscape.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+<script src="{{ url_for('static', filename='js/data/kpi_data_series_time.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/opcion_1.csv') }}"></script>
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- CSS de Select2 -->
+<!-- <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" /> -->
+
+<!-- jQuery (Select2 depende de jQuery) -->
+<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+
+<!-- JS de Select2 -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script> -->
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kpi_selectors.css') }}">
+
+<script>
+
+    const TREE_ROOT_CONFIG = {
+        'mlp_mina_tree': [
+            "Uebd Palas Hidraulicas",
+            "Rendimiento Palas Hidraulicas",
+            "Disponibilidad Fisica Palas Hidraulicas",
+            "Rendimiento Palas Electricas",
+            "Uebd Palas Electricas",
+            "Disponibilidad Fisica Caex",
+            "Rendimiento Caex",
+            "Uebd Caex",
+            "Movimiento Palas Hidraulicas",
+            "Movimiento Palas Electricas"
+            // Add other root nodes for this tree as needed
+        ],
+        'mlp_planta_tree': [
+             "Transportado Stc",
+             "Planta Concentradora Recuperacion Cu",
+             "Planta Concentradora Ley Cu",
+             "Rendimiento",
+             "Coeficiente De Marcha"
+             // ... other root nodes for planta
+        ],
+            'cen_planta_tree': [
+             "Ley Cu Total",
+             "Recuperacion Cu",
+             "Mineral Procesado Total",
+             "ÁREA SECA",
+            "LIXIVIACIÓN",
+            "EXTRACCIÓN POR SOLVENTES",
+            "ELECTRO OBTENCIÓN",
+            "Mineral Tratado"
+        ]
+        // 'amsa_puerto_tree': [
+        //      "Puerto",
+        //      // ... other root nodes for puerto
+        // ]
+        // Add configurations for other trees (cia_proceso combinations)
+        // 'othercia_otherproceso_tree': [ ... ],
+        // ...
+    };
+
+    ///////////////////////////////
+    // - Helper - getCurrentTreeKey
+    ///////////////////////////////
+    function getCurrentTreeKey() {
+        try {
+            // Get the current CIA and Proceso values from the select elements
+            const ciaSelect = document.getElementById('filtro-cia');
+            const procesoSelect = document.getElementById('filtro-proceso');
+
+            if (!ciaSelect || !procesoSelect) {
+                console.error("[GET TREE KEY] Could not find 'filtro-cia' or 'filtro-proceso' select elements.");
+                return null; // Or a default key if needed
+            }
+
+            const ciaValue = (ciaSelect.value || '').toLowerCase().trim();
+            const procesoValue = (procesoSelect.value || '').toLowerCase().trim();
+
+            // Handle cases where selects might be empty initially
+            if (!ciaValue || !procesoValue) {
+                console.warn("[GET TREE KEY] CIA or Proceso value is empty. CIA:", ciaValue, "Proceso:", procesoValue);
+                // You might want to return a default key or null here
+                // For now, let's construct the key anyway, it might just be 'arbol__' which won't match
+            }
+
+            // Construct the key based on the naming convention arbol_{cia}_{proceso}.json
+            // The key for TREE_ROOT_CONFIG is assumed to be {cia}_{proceso}_tree
+            // E.g., 'arbol_amsa_mina.json' -> 'amsa_mina_tree'
+            const treeKey = `${ciaValue}_${procesoValue}_tree`;
+
+            console.log(`[GET TREE KEY] Derived tree key: '${treeKey}' from CIA: '${ciaValue}', Proceso: '${procesoValue}'`);
+            return treeKey;
+
+        } catch (error) {
+            console.error("[GET TREE KEY] Error deriving tree key:", error);
+            // Return a default key or null if derivation fails
+            return null; // Or perhaps a default key lik e 'default_tree'
+        }
+    }
+    // - End Helper -
+
+    ///////////////////////////////HELPER FUNCTION WRAP TEXT //////////////////////////////////////////
+    
+    function wrapText(text, maxWidth, fontSize, x, y, lineHeight = 1.2) {
+        const words = text.split(' ');
+        const lines = [];
+        let currentLine = '';
+        const svgLines = [];
+
+        // Approximate character width (depends on font; adjust if needed)
+        const charWidth = fontSize * 0.6;
+
+        words.forEach((word, i) => {
+            const testLine = currentLine ? `${currentLine} ${word}` : word;
+            const testWidth = testLine.length * charWidth;
+
+            if (testWidth > maxWidth && i > 0) {
+                lines.push(currentLine);
+                currentLine = word;
+            } else {
+                currentLine = testLine;
+            }
+        });
+        lines.push(currentLine); // Add last line
+
+        lines.forEach((line, index) => {
+            const lineY = y + (index * lineHeight * fontSize);
+            svgLines.push(`<text x="${x}" y="${lineY}" text-anchor="start">${line}</text>`);
+        });
+
+        return svgLines;
+    }
+    
+    // --- NEW HELPER: Detecta si los hijos de un nodo están a la izquierda o derecha ---
+    function getChildrenSideForNode(nodeId, elementsArray = window.elements) {
+        try {
+            if (!elementsArray || !Array.isArray(elementsArray)) return 'right';
+            let foundRight = false;
+            let foundLeft = false;
+            for (let i = 0; i < elementsArray.length; i++) {
+                const el = elementsArray[i];
+                if (el && el.data && el.data.source === nodeId && el.data.side) {
+                    if (String(el.data.side).toLowerCase() === 'right') foundRight = true;
+                    if (String(el.data.side).toLowerCase() === 'left') foundLeft = true;
+                    if (foundLeft) return 'left'; // prioridad a left si hay ambos
+                }
+            }
+            if (foundRight) return 'right';
+            return 'right'; // default
+        } catch (e) {
+            return 'right';
+        }
+    }
+    // --- END NEW HELPER ---
+
+    //////////////////////////HELPER FUNCTION DIFFERENCE COLOR////////////////////////////////////////
+    // Función local modificada
+function getDiferenciaColorLocal(diferencia, isRemanejoNode) {
+    if (diferencia === null) return "#1f2937";
+    
+    let color = "#DC2C35"; // ROJO
+    
+    // LÓGICA ORIGINAL INTACTA
+    if (diferencia >= -3) {
+        color = "#1B9D56"; // VERDE
+    } else if (diferencia >= -5) {
+        color = "#EDAD33"; // AMARILLO/NARANJA
+    }
+    // Si es menor que -5, queda ROJO
+    
+    // Invertir si es Remanejo
+    if (isRemanejoNode) {
+        if (color === "#1B9D56") {
+            color = "#DC2C35";
+        } else if (color === "#DC2C35") {
+            color = "#1B9D56";
+        }
+    }
+    
+    return color;
+}
+
+    /* Helper: formatea según unidad: si contiene '%' → 2 decimales; si no → sin decimales */
+    function formatValueByUnit(value, unit) {
+        try {
+            const n = Number(String(value).replace(',', '.'));
+            if (!isFinite(n)) return ''; 
+            const u = (unit === undefined || unit === null) ? '' : String(unit).trim();
+            if (u.indexOf('%') !== -1) return n.toFixed(2);
+            return n.toFixed(0);
+        } catch (e) {
+            return '';
+        }
+    }
+
+    // CREA IMAGENES SVG
+    // Updated signature to accept hasChildren and childrenSide
+    function createCardContainer(nodeData, hasChildren = true, childrenSide = 'right') {
+        // El símbolo de padre se muestra si:
+        // - El nodo es gris y está colapsado (collapsed === true)
+        // - O si tiene hijos y está colapsado (collapsed === true && hasChildren)
+        const isCollapsed = nodeData.collapsed === true;
+        const showParentIcon = (nodeData.isGray && isCollapsed) || (hasChildren && isCollapsed);
+
+        // Decide posición del icono según childrenSide ('right' o 'left')
+        const iconTransform = (childrenSide === 'left') ? 'translate(5, 5)' : 'translate(185, 5)';
+
+        if (nodeData.isGray) {
+            // Tarjeta gris: texto centrado horizontal y verticalmente, multi-línea con ajuste simple
+            try {
+                const svgW = 205, svgH = 170;
+                const label = (nodeData.label || '').toString().trim();
+                const baseFont = 22;
+                const reduction = Math.floor(label.length / 20) * 2;
+                const fontSize = Math.max(12, baseFont - reduction);
+                const lineHeight = 1.1;
+                const maxTextWidth = svgW - 40; // margen lateral
+
+                // Simple wrapper: estima max chars por línea y genera líneas por palabras
+                const approxCharWidth = fontSize * 0.55; // aproximación
+                const maxChars = Math.max(10, Math.floor(maxTextWidth / approxCharWidth));
+                const words = label.split(/\s+/);
+                const lines = [];
+                let current = '';
+                words.forEach(w => {
+                    if ((current + ' ' + w).trim().length <= maxChars) {
+                        current = (current + ' ' + w).trim();
+                    } else {
+                        if (current) lines.push(current);
+                        current = w;
+                    }
+                });
+                if (current) lines.push(current);
+                // limitar a máximo 4 líneas para que no se desborde
+                if (lines.length > 4) {
+                    const firstThree = lines.slice(0, 3).join(' ');
+                    const rest = lines.slice(3).join(' ');
+                    lines.length = 0;
+                    lines.push(firstThree.trim());
+                    lines.push(rest.trim().slice(0, Math.max(0, maxChars * 2 - 3)) + '...');
+                }
+
+                const linesCount = Math.max(1, lines.length);
+                const totalTextHeight = linesCount * fontSize * lineHeight;
+                const yStart = Math.round(svgH / 2 - totalTextHeight / 2 + fontSize * 0.8); // baseline tweak
+
+                const svgLines = lines.map((ln, i) => {
+                    const y = yStart + i * fontSize * lineHeight;
+                    // escape HTML entities
+                    const safe = String(ln).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    return `<text x="50%" y="${y}" text-anchor="middle" fill="#fff" font-family='Montserrat, sans-serif' font-size="${fontSize}" font-weight="600">${safe}</text>`;
+                }).join('');
+
+                return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+                    <svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="${svgW}" height="${svgH}" rx="15" fill="#00768A"/>
+                        ${svgLines}
+                        ${showParentIcon ? `
+                        <g id="collapse-icon" transform="${iconTransform}" cursor="pointer">
+                            <title>Expand Children</title>
+                            <circle cx="8" cy="8" r="8" fill="#ffffff" stroke="#00768A" stroke-width="1"/>
+                            <path d="M8 4v8M4 8h8" stroke="#00768A" stroke-width="2" stroke-linecap="round"/>
+                        </g>` : ''}
+                    </svg>
+                `);
+            } catch (err) {
+                console.warn('createCardContainer isGray branch failed, fallback simple label', err);
+                const safeLabel = String(nodeData.label || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+                    <svg width="205" height="170" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="205" height="170" rx="15" fill="#00768A"/>
+                        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
+                              font-family="'Montserrat', sans-serif" font-size="14" fill="#fff">${safeLabel}</text>
+                    </svg>
+                `);
+            }
+         }
+
+        try {
+            console.log("[DIAGNÓSTICO] createCardContainer - Datos recibidos:", nodeData, "Has Children:", hasChildren);
+            // Asegurar que los valores sean números válidos o usar valores por defecto
+            const realNum = parseFloat(String(nodeData.real || '0').replace(',', '.')) || 0;
+            const planNum = parseFloat(String(nodeData.plan || '0').replace(',', '.')) || 0;
+            console.log(`[DIAGNÓSTICO] createCardContainer - Valores procesados: real=${realNum}, plan=${planNum}`);
+            const resto = (realNum - planNum).toFixed(1);
+
+            // Calculamos diferencia como número para comparaciones; creamos cadena formateada solo para display
+            let diferenciaNum = null;
+            if (!isNaN(planNum)) {
+                if (planNum !== 0) {
+                    // CASO NORMAL: Usamos la fórmula estándar
+                    diferenciaNum = ((realNum - planNum) / planNum) * 100;
+                } else {
+                    // CASO DE BORDE TEMPORAL (plan=0)
+                    if (realNum === 0) {
+                        // Ambos en 0: 0% AMARILLO (alerta)
+                        diferenciaNum = 0;
+                    } else {
+                        // Plan=0 pero hay real: 100% VERDE
+                        diferenciaNum = 100;
+                    }
+                }
+                
+                if (!isFinite(diferenciaNum)) {
+                    diferenciaNum = null;
+                }
+            }
+            const diferenciaDisplay = diferenciaNum === null ? 'N/A' : diferenciaNum.toFixed(1);
+            const isRemanejo = String(nodeData.label || '').toLowerCase().startsWith('remanejo');
+
+            console.log(`[DIAGNÓSTICO] createCardContainer - Cálculos: resto=${resto}, diferenciaNum=${diferenciaNum}`);
+
+            let statusText = '';
+            let statusClass = 'error';
+
+            if (diferenciaNum === null) {
+                statusText = 'No definido';
+                statusClass = 'warning';
+            } else if (diferenciaNum >= -3) { // Esto incluye 0 y valores positivos
+                statusText = '✓ Cumplido';
+                statusClass = 'success';
+            } else if (diferenciaNum >= -5) {
+                statusText = 'No definido';
+                statusClass = 'warning';
+            } else {
+                statusText = '✗ No Cumplido';
+                statusClass = 'error';
+            }
+
+            const isPlanNone = !planNum || planNum === 0;
+            const isDiferenciaNa = diferenciaNum === null;
+            const useSimplifiedCard = isPlanNone && isDiferenciaNa;
+
+            const isNodeCollapsed = (nodeData.collapsed === true) && hasChildren;
+            console.log(`[DIAGNÓSTICO] createCardContainer - Node ${nodeData.id} collapsed state: ${nodeData.collapsed}, Has Children: ${hasChildren}, Show Icon: ${isNodeCollapsed}`);
+
+            const iconSvg = isNodeCollapsed ? `
+                <g id="collapse-icon" transform="${iconTransform}" cursor="pointer">
+                    <title>Expand Children</title>
+                    <circle cx="8" cy="8" r="8" fill="#ffffff" stroke="#00768A" stroke-width="1"/>
+                    <path d="M8 4v8M4 8h8" stroke="#00768A" stroke-width="2" stroke-linecap="round"/>
+                </g>
+            ` : '';
+
+            // Generamos el contenido SVG (aquí usamos formatValueByUnit SOLO para mostrar los valores)
+            let svgContent = '';
+            if (useSimplifiedCard) {
+                svgContent = `
+                    <svg width="205" height="170" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+                        <!-- Fondo Blanco con bordes redondeados -->
+                        <g class="layer">
+                        <!-- Azul de arriba -->
+                        <rect fill="#00768A" y="7" height="90" id="svg_1" rx="15" ry="15"  width="205"/>
+                        <!-- Contenedor blanco donde irá el contenido -->
+                        <rect fill="#FFFFFF" height="100" id="svg_22" rx="15" width="205" y="65"/>
+                        <!-- ID del nodo (wrapped manually)-->
+                        <g id="svg_6" fill="#FFFFFF" font-family="'Montserrat', sans-serif" font-size="16" font-weight="600">
+                        ${wrapText(nodeData.label, 200, 16, 19.75, 30).join('')}
+                        </g>
+                        <!-- Contenedor de métricas - Solo mostramos Real centrado -->
+                        <g id="svg_8">
+                            <!-- Etiqueta "Real" centrada horizontalmente -->
+                            <text fill="#6b7280" font-family="'Montserrat', sans-serif" font-size="15" id="svg_10" x="102.5" y="95" text-anchor="middle">Real</text>
+                            <!-- Valor centrado horizontal y verticalmente (formateado) -->
+                            <text fill="#1f2937" font-family=" 'Montserrat', sans-serif" font-size="20" font-weight="600" id="svg_11" x="102.5" y="125" text-anchor="middle">${formatValueByUnit(nodeData.real, nodeData.unidad || nodeData.unit)}</text>
+                        </g>
+                        </g>
+                        <!-- Borde exterior -->
+                        <rect x="0" y="7" width="205" height="157" fill="none" stroke="#00768A" stroke-width="1" rx="15" ry="15"/>
+                    </svg>
+                    `;
+            } else {
+                const iconSvgInner = isNodeCollapsed ? `
+                    <g id="collapse-icon" transform="${iconTransform}" cursor="pointer">
+                        <title>Expand Children</title>
+                        <circle cx="8" cy="8" r="8" fill="#ffffff" stroke="#00768A" stroke-width="1"/>
+                        <path d="M8 4v8M4 8h8" stroke="#00768A" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                ` : '';
+
+                svgContent = `
+                <svg width="205" height="170" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="white" />
+                    <g class="layer">
+                    <title>Layer 1</title>
+                    <rect fill="#00768A" width="205" height="120" id="svg_1" rx="12" x="0" y="0"/>
+                    <rect fill="#ffffff" width="205" height="100" id="svg_22" rx="12" x="0" y="65"/>
+                    <g id="svg_6" fill="#ffffff" font-family="'Montserrat', sans-serif" font-size="16" font-weight="600">
+                    ${wrapText(nodeData.label, 200, 16, 19.75, 30).join('')}
+                    </g>
+                    <g id="svg_8">
+                        <g id="svg_9">
+                        <text fill="#1f2937" font-family=" 'Montserrat', sans-serif" font-size="20" font-weight="600" id="svg_11" x="102.5" y="95" text-anchor="middle">${formatValueByUnit(nodeData.real, nodeData.unidad || nodeData.unit)}</text>
+                        </g>
+                    </g>
+                    <g id="svg_8">
+                        <g id="svg_12">
+                        <text fill="#606160" font-family=" 'Montserrat', sans-serif" font-size="16" font-weight="500" id="svg_14" x="102.5" y="115" text-anchor="middle">Plan: ${formatValueByUnit(nodeData.plan, nodeData.unidad || nodeData.unit)}</text>
+                        </g>
+                    </g>
+                    <g id="svg_15">
+                        <g id="svg_19">
+                        <text fill="${getDiferenciaColorLocal(diferenciaNum, isRemanejo)}" font-family="'Montserrat', sans-serif" font-size="14" font-weight="600" id="svg_21" x="102.5" y="140" text-anchor="middle">
+                            ${diferenciaNum === null ? 'N/A' :
+                            diferenciaNum >= -3 ? '▲ ' + diferenciaDisplay :
+                            diferenciaNum >= -5 ? '● ' + diferenciaDisplay :
+                            '▼ ' + diferenciaDisplay}%
+                        </text>
+                        </g>
+                    </g>
+                    ${iconSvgInner}
+                    </g>
+                    <rect x="0" y="1" width="205" height="157" fill="none" stroke="#00768A" stroke-width="1" rx="12" ry="12"/>
+                </svg>
+                `;
+            }
+            const encodedSVG = encodeURIComponent(svgContent);
+            const base64SVG = 'data:image/svg+xml;charset=utf-8,' + encodedSVG;
+            return base64SVG;
+        } catch (error) {
+            console.error("Error creando contenedor SVG:", error);
+            return null;
+        }
+    }
+
+    // Abrir o Cerrar Nodo 
+    // Abrir o Cerrar Nodo
+    // Abrir o Cerrar Nodo
+    function toggleChildren(node, collapse) {
+        console.log(`[TOGGLE CHILDREN MAIN] Toggling children for node ${node.id()}. Collapse: ${collapse}`);
+        // --- UPDATED: Update the node's 'collapsed' data attribute ---
+        node.data('collapsed', collapse);
+        console.log(`[TOGGLE CHILDREN MAIN] Node ${node.id()} 'collapsed' data set to: ${collapse}`);
+        // --- END UPDATED ---
+
+        const outgoingEdges = node.outgoers('edge[target]');
+        console.log(`[TOGGLE CHILDREN MAIN] Found ${outgoingEdges.length} outgoing edges for node ${node.id()}.`);
+        outgoingEdges.forEach(edge => {
+            const child = edge.target();
+            console.log(`[TOGGLE CHILDREN MAIN] Processing child node ${child.id()} via edge ${edge.id()}.`);
+            if (collapse) {
+                console.log(`[TOGGLE CHILDREN MAIN] Collapsing child ${child.id()}.`);
+                edge.hide();
+                child.hide();
+                // Recursively collapse children
+                toggleChildren(child, true);
+            } else {
+                console.log(`[TOGGLE CHILDREN MAIN] Expanding child ${child.id()}.`);
+                edge.show();
+                child.show();
+                // Recursively expand children if they are not collapsed themselves
+                if (!child.data('collapsed')) {
+                    console.log(`[TOGGLE CHILDREN MAIN] Child ${child.id()} is not marked as collapsed, expanding its children.`);
+                    toggleChildren(child, false);
+                } else {
+                     console.log(`[TOGGLE CHILDREN MAIN] Child ${child.id()} is marked as collapsed, NOT expanding its children.`);
+                }
+            }
+        });
+        // --- UPDATED: Refresh the node's SVG image to reflect the new state ---
+        console.log(`[TOGGLE CHILDREN MAIN] Refreshing SVG for node ${node.id()} after toggling.`);
+        try {
+            const nodeData = node.data();
+            // Determine if this node *actually* has children (outgoing edges) RIGHT NOW
+            const hasOutgoingEdges = node.outgoers('edge').length > 0;
+            console.log(`[TOGGLE CHILDREN MAIN] Node ${node.id()} - Has Outgoing Edges (Children) for SVG refresh: ${hasOutgoingEdges}`);
+            // Pass the hasOutgoingEdges flag to createCardContainer
+            const newSVG = createCardContainer(nodeData, hasOutgoingEdges); // <-- Pass hasOutgoingEdges
+            if (newSVG) {
+                node.data('background-image', newSVG);
+                 console.log(`[TOGGLE CHILDREN MAIN] SVG for node ${node.id()} updated successfully.`);
+            } else {
+                 console.warn(`[TOGGLE CHILDREN MAIN] Failed to generate new SVG for node ${node.id()}.`);
+            }
+        } catch (refreshError) {
+             console.error(`[TOGGLE CHILDREN MAIN] Error refreshing SVG for node ${node.id()}:`, refreshError);
+        }
+        // --- END UPDATED ---
+    }
+    
+    function toggleChildrenFullscreen(cyInstance, node, collapse) {
+        console.log(`[TOGGLE CHILDREN FS] Toggling children for fullscreen node ${node.id()}. Collapse: ${collapse}`);
+        
+        // Actualizar estado colapsado
+        node.data('collapsed', collapse);
+        
+        // Obtener aristas salientes
+        const outgoingEdges = node.outgoers('edge[target]');
+        
+        // Procesar cada arista y nodo hijo
+        outgoingEdges.forEach(edge => {
+            const child = edge.target();
+            if (collapse) {
+                edge.hide();
+                child.hide();
+                // Colapsar hijos recursivamente
+                toggleChildrenFullscreen(cyInstance, child, true);
+            } else {
+                edge.show();
+                child.show();
+                // Expandir hijos recursivamente solo si no están colapsados
+                if (!child.data('collapsed')) {
+                    toggleChildrenFullscreen(cyInstance, child, false);
+                }
+            }
+        });
+        
+        // Actualizar SVG del nodo
+        const nodeData = node.data();
+        const hasChildren = node.outgoers('edge').length > 0;
+        let childrenSide = 'right';
+        const outFs = node.outgoers('edge');
+        outFs.forEach(e => {
+            const s = e.data('side');
+            if (String(s).toLowerCase() === 'left') childrenSide = 'left';
+        });
+        const newSVG = createCardContainer(nodeData, hasChildren, childrenSide);
+        node.data('background-image', newSVG);
+        
+        node.style({
+            'background-image': newSVG
+        });
+    }
+
+    window.addEventListener('load', function () {
+        // Declarar elements como variable global para que sea accesible desde todas las funciones
+        window.elements = [];
+        let selectedNodeId = null;
+        // Declarar cy como variable global para que sea accesible desde todas las funciones
+        window.cy = null;
+
+        const btnAplicarFiltro = document.getElementById('aplicar-filtros');
+        const planSelect = document.getElementById('plan-select');
+        const levelSelect = document.getElementById('level-select');
+        
+        // Guardar las opciones originales del nivel al cargar
+        const originalLevelOptions = Array.from(levelSelect.options).map(option => ({
+            value: option.value,
+            text: option.textContent
+        }));
+        
+        console.log('[FILTRO NIVEL] Opciones originales guardadas:', originalLevelOptions);
+        
+        // Función para filtrar opciones de nivel según la planificación
+        function filterLevelOptions() {
+            const selectedPlan = planSelect.value;
+            console.log('[FILTRO NIVEL] Plan seleccionado:', selectedPlan);
+            
+            // Guardar el valor actual del nivel antes de limpiar
+            const currentLevelValue = levelSelect.value;
+            
+            // Limpiar opciones actuales
+            levelSelect.innerHTML = '';
+            
+            // Filtrar opciones según el plan seleccionado
+            let filteredOptions = [];
+            
+            if (selectedPlan === 'plan mensual') {
+                // Para plan mensual, excluir "anual"
+                filteredOptions = originalLevelOptions.filter(option => 
+                    option.value !== 'anual'
+                );
+                console.log('[FILTRO NIVEL] Plan mensual - excluyendo "anual"');
+            } else if (selectedPlan === 'budget') {
+                // Para budget, excluir "wtd"
+                filteredOptions = originalLevelOptions.filter(option => 
+                    option.value !== 'wtd'
+                );
+                console.log('[FILTRO NIVEL] Budget - excluyendo "wtd"');
+            } else {
+                // Para otros planes, mostrar todas las opciones
+                filteredOptions = [...originalLevelOptions];
+                console.log('[FILTRO NIVEL] Otro plan - mostrando todas las opciones');
+            }
+            
+            // Agregar las opciones filtradas
+            filteredOptions.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option.value;
+                optionElement.textContent = option.text;
+                levelSelect.appendChild(optionElement);
+            });
+            
+            // Restaurar selección si sigue siendo válida
+            const availableValues = filteredOptions.map(o => o.value);
+            if (currentLevelValue && availableValues.includes(currentLevelValue)) {
+                levelSelect.value = currentLevelValue;
+                console.log('[FILTRO NIVEL] Manteniendo nivel actual:', currentLevelValue);
+            } else {
+                // Si la opción anterior no está disponible, seleccionar la primera
+                if (filteredOptions.length > 0) {
+                    levelSelect.value = filteredOptions[0].value;
+                    console.log('[FILTRO NIVEL] Seleccionando primera opción:', filteredOptions[0].value);
+                }
+            }
+            
+            console.log('[FILTRO NIVEL] Opciones actualizadas:', filteredOptions.map(o => o.value));
+        }
+        
+        // Agregar evento al selector de planificación
+        planSelect.addEventListener('change', function() {
+            console.log('[FILTRO NIVEL] Cambio en planificación detectado');
+            filterLevelOptions();
+        });
+        
+        // Ejecutar filtrado inicial
+        filterLevelOptions();
+        
+        const kpiOriSelect = $('#kpi-ori-select');  // Usa jQuery para seleccionar el elemento
+        const kpiDestSelect = $('#kpi-dest-select');  // Usa jQuery para seleccionar el elemento
+
+        const dateSelected = document.getElementById('date-selected');
+        const btnDelete = document.getElementById('btn-delete');
+        const btnCleanAll = document.getElementById('btn-clean-all');
+        // const optionsTreeSelect = document.getElementById('options-tree-select');
+        const visualizacionSelect = document.getElementById('visualizacion-select');
+
+        const ciaSelect = document.getElementById('filtro-cia');
+        const procesoSelect = document.getElementById('filtro-proceso');
+        const treeSelect = document.getElementById('options-tree-select');
+
+
+        /////////////////////////////////////////////////////////////////////////
+        
+
+        // FILTRAR DROPDOWN
+        function getSelectElement(id) {
+            return document.getElementById(id);
+        }
+
+        function fillFilter(selectElement, data, defaultText) {
+            selectElement.innerHTML = `<option value="">${defaultText}</option>`;
+            data.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                selectElement.appendChild(option);
+            });
+        }
+
+        function updateKPIList(selectElement, procesoSelect, subprocesoSelect) {
+            const selectedProceso = procesoSelect.value;
+            const selectedSubproceso = subprocesoSelect.value;
+            const filteredKPIs = kpiData.filter(kpi => {
+                return (!selectedProceso || kpi.proceso === selectedProceso) &&
+                    (!selectedSubproceso || kpi.sub_proceso === selectedSubproceso);
+            });
+
+            selectElement.innerHTML = '<option value="">Seleccione un KPI</option>';
+            filteredKPIs.forEach(kpi => {
+                const option = document.createElement('option');
+                option.value = kpi.id_kpi_visualizacion;
+                option.text = kpi.id_kpi_visualizacion;
+                option.setAttribute('data-certificacion_final', kpi.certificacion_final);
+                option.setAttribute('data-comentario_certificacion', kpi.comentario_certificacion);
+                selectElement.appendChild(option);
+            });
+
+            // Obtener la instancia de KPISelector para este select (suponiendo que la instancias están en KPISelector.instances)
+            const kpiSelectorInstance = KPISelector.instances[selectElement.id];  // Usa el id del select para acceder a la instancia
+
+            if (kpiSelectorInstance) {
+                kpiSelectorInstance.populateKPIList();
+            }
+
+            // Si estás usando Select2, recuerda inicializarlo nuevamente después de agregar las opciones
+            $(selectElement).trigger('change'); // Para actualizar select2
+            $(selectElement).select2(); // Asegúrate de reiniciar select2 si es necesario
+
+            // console.log("Nuevo contenido del select:", selectElement.innerHTML);
+        }
+
+
+        function updateSubprocesoAndItems() {
+            console.log("entro en updateSubprocesoAndItems")
+            const selectedProceso = procesoSelect.value;
+
+            // Filtrar subprocesos
+            const subprocesos = [...new Set(kpiData
+                .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                .map(kpi => kpi.sub_proceso)
+                .filter(Boolean))];
+
+            // Actualizar subproceso-ori-select
+            fillFilter(subprocesoSelect, subprocesos, "Todos");
+
+            // Actualizar la lista de KPIs
+            updateKPIList(kpiSelect, procesoSelect, subprocesoSelect);
+        }
+
+        async function fillFiltersCommon(procesoSelect, subprocesoSelect, kpiSelect, isDest = false) {
+            try {
+                const procesos = [...new Set(kpiData.map(kpi => kpi.proceso).filter(Boolean))];
+                fillFilter(procesoSelect, procesos, isDest ? "Todos (Destino)" : "Todos");
+
+                function updateSubprocesoAndItems() {
+                    const selectedProceso = procesoSelect.value;
+                    const subprocesos = [...new Set(kpiData
+                        .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                        .map(kpi => kpi.sub_proceso)
+                        .filter(Boolean))];
+
+                    fillFilter(subprocesoSelect, subprocesos, isDest ? "Todos (Destino)" : "Todos");
+                    updateKPIList(kpiSelect, procesoSelect, subprocesoSelect);
+                }
+
+                procesoSelect.addEventListener('change', () => {
+                    updateSubprocesoAndItems();
+                });
+
+                // Evento para "Sub Proceso Origen" o "Sub Proceso Destino"
+                subprocesoSelect.addEventListener('change', () => {
+                    console.log("entro en subprocesoSelect")
+                    // Al cambiar "Sub Proceso", actualizar la lista de KPIs
+                    updateKPIList(kpiSelect, procesoSelect, subprocesoSelect);
+                });
+
+                // Ejecutar la actualización inicial
+                updateSubprocesoAndItems();
+
+                // Agregar evento para "Proceso Destino" (en caso de que sea destino)
+                if (isDest) {
+                    // Selección de "Proceso Destino"
+                    const procesoDestSelect = document.getElementById('proceso-dest-select');
+                    const subprocesoDestSelect = document.getElementById('subproceso-dest-select');
+                    const kpiDestSelect = document.getElementById('kpi-dest-select');
+
+                    // Evento para "Proceso Destino"
+                    procesoDestSelect.addEventListener('change', () => {
+                        console.log("entro en procesoDestSelect")
+                        updateSubprocesoAndItems(); // Actualizar subproceso y KPI de destino
+                    });
+
+                    // Evento para "Sub Proceso Destino"
+                    subprocesoDestSelect.addEventListener('change', () => {
+                        console.log("entro en subprocesoDestSelect")
+                        updateKPIList(kpiDestSelect, procesoDestSelect, subprocesoDestSelect); // Actualizar la lista de KPIs destino
+                    });
+
+                    // Llamar la función inicial para llenar los filtros del destino
+                    updateSubprocesoAndItems();
+                }
+            } catch (error) {
+                console.error('Error al llenar los filtros:', error);
+            }
+        }
+
+        fillFiltersCommon(getSelectElement('proceso-ori-select'), getSelectElement('subproceso-ori-select'), getSelectElement('kpi-ori-select'));
+        fillFiltersCommon(getSelectElement('proceso-dest-select'), getSelectElement('subproceso-dest-select'), getSelectElement('kpi-dest-select'), true);
+
+
+    function initializeCytoscape_v02(elements) {
+        try {
+            console.log("[DIAGNÓSTICO] Iniciando initializeCytoscape_v02 con", elements.length, "elementos");
+
+            // Verificar que los elementos tengan los datos necesarios
+            let validElements = true;
+            elements.forEach((element, index) => {
+                if (!element.data) {
+                    console.error(`[DIAGNÓSTICO] Elemento ${index} no tiene propiedad 'data'`);
+                    validElements = false;
+                } else if (!element.data.id) {
+                    console.error(`[DIAGNÓSTICO] Elemento ${index} no tiene propiedad 'data.id'`);
+                    validElements = false;
+                }
+            });
+
+            if (!validElements) {
+                console.error("[DIAGNÓSTICO] Hay elementos inválidos, abortando inicialización");
+                return;
+            }
+
+            // Asignar imagen de fondo a cada nodo
+            elements.forEach(element => {
+                // Only process node elements
+                if (element.group === 'nodes' || (element.data && !element.data.source && !element.data.target)) {
+                    const nodeData = element.data;
+                    console.log(`[DIAGNÓSTICO] Procesando nodo ${nodeData.id} con datos:`, nodeData);
+                    try {
+                        // --- NEW: Determine if node has children during initial SVG generation ---
+                        // We need to check against the full elements list to see if any edge targets this node's id.
+                        // This is a simplified check assuming elements is the full graph structure.
+                        // A more robust way would be to do this after cy is initialized and use cy.outgoers().
+                        let hasChildren = false;
+                        for (let i = 0; i < elements.length; i++) {
+                            const el = elements[i];
+                            // Check if it's an edge and its source is the current node
+                            if ((el.group === 'edges' || (el.data && el.data.source && el.data.target)) &&
+                                el.data.source === nodeData.id) {
+                                hasChildren = true;
+                                break; // Found at least one child, no need to check further
+                            }
+                        }
+                        console.log(`[INIT] Node ${nodeData.id} - Initial Has Children Check: ${hasChildren}`);
+                        // --- END NEW ---
+
+                        // Pass the hasChildren flag to createCardContainer
+                        const base64Image = createCardContainer(nodeData, hasChildren);
+                        element.data['background-image'] = base64Image;
+                        console.log(`[DIAGNÓSTICO] Imagen generada para nodo ${nodeData.id}`);
+                    } catch (error) {
+                        console.error(`[DIAGNÓSTICO] Error al crear imagen para nodo ${nodeData.id}:`, error);
+                    }
+                }
+            });
+
+            // Estilo de los nodos y aristas
+            const style = [
+                {
+                    selector: 'node',
+                    style: {
+                        'width': '240px',
+                        'height': '160px',
+                        'background-image': (node) => 'url(' + node.data('background-image') + ')',
+                        'background-color': '#ffffff',
+                        'shape': 'rectangle',
+                        'label': '-',
+                        // 'border-width': 2,
+                        // 'border-color': '#e5e7eb',
+                        'z-index': 10,
+                        'grabbable': false  // Solo esto, quitar lock del estilo
+                    }
+                },
+                {
+                    selector: 'edge',
+                    style: {
+                            'width': 2,
+                            'line-color': '#00768A',
+                            'target-arrow-color': '#00768A',
+                            'target-arrow-shape': 'triangle',
+                            'target-arrow-fill': 'filled',
+                            'curve-style': 'taxi',           // <-- Líneas en L
+                            'taxi-direction': 'data(taxiDirection)',   // <-- Primero horizontal, luego vertical
+                            'taxi-turn': 20,                 // <-- Ángulo del codo (ajusta si quieres)
+                            'taxi-distances': 30             // <-- Distancia mínima antes del quiebre
+                            }
+                }
+            ];
+
+            window.cy = cytoscape({
+                container: document.getElementById('cytoscape-arbol-valor'),
+                elements: elements,
+                style: style,
+                layout: {
+                    name: 'preset',  // Usamos el layout 'preset' que respeta las posiciones
+                    directed: true,
+                    padding: 10,
+                    spacingFactor: 1,
+                    circle: false
+                },
+                userZoomingEnabled: true, // Habilita el zoom del usuario
+                zoomingEnabled: true, // Activa el zoom
+                minZoom: 0.1, // Establece el zoom mínimo
+                maxZoom: 2, // Establece el zoom máximo
+                wheelSensitivity: 0.1, // Factor de sensibilidad al scroll (ajústalo según lo necesario),
+                autoungrabify: true, // AGREGAR ESTO: deshabilita grab automático
+                autolock: false
+            });
+
+            // SOLO ESTA LÍNEA, QUITAR .lock()
+            window.cy.nodes().ungrabify();
+
+            // Manejo de clics en los nodos
+            window.cy.on('tap', 'node', function (event) {
+                console.log("=== DEBUG: MAIN VIEW node TAPPED! ===");
+                var node = event.target;
+                console.log("DEBUG: Tapped Node Object:", node);
+                var nodeId = node.id();
+                console.log("DEBUG: Tapped Node ID:", nodeId);
+
+                // --- Toggle the state ---
+                var isCurrentlyCollapsed = node.data('collapsed') || false;
+                console.log("DEBUG: Node ID:", nodeId, "Current collapsed state (from data):", isCurrentlyCollapsed);
+                var newState = !isCurrentlyCollapsed;
+                console.log("DEBUG: New state to apply:", newState);
+
+                // Update node state
+                node.data('collapsed', newState);
+
+                // Update SVG - check if node actually has children
+                const hasOutgoingEdges = node.outgoers('edge').length > 0;
+                console.log(`[MAIN TAP] Node ${node.id()} - Has Outgoing Edges (Children): ${hasOutgoingEdges}`);
+                var newSVG = createCardContainer(node.data(), hasOutgoingEdges);
+                node.data('background-image', newSVG);
+
+                // Toggle children visibility
+                toggleChildren(node, newState);
+
+                // --- SYNC TO FULLSCREEN VIEW ---
+                if (typeof fullscreenCy !== 'undefined' && fullscreenCy !== null) {
+                    try {
+                        console.log("[SYNC MAIN→FS] Syncing to fullscreen view for node", node.id());
+                        const fullscreenNode = fullscreenCy.getElementById(node.id());
+                        if (fullscreenNode) {
+                            // Sync the collapsed state
+                            fullscreenNode.data('collapsed', newState);
+                            
+                            // Update SVG in fullscreen view
+                            const fsHasChildren = fullscreenNode.outgoers('edge').length > 0;
+                            const fsNewSVG = createCardContainer(fullscreenNode.data(), fsHasChildren);
+                            fullscreenNode.data('background-image', fsNewSVG);
+                            
+                            // Toggle children in fullscreen view
+                            toggleChildrenFullscreen(fullscreenCy, fullscreenNode, newState);
+                            
+                            console.log("[SYNC MAIN→FS] Sync completed for node", node.id());
+                        }
+                    } catch (syncError) {
+                        console.error("[SYNC MAIN→FS] Error syncing to fullscreen:", syncError);
+                    }
+                }
+
+                // Update node info output
+                var nodeLabel = node.data('label');
+                var nodeReal = node.data('real');
+                var nodePlan = node.data('plan');
+                var nodeResto = node.data('resto');
+                var nodeDiferencia = node.data('diferencia');
+                var outputDiv = document.getElementById('cytoscape-tapNodeData-output');
+                outputDiv.innerHTML = `<strong>Información del Nodo:</strong>
+
+                                        <br><b>ID:</b> ${nodeId}<br>
+                                        <b> Valor Real:</b> ${nodeReal}
+                                        <b> Valor Plan:</b> ${nodePlan}
+                                        <b> Resto:</b> ${nodeResto}
+                                        <b> Diferencia:</b> ${nodeDiferencia} `;
+                console.log("=== DEBUG: MAIN VIEW tap handler finished for node", nodeId, " ===");
+            });
+
+            // --- Initialize: Collapse children of specific root nodes (CORRECTED) ---
+            console.log("[INIT MAIN] Setting initial collapse state for children of specific root nodes (CORRECTED LOGIC).");
+            try {
+                const currentTreeKey = getCurrentTreeKey();
+                console.log(`[INIT MAIN] Current tree key identified as: ${currentTreeKey}`);
+                const specificRoots = TREE_ROOT_CONFIG[currentTreeKey] || [];
+                console.log(`[INIT MAIN] Specific root nodes for this tree:`, specificRoots);
+
+                if (specificRoots.length === 0) {
+                    console.log("[INIT MAIN] No specific roots defined for this tree. Skipping initial collapse.");
+                } else {
+                    // 1. Create a set for fast lookup of specific root node IDs
+                    const specificRootsSet = new Set(specificRoots);
+
+                    // 2. Loop through the LIST OF SPECIFIC ROOT NODES THEMSELVES
+                    specificRoots.forEach(rootNodeId => {
+                        const rootNode = window.cy.getElementById(rootNodeId);
+                        if (rootNode && rootNode.isNode()) {
+                            console.log(`[INIT MAIN] Found specific root node '${rootNodeId}'. Collapsing its direct children.`);
+                            // Set the 'collapsed' data property ON THE ROOT NODE itself
+                            rootNode.data('collapsed', true);
+                            // Hide the ROOT NODE's direct children using toggleChildren
+                            toggleChildren(rootNode, true); // true means collapse
+                        } else {
+                            console.warn(`[INIT MAIN] Specific root node '${rootNodeId}' not found in the main view graph.`);
+                        }
+                    });
+                }
+            } catch (initError) {
+                console.error("[INIT MAIN] Error during initial collapse setup (CORRECTED):", initError);
+            }
+            console.log("[INIT MAIN] Initial collapse state for specific root children set (CORRECTED LOGIC).");
+            // --- End of corrected main view initialization logic ---
+
+            // Personalización de la sensibilidad del scroll para el zoom
+            window.cy.on('wheel', function (event) {
+                var delta = event.originalEvent.deltaY; // Mide la cantidad de scroll
+                var zoom = window.cy.zoom();
+                var newZoom = zoom - delta * 0.01; // Ajusta la sensibilidad multiplicando por un factor
+                window.cy.zoom({
+                    level: newZoom,
+                    renderedPosition: {
+                        x: event.originalEvent.offsetX,
+                        y: event.originalEvent.offsetY
+                    }
+                });
+            });
+
+        } catch (error) {
+            console.error("Error al inicializar Cytoscape:", error);
+        }
+    }
+
+        const url = '/api/get_data_value_tree';
+
+        btnAplicarFiltro.addEventListener('click', function () {
+            const loadingOverlay = document.getElementById('loading-overlay');
+
+            try {
+                // Mostrar la pantalla de carga
+                loadingOverlay.classList.remove('d-none');
+
+                const date = dateSelected.value;
+                const nivel = levelSelect.value;
+                const plan = planSelect.value;
+
+                const id_values_str = window.elements.map(element => element.data.id);
+
+                // Log para diagnóstico
+                console.log("[DIAGNÓSTICO] Enviando solicitud con los siguientes parámetros:");
+                console.log("[DIAGNÓSTICO] - Date:", date);
+                console.log("[DIAGNÓSTICO] - Nivel:", nivel);
+                console.log("[DIAGNÓSTICO] - Plan:", plan);
+                console.log("[DIAGNÓSTICO] - ID Values:", id_values_str);
+                console.log("[DIAGNÓSTICO] - Número de elementos:", window.elements.length);
+
+                // Crear una copia de los elementos para enviar
+                const elementsToSend = JSON.parse(JSON.stringify(window.elements));
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        date: date,
+                        nivel: nivel,
+                        plan: plan,
+                        id_values_str: id_values_str,
+                        elements: elementsToSend
+                    })
+                })
+                    .then(response => {
+                        console.log("[DIAGNÓSTICO] Respuesta recibida del servidor:", response.status);
+                        return response.json(); // Convertir la respuesta en JSON
+                    })
+                    .then(data => {
+                        console.log("[DIAGNÓSTICO] Datos recibidos del servidor:", data);
+                        console.log("[DIAGNÓSTICO] Número de elementos recibidos:", data.length);
+
+                        if (data && data.length > 0) {
+                            // Guardar los elementos originales
+                            const originalElements = [...window.elements];
+
+                            // Actualizar los elementos con los datos recibidos
+                            window.elements = data;
+
+                            // Log para diagnóstico
+                            console.log("[DIAGNÓSTICO] Elementos actualizados:", window.elements);
+
+                            // Actualizar los valores
+                            updateElementValues(window.elements);
+
+                            // Generar imágenes antes de inicializar Cytoscape
+                            initializeCytoscape_v02(window.elements);
+                        } else {
+                            console.error("[DIAGNÓSTICO] No se recibieron datos válidos del servidor");
+                            alert('No se encontraron datos para los filtros seleccionados.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error("[DIAGNÓSTICO] Error al hacer la solicitud:", error);
+                        alert('Hubo un error al procesar la solicitud.');
+                    })
+                                       .finally(() => {
+                        // Ocultar la pantalla de carga, ya sea éxito o error
+                        loadingOverlay.classList.add('d-none');
+                    });
+
+            } catch (error) {
+                // Captura errores que puedan surgir antes de enviar la solicitud
+                console.error("[DIAGNÓSTICO] Error antes de enviar la solicitud:", error);
+                alert('Hubo un error al preparar la solicitud.');
+                loadingOverlay.classList.add('d-none');
+            }
+        });
+
+
+        function updateElementValues(elements) {
+            elements.forEach(element => {
+                const real = parseFloat(element.data.real) || 0;
+                const plan = parseFloat(element.data.plan) || 0;
+                const resto = (real - plan).toFixed(1);
+                const diferencia = (plan !== 0 && !isNaN(plan)) ? ((real / plan) * 100).toFixed(1) : null;
+
+                element.data.resto = resto;
+                element.data.diferencia = diferencia;
+            });
+        }
+
+        visualizacionSelect.addEventListener('change', () => {
+            try {
+                if (window.elements.length === 0) {
+                    throw new Error('No hay elementos para inicializar el gráfico');
+                }
+
+                initializeCytoscape(window.elements);
+            } catch (error) {
+                console.error('Error al inicializar el gráfico:', error);
+            }
+        });
+
+
+        kpiDestSelect.on('change', function () {
+            const kpiOriValue = kpiOriSelect.val();
+            const kpiDestValue = kpiDestSelect.val();
+
+            if (kpiDestValue != null && kpiDestValue != '') {
+                console.log("kpiOriSelect -> " + kpiOriValue + " kpiDestSelect -> " + kpiDestValue);
+                create_dictionary(kpiOriValue, kpiDestValue);
+            }
+        });
+
+        /////////////////////////////////////////////////////////////////////////
+        // CRAR DICCIONARIO AL CARGAR NODOS MANUALMENTE
+        function create_dictionary(kpiOriValue, kpiDestValue) {
+
+            // Puedes eliminar los anteriores intentos de acceder a .value, ya que ahora pasas los valores directamente
+            kpiOriSelect_aux = kpiOriValue;
+            kpiDestSelect_aux = kpiDestValue;
+
+            if (kpiOriValue !== "None" && kpiDestValue !== "None") {
+                // Agregar nodo para kpiOri
+                if (!window.elements.some(element => element.data.id === `new-${kpiOriValue}`)) {
+                    window.elements.push({
+                        'data': {
+                            'id': `${kpiOriValue}`,
+                            'label': `${kpiOriValue}`,
+                            'real': '0',
+                            'plan': '0',
+                            'resto': '0',
+                            'diferencia': null,
+                            'background-color': '#0074B9',
+                            'background-image': '',
+                            'status': 'success',
+                            'collapsed': false
+                        },
+                        'position': {
+                            'id': `${kpiOriValue}`,
+                            'x': null,
+                            'y': null
+                        }
+                    });
+                }
+
+                // Agregar nodo para kpiDest
+                if (!window.elements.some(element => element.data.id === `new-${kpiDestValue}`)) {
+                    window.elements.push({
+                        'data': {
+                            'id': `${kpiDestValue}`,
+                            'label': `${kpiDestValue}`,
+                            'real': '0',
+                            'plan': '0',
+                            'resto': '0',
+                            'diferencia': null,
+                            'background-color': '#0074B9',
+                            'background-image': '',
+                            'status': 'success',
+                            'collapsed': false,
+                            'label': '− ' + (node.label || node.id),
+                        },
+                        'position': {
+                            'id': `${kpiDestValue}`,
+                            'x': null,
+                            'y': null
+                        }
+                    });
+                }
+
+                // Asegurarse de que kpiOri y kpiDest no sean iguales para crear la relación
+                if (kpiOriValue !== kpiDestValue) {
+                    if (kpiOriValue !== kpiDestSelect_aux) {
+                        window.elements.push({
+                            'data': {
+                                'source': `${kpiOriValue}`,
+                                'target': `${kpiDestValue}`
+                            }
+                        });
+                    }
+                } else {
+                    console.log("No se puede conectar el nodo consigo mismo.");
+                }
+            }
+            else if (kpiOriValue !== "None" && !kpiDestValue) {
+                // Solo el origen es seleccionado
+                if (!window.elements.some(element => element.data.id === `new-${kpiOriValue}`)) {
+                    window.elements.push({
+                        'data': {
+                            'id': `${kpiOriValue}`,
+                            'label': `${kpiOriValue}`,
+                            'real': '0',
+                            'plan': '0',
+                            'resto': '0',
+                            'diferencia': null,
+                            'background-color': '#0074B9',
+                            'background-image': '',
+                            'status': 'success'
+                        },
+                        'position': {
+                            'id': `${kpiOriValue}`,
+                            'x': null,
+                            'y': null
+                        }
+                    });
+                }
+            }
+            else if (!kpiOriValue && kpiDestValue !== "None") {
+                // Solo el destino seleccionado
+                console.log('Solo destino seleccionado, no se agrega ningún nodo.');
+            }
+
+            // Finalmente, inicializamos la visualización de Cytoscape
+            initializeCytoscape(window.elements);
+        }
+
+        // LIMPIAR        
+        btnCleanAll.addEventListener('click', function () {
+            window.elements = [];
+            kpiOriSelect.value = "Seleccione un KPI";
+            kpiDestSelect.value = "Seleccione un KPI";
+            initializeCytoscape(window.elements);
+            procesoSelect.value = 'Todo';
+            subprocesoSelect.value = 'Todo';
+            procesoDestSelect.value = 'Todo';
+            subprocesoDestSelect.value = 'Todo';
+            //evento = null;
+
+        });
+
+        btnDelete.addEventListener('click', function () {
+            if (selectedNodeId !== null) {
+                console.log('Nodo seleccionado para eliminar:', selectedNodeId);
+                console.log('Antes de eliminar, elements:', window.elements);
+
+                const nodeIndex = window.elements.findIndex(element => element.data.id === selectedNodeId);
+
+                if (nodeIndex !== -1) {
+                    window.elements.splice(nodeIndex, 1);
+                    console.log(`Nodo con id ${selectedNodeId} eliminado.`);
+                } else {
+                    console.log(`No se encontró el nodo con id ${selectedNodeId} en los elementos.`);
+                }
+                window.elements = window.elements.filter(element => {
+                    if (element.data.source === selectedNodeId || element.data.target === selectedNodeId) {
+                        console.log(`Eliminando arista con source o target igual a ${selectedNodeId}`);
+                        return false;
+                    }
+                    return true;
+                });
+                initializeCytoscape(window.elements);
+                selectedNodeId = null;
+            } else {
+                console.log('No se ha seleccionado ningún nodo para eliminar.');
+            }
+        });
+
+
+        ////////////////////////////////////////////////////////////////////////
+        // PARA TRABAJAR CON .CSV PESTAÑA 2
+
+        document.getElementById('upload-file').addEventListener('change', function (event) {
+            //evento = 'json'
+            const file = event.target.files[0];
+
+            if (file && file.name.endsWith('.json')) {  // Cambié de .csv a .json
+                leerArchivoJSON(file, function (jsonData) {
+                    procesarRelaciones(jsonData);  // Ahora se pasa jsonData a la función procesarRelaciones
+                });
+            } else {
+                alert('Por favor, selecciona un archivo JSON.');
+            }
+        });
+
+        // function leerArchivoJSON(file, callback) {
+            // const reader = new FileReader();
+
+            // reader.onload = function (e) {
+                // const jsonData = JSON.parse(e.target.result);  // Parseamos el contenido del archivo JSON
+                // callback(jsonData);
+            // };
+
+            // reader.readAsText(file);
+        // }
+
+        // optionsTreeSelect.addEventListener('change', function () {
+            // const selectedOption = this.value;
+            // let jsonFilePath = '/static/js/data/prueba_1.json';  // Cambiado a .json
+            //evento = 'json'
+            // fetch(jsonFilePath)
+                // .then(response => {
+                    // if (!response.ok) {
+                        // throw new Error('Error al cargar el archivo JSON: ' + response.statusText);
+                    // }
+                    // return response.json();  // Cambiado a .json
+                // })
+                // .then(jsonData => {
+                    // procesarRelaciones(jsonData);  // Pasamos directamente el JSON a la función procesarRelaciones
+                // })
+                // .catch(error => {
+                    // console.error('Hubo un problema con la carga del archivo JSON:', error);
+                // });
+        // });
+
+        function cargarArchivoArbol() {
+            const cia = ciaSelect.value || 'AMSA';
+            const proceso = procesoSelect.value || 'planta';
+
+            if (!cia || !proceso) {
+                treeSelect.innerHTML = `<option value="">Seleccione una CIA y Proceso</option>`;
+                return;
+            }
+
+            const jsonFileName = `arbol_${cia.toLowerCase()}_${proceso.toLowerCase()}.json`;
+            const jsonFilePath = `/static/js/data/${jsonFileName}`;
+            const nombreVisible = `Árbol ${cia.toUpperCase()} - ${proceso.charAt(0).toUpperCase() + proceso.slice(1)}`;
+
+            fetch(jsonFilePath)
+                .then(response => {
+                    if (!response.ok) throw new Error('Archivo JSON no encontrado');
+                    return response.json();
+                })
+                .then(data => {
+                    procesarRelaciones(data);
+                    
+                    // Actualizar selector con el archivo actual
+                    treeSelect.innerHTML = '';
+                    const option = document.createElement('option');
+                    option.value = jsonFileName;   // sigue siendo el nombre real del archivo
+                    option.textContent = nombreVisible;  // solo para mostrar
+                    treeSelect.appendChild(option);
+                    treeSelect.value = jsonFileName;
+
+                    const event = new Event('change');
+                    treeSelect.dispatchEvent(event);
+                })
+                .catch(error => {
+                    console.error(`[DIAGNÓSTICO] Error cargando JSON: ${error}`);
+                    treeSelect.innerHTML = `<option value="">No se pudo cargar el árbol</option>`;
+                });
+        }
+
+        // Asignar eventos
+        ciaSelect.addEventListener('change', cargarArchivoArbol);
+        procesoSelect.addEventListener('change', cargarArchivoArbol);
+
+        // Ejecutar al cargar con valores predeterminados
+        cargarArchivoArbol();
+        // Listener para el cambio de selector de árbol
+        treeSelect.addEventListener('change', function () {
+            const selectedFile = this.value;
+            if (!selectedFile) return;
+
+            const jsonFilePath = `/static/js/data/${selectedFile}`;
+
+            fetch(jsonFilePath)
+                .then(response => {
+                    if (!response.ok) throw new Error('Error al cargar el archivo JSON');
+                    return response.json();
+                })
+                .then(jsonData => {
+                    procesarRelaciones(jsonData);
+                })
+                .catch(error => {
+                    console.error('Hubo un problema con la carga del archivo JSON:', error);
+                });
+        });
+
+///////////////////////////////////////////////////////////////////////////
+        function procesarRelaciones(jsonData) {
+            window.elements = [];
+            const nodes = new Set();
+
+            // Procesamos las relaciones (edges)
+            jsonData.edges.forEach(edge => {
+                const source = edge.source.trim();
+                const target = edge.target.trim();
+
+                if (source && target) {
+                    nodes.add(source);
+                    nodes.add(target);
+
+                    // Si el edge tiene la propiedad "side", úsala; si no, por defecto "auto"
+                    let taxiDirection = 'auto';
+                    if (edge.side === 'right') {
+                        taxiDirection = 'rightward';
+                    } else if (edge.side === 'left') {
+                        taxiDirection = 'leftward';
+                    }
+
+                    window.elements.push({
+                        data: {
+                            source: source,
+                            target: target,
+                            taxiDirection: taxiDirection,
+                            side: edge.side || 'auto' // Guarda el valor original para exportar
+                        }
+                    });
+                }
+            });
+
+            // Procesamos los nodos, asegurándonos de eliminar los duplicados
+            const nodesSet = new Set();
+            jsonData.nodes.forEach(node => {
+
+                if (!nodesSet.has(node.id)) {
+                    nodesSet.add(node.id);
+
+                    try {
+                        const nodeData = {
+                            id: node.id,
+                            label: node.label || node.id,
+                            real: '0',
+                            plan: '0',
+                            resto: '0',
+                            diferencia: null,
+                            'background-color': '#0074B9',
+                            'background-image': '',
+                            status: 'success',
+                            collapsed: false,
+                            isGray: node.isGray || false
+                        };
+
+                        if (node.x !== undefined && node.y !== undefined) {
+                            nodeData.position = { x: node.x, y: node.y };
+                        } else {
+                            nodeData.position = { x: 0, y: 0 };
+                        }
+
+                        // --- DETECTAR LADO DE HIJOS (left/right) ---
+                        const hasChildren = (function() {
+                            for (let i = 0; i < window.elements.length; i++) {
+                                const el = window.elements[i];
+                                if (el.data && el.data.source && el.data.target && el.data.source === nodeData.id) {
+                                    return true;
+                                }
+                            }
+                            return false;
+                        })();
+
+                        const childrenSide = getChildrenSideForNode(nodeData.id, window.elements);
+                        console.log(`[PROCESAR REL] Node ${nodeData.id} hasChildren=${hasChildren}, childrenSide=${childrenSide}`);
+
+                        const initialSVG = createCardContainer(nodeData, hasChildren, childrenSide);
+                        if (initialSVG) {
+                             nodeData['background-image'] = initialSVG;
+                             console.log(`[PROCESAR REL] Initial SVG generated and assigned for node ${nodeData.id}. HasChildren: ${hasChildren}, Side: ${childrenSide}`);
+                        } else {
+                             console.warn(`[PROCESAR REL] Failed to generate initial SVG for node ${nodeData.id}.`);
+                        }
+
+                        window.elements.push({ data: nodeData });
+
+                    } catch (error) {
+                        console.error(`Error procesando nodo ${node.id}:`, error);
+                    }
+                }
+            });
+
+            // Verifica si todos los nodos tienen posiciones vacías o no
+            const allNodesWithoutPositions = window.elements.every(el => !el.data.position || (el.data.position.x === null && el.data.position.y === null));
+            console.log('¿Todos los nodos sin posiciones definidas?', allNodesWithoutPositions);  // Verifica si todos los nodos tienen posiciones vacías
+
+            // --- REMOVED: The separate window.elements.forEach loop for SVG generation ---
+            // The loop below is removed because SVGs are now correctly generated
+            // inside the main node processing loop above.
+            /*
+            window.elements.forEach(element => {
+                // Check if the element is a node (has data.id but no source/target)
+                if (element.data && !element.data.source && !element.data.target) {
+                    element.data.collapsed = false;
+                    console.log(element.data.collapsed);
+
+                    // --- NEW: Determine if node has children during initial SVG generation for 'procesarRelaciones' path ---
+                    // Similar logic to the one in initializeCytoscape_v02
+                    let hasChildren = false;
+                    for (let i = 0; i < window.elements.length; i++) {
+                        const el = window.elements[i];
+                        // Check if it's an edge and its source points to the current node's id
+                        if ((el.group === 'edges' || (el.data && el.data.source && el.data.target)) &&
+                            el.data.source === element.data.id) {
+                            hasChildren = true;
+                            break; // Found at least one child, no need to check further
+                        }
+                    }
+                    console.log(`[INIT POS/JER] Node ${element.data.id} - Initial Has Children Check: ${hasChildren}`);
+                    // --- END NEW ---
+
+                    // --- MODIFIED: Pass the hasChildren flag to createCardContainer ---
+                    element.data['background-image'] = createCardContainer(element.data, hasChildren); // Pass hasChildren
+                    // --- END MODIFIED ---
+                    console.log(element.data['background-image']);
+                    element.data['width'] = 240;
+                    element.data['height'] = 160;
+                    console.log("[DIAGNÓSTICO] SVG para nodo", element.data.id, element.data['background-image']);
+                }
+            });
+            */
+            // --- END OF REMOVED CODE ---
+
+
+            initializeCytoscape(window.elements);
+        }
+
+    function initializeCytoscape(elements) {
+        const visualizacion = visualizacionSelect.value;
+
+        console.log("[DIAGNÓSTICO] Verificando las posiciones antes de inicializar Cytoscape:");
+        elements.forEach((element) => {
+            if (element.data.position) {
+                console.log(`[DIAGNÓSTICO] Nodo ${element.data.id}: x = ${element.data.position.x}, y = ${element.data.position.y}`);
+            }
+        });
+
+        // Corregir los estilos que causan advertencias
+        const style = [
+            {
+                selector: 'node',
+                style: {
+                    // Usar un color fijo en lugar de data(background-color)
+                    'background-color': '#4b5563',
+                    'label': 'data(label)',
+                    'color': 'white',
+                    'text-valign': 'center',
+                    'text-halign': 'center',
+                    'width': '120px',
+                    'height': '50px',
+                    'border-color': '#fff',
+                    'shape': 'rectangle',
+                    'font-size': '8px',
+                    'text-wrap': 'wrap'
+                    // Solo 'grabbable': false, no 'locked'
+                    // Eliminar 'white-space: normal' que causa advertencias
+                }
+            },
+            {
+                selector: 'edge',
+                    style: {
+                            'width': 2,
+                            'line-color': '#00768A',
+                            'target-arrow-color': '#00768A',
+                            'target-arrow-shape': 'triangle',
+                            'target-arrow-fill': 'filled',
+                            'curve-style': 'taxi',           // <-- Líneas en L
+                            'taxi-direction': 'data(taxiDirection)',   // <-- Primero horizontal, luego vertical
+                            'taxi-turn': 20,                 // <-- Ángulo del codo (ajusta si quieres)
+                            'taxi-distances': 30             // <-- Distancia mínima antes del quiebre
+                            }
+            }
+        ];
+
+        console.log("[DIAGNÓSTICO] Destruyendo instancia anterior de Cytoscape (si existe)");
+        if (window.cy) {
+            window.cy.destroy();
+        }
+
+        const container = document.getElementById('cytoscape-arbol-valor');
+        if (!container) {
+            console.error("[DIAGNÓSTICO] El contenedor no existe");
+            return;
+        }
+
+        console.log("[DIAGNÓSTICO] Inicializando nueva instancia de Cytoscape");
+        if (visualizacionSelect.value === 'posicional') {
+            evento = null;
+            window.cy = cytoscape({
+                container: container,
+                elements: elements,
+                style: style,
+                layout: {
+                    name: 'preset',
+                    directed: true,
+                    padding: 10,
+                    spacingFactor: 1,
+                    circle: false
+                },
+                userZoomingEnabled: true, // Habilita el zoom del usuario
+                zoomingEnabled: true, // Activa el zoom
+                minZoom: 0.1, // Establece el zoom mínimo
+                maxZoom: 2, // Establece el zoom máximo,
+                autoungrabify: true, // AGREGAR ESTO
+                autolock: false
+            });
+
+            // SOLO ESTA LÍNEA, QUITAR .lock()
+            window.cy.nodes().ungrabify();
+
+            window.cy.nodes().forEach(function (node) {
+                const position = node.data('position');
+                if (position) {
+                    node.position(position);
+                }
+            });
+
+        }
+
+        if (visualizacionSelect.value === 'jerárquica') {
+            window.cy = cytoscape({
+                container: container,
+                elements: elements,
+                style: style,
+                layout: {
+                    name: 'breadthfirst',
+                    directed: true,
+                    padding: 10,
+                    spacingFactor: 1,
+                    circle: false
+                },
+                userZoomingEnabled: true, // Habilita el zoom del usuario
+                zoomingEnabled: true, // Activa el zoom
+                minZoom: 0.1, // Establece el zoom mínimo
+                maxZoom: 2, // Establece el zoom máximo
+                wheelSensitivity: 0.1, // Factor de sensibilidad al scroll (ajústalo según lo necesario),
+                autoungrabify: true, // AGREGAR ESTO
+                autolock: false
+            });
+
+            // SOLO ESTA LÍNEA, QUITAR .lock()
+            window.cy.nodes().ungrabify();
+        }
+
+        window.cy.center();
+        window.cy.fit();
+
+        // --- Initialize: Collapse children of specific root nodes (CORRECTED) ---
+        console.log("[INIT MAIN] Setting initial collapse state for children of specific root nodes (CORRECTED LOGIC).");
+        try {
+            const currentTreeKey = getCurrentTreeKey();
+            console.log(`[INIT MAIN] Current tree key identified as: ${currentTreeKey}`);
+            const specificRoots = TREE_ROOT_CONFIG[currentTreeKey] || [];
+            console.log(`[INIT MAIN] Specific root nodes for this tree:`, specificRoots);
+
+            if (specificRoots.length === 0) {
+                console.log("[INIT MAIN] No specific roots defined for this tree. Skipping initial collapse.");
+            } else {
+                // 1. Create a set for fast lookup of specific root node IDs
+                const specificRootsSet = new Set(specificRoots);
+
+                // 2. Loop through the LIST OF SPECIFIC ROOT NODES THEMSELVES
+                specificRoots.forEach(rootNodeId => {
+                    const rootNode = window.cy.getElementById(rootNodeId);
+                    if (rootNode && rootNode.isNode()) {
+                        console.log(`[INIT MAIN] Found specific root node '${rootNodeId}'. Collapsing its direct children.`);
+                        // Set the 'collapsed' data property ON THE ROOT NODE itself
+                        rootNode.data('collapsed', true);
+                        // Hide the ROOT NODE's direct children using toggleChildren
+                        toggleChildren(rootNode, true); // true means collapse
+                    } else {
+                        console.warn(`[INIT MAIN] Specific root node '${rootNodeId}' not found in the main view graph.`);
+                    }
+                });
+            }
+        } catch (initError) {
+            console.error("[INIT MAIN] Error during initial collapse setup (CORRECTED):", initError);
+        }
+        console.log("[INIT MAIN] Initial collapse state for specific root children set (CORRECTED LOGIC).");
+        // --- End of corrected main view initialization logic ---
+
+        window.cy.on('tap', 'node', function (event) {
+            var node = event.target;
+            var isCollapsed = node.data('collapsed') || false;
+            node.data('collapsed', !isCollapsed);
+
+            // --- Sync state to fullscreen view if it's open (Refined) ---
+            // Check if the fullscreen view exists and is active
+            if (typeof fullscreenCy !== 'undefined' && fullscreenCy !== null) {
+                try {
+                    console.log("[SYNC] Attempting to sync node", node.id(), "state to fullscreen view. New collapsed state:", !isCollapsed);
+                    // Find the corresponding node in the fullscreen instance
+                    const fullscreenNode = fullscreenCy.getElementById(node.id());
+                    if (fullscreenNode) {
+                        console.log("[SYNC] Found corresponding node in fullscreen view:", fullscreenNode.id());
+                        // Update ONLY the collapsed state data on the fullscreen node
+                        // DO NOT update SVG or size here, as the main node's appearance shouldn't change.
+                        fullscreenNode.data('collapsed', !isCollapsed);
+                        console.log("[SYNC] Updated collapsed state in fullscreen node data.");
+
+                        // --- CRITICAL: Update children visibility in the fullscreen view ---
+                        // Use the globally available toggleChildrenFullscreen function.
+                        // Pass the NEW state (!isCollapsed) to determine hide or show.
+                        if (typeof toggleChildrenFullscreen !== 'undefined') {
+                            console.log("[SYNC] Calling toggleChildrenFullscreen for fullscreen node...");
+                            toggleChildrenFullscreen(fullscreenCy, fullscreenNode, !isCollapsed);
+                            console.log("[SYNC] toggleChildrenFullscreen completed for fullscreen node.");
+                        } else {
+                            console.error("[SYNC] Error: toggleChildrenFullscreen function is not defined/globally accessible.");
+                            // Fallback logic removed for clarity, rely on the function being global.
+                        }
+                    } else {
+                        console.warn("[SYNC] Node", node.id(), "not found in fullscreen view.");
+                    }
+                } catch (syncError) {
+                    console.error("[SYNC] Error syncing node state to fullscreen view:", syncError);
+                    // Don't let sync errors break the main view functionality
+                }
+            } else {
+                    console.log("[SYNC] Fullscreen view (fullscreenCy) is not initialized or is null.");
+            }
+            // --- End of refined fullscreen sync ---
+            // Update SVG and node size
+            var nodeData = node.data();
+            // --- MODIFIED: Check if the node *actually* has children before generating SVG ---
+            // Use Cytoscape's API to check for outgoing edges (children)
+            const hasOutgoingEdges = node.outgoers('edge').length > 0;
+            console.log(`[MAIN TAP] Node ${node.id()} - Has Outgoing Edges (Children): ${hasOutgoingEdges}`);
+            // Pass the current collapsed state and whether it has children to createCardContainer
+            // Note: We use `!isCurrentlyCollapsed` because `isCurrentlyCollapsed` reflects the OLD state,
+            // and we are about to set it to `!isCurrentlyCollapsed`.
+            var newSVG = createCardContainer(nodeData, hasOutgoingEdges);
+            // --- END MODIFIED ---
+            node.data('background-image', newSVG);
+            // Note: The size change logic seems inconsistent with the fullscreen approach.
+            // Keeping it as is based on original code, but consider if width/height changes are needed.
+            // node.data('width', !isCollapsed ? 80 : 240);
+            // node.data('height', !isCollapsed ? 40 : 160);
+
+            // Hide/show children recursively
+            toggleChildren(node, !isCollapsed);
+        
+            // Update node info output
+            var nodeId = node.id();
+            selectedNodeId = node.id();
+            var nodeLabel = node.data('label');
+
+            var outputDiv = document.getElementById('cytoscape-tapNodeData-output');
+            outputDiv.innerHTML = `<strong>Información del Nodo:</strong><br><b>ID:</b> ${nodeId}<br><b>Label:</b> ${nodeLabel}`;
+        });
+
+        window.cy.nodes().forEach(function (node) {
+            const nodeId = node.id();
+            const position = node.position();
+
+            elements.forEach(function (element) {
+
+                if (element.data.id === nodeId) {
+                    if (!element.position) {
+                        element.position = {};
+                    }
+                    element.position.x = position.x;
+                    element.position.y = position.y;
+                }
+            });
+        });
+
+        // COMENTADO: Eliminar el evento de arrastre ya que deshabilitamos el arrastre
+        // window.cy.on('drag', 'node', function (event) {
+        //     var node = event.target;
+        //     var position = node.position();
+        // 
+        //     elements.forEach(function (element) {
+        //         if (element.data.id === node.id()) {
+        //             element.position = position;
+        //         }
+        //     });
+        //     node.position(position);
+        // });
+
+        const loadingIndicator = document.getElementById('loading-indicator');
+        loadingIndicator.style.display = 'none';
+
+        // Personalización de la sensibilidad del scroll para el zoom
+        window.cy.on('wheel', function (event) {
+            var delta = event.originalEvent.deltaY; // Mide la cantidad de scroll
+            var zoom = window.cy.zoom();
+            var newZoom = zoom - delta * 0.01; // Ajusta la sensibilidad multiplicando por un factor
+            window.cy.zoom({
+                level: newZoom,
+                renderedPosition: {
+                    x: event.originalEvent.offsetX,
+                    y: event.originalEvent.offsetY
+                }
+            });
+        });
+    }
+
+
+        ////////////////////////////////////////////////////////////////////////
+        // GUARDAR ARBOL PESTAÑA 2
+        const btnScreen = document.getElementById('btn-screen');
+        const btnSaveCsv = document.getElementById('btn-save-csv');
+
+        btnScreen.addEventListener('click', function () {
+            if (window.cy) {
+                const pngDataUrl = window.cy.jpg({
+                    full: true,
+                    scale: 2,
+                    background: '#ffffff'
+                });
+
+                const link = document.createElement('a');
+                link.href = pngDataUrl;
+                link.download = 'grafico.jpg';
+                link.click();
+            } else {
+                console.log("Cytoscape no está inicializado.");
+            }
+        });
+
+        btnSaveCsv.addEventListener('click', function () {
+            // Obtener los datos de las relaciones (aristas)
+            const edgesData = window.elements.filter(element => element.data.source && element.data.target).map(edge => {
+                return {
+                    source: edge.data.source,
+                    target: edge.data.target
+                };
+            });
+
+            const nodesData = window.elements.filter(element => element.data.id && !element.data.source && !element.data.target).map(node => {
+                const position = node.position ? node.position : { x: null, y: null };
+                return {
+                    id: node.data.id,
+                    label: node.data.label,
+                    x: position.x,  // Posición X del nodo
+                    y: position.y   // Posición Y del nodo
+                };
+            });
+
+            // Combinar las relaciones de las aristas y los nodos en un solo objeto
+            const allData = {
+                nodes: nodesData,
+                edges: edgesData
+            };
+
+            // Convertir los datos a formato JSON
+            const jsonData = JSON.stringify(allData, null, 2);  // Indentar con 2 espacios para mayor legibilidad
+
+            // Crear un archivo JSON con los datos
+            const link = document.createElement('a');
+            link.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(jsonData);
+            link.download = 'graph_data.json';  // Nombre del archivo JSON
+            link.click();
+        });
+
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Función para eliminar completamente Select2 de la página
+        function removeAllSelect2Elements() {
+            // Eliminar todos los elementos de Select2
+            const select2Elements = document.querySelectorAll('.select2, .select2-container, [class*="select2"]');
+            select2Elements.forEach(el => {
+                el.remove();
+            });
+
+            // Eliminar cualquier estilo de Select2
+            const styleElements = document.querySelectorAll('style');
+            styleElements.forEach(style => {
+                if (style.textContent.includes('select2')) {
+                    style.remove();
+                }
+            });
+
+            // Eliminar cualquier script de Select2
+            const scriptElements = document.querySelectorAll('script');
+            scriptElements.forEach(script => {
+                if (script.src && script.src.includes('select2')) {
+                    script.remove();
+                }
+            });
+
+            // Desactivar Select2 si está inicializado
+            if (typeof $ !== 'undefined' && $.fn && $.fn.select2) {
+                try {
+                    $('select').each(function () {
+                        if ($(this).data('select2')) {
+                            $(this).select2('destroy');
+                        }
+                    });
+                } catch (e) {
+                    console.error('Error al destruir Select2:', e);
+                }
+            }
+        }
+
+        // Función para eliminar selectores duplicados
+        function removeOriginalSelects(selectId) {
+            // Eliminar el select original
+            const originalSelect = document.getElementById(selectId);
+            if (originalSelect) {
+                // Guardar las opciones para usarlas después
+                const options = Array.from(originalSelect.options).map(opt => ({
+                    value: opt.value,
+                    text: opt.textContent
+                }));
+
+                // Guardar el valor seleccionado
+                const selectedValue = originalSelect.value;
+
+                // Guardar una referencia al padre
+                const parentElement = originalSelect.parentElement;
+
+                // Eliminar el select original
+                originalSelect.remove();
+
+                // Crear un nuevo select oculto para mantener la compatibilidad
+                const newSelect = document.createElement('select');
+                newSelect.id = selectId;
+                newSelect.style.display = 'none';
+                newSelect.className = 'kpi-selector-original';
+
+                // Agregar las opciones al nuevo select
+                options.forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt.value;
+                    option.textContent = opt.text;
+                    if (opt.value === selectedValue) {
+                        option.selected = true;
+                    }
+                    newSelect.appendChild(option);
+                });
+
+                // Agregar el nuevo select al DOM
+                if (parentElement) {
+                    parentElement.appendChild(newSelect);
+                } else {
+                    document.body.appendChild(newSelect);
+                }
+
+                return newSelect;
+            }
+            return null;
+        }
+
+        // Función para ocultar los campos de texto de KPI
+        function hideKPITextInputs() {
+            // Buscar todos los inputs de texto que siguen a los selectores de nodo
+            const nodeOriginContainer = document.querySelector('#kpi-ori-select').closest('.mb-3');
+            const nodeDestContainer = document.querySelector('#kpi-dest-select').closest('.mb-3');
+
+            if (nodeOriginContainer) {
+                const nextInput = nodeOriginContainer.nextElementSibling;
+                if (nextInput && nextInput.querySelector('input[type="text"]')) {
+                    nextInput.style.display = 'none';
+                }
+            }
+
+            if (nodeDestContainer) {
+                const nextInput = nodeDestContainer.nextElementSibling;
+                if (nextInput && nextInput.querySelector('input[type="text"]')) {
+                    nextInput.style.display = 'none';
+                }
+            }
+        }
+
+        // Eliminar completamente Select2
+        removeAllSelect2Elements();
+
+        // Ocultar cualquier selector de KPI que no sea de nodo
+        const kpiSelects = document.querySelectorAll('select[id*="kpi"]');
+        kpiSelects.forEach(select => {
+            if (select.id !== 'kpi-ori-select' && select.id !== 'kpi-dest-select') {
+                // Ocultar selectores que no sean de nodo
+                const parentElement = select.parentElement;
+                if (parentElement) {
+                    parentElement.style.display = 'none';
+                }
+            }
+        });
+
+        // Eliminar los selectores originales
+        const newOriSelect = removeOriginalSelects('kpi-ori-select');
+        const newDestSelect = removeOriginalSelects('kpi-dest-select');
+
+        // Ocultar los campos de texto de KPI
+        hideKPITextInputs();
+
+        // Inicializar selectores de KPI personalizados
+        setTimeout(() => {
+            try {
+                console.log('Inicializando selectores de KPI personalizados');
+
+                // Inicializar los selectores
+                if (newOriSelect) {
+                    const kpiOriSelector = new KPISelector('kpi-ori-select', {
+                        placeholder: 'Seleccione un nodo origen',
+                        onChange: function (value) {
+                            console.log('KPI origen seleccionado:', value);
+
+                            // Actualizar el select original
+                            newOriSelect.value = value;
+                            const event = new Event('change', { bubbles: true });
+                            newOriSelect.dispatchEvent(event);
+
+                            // Actualizar el campo de texto correspondiente
+                            const kpiInfo = window.kpiData ? window.kpiData.find(kpi => kpi.id_kpi === value) : null;
+                            if (kpiInfo) {
+                                // Buscar el input de texto que sigue al selector
+                                const nodeOriginContainer = document.querySelector('#kpi-ori-select').closest('.mb-3');
+                                if (nodeOriginContainer) {
+                                    const nextInput = nodeOriginContainer.nextElementSibling;
+                                    if (nextInput && nextInput.querySelector('input[type="text"]')) {
+                                        nextInput.querySelector('input[type="text"]').value = kpiInfo.id_kpi_visualizacion || value;
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (newDestSelect) {
+                    const kpiDestSelector = new KPISelector('kpi-dest-select', {
+                        placeholder: 'Seleccione un nodo destino',
+                        onChange: function (value) {
+                            console.log('KPI destino seleccionado:', value);
+
+                            // Actualizar el select original
+                            newDestSelect.value = value;
+                            const event = new Event('change', { bubbles: true });
+                            newDestSelect.dispatchEvent(event);
+
+                            // Actualizar el campo de texto correspondiente
+                            const kpiInfo = window.kpiData ? window.kpiData.find(kpi => kpi.id_kpi === value) : null;
+                            if (kpiInfo) {
+                                // Buscar el input de texto que sigue al selector
+                                const nodeDestContainer = document.querySelector('#kpi-dest-select').closest('.mb-3');
+                                if (nodeDestContainer) {
+                                    const nextInput = nodeDestContainer.nextElementSibling;
+                                    if (nextInput && nextInput.querySelector('input[type="text"]')) {
+                                        nextInput.querySelector('input[type="text"]').value = kpiInfo.id_kpi_visualizacion || value;
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                console.log('Selectores de KPI inicializados correctamente');
+
+                // Eliminar nuevamente Select2 después de la inicialización
+                removeAllSelect2Elements();
+            } catch (error) {
+                console.error('Error al inicializar selectores de KPI:', error);
+            }
+        }, 1000); // Dar tiempo a que todo se cargue
+
+        // Eliminar Select2 periódicamente para asegurarnos de que no reaparezca
+        setInterval(removeAllSelect2Elements, 2000);
+    });
+
+    // Funcionalidad para guardar el árbol de valor
+    document.addEventListener('DOMContentLoaded', function () {
+        const saveTreeBtn = document.getElementById('saveTreeBtn');
+        const confirmSaveTreeBtn = document.getElementById('confirmSaveTree');
+        let treeImage = null;
+
+        // Función para mostrar el modal de guardado
+        function showSaveTreeModal() {
+            try {
+                // Capturar la imagen del árbol de valor
+                if (!window.cy) {
+                    throw new Error('El árbol de valor no está inicializado');
+                }
+
+                // Obtener la imagen como base64
+                treeImage = window.cy.jpg({
+                    full: true,
+                    scale: 2,
+                    bg: '#ffffff'
+                });
+
+                // Mostrar la imagen en el modal
+                document.getElementById('previewTree').src = treeImage;
+
+                // Establecer un título por defecto
+                const kpiSelect = document.getElementById('kpi-ori-select');
+                if (kpiSelect && kpiSelect.value) {
+                    document.getElementById('treeTitle').value = `Árbol de Valor - ${kpiSelect.value}`;
+                } else {
+                    document.getElementById('treeTitle').value = `Árbol de Valor - ${new Date().toLocaleDateString()}`;
+                }
+
+                // Mostrar el modal
+                const modal = new bootstrap.Modal(document.getElementById('saveTreeModal'));
+                modal.show();
+            } catch (error) {
+                console.error('Error al preparar el modal:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'No se pudo generar la imagen del árbol de valor',
+                    confirmButtonText: 'Aceptar'
+                });
+            }
+        }
+
+        // Manejar el guardado cuando se confirma
+        if (confirmSaveTreeBtn) {
+            confirmSaveTreeBtn.onclick = async () => {
+                try {
+                    const title = document.getElementById('treeTitle').value.trim();
+                    const description = document.getElementById('treeDescription').value.trim();
+
+                    if (!title) {
+                        await Swal.fire({
+                            icon: 'warning',
+                            title: 'Campo requerido',
+                            text: 'Por favor, ingrese un título para el árbol',
+                            confirmButtonText: 'Aceptar'
+                        });
+                        return;
+                    }
+
+                    if (!treeImage) {
+                        throw new Error('No se ha generado la imagen del árbol');
+                    }
+
+                    // Mostrar indicador de carga
+                    const loadingSwal = Swal.fire({
+                        title: 'Guardando árbol...',
+                        text: 'Por favor espere',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Crear el objeto de datos
+                    const treeData = {
+                        title: title,
+                        description: description || 'Árbol de valor guardado',
+                        type: 'value_tree',
+                        image: treeImage.split(',')[1], // Remover el prefijo data:image/png;base64,
+                        elements: window.elements // Guardar también los elementos para posible reconstrucción
+                    };
+
+                    // Enviar al servidor
+                    const response = await fetch('/api/slides/save-value-tree', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(treeData)
+                    });
+
+                    // Cerrar indicador de carga
+                    await loadingSwal.close();
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Error al guardar el árbol de valor');
+                    }
+
+                    const result = await response.json();
+
+                    // Cerrar el modal
+                    const modalElement = document.getElementById('saveTreeModal');
+                    const modal = bootstrap.Modal.getInstance(modalElement);
+                    if (modal) {
+                        modal.hide();
+                    }
+
+                    // Mostrar mensaje de éxito
+                    await Swal.fire({
+                        icon: 'success',
+                        title: '¡Guardado exitoso!',
+                        text: 'El árbol de valor se ha guardado correctamente',
+                        confirmButtonText: 'Aceptar'
+                    });
+
+                    // Actualizar el contador en el sidebar si existe
+                    if (window.elementsManager) {
+                        window.elementsManager.loadCounts();
+                    }
+
+                } catch (error) {
+                    console.error('Error al guardar árbol:', error);
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error.message || 'No se pudo guardar el árbol de valor',
+                        confirmButtonText: 'Aceptar'
+                    });
+                }
+            };
+        }
+
+        // Asignar evento al botón de guardar
+        if (saveTreeBtn) {
+            saveTreeBtn.addEventListener('click', showSaveTreeModal);
+        }
+    });
+
+    // Full Screen Event
+    document.addEventListener('DOMContentLoaded', function() {
+        const fullscreenBtn = document.getElementById('fullscreenTreeBtn');
+        const fullscreenModal = new bootstrap.Modal(document.getElementById('fullscreenTreeModal'));
+        let fullscreenCy = null;
+
+        // Modificar la función que abre la vista de pantalla completa
+        fullscreenBtn.addEventListener('click', function() {
+            if (!window.cy) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'No hay árbol para mostrar',
+                    text: 'Por favor, cargue o cree un árbol primero',
+                    confirmButtonText: 'Aceptar'
+                });
+                return;
+            }
+
+            // Mostrar el modal primero
+            fullscreenModal.show();
+
+            // Esperar a que el modal esté completamente renderizado
+            fullscreenModal._element.addEventListener('shown.bs.modal', () => {
+                try {
+                    if (fullscreenCy) {
+                        fullscreenCy.destroy();
+                    }
+
+                    const container = document.getElementById('cytoscape-fullscreen-view');
+                    if (!container) {
+                        throw new Error('Fullscreen container not found');
+                    }
+
+                    // Crear una nueva instancia de Cytoscape con los mismos datos
+                    fullscreenCy = cytoscape({
+                        container: container,
+                        elements: JSON.parse(JSON.stringify(window.cy.json().elements)), // Copia profunda
+                        style: [
+                            {
+                                selector: 'node',
+                                style: {
+                                    'width': 240, // Tamaño fijo grande
+                                    'height': 160, // Tamaño fijo grande
+                                    'background-fit': 'contain',
+                                    'background-image': 'data(background-image)',
+                                    'background-color': '#ffffff',
+                                    'shape': 'rectangle'
+                                }
+                            },
+                            {
+                                selector: 'edge',
+                        style: {
+                                 'width': 2,
+                                'line-color': '#00768A',
+                                'target-arrow-color': '#00768A',
+                                'target-arrow-shape': 'triangle',
+                                'target-arrow-fill': 'filled',
+                                'curve-style': 'taxi',           // <-- Líneas en L
+                                'taxi-direction': 'data(taxiDirection)',   // <-- Primero horizontal, luego vertical
+                                'taxi-turn': 20,                 // <-- Ángulo del codo (ajusta si quieres)
+                                'taxi-distances': 30             // <-- Distancia mínima antes del quiebre
+                                }
+                            }
+                        ],
+                        layout: {
+                            name: 'preset',
+                            positions: function(node) {
+                                const originalNode = window.cy.getElementById(node.id());
+                                return originalNode ? originalNode.position() : { x: 0, y: 0 };
+                            },
+                            zoom: window.cy.zoom(),
+                            pan: window.cy.pan()
+                        },
+                        userZoomingEnabled: true,
+                        zoomingEnabled: true,
+                        minZoom: 0.1,
+                        maxZoom: 5,
+                        wheelSensitivity: 0.1
+                    });
+
+                    // Copiar todos los datos de los nodos y sincronizar estados
+                    window.cy.nodes().forEach(node => {
+                        const fullscreenNode = fullscreenCy.getElementById(node.id());
+                        if (fullscreenNode) {
+                            // Copiar todos los datos del nodo
+                            fullscreenNode.data(node.data());
+                            
+                            // Forzar tamaño grande en pantalla completa
+                            fullscreenNode.style({
+                                'width': 240,
+                                'height': 160
+                            });
+                            
+                            // Sincronizar estado colapsado
+                            const isCollapsed = node.data('collapsed') || false;
+                            fullscreenNode.data('collapsed', isCollapsed);
+                            
+                            // Actualizar SVG según estado colapsado y si tiene hijos
+                            const hasChildren = node.outgoers('edge').length > 0;
+                            const nodeData = node.data();
+                            const newSVG = createCardContainer(nodeData, hasChildren);
+                            fullscreenNode.data('background-image', newSVG);
+                            
+                            // Aplicar visibilidad de hijos según estado
+                            toggleChildrenFullscreen(fullscreenCy, fullscreenNode, isCollapsed);
+                        }
+                    });
+
+                    // Copiar configuración de vista
+                    fullscreenCy.zoom(window.cy.zoom());
+                    fullscreenCy.pan(window.cy.pan());
+
+                    // Manejar eventos de nodos
+                    fullscreenCy.on('tap', 'node', function(event) {
+                        const node = event.target;
+                        const isCollapsed = node.data('collapsed') || false;
+                        const newState = !isCollapsed;
+                        
+                        // Actualizar estado
+                        node.data('collapsed', newState);
+                        
+                        // Actualizar SVG
+                        const hasChildren = node.outgoers('edge').length > 0;
+                        const nodeData = node.data();
+                        const newSVG = createCardContainer(nodeData, hasChildren);
+                        node.data('background-image', newSVG);
+                        
+                        // Alternar hijos
+                        toggleChildrenFullscreen(fullscreenCy, node, newState);
+                        
+                        // Sincronizar con vista principal
+                        if (window.cy) {
+                            const mainNode = window.cy.getElementById(node.id());
+                            if (mainNode) {
+                                mainNode.data('collapsed', newState);
+                                const mainHasChildren = mainNode.outgoers('edge').length > 0;
+                                const mainNewSVG = createCardContainer(mainNode.data(), mainHasChildren);
+                                mainNode.data('background-image', mainNewSVG);
+                                toggleChildren(mainNode, newState);
+                            }
+                        }
+                    });
+
+                    // Ajustar vista después de un pequeño retraso
+                    setTimeout(() => {
+                        fullscreenCy.fit();
+                    }, 50);
+
+                } catch (error) {
+                    console.error('Error creating fullscreen view:', error);
+                    fullscreenModal.hide();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'No se pudo mostrar el árbol en pantalla completa',
+                        confirmButtonText: 'Aceptar'
+                    });
+                }
+            });
+        });
+
+        // Clean up when modal is closed
+        document.getElementById('fullscreenTreeModal').addEventListener('hidden.bs.modal', function() {
+            console.log("[FS] Fullscreen modal closed. Destroying fullscreen Cytoscape instance.");
+            if (fullscreenCy) {
+                fullscreenCy.destroy();
+                fullscreenCy = null;
+            }
+        });
+
+        // Ensure close button works
+        document.querySelector('#fullscreenTreeModal .fullscreenModalCloseBtn').addEventListener('click', function() {
+            console.log("[FS] Fullscreen close button clicked.");
+            const modal = bootstrap.Modal.getInstance(document.getElementById('fullscreenTreeModal'));
+            modal.hide();
+        });
+
+        // --- NEW: Add event listener for the fullscreen capture button ---
+        const fullscreenCaptureBtn = document.getElementById('fullscreenCaptureBtn');
+        if (fullscreenCaptureBtn) {
+            fullscreenCaptureBtn.addEventListener('click', function(e) {
+                e.preventDefault(); // Prevent any default button behavior
+                e.stopPropagation(); // Stop the event from bubbling up to the modal
+
+                console.log("[FS CAPTURE] Fullscreen capture button clicked.");
+                // Check if the fullscreen Cytoscape instance exists
+                if (fullscreenCy) {
+                    try {
+                        // Capture the fullscreen Cytoscape instance as a JPG
+                        const pngDataUrl = fullscreenCy.jpg({
+                            full: true,
+                            scale: 2,
+                            background: '#ffffff'
+                        });
+
+                        // Create a temporary link element to trigger the download
+                        const link = document.createElement('a');
+                        link.href = pngDataUrl;
+                        // Suggest a filename indicating it's from fullscreen view
+                        link.download = 'arbol_valor_fullscreen.jpg';
+                        // Programmatically click the link to start the download
+                        link.click();
+
+                        console.log("[FS CAPTURE] Fullscreen image captured and download triggered.");
+                    } catch (captureError) {
+                        console.error("[FS CAPTURE] Error capturing fullscreen image:", captureError);
+                        // Optional: Show an alert to the user
+                        alert('Error al capturar la imagen en pantalla completa.');
+                    }
+                } else {
+                    console.warn("[FS CAPTURE] Fullscreen Cytoscape instance (fullscreenCy) is not initialized.");
+                    // Optional: Show an alert to the user
+                    alert('El árbol en pantalla completa no está disponible para captura.');
+                }
+            });
+        } else {
+            console.warn("[FS CAPTURE] Could not find fullscreen capture button (#fullscreenCaptureBtn).");
+        }
+        // --- END NEW: Fullscreen capture button listener ---
+    });
+
+
+    // Ensure close button works properly
+    document.addEventListener('DOMContentLoaded', function() {
+        const closeBtn = document.getElementById('fullscreenModalCloseBtn');
+        const modalElement = document.getElementById('fullscreenTreeModal');
+        
+        if (closeBtn && modalElement) {
+            // Prevent cytoscape from intercepting the click
+            closeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // Hide modal using Bootstrap
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) {
+                    modal.hide();
+                }
+            });
+            
+            // Also handle the backdrop click
+            modalElement.addEventListener('click', function(e) {
+                if (e.target === modalElement) {
+                    const modal = bootstrap.Modal.getInstance(modalElement);
+                    if (modal) {
+                        modal.hide();
+                    }
+                }
+            });
+        }
+    });
+
+    const btnSaveJson2 = document.getElementById('btn-save-json-2');
+    if (btnSaveJson2) {
+        btnSaveJson2.addEventListener('click', function () {
+            // Diagnóstico
+            console.log('Botón Guardar Json_2 presionado');
+            console.log('window.elements:', window.elements);
+            console.log('window.cy:', window.cy);
+
+            // Nodos: solo las variables del JSON original
+            const nodesData = window.elements
+                .filter(el => el.data.id && !el.data.source && !el.data.target)
+                .map(el => {
+                    let pos = { x: el.data.x, y: el.data.y };
+                    if (window.cy) {
+                        const cyNode = window.cy.getElementById(el.data.id);
+                        if (cyNode) {
+                            pos = cyNode.position();
+                        }
+                    }
+                    const nodeObj = {
+                        id: el.data.id,
+                        label: el.data.label,
+                        x: pos.x,
+                        y: pos.y
+                    };
+                    if (el.data.isGray !== undefined) nodeObj.isGray = el.data.isGray;
+                    return nodeObj;
+                });
+
+            // Aristas: solo las variables del JSON original
+            const edgesData = window.elements
+                .filter(el => el.data.source && el.data.target)
+                .map(el => ({
+                    source: el.data.source,
+                    target: el.data.target,
+                    side: el.data.side || 'auto'
+                }));
+
+            const allData = { nodes: nodesData, edges: edgesData };
+            const jsonData = JSON.stringify(allData, null, 2);
+
+            // Diagnóstico
+            console.log('JSON generado:', jsonData);
+
+            const link = document.createElement('a');
+            link.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(jsonData);
+            link.download = 'arbol_valor_mod.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    }
+
+    function configurarFechaMaxima() {
+        const input = document.getElementById('date-selected');
+        if (!input) return;
+        
+        const ahora = new Date();
+        const hora = ahora.getHours();
+        
+        let fechaMaxima = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+        
+        if (hora < 12) {
+            fechaMaxima.setDate(fechaMaxima.getDate() - 2);
+        } else {
+            fechaMaxima.setDate(fechaMaxima.getDate() - 1);
+        }
+        
+        // Formatear YYYY-MM-DD
+        const año = fechaMaxima.getFullYear();
+        const mes = String(fechaMaxima.getMonth() + 1).padStart(2, '0');
+        const dia = String(fechaMaxima.getDate()).padStart(2, '0');
+        const fechaStr = `${año}-${mes}-${dia}`;
+        
+        input.max = fechaStr;
+        
+        if (!input.value) {
+            input.value = fechaStr;
+        }
+        
+        console.log('Fecha máxima configurada:', fechaStr, '(Hora actual:', hora + ')');
+    }
+
+    function validarFecha(input) {
+        if (input.value > input.max) {
+            alert('Fecha no permitida. Máximo: ' + input.max);
+            input.value = input.max;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(configurarFechaMaxima, 100);
+    });
+
+</script>
+<script src="{{ url_for('static', filename='js/kpi_selector.js') }}"></script>
+{% endblock %}

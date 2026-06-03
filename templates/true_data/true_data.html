@@ -1,0 +1,3454 @@
+{% extends "base.html" %}
+
+{% block title %}CEN - True Data{% endblock %}
+
+{% block main_class %}no-bg-image{% endblock %}
+
+{% block content %}
+<div class="container-fluid true-data-container">
+
+
+    <!-- Fila principal: Dividida en 2 columnas -->
+    <div class="row config-card-2">
+        <!-- Columna izquierda: Menú de selección -->
+        <div>
+            <div>
+                <ul class="nav nav-tabs mb-3" id="filterTabsG" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="filters-tab" data-bs-toggle="tab"
+                            data-bs-target="#vista-datos" type="button" role="tab">
+                            Datos
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="filters-tab" data-bs-toggle="tab" data-bs-target="#vista-general"
+                            type="button" role="tab">
+                            Visualización
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#metricas" type="button"
+                            role="tab">
+                            Métricas
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="filterTabsContent">
+                <div class="tab-pane fade show active" id="vista-datos" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="config-card">
+                                <div class="p-3">
+                                    <div class="mb-3" hidden>
+                                        <label class="form-label">Proceso</label>
+                                        <select class="form-select" id="proceso-select">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3" hidden>
+                                        <label class="form-label">Sub Proceso</label>
+                                        <select class="form-select" id="subproceso-select">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Equipo</label>
+                                        <select class="form-select" id="equipo-select" multiple>
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3 d-none">
+                                        <label class="form-label">Item</label>
+                                        <select class="form-select" id="item-select">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3 d-none">
+                                        <label class="form-label">Sub Item</label>
+                                        <select class="form-select" id="subitem-select">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label">KPI Seleccionado</label>
+                                        <select class="form-select" id="kpi-select" multiple>
+                                            <option value="">Seleccione un KPI</option>
+                                        </select>
+                                    </div>
+                                    <hr class="my-4">
+                                    <!-- Selección de fechas -->
+                                    <div class="mb-4">
+                                        <div class="mb-4">
+                                            <div class="mb-4 row">
+                                                <label class="form-label">Opciones rapidas</label>
+                                                <div class="col-md-6">
+                                                    <!-- Dropdown -->
+                                                    <select class="form-select" id="fecha-rapida-a">
+                                                        {% for lista_fecha_a in lista_fecha_a %}
+                                                        <option value="{{ lista_fecha_a }}">{{ lista_fecha_a }}
+                                                        </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6 d-flex align-items-center">
+                                                    <!-- Switch -->
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" id="switch-a">
+                                                        <label class="form-check-label" for="switch">Activar</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <label class="form-label">Fecha Inicio</label>
+                                                <input type="datetime-local" class="form-control" id="fecha-inicio-a">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Fecha Fin</label>
+                                                <input type="datetime-local" class="form-control" id="fecha-fin-a">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <button class="btn btn-primary w-100" id="aplicar-filtros">
+                                            <i class="fas fa-check me-2"></i>Aplicar
+                                        </button>
+                                    </div>
+                                    <div class="loading-overlay d-none" id="loading-overlay">
+                                        <div class="spinner-container">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Cargando...</span>
+                                            </div>
+                                            <div class="spinner-text">Actualizando Datos...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="config-card">
+                                <div class="p-3">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="w-100">
+                                                <!-- Indicador -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Indicador</label>
+                                                    <select id="dropdown-indicador"
+                                                        class="color-select form-select w-100">
+                                                        <option value="">Seleccione Indicador</option>
+                                                    </select>
+                                                </div>
+
+                                                <!-- Color -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Color</label>
+                                                    <select id="dropdown-color" class="color-select form-select w-100">
+                                                        <option value="">Seleccione color</option>
+                                                        <option value="#0000FF" style="background-color: #0000FF;">Azul
+                                                        </option>
+                                                        <option value="#00FFFF" style="background-color: #00FFFF;">Cian
+                                                        </option>
+                                                        <option value="#008000" style="background-color: #008000;">Verde
+                                                        </option>
+                                                        <option value="#FFFF00" style="background-color: #FFFF00;">
+                                                            Amarillo</option>
+                                                        <option value="#FFA500" style="background-color: #FFA500;">
+                                                            Naranja</option>
+                                                        <option value="#FF0000" style="background-color: #FF0000;">Rojo
+                                                        </option>
+                                                        <option value="#FF00FF" style="background-color: #FF00FF;">
+                                                            Magenta</option>
+                                                        <option value="#800080" style="background-color: #800080;">
+                                                            Púrpura</option>
+                                                        <option value="#000000" style="background-color: #000000;">Negro
+                                                        </option>
+                                                    </select>
+
+                                                </div>
+
+                                                <!-- Tipo de Gráfico -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Tipo de Gráfico</label>
+                                                    <select id="dropdown-type" class="type-select form-select w-100">
+                                                        <option value="">Seleccione gráfico</option>
+                                                        <option value="line">Línea</option>
+                                                        <option value="bar">Barra</option>
+                                                    </select>
+                                                </div>
+
+                                                <!-- Tipo de Línea -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Tipo de Línea</label>
+                                                    <select id="dropdown-line-type"
+                                                        class="line-type-select form-select w-100">
+                                                        <option value="">Seleccione línea</option>
+                                                        <option value="solid">Sólida</option>
+                                                        <option value="dot">Puntos</option>
+                                                        <option value="dash">Guiones</option>
+                                                        <option value="longdash">Guiones largos</option>
+                                                        <option value="dashdot">Guiones y puntos</option>
+                                                    </select>
+                                                </div>
+
+                                                <!-- Grosor de Línea -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Grosor de Línea</label>
+                                                    <input type="number" id="line-thickness"
+                                                        class="line-thickness form-control w-100" value="1" min="0.1"
+                                                        max="10" step="0.1" placeholder="Grosor de línea">
+                                                </div>
+
+                                                <!-- Marcador -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Marcador</label>
+                                                    <input type="checkbox" id="checkbox-marker" class="marker-checkbox">
+                                                </div>
+
+                                                <!-- Tamaño Marcador -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Tamaño Marcador</label>
+                                                    <input type="number" id="marker-size"
+                                                        class="marker-size form-control w-100" value="5" min="0.1"
+                                                        max="10" step="0.5" placeholder="Tamaño marcador">
+                                                </div>
+
+                                                <!-- Nombre Leyenda -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Nombre Leyenda</label>
+                                                    <input type="text" id="legend-name"
+                                                        class="legend-name form-control w-100" value=""
+                                                        placeholder="Nombre leyenda">
+                                                </div>
+
+                                                <!-- Eje -->
+                                                <div class="mb-3">
+                                                    <label class="form-label">Eje</label>
+                                                    <select id="dropdown-eje"
+                                                        class="eje-principal-select form-select w-100">
+                                                        <option value="">Seleccione eje</option>
+                                                        <option value="y1">y1</option>
+                                                        <option value="y2">y2</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="vista-general" role="tabpanel">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between mb-3">
+                                <button id="descargar-datos-xlsx" class="btn btn-primary">
+                                    <i class="fas fa-download me-2"></i>Descargar datos
+                                </button>
+                                <button id="saveTrueDataBtn" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Guardar en Storage
+                                </button>
+                            </div>
+                            <div class="chart-container">
+                                <div class="chart-title">Visualización de Datos en Tiempo Real</div>
+                                <div class="graph-container" id="line-chart"></div>
+                            </div>
+                            <div class="controls">
+                                <div class="modos-botones">
+                                    <button id="activar-modo-anotacion" class="btn-modo">Modo Anotación</button>
+                                    <button id="activar-modo-linea-vertical" class="btn-modo">Línea Vertical</button>
+                                    <button id="activar-modo-linea-horizontal" class="btn-modo">Línea
+                                        Horizontal</button>
+                                </div>
+
+                                <div id="modo-seleccion" class="active">
+                                    <p class="instruccion">Haz clic en el gráfico para ver los datos. Selecciona un modo
+                                        para añadir anotaciones o líneas de referencia.</p>
+                                </div>
+
+                                <!-- Modo Anotación -->
+                                <div id="modo-anotacion" class="modo-edicion hidden">
+                                    <button id="cancelar-modo" class="btn-modo">Cancelar</button>
+                                    <p class="instruccion-destacada">Haz clic en cualquier punto del gráfico para añadir
+                                        una anotación</p>
+
+                                    <div id="formulario-anotacion" class="hidden">
+                                        <div class="punto-seleccionado">
+                                            <div>
+                                                <span class="etiqueta">Fecha:</span>
+                                                <span id="fecha-seleccionada" class="valor-destacado"></span>
+                                            </div>
+                                            <div>
+                                                <span class="etiqueta">Valor:</span>
+                                                <span id="valor-seleccionado" class="valor-destacado"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="texto">Texto de anotación:</label>
+                                            <textarea id="texto" rows="3" placeholder="Describe el evento aquí..."
+                                                required></textarea>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="posicion">Posición inicial del texto:</label>
+                                            <select id="posicion">
+                                                <option value="top">Arriba</option>
+                                                <option value="bottom">Abajo</option>
+                                                <option value="left">Izquierda</option>
+                                                <option value="right" selected>Derecha</option>
+                                            </select>
+                                            <small style="color: #666; margin-top: 5px;">Luego podrás ajustar la
+                                                posición arrastrando el texto</small>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="color-fondo">Color del fondo:</label>
+                                            <div class="color-selector">
+                                                <input type="color" id="color-fondo" value="#ffffff">
+                                                <span class="color-label">Fondo</span>
+                                                <input type="range" id="opacidad-fondo" min="0" max="1" step="0.1"
+                                                    value="0.8">
+                                                <span class="opacidad-label">Opacidad: 0.8</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="color-borde">Color del borde:</label>
+                                            <div class="color-selector">
+                                                <input type="color" id="color-borde" value="#000000">
+                                                <span class="color-label">Borde</span>
+                                                <input type="range" id="opacidad-borde" min="0" max="1" step="0.1"
+                                                    value="0.3">
+                                                <span class="opacidad-label">Opacidad: 0.3</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="botones-accion">
+                                            <button id="guardar-anotacion" class="btn-principal">Guardar
+                                                Anotación</button>
+                                            <button id="cancelar-formulario">Cancelar</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modo Línea Vertical -->
+                                <div id="modo-linea-vertical" class="modo-edicion hidden">
+                                    <button id="cancelar-linea-vertical" class="btn-modo">Cancelar</button>
+                                    <p class="instruccion-destacada">Haz clic en el gráfico para añadir una línea
+                                        vertical</p>
+
+                                    <div id="formulario-linea-vertical" class="hidden">
+                                        <div class="punto-seleccionado">
+                                            <div>
+                                                <span class="etiqueta">Fecha:</span>
+                                                <span id="fecha-linea-vertical" class="valor-destacado"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="texto-linea-vertical">Texto descriptivo:</label>
+                                            <textarea id="texto-linea-vertical" rows="2"
+                                                placeholder="Describe la línea vertical..." required></textarea>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="color-linea-vertical">Color de la línea:</label>
+                                            <input type="color" id="color-linea-vertical" value="#FF0000">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="grosor-linea-vertical">Grosor de la línea:</label>
+                                            <input type="range" id="grosor-linea-vertical" min="1" max="5" step="0.5"
+                                                value="2">
+                                            <span id="valor-grosor-vertical">2px</span>
+                                        </div>
+
+                                        <div class="botones-accion">
+                                            <button id="guardar-linea-vertical" class="btn-principal">Guardar
+                                                Línea</button>
+                                            <button id="cancelar-formulario-vertical">Cancelar</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modo Línea Horizontal -->
+                                <div id="modo-linea-horizontal" class="modo-edicion hidden">
+                                    <button id="cancelar-linea-horizontal" class="btn-modo">Cancelar</button>
+                                    <p class="instruccion-destacada">Haz clic en el gráfico para añadir una línea
+                                        horizontal</p>
+
+                                    <div id="formulario-linea-horizontal" class="hidden">
+                                        <div class="punto-seleccionado">
+                                            <div>
+                                                <span class="etiqueta">Valor:</span>
+                                                <span id="valor-linea-horizontal" class="valor-destacado"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="texto-linea-horizontal">Texto descriptivo:</label>
+                                            <textarea id="texto-linea-horizontal" rows="2"
+                                                placeholder="Describe la línea horizontal..." required></textarea>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="color-linea-horizontal">Color de la línea:</label>
+                                            <input type="color" id="color-linea-horizontal" value="#00AA00">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="grosor-linea-horizontal">Grosor de la línea:</label>
+                                            <input type="range" id="grosor-linea-horizontal" min="1" max="5" step="0.5"
+                                                value="2">
+                                            <span id="valor-grosor-horizontal">2px</span>
+                                        </div>
+
+                                        <div class="botones-accion">
+                                            <button id="guardar-linea-horizontal" class="btn-principal">Guardar
+                                                Línea</button>
+                                            <button id="cancelar-formulario-horizontal">Cancelar</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="annotations-list">
+                                    <h3>Elementos en el Gráfico</h3>
+                                    <div id="lista-anotaciones"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="tab-pane fade" id="metricas" role="tabpanel">
+                    <div class="d-flex justify-content-start mb-3">
+                        <button class="btn btn-primary" id="cargar-metricas">
+                            <i class="fas fa-chart-bar me-2"></i>Cargar métricas
+                        </button>
+                    </div>
+                    <br>
+                    <!-- AQUI -->
+                    <div class="col-md-12">
+                        <div id="metricas-container" class="row">
+                            <!-- Aquí se generarán tanto las tarjetas de estadísticas como los gráficos -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para guardar datos de streaming -->
+<div class="modal fade" id="saveTrueDataModal" tabindex="-1" aria-labelledby="saveTrueDataModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="saveTrueDataModalLabel">
+                    <i class="fas fa-save me-2 text-primary"></i>Guardar Datos de Streaming
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="trueDataTitle" class="form-label fw-bold">Título</label>
+                    <input type="text" class="form-control" id="trueDataTitle"
+                        placeholder="Ingrese un título para los datos">
+                </div>
+                <div class="mb-3">
+                    <label for="trueDataDescription" class="form-label fw-bold">Descripción (opcional)</label>
+                    <textarea class="form-control" id="trueDataDescription" rows="2"
+                        placeholder="Ingrese una descripción"></textarea>
+                </div>
+                <div class="chart-previews p-3 rounded">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-eye me-2 text-primary"></i>Vista previa</h6>
+                    <div class="preview-row">
+                        <div class="preview-card">
+                            <div class="preview-title">Vista General</div>
+                            <img id="previewOverview" class="preview-image" alt="Vista General">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-muted small">
+                            <i class="fas fa-info-circle me-1 text-primary"></i>
+                            Se incluirán automáticamente los histogramas y boxplots disponibles para los KPIs
+                            seleccionados.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmSaveTrueData">
+                    <i class="fas fa-save me-2"></i>Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para guardar métricas -->
+<div class="modal fade" id="saveMetricsModal" tabindex="-1" aria-labelledby="saveMetricsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="saveMetricsModalLabel">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>Guardar Métricas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="metricsTitle" class="form-label fw-bold">Título</label>
+                    <input type="text" class="form-control" id="metricsTitle"
+                        placeholder="Ingrese un título para las métricas">
+                </div>
+                <div class="mb-3">
+                    <label for="metricsDescription" class="form-label fw-bold">Descripción (opcional)</label>
+                    <textarea class="form-control" id="metricsDescription" rows="2"
+                        placeholder="Ingrese una descripción"></textarea>
+                </div>
+                <div class="chart-previews p-3 rounded">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-eye me-2 text-primary"></i>Vista previa</h6>
+                    <div class="preview-row" id="metricsPreviewContainer">
+                        <!-- Aquí se mostrarán las vistas previas de las métricas -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmSaveMetrics">
+                    <i class="fas fa-save me-2"></i>Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #proceso-select,
+    #subproceso-select {
+        display: none;
+    }
+
+    .data-summary p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .data-summary strong {
+        font-weight: bold;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Fondo y estilo de la tarjeta */
+    #card-detail {
+        background-color: #f8f9fa;
+        /* Fondo suave */
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+
+    /* Títulos con formato */
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #495057;
+        /* Color oscuro para mejor contraste */
+    }
+
+    /* Cada fila de datos con espaciado y estilo */
+    .data-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1rem;
+        color: #495057;
+    }
+
+    /* Valores de los datos */
+    .data-value {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #000000;
+        /* Color verde para los valores */
+    }
+
+    /* Estilo de separación entre filas */
+    .data-row+.data-row {
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+    }
+
+    .config-card-2 {
+        /* background: none; */
+        overflow-y: auto;
+        height: 82vh;
+        border-radius: 12px;
+        /* box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); */
+        overflow-y: auto;
+    }
+
+    .config-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow-y: auto;
+        height: auto;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .spinner-container {
+        text-align: center;
+    }
+
+    .spinner-text {
+        margin-top: 0;
+        color: #4f46e5;
+        font-weight: 500;
+    }
+
+    /* Estilos para el modal de guardado */
+    .chart-previews {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .preview-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        padding: 10px 0;
+    }
+
+    .preview-card {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease;
+    }
+
+    .preview-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .preview-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 200px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background: white;
+    }
+
+    /* Ajustes para el modal */
+    #saveTrueDataModal .modal-dialog,
+    #saveMetricsModal .modal-dialog {
+        max-width: 800px;
+    }
+
+    #saveTrueDataModal .modal-body,
+    #saveMetricsModal .modal-body {
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    /* Estilos para los botones del modal */
+    .modal-footer .btn {
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .modal-footer .btn-primary {
+        background-color: #0074B9;
+        border-color: #0074B9;
+    }
+
+    .modal-footer .btn-primary:hover {
+        background-color: #005a8e;
+        border-color: #005a8e;
+    }
+
+    .modal-footer .btn-outline-secondary:hover {
+        background-color: #f8f9fa;
+    }
+
+    /***************************************************************************************/
+
+
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f5f5f5;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+        color: #333;
+        text-align: center;
+    }
+
+    .graph-container {
+        height: 500px;
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .graph-container.anotacion-activa {
+        cursor: crosshair !important;
+    }
+
+    .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+        background-color: #f0f0f0;
+        border-radius: 8px;
+    }
+
+    .annotation:hover {
+        cursor: move;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    input,
+    textarea,
+    select {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    button {
+        padding: 10px 15px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background-color: #45a049;
+    }
+
+    .modos-botones {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .btn-modo {
+        background-color: #2196F3;
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .btn-modo:hover {
+        background-color: #0b7dda;
+    }
+
+    .btn-principal {
+        background-color: #4CAF50;
+    }
+
+    .btn-principal:hover {
+        background-color: #45a049;
+    }
+
+    [id^="cancelar"] {
+        background-color: #f44336;
+    }
+
+    [id^="cancelar"]:hover {
+        background-color: #d32f2f;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    .active {
+        display: block;
+    }
+
+    .instruccion {
+        color: #666;
+        font-style: italic;
+        margin: 10px 0;
+    }
+
+    .instruccion-destacada {
+        background-color: #e8f5e9;
+        padding: 10px;
+        border-left: 4px solid #4CAF50;
+        margin: 15px 0;
+    }
+
+    .punto-seleccionado {
+        background-color: #e3f2fd;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .etiqueta {
+        font-weight: bold;
+        color: #555;
+    }
+
+    .valor-destacado {
+        margin-left: 5px;
+        font-weight: bold;
+        color: #1976d2;
+    }
+
+    .botones-accion {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .annotations-list {
+        margin-top: 20px;
+        border-top: 1px solid #ddd;
+        padding-top: 15px;
+    }
+
+    .annotation-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: #f9f9f9;
+        border-radius: 4px;
+        margin-bottom: 5px;
+    }
+
+    .annotation-item button {
+        background-color: #f44336;
+        padding: 5px 10px;
+    }
+
+    .annotation-item button:hover {
+        background-color: #d32f2f;
+    }
+
+    .color-selector {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .color-label,
+    .opacidad-label {
+        font-size: 12px;
+        color: #666;
+    }
+
+    input[type="color"] {
+        width: 40px;
+        height: 30px;
+        padding: 0;
+        border: none;
+    }
+
+    input[type="range"] {
+        width: 100px;
+    }
+
+    .tipo-elemento {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .tipo-anotacion {
+        background-color: #e3f2fd;
+        color: #0d47a1;
+    }
+
+    .tipo-linea-vertical {
+        background-color: #ffebee;
+        color: #b71c1c;
+    }
+
+    .tipo-linea-horizontal {
+        background-color: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    .elemento-destacado {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        display: inline-block;
+        margin-right: 5px;
+        vertical-align: middle;
+    }
+</style>
+
+</div> <!-- Cierre de true-data-container -->
+{% endblock %}
+
+{% block scripts %}
+<!-- jQuery primero -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- DataTables CSS y JS -->
+<link href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" rel="stylesheet">
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<!-- Otros scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/data/kpi_recorded_data.js') }}"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.0.0/dist/chartjs-plugin-zoom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Incluir la hoja de estilo de Select2 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+<!-- Incluir la librería JavaScript de Select2 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- <script src="https://cdn.plot.ly/plotly-latest.min.js"></script> -->
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/true_data.css') }}">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+
+
+<script>
+    window.addEventListener('load', function () {
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+
+        // Actualizar los estilos para coincidir con cartas de control
+        const styleSheet = document.createElement("style");
+        styleSheet.textContent = `
+
+            .tooltip.custom-tooltip {
+                opacity: 1;
+                pointer-events: auto !important;
+                position: absolute;
+                width: 300px !important;
+            }
+
+            .tooltip.custom-tooltip .tooltip-inner {
+                background: white;
+                border: 1px solid #e2e8f0;
+                padding: 12px;
+                width: 300px;
+                max-width: 300px;
+                min-width: 300px;
+                text-align: left;
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                color: #1a202c;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+
+            .tooltip-content {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .tooltip-text {
+                font-size: 0.8125rem;
+                line-height: 1.4;
+                color: #1a202c;
+                margin-bottom: 8px;
+                width: 100%;
+            }
+
+            .tooltip-button {
+                text-align: center;
+                margin-top: 8px;
+            }
+
+            .tooltip-button .btn {
+                font-size: 0.75rem;
+                padding: 6px 12px;
+                transition: all 0.2s ease;
+                background-color: #4a5568;
+                color: white;
+                border: none;
+                width: auto;
+                display: inline-block;
+            }
+
+            .tooltip-button .btn:hover {
+                transform: translateY(-1px);
+                background-color: #2d3748;
+            }
+
+            .form-select[multiple] {
+                // background-color: #12192c;
+                // color: white;
+                border: 1px solid #ccc;
+                /* Añadir borde si es necesario */
+            }
+
+            .select2-container {
+                min-width: 120px !important;
+                max-width: 100% !important;
+                width: 120px;
+            }
+
+            .kpi-option {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                padding-right: 8px;
+            }
+
+            .circles-container {
+                display: flex;
+                gap: 3px;
+                align-items: center;
+                margin-left: 12px;
+                padding: 2px;
+                cursor: pointer;
+            }
+
+            .certification-circle {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                margin-left: 2px;
+                transition: transform 0.2s ease;
+            }
+
+            .circles-container:hover .certification-circle {
+                transform: scale(1.2);
+            }
+
+            .tooltip.custom-tooltip .tooltip-arrow::before {
+                border-top-color: white;
+            }
+
+            .tooltip.custom-tooltip .tooltip-arrow::after {
+                content: '';
+                position: absolute;
+                border-width: 5px;
+                border-style: solid;
+                border-color: transparent;
+                border-top-color: white;
+            }
+
+            /* Estilos del modal */
+            .modal-dialog {
+                max-width: 600px;
+            }
+
+            .modal-dialog-centered {
+                display: flex;
+                align-items: center;
+                min-height: calc(100% - 1rem);
+            }
+
+            @media (min-width: 576px) {
+                .modal-dialog-centered {
+                    min-height: calc(100% - 3.5rem);
+                }
+            }
+
+            .kpi-info {
+                padding: 1rem;
+            }
+
+            .info-section {
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+                background-color: #f8fafc;
+                border-radius: 0.5rem;
+            }
+
+            .info-section:last-child {
+                margin-bottom: 0;
+            }
+
+            .info-title {
+                color: #2c3e50;
+                margin-bottom: 1rem;
+                font-weight: 600;
+                border-bottom: 2px solid #e2e8f0;
+                padding-bottom: 0.5rem;
+            }
+
+            .info-section p {
+                margin-bottom: 0.5rem;
+                line-height: 1.5;
+            }
+
+            .info-section p:last-child {
+                margin-bottom: 0;
+            }
+
+            .info-section strong {
+                color: #4a5568;
+            }
+        `;
+
+        document.head.appendChild(styleSheet);
+
+        let activeTooltip = null;
+
+        function initializeSelect2() {
+            // Inicializa el select2 para KPI
+            $('#kpi-select').select2({
+                placeholder: 'Seleccione un KPI',
+                allowClear: true,
+                width: '100%',
+                escapeMarkup: function (markup) {
+                    return markup;
+                }
+            })
+                .on('select2:open', () => {
+                    $('.select2-results__options').css({
+                        'max-height': '300px',
+                        'font-size': '0.875rem',
+                    });
+                })
+                .on('select2:close', () => {
+                    $('.select2-container--open .select2-selection').css({
+                        'background-color': '',
+                        'border-color': '',
+                        'color': ''
+                    });
+                });
+
+            // Inicializa el select2 para Equipo
+            $('#equipo-select').select2({
+                placeholder: 'Todos',
+                allowClear: true,
+                width: '100%',
+                escapeMarkup: function (markup) {
+                    return markup;
+                }
+            })
+                .on('select2:open', () => {
+                    $('.select2-results__options').css({
+                        'max-height': '300px',
+                        'font-size': '0.875rem',
+                    });
+                })
+                .on('select2:close', () => {
+                    $('.select2-container--open .select2-selection').css({
+                        'background-color': '',
+                        'border-color': '',
+                        'color': ''
+                    });
+                });
+
+            // Cambiar el evento de "change" a "select2:select"
+            $('#equipo-select').on('select2:select', function (e) {
+                console.log('Cambio detectado en el equipo-select: ', e.params.data); // Asegurarse de que este evento esté disparándose
+                updateKPIList(); // Llamar a la función para actualizar la lista de KPIs
+            });
+
+            // Si usas "select2:unselect" para manejar el deseleccionado
+            $('#equipo-select').on('select2:unselect', function (e) {
+                console.log('Deselección detectada en el equipo-select');
+                updateKPIList(); // Llamar a la función para actualizar la lista de KPIs
+            });
+        }
+
+        function updateKPIList() {
+            const procesoSelect = document.getElementById('proceso-select');
+            const subprocesoSelect = document.getElementById('subproceso-select');
+            const kpiSelect = document.getElementById('kpi-select');
+            const itemSelect = document.getElementById('item-select');
+            const subitemSelect = document.getElementById('subitem-select');
+            const equipoSelect = document.getElementById('equipo-select'); // Nuevo dropdown de planificación
+
+            const selectedProceso = procesoSelect.value;
+            const selectedSubproceso = subprocesoSelect.value;
+            const selectedItem = itemSelect.value;
+            const selectedSubitem = subitemSelect.value;
+
+            // Obtener los valores seleccionados en equipo-select
+            const selectedEquipos = Array.from(equipoSelect.selectedOptions).map(option => option.value);
+            console.log('Equipos seleccionados:', selectedEquipos); // Verifica que está capturando correctamente los valores seleccionados.
+
+            // Filtrar KPIs basados en las opciones seleccionadas
+            const filteredKPIs = [...new Set(kpiData
+                .filter(kpi => {
+                    return (!selectedProceso || kpi.proceso === selectedProceso) &&
+                        (!selectedSubproceso || kpi.sub_proceso === selectedSubproceso) &&
+                        (!selectedItem || kpi.item === selectedItem) &&
+                        (!selectedSubitem || kpi.sub_item === selectedSubitem) &&
+                        (selectedEquipos.length === 0 || selectedEquipos.includes(kpi.equipo)); // Filtrar solo por el equipo seleccionado
+                })
+                .map(kpi => kpi.tag))]  // Extraemos los tags únicos
+                .map(tag => {
+                    return kpiData.find(kpi => kpi.tag === tag && kpi.id_kpi_visualizacion) ||
+                        kpiData.find(kpi => kpi.tag === tag);
+                });
+
+            console.log('KPIs filtrados:', filteredKPIs); // Verifica los KPIs que han sido filtrados.
+
+            // Limpiar las opciones actuales en kpiSelect y agregar las nuevas opciones filtradas
+            kpiSelect.innerHTML = '<option value="">Seleccione un KPI</option>';
+
+            filteredKPIs.forEach(kpi => {
+                const option = document.createElement('option');
+                option.value = kpi.tag;
+                option.textContent = kpi.id_kpi_visualizacion ||
+                    kpi.tag.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+                kpiSelect.appendChild(option);
+            });
+
+            // Re-inicializar select2 después de actualizar las opciones
+            $('#kpi-select').trigger('change'); // Esto forzará que Select2 actualice las opciones
+        }
+
+        function fillFilters() {
+            return new Promise((resolve, reject) => {
+                try {
+                    const procesoSelect = document.getElementById('proceso-select');
+                    const procesos = [...new Set(kpiData.map(kpi => kpi.proceso).filter(Boolean))];
+                    procesoSelect.innerHTML = '<option value="">Todos</option>';
+                    procesos.forEach(proceso => {
+                        const option = document.createElement('option');
+                        option.value = proceso;
+                        option.textContent = proceso;
+                        procesoSelect.appendChild(option);
+                    });
+
+                    updateSubprocesoAndItems();
+
+                    // Llenar el nuevo dropdown de Planificación (equipo-select)
+                    const equipoSelect = document.getElementById('equipo-select');
+                    const equipo = [...new Set(kpiData.map(kpi => kpi.equipo).filter(Boolean))];
+                    equipoSelect.innerHTML = '<option value="">Todos</option>';
+                    equipo.forEach(tipo => {
+                        const option = document.createElement('option');
+                        option.value = tipo;
+                        option.textContent = tipo;
+                        equipoSelect.appendChild(option);
+                    });
+
+                    // Llamar a initializeSelect2 para aplicar el estilo de Select2
+                    initializeSelect2();
+
+                    // Resuelve la Promesa cuando termine la ejecución
+                    resolve();
+                } catch (error) {
+                    console.error('Error al llenar los filtros:', error);
+                    reject(error);  // Si ocurre un error, rechaza la Promesa
+                }
+            });
+        }
+
+        function updateSubprocesoAndItems() {
+            const procesoSelect = document.getElementById('proceso-select');
+            const selectedProceso = procesoSelect.value;
+
+            const subprocesoSelect = document.getElementById('subproceso-select');
+            subprocesoSelect.innerHTML = '<option value="">Todos</option>';
+            const subprocesos = [...new Set(kpiData
+                .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                .map(kpi => kpi.sub_proceso)
+                .filter(Boolean))];
+            subprocesos.forEach(subproceso => {
+                const option = document.createElement('option');
+                option.value = subproceso;
+                option.textContent = subproceso;
+                subprocesoSelect.appendChild(option);
+            });
+
+            const itemSelect = document.getElementById('item-select');
+            itemSelect.innerHTML = '<option value="">Todos</option>';
+            const items = [...new Set(kpiData
+                .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                .map(kpi => kpi.item)
+                .filter(Boolean))];
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                itemSelect.appendChild(option);
+            });
+
+            const subitemSelect = document.getElementById('subitem-select');
+            subitemSelect.innerHTML = '<option value="">Todos</option>';
+            const subitems = [...new Set(kpiData
+                .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                .map(kpi => kpi.sub_item)
+                .filter(Boolean))];
+            subitems.forEach(subitem => {
+                const option = document.createElement('option');
+                option.value = subitem;
+                option.textContent = subitem;
+                subitemSelect.appendChild(option);
+            });
+
+            updateKPIList();
+        }
+
+        // Inicializar los filtros
+        fillFilters().then(() => {
+            initializeSelect2();
+        });
+
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////777
+
+
+        let kpisDictionary = {};
+
+        $('#dropdown-indicador').on('change', function () {
+            const selectedKpi = $(this).val();  // Obtenemos el valor seleccionado
+
+            // Limpiamos los selectores antes de autocompletar
+            clearFields();
+
+            if (selectedKpi) {
+                // Verificamos si el KPI seleccionado existe en el diccionario
+                const kpi = kpisDictionary[selectedKpi];
+
+                if (kpi) {
+                    // Autocompletamos los campos si los valores existen en el diccionario
+                    if (kpi.color) {
+                        $('#dropdown-color').val(kpi.color);
+                    }
+
+                    if (kpi.type) {
+                        $('#dropdown-type').val(kpi.type);
+                    }
+
+                    if (kpi.lineType) {
+                        $('#dropdown-line-type').val(kpi.lineType);
+                    }
+
+                    if (kpi.lineThickness) {
+                        $('#line-thickness').val(kpi.lineThickness);
+                    }
+
+                    if (kpi.marker !== null) {
+                        $('#checkbox-marker').prop('checked', kpi.marker);
+                    }
+
+                    if (kpi.markerSize) {
+                        $('#marker-size').val(kpi.markerSize);
+                    }
+
+                    if (kpi.legend) {
+                        $('#legend-name').val(kpi.legend);
+                    }
+
+                    if (kpi.eje) {
+                        $('#dropdown-eje').val(kpi.eje);
+                    }
+                }
+            }
+        });
+
+        // Función para limpiar los campos antes de autocompletar
+        function clearFields() {
+            $('#dropdown-color').val('');
+            $('#dropdown-type').val('');
+            $('#dropdown-line-type').val('');
+            $('#line-thickness').val('');
+            $('#checkbox-marker').prop('checked', false);
+            $('#marker-size').val('');
+            $('#legend-name').val('');
+            $('#dropdown-eje').val('');
+        }
+
+
+        $('#kpi-select').on('change', function () {
+            kpisDictionary = {};  // Reiniciamos el diccionario cada vez que se realiza un cambio
+
+            const selectedOptions = $(this).val();  // Obtenemos los valores seleccionados
+
+            // Recorremos cada opción seleccionada
+            selectedOptions.forEach(kpi => {
+                // Buscamos el texto visible de cada opción seleccionada
+                const kpiItem = $('#kpi-select option[value="' + kpi + '"]').text();
+
+                // Añadimos la estructura solicitada al diccionario
+                kpisDictionary[kpi] = {
+                    nombre: kpi,  // El valor del dropdown (el KPI seleccionado)
+                    item: kpiItem,  // El texto visible del dropdown (el nombre completo)
+                    color: null,  // Inicialmente nulo, puedes modificarlo luego
+                    type: null,   // Inicialmente nulo
+                    lineType: null,  // Inicialmente nulo
+                    lineThickness: null,  // Inicialmente nulo
+                    marker: null,  // Inicialmente nulo
+                    markerSize: null,  // Inicialmente nulo
+                    legend: null,  // Inicialmente nulo
+                    eje: null  // Inicialmente nulo
+                };
+            });
+
+            // Llamamos a la función para actualizar la lista de KPIs
+            updateDropdown();
+        });
+
+        // Función que actualiza el contenido del dropdown
+        function updateDropdown() {
+            const $dropdown = $('#dropdown-indicador');
+
+            // Limpiamos el contenido del dropdown antes de agregar nuevas opciones
+            $dropdown.empty();
+
+            // Si el diccionario tiene datos, agregamos los elementos del diccionario al dropdown
+            if (Object.keys(kpisDictionary).length > 0) {
+                // Agregamos la opción "Seleccione Indicador" como predeterminada
+                $dropdown.append('<option value="">Seleccione Indicador</option>');
+
+                // Recorremos el diccionario y agregamos las opciones al dropdown
+                Object.values(kpisDictionary).forEach(kpi => {
+                    const optionHTML = `<option value="${kpi.nombre}">${kpi.item}</option>`;
+                    $dropdown.append(optionHTML);
+                });
+            } else {
+                // Si el diccionario está vacío, solo dejamos la opción predeterminada
+                $dropdown.append('<option value="">Seleccione Indicador</option>');
+            }
+        }
+
+        // Actualiza el color en el diccionario
+        $('#dropdown-color').on('change', function () {
+            const selectedColor = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi && selectedColor !== "") {
+                kpisDictionary[selectedKpi].color = selectedColor;
+            }
+        });
+
+        // Actualiza el tipo de gráfico en el diccionario
+        $('#dropdown-type').on('change', function () {
+            const selectedType = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi && selectedType !== "") {
+                kpisDictionary[selectedKpi].type = selectedType;
+            }
+        });
+
+        // Actualiza el tipo de línea en el diccionario
+        $('#dropdown-line-type').on('change', function () {
+            const selectedLineType = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi && selectedLineType !== "") {
+                kpisDictionary[selectedKpi].lineType = selectedLineType;
+            }
+        });
+
+        // Actualiza el grosor de la línea en el diccionario
+        $('#line-thickness').on('input', function () {
+            const selectedThickness = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi && selectedThickness !== "") {
+                kpisDictionary[selectedKpi].lineThickness = parseFloat(selectedThickness);
+            }
+        });
+
+        // Actualiza el marcador en el diccionario
+        $('#checkbox-marker').on('change', function () {
+            const markerStatus = $(this).is(':checked');
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi) {
+                kpisDictionary[selectedKpi].marker = markerStatus;
+            }
+        });
+
+        // Actualiza el tamaño del marcador en el diccionario
+        $('#marker-size').on('input', function () {
+            const selectedMarkerSize = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi && selectedMarkerSize !== "") {
+                kpisDictionary[selectedKpi].markerSize = parseFloat(selectedMarkerSize);
+            }
+        });
+
+        // Actualiza el nombre de la leyenda en el diccionario
+        $('#legend-name').on('input', function () {
+            const selectedLegend = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi) {
+                kpisDictionary[selectedKpi].legend = selectedLegend;
+            }
+        });
+
+        // Actualiza el eje en el diccionario
+        $('#dropdown-eje').on('change', function () {
+            const selectedEje = $(this).val();
+            const selectedKpi = $('#dropdown-indicador').val();
+
+            if (selectedKpi && selectedEje !== "") {
+                kpisDictionary[selectedKpi].eje = selectedEje;
+            }
+        });
+
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         BLOQUEAR COMPONENETES           ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        function toggleFieldsA() {
+            var switchState = document.getElementById("switch-a").checked;
+
+            if (switchState) {
+                document.getElementById("fecha-rapida-a").disabled = false; // Habilitar fecha-rapida-a
+                document.getElementById("fecha-inicio-a").disabled = true; // Deshabilitar fecha-inicio-a
+                document.getElementById("fecha-fin-a").disabled = true; // Deshabilitar fecha-fin-a
+
+            } else {
+                document.getElementById("fecha-rapida-a").disabled = true; // Deshabilitar fecha-rapida-a
+                document.getElementById("fecha-inicio-a").disabled = false; // Habilitar fecha-inicio-a
+                document.getElementById("fecha-fin-a").disabled = false; // Habilitar fecha-fin-a
+            }
+        }
+        document.getElementById("switch-a").addEventListener("change", toggleFieldsA);
+        toggleFieldsA();
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         MANEJAR FECHAS RAPIDAS          ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        function obtenerFechas(rango) {
+            console.log("obtener fecha rapida " + rango);
+            let fechaHasta = new Date();
+            // Restar una hora a la fecha actual (corregido de la sintaxis de Python)
+            fechaHasta.setHours(fechaHasta.getHours() - 1);
+            let fechaDesde;
+
+            switch (rango) {
+                case "Ultimas 4 hrs.":
+                    fechaDesde = new Date(fechaHasta.getTime() - (4 * 60 * 60 * 1000)); // 4 horas atrás
+                    break;
+                case "Ultimas 6 hrs.":
+                    fechaDesde = new Date(fechaHasta.getTime() - (6 * 60 * 60 * 1000)); // 6 horas atrás
+                    break;
+                case "Ultimas 12 hrs.":
+                    fechaDesde = new Date(fechaHasta.getTime() - (12 * 60 * 60 * 1000)); // 12 horas atrás
+                    break;
+                case "Ultimas 24 hrs.":
+                    fechaDesde = new Date(fechaHasta.getTime() - (24 * 60 * 60 * 1000)); // 24 horas atrás
+                    break;
+                case "Últimos 3 días.":
+                    fechaDesde = new Date(fechaHasta.getTime() - (3 * 24 * 60 * 60 * 1000)); // 3 días atrás
+                    break;
+                case "Últimos 8 días.":
+                    fechaDesde = new Date(fechaHasta.getTime() - (8 * 24 * 60 * 60 * 1000)); // 8 días atrás
+                    break;
+                default:
+                    throw new Error("Rango no válido");
+            }
+
+            fechaDesde.setHours(fechaDesde.getHours() - 3);
+            fechaHasta.setHours(fechaHasta.getHours() - 3);
+            const formatoFechaISO = (fecha) => {
+                return fecha.toISOString(); // Devuelve el formato 'YYYY-MM-DDTHH:mm:ss.sssZ'
+            }
+
+            return {
+                'fecha-desde': formatoFechaISO(fechaDesde),
+                'fecha-hasta': formatoFechaISO(fechaHasta)
+            };
+        }
+
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         VALIDACIÓN DE FECHAS            ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        const fechaInicio = document.getElementById('fecha-inicio-a');
+        const fechaFin = document.getElementById('fecha-fin-a');
+        const hoy = new Date();
+        const manana = new Date(hoy);
+        manana.setDate(hoy.getDate() + 1);
+        const maxFecha = hoy.toISOString().slice(0, 16); // Limitar a la fecha actual (sin segundos ni milisegundos)
+
+        fechaInicio.setAttribute('max', maxFecha);
+        fechaFin.setAttribute('max', maxFecha);
+
+        // Función para validar la distancia entre las fechas
+        function validarFechas() {
+            const inicio = new Date(fechaInicio.value);
+            const fin = new Date(fechaFin.value);
+
+            if (inicio && fin) {
+                const diferencia = (fin - inicio) / (1000 * 3600 * 24);
+                if (diferencia > 20) {
+                    alert('La distancia entre las fechas no puede ser mayor a 20 días.');
+                    fechaFin.value = '';
+                }
+            }
+        }
+        // Validar también si las fechas seleccionadas son mayores que mañana
+        function validarFechaHoy() {
+            const inicio = new Date(fechaInicio.value);
+            const fin = new Date(fechaFin.value);
+
+            if (inicio > manana) {
+                alert('La fecha de inicio no puede ser mayor a mañana.');
+                fechaInicio.value = ''; // Limpiar la fecha inicio si es mayor a mañana
+            }
+
+            if (fin > manana) {
+                alert('La fecha de fin no puede ser mayor a mañana.');
+                fechaFin.value = ''; // Limpiar la fecha fin si es mayor a mañana
+            }
+        }
+
+        // Event listener para cuando se cambian las fechas
+        fechaInicio.addEventListener('change', function () {
+            validarFechas();
+            validarFechaHoy();
+        });
+
+        fechaFin.addEventListener('change', function () {
+            validarFechas();
+            validarFechaHoy();
+        });
+
+        const url = '/api/get_true_data';
+        let chartInstance = null;
+        let isZoomingOrPanning = false;
+        let detailChartInstance = null;
+
+
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         CREAR GRAFICO H                 ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        function formatFecha(fecha) {
+            const date = new Date(fecha);
+            return date.toLocaleString('en-GB', {
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).replace(',', '');  // Eliminar la coma de la fecha
+        }
+
+        let globalDatasets;
+        let globalDatasetsXlsx;
+        let previousSelectedKpis = [];
+        let previousSelectedFechaDesde = '';
+        let previousSelectedFechaHasta = '';
+        let data;
+        let layout;
+        let config;
+
+        document.getElementById('aplicar-filtros').addEventListener('click', async function () {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const kpiSelect = document.getElementById('kpi-select');
+            let selectedKpis = Array.from(kpiSelect.selectedOptions).map(option => option.value);
+            var switchState = document.getElementById("switch-a").checked;
+            let selectedFechaDesde, selectedFechaHasta;
+
+            if (switchState) {
+                console.log("El switch está activado");
+                var dropdownValue = document.getElementById("fecha-rapida-a").value;
+                const fechas = obtenerFechas(dropdownValue);
+                selectedFechaDesde = fechas['fecha-desde'];
+                selectedFechaHasta = fechas['fecha-hasta'];
+            } else {
+                console.log("El switch está desactivado");
+                const dateDesdeSelected = document.getElementById('fecha-inicio-a');
+                selectedFechaDesde = dateDesdeSelected.value;
+                const dateHastaSelected = document.getElementById('fecha-fin-a');
+                selectedFechaHasta = dateHastaSelected.value;
+            }
+            try {
+                const selectedFormattedFechaDesde = formatFecha(selectedFechaDesde);
+                const selectedFormattedFechaHasta = formatFecha(selectedFechaHasta);
+                const previousFormattedFechaDesde = formatFecha(previousSelectedFechaDesde);
+                const previousFormattedFechaHasta = formatFecha(previousSelectedFechaHasta);
+                const kpisChanged = JSON.stringify(selectedKpis) !== JSON.stringify(previousSelectedKpis);
+                const fechasChanged = selectedFormattedFechaDesde !== previousFormattedFechaDesde || selectedFormattedFechaHasta !== previousFormattedFechaHasta;
+                loadingOverlay.classList.remove('d-none');
+                if (kpisChanged || fechasChanged) {
+
+                    previousSelectedKpis = selectedKpis;
+                    previousSelectedFechaDesde = selectedFechaDesde;
+                    previousSelectedFechaHasta = selectedFechaHasta;
+
+                    console.log('Iniciando la solicitud de datos...');
+                    Plotly.purge('line-chart');
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            selectedKpis,
+                            selectedFechaDesde,
+                            selectedFechaHasta,
+                        }),
+                    });
+
+                    const responseData = await response.json();
+                    globalDatasetsXlsx = responseData.filtered_data;
+
+                    globalDatasets = responseData.filtered_data;
+                    if (!globalDatasets || globalDatasets.length === 0) {
+                        throw new Error('No se encontraron los datos esperados en la respuesta');
+                    }
+
+                }
+                const timestamps = [];
+                const valores = [];
+                const labels = new Set();
+                globalDatasets.forEach(item => {
+                    const date = new Date(item.timestamp);
+                    const formattedDate = date.toLocaleString('en-US', {
+                        month: 'numeric',  // m (sin ceros iniciales)
+                        day: 'numeric',    // d (sin ceros iniciales)
+                        hour: '2-digit',   // hh
+                        minute: '2-digit', // mm
+                        hour12: false,      // 24-hour format
+                        timeZone: 'UTC',    // Usa la zona horaria UTC
+                    });
+                    timestamps.push(formattedDate);
+                    valores.push(parseFloat(item.valor));
+                    labels.add(item.id_kpi); // Aquí estamos recolectando los IDs de los KPIs
+                });
+
+                const uniqueTimestamps = [...new Set(timestamps)];
+                const valoresPorFecha = uniqueTimestamps.reduce((acc, timestamp) => {
+                    acc[timestamp] = {};
+                    labels.forEach(label => acc[timestamp][label] = null);
+                    return acc;
+                }, {});
+
+                globalDatasets.forEach(item => {
+                    const formattedDate = new Date(item.timestamp).toLocaleString('en-US', {
+                        month: 'numeric',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false,
+                        timeZone: 'UTC',    // Usa la zona horaria UTC
+                    });
+                    valoresPorFecha[formattedDate][item.id_kpi] = parseFloat(item.valor);
+                });
+
+                const orderedTimestamps = uniqueTimestamps.sort();
+
+                const plotlyData = Array.from(labels).map((label) => {
+                    console.log('label:', label); // Verifica qué valor tiene el label (id_kpi)
+                    console.log('kpisDictionary[label]:', kpisDictionary[label]); // Verifica si el id_kpi está en el diccionario
+
+                    let color = '#000000'; // Color por defecto
+                    let chartType = 'line'; // Tipo de gráfico por defecto es 'line'
+                    let lineType = 'solid'; // Tipo de línea por defecto
+                    let lineThickness = 1; // Grosor de la línea por defecto
+                    let showMarkers = false; // Mostrar marcadores por defecto es false
+                    let markerSize = 6; // Tamaño del marcador por defecto es 6
+                    let axis = 'y1'; // Eje por defecto a la izquierda
+
+                    // Lista de colores disponibles
+                    const coloresDisponibles = [
+                        "#0000FF",  // Azul pastel
+                        "#FFA500",  // Naranja pastel
+                        "#FF0000",  // Rojo pastel
+                        "#00FFFF",  // Cian pastel
+                        "#FF00FF",  // Magenta pastel
+                        "#008000",  // Verde pastel
+                        "#800080",  // Púrpura pastel
+                        "#FFFF00",  // Amarillo pastel
+                        "#000000"   // Gris (para representar el negro en tonos pastel)
+                    ];
+                    // Si el id_kpi está en kpisDictionary, obtenemos el color, el tipo de gráfico, el tipo de línea, el grosor de la línea, la visibilidad del marcador y el tamaño del marcador
+                    if (kpisDictionary[label]) {
+                        color = kpisDictionary[label].color || color;
+                        chartType = kpisDictionary[label].type || chartType;
+                        lineType = kpisDictionary[label].lineType || lineType; // Si no se encuentra lineType,  el valor por defecto
+                        lineThickness = kpisDictionary[label].lineThickness || lineThickness; // Si no se encuentra lineThickness,  el valor por defecto
+                        showMarkers = kpisDictionary[label].marker || showMarkers; // Si no se encuentra marker,  el valor por defecto (false)
+                        markerSize = kpisDictionary[label].markerSize || markerSize; // Si no se encuentra markerSize,  el valor por defecto (6)
+                        axis = kpisDictionary[label].eje || 'y1'; // Comprobamos si 'eje' está definido, de lo contrario  'y1' por defecto
+                    }
+                    if (markerSize < 3) {
+                        markerSize = 3; // Establecemos un valor mínimo de 3 para asegurar que los marcadores sean visibles
+                    }
+                    if (color === '#000000') {
+                        const colorIndex = Array.from(labels).indexOf(label) % coloresDisponibles.length;
+                        color = coloresDisponibles[colorIndex];  // Asignamos un color en el orden
+                    }
+                    let legendName = kpisDictionary[label] && (kpisDictionary[label].legend || kpisDictionary[label].item) || label;
+                    const trace = {
+                        x: orderedTimestamps.map(timestamp => timestamp), // Ya estamos usando el formato adecuado
+                        y: orderedTimestamps.map(timestamp => valoresPorFecha[timestamp][label] || null),
+                        type: chartType === 'line' ? 'scatter' : 'bar', // 'scatter' es para gráficos de líneas en Plotly
+                        mode: showMarkers ? 'lines+markers' : 'lines', // Si showMarkers es true, mostramos los puntos en la línea
+                        name: legendName,
+                        line: {
+                            color: color, // Color de la línea
+                            width: lineThickness, // Establece el grosor de la línea con el valor de lineThickness
+                            dash: lineType, // Tipo de línea (solid, dash, etc.)
+                        },
+                        marker: {
+                            color: color, // Color para los marcadores
+                            size: markerSize, // Tamaño de los marcadores según markerSize
+                        },
+                        yaxis: axis === 'y2' ? 'y2' : 'y1', // Si eje es 'y2', lo asignamos al eje derecho, de lo contrario al eje izquierdo
+                    };
+
+                    return trace;
+                });
+                const screenWidth = window.innerWidth;
+                const chartWidth = screenWidth <= 600 ? 600 : screenWidth * 0.7;  // 90% del ancho de la pantalla o 600px si es menor
+                //AQUI 2
+                layout = {
+                    autosize: true,
+                    height: null, // Usar null para que se ajuste al contenedor
+                    minheight: 400, // Altura mínima para el gráfico
+                    margin: {
+                        l: 50,
+                        r: 50,
+                        t: 40, // Aumentar margen superior para la barra de herramientas
+                        b: 80,
+                        pad: 0
+                    },
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    font: {
+                        family: 'Roboto, Arial, sans-serif',
+                        size: 12,
+                        color: '#2c3e50'
+                    },
+                    legend: {
+                        orientation: 'h',
+                        y: -0.2,
+                        x: 0.5,
+                        xanchor: 'center',
+                        font: {
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        bgcolor: 'rgba(255,255,255,0.8)',
+                        bordercolor: '#e5e7eb',
+                        borderwidth: 1,
+                        borderradius: 4
+                    },
+                    hovermode: 'closest',
+                    hoverlabel: {
+                        bgcolor: 'white',
+                        font: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 12,
+                            color: '#2c3e50'
+                        },
+                        bordercolor: '#0074B9',
+                        borderwidth: 1
+                    },
+                    xaxis: {
+                        title: {
+                            text: 'Fecha',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        gridcolor: '#f0f0f0',
+                        zerolinecolor: '#e5e7eb',
+                        zerolinewidth: 1.5,
+                        automargin: true, // Asegura que los márgenes se ajusten automáticamente
+                        nticks: 10, // Limitar a 10 indicadores de fecha en el eje X
+                        tickangle: 0, // Etiquetas horizontales
+                        fixedrange: false // Permitir zoom en eje X
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Valor',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        gridcolor: '#f0f0f0',
+                        zerolinecolor: '#e5e7eb',
+                        zerolinewidth: 1.5,
+                        automargin: true, // Asegura que los márgenes se ajusten automáticamente
+                        fixedrange: false // Permitir zoom en eje Y
+                    },
+                    yaxis2: {
+                        title: {
+                            text: 'Valor (eje secundario)',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        gridcolor: '#f0f0f0',
+                        zerolinecolor: '#e5e7eb',
+                        zerolinewidth: 1.5,
+                        overlaying: 'y',
+                        side: 'right',
+                        automargin: true, // Asegura que los márgenes se ajusten automáticamente
+                        fixedrange: false // Permitir zoom en eje Y secundario
+                    },
+                    shapes: [
+                        //Barra vertical para el eje Y izquierdo(yaxis)
+                        {
+                            type: 'line',
+                            x0: 0, x1: 0,  // Se dibuja a lo largo del eje Y en el extremo izquierdo
+                            y0: 0, y1: 1,  // Desde el principio hasta el final del gráfico
+                            xref: 'paper', yref: 'paper', // Los ejes X y Y son relativos al "paper"
+                            line: {
+                                color: '#2c3e50',
+                                width: 2,        // Grosor de la barra
+                            },
+                        },
+                        // Barra vertical para el eje Y derecho (yaxis2)
+                        {
+                            type: 'line',
+                            x0: 1, x1: 1,  // Se dibuja a lo largo del eje Y en el extremo derecho (eje Y2)
+                            y0: 0, y1: 1,  // Desde el principio hasta el final del gráfico
+                            xref: 'paper', yref: 'paper', // Los ejes X y Y son relativos al "paper"
+                            line: {
+                                color: '#2c3e50',
+                                width: 2,
+                            },
+                        },
+                        // Barra horizontal para el eje X (xaxis)
+                        {
+                            type: 'line',
+                            x0: 0, x1: 1,  // Barra a lo largo de todo el gráfico horizontalmente
+                            y0: 0, y1: 0,  // En la parte inferior del gráfico (junto al eje X)
+                            xref: 'paper', yref: 'paper', // Relativo a los ejes X y Y
+                            line: {
+                                color: '#2c3e50',
+                                width: 2,
+                            },
+                        },
+                    ],
+                };
+                config = {
+                    responsive: true,
+                    displayModeBar: true,
+                    modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+                    displaylogo: false,
+                    toImageButtonOptions: {
+                        format: 'png',
+                        filename: 'grafico_true_data',
+                        height: 600,
+                        width: 1200,
+                        scale: 2
+                    },
+                    scrollZoom: true, // Habilitar zoom con scroll
+                    doubleClick: 'reset', // Doble clic para resetear el zoom
+                    showTips: true, // Mostrar consejos de uso
+                    // Añadir margen para la barra de herramientas
+                    margin: {
+                        t: 40,
+                        r: 30,
+                        b: 30,
+                        l: 30
+                    }
+                };
+                // Asegurarse de que el contenedor esté visible antes de renderizar
+                const chartContainer = document.getElementById('line-chart');
+                if (chartContainer) {
+                    // Renderizar el gráfico
+                    Plotly.newPlot('line-chart', plotlyData, layout, config);
+
+                    // Cambiar automáticamente a la pestaña de visualización
+                    const visualizationTab = document.querySelector('button[data-bs-target="#vista-general"]');
+                    if (visualizationTab) {
+                        const tabInstance = new bootstrap.Tab(visualizationTab);
+                        tabInstance.show();
+                    }
+                    // Asegurar que el gráfico tenga una altura mínima adecuada
+                    const chartDiv = document.getElementById('line-chart');
+                    if (chartDiv) {
+                        // Establecer una altura mínima para el contenedor del gráfico
+                        chartDiv.style.minHeight = '400px';
+
+                        // Ajustar el gráfico después de renderizar
+                        setTimeout(() => {
+                            Plotly.relayout('line-chart', {
+                                'autosize': true
+                            });
+                        }, 100);
+                    }
+                    // Ajustar el gráfico al contenedor después de renderizar
+                    window.addEventListener('resize', function () {
+                        Plotly.relayout('line-chart', {
+                            'autosize': true
+                        });
+                    });
+                }
+
+                data = plotlyData;
+                layout = layout;
+                config = config;
+
+
+            } catch (error) {
+                console.error('Error en la solicitud:', error.message);
+                alert('Hubo un problema al procesar la solicitud, por favor intenta de nuevo.');
+            } finally {
+                loadingOverlay.classList.add('d-none');
+                console.log('Finalizada la solicitud, ocultando overlay de carga.');
+            }
+        });
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         ANOTACIONES                     ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        function hexToRgb(hex) {
+            hex = hex.replace('#', '');
+            let bigint = parseInt(hex, 16);
+            let r = (bigint >> 16) & 255;
+            let g = (bigint >> 8) & 255;
+            let b = bigint & 255;
+            return { r, g, b };
+        }
+
+        class GestorAnotaciones {
+            constructor() {
+                // Arreglos para anotaciones y líneas
+                this.anotaciones = [];
+                this.lineasVerticales = [];
+                this.lineasHorizontales = [];
+                this.contadorId = 0;
+                this.anotacionSeleccionada = null;
+                this.modoArrastre = false;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                this.modoAnotacion = false;
+                this.modoLineaVertical = false;
+                this.modoLineaHorizontal = false;
+                this.puntoSeleccionado = null;
+
+                // Elementos DOM para el gráfico y la lista
+                this.grafico = document.getElementById('line-chart');
+                this.contenedorGrafico = document.querySelector('.graph-container');
+                this.listaAnotaciones = document.getElementById('lista-anotaciones');
+
+                // Elementos de la interfaz Anotación
+                this.modoSeleccionDiv = document.getElementById('modo-seleccion');
+                this.modoAnotacionDiv = document.getElementById('modo-anotacion');
+                this.formularioAnotacion = document.getElementById('formulario-anotacion');
+                this.btnActivarModoAnotacion = document.getElementById('activar-modo-anotacion');
+                this.btnCancelarAnotacion = document.getElementById('cancelar-modo');
+                this.btnGuardarAnotacion = document.getElementById('guardar-anotacion');
+                this.btnCancelarFormulario = document.getElementById('cancelar-formulario');
+                this.inputTexto = document.getElementById('texto');
+                this.selectPosicion = document.getElementById('posicion');
+                this.fechaSeleccionada = document.getElementById('fecha-seleccionada');
+                this.valorSeleccionado = document.getElementById('valor-seleccionado');
+
+                // Elementos de la interfaz Línea Vertical
+                this.modoLineaVerticalDiv = document.getElementById('modo-linea-vertical');
+                this.formularioLineaVertical = document.getElementById('formulario-linea-vertical');
+                this.btnGuardarLineaVertical = document.getElementById('guardar-linea-vertical');
+                this.btnCancelarLineaVertical = document.getElementById('cancelar-linea-vertical');
+                this.btnCancelarFormularioVertical = document.getElementById('cancelar-formulario-vertical');
+                this.fechaLineaVertical = document.getElementById('fecha-linea-vertical');
+                this.textoLineaVertical = document.getElementById('texto-linea-vertical');
+                this.inputColorLineaVertical = document.getElementById('color-linea-vertical');
+                this.inputGrosorLineaVertical = document.getElementById('grosor-linea-vertical');
+                this.valorGrosorVertical = document.getElementById('valor-grosor-vertical');
+
+                // Elementos de la interfaz Línea Horizontal
+                this.modoLineaHorizontalDiv = document.getElementById('modo-linea-horizontal');
+                this.formularioLineaHorizontal = document.getElementById('formulario-linea-horizontal');
+                this.btnGuardarLineaHorizontal = document.getElementById('guardar-linea-horizontal');
+                this.btnCancelarLineaHorizontal = document.getElementById('cancelar-linea-horizontal');
+                this.btnCancelarFormularioHorizontal = document.getElementById('cancelar-formulario-horizontal');
+                this.valorLineaHorizontal = document.getElementById('valor-linea-horizontal');
+                this.textoLineaHorizontal = document.getElementById('texto-linea-horizontal');
+                this.inputColorLineaHorizontal = document.getElementById('color-linea-horizontal');
+                this.inputGrosorLineaHorizontal = document.getElementById('grosor-linea-horizontal');
+                this.valorGrosorHorizontal = document.getElementById('valor-grosor-horizontal');
+
+                // Botones para activar modos de línea
+                this.btnActivarModoLineaVertical = document.getElementById('activar-modo-linea-vertical');
+                this.btnActivarModoLineaHorizontal = document.getElementById('activar-modo-linea-horizontal');
+
+                this.inicializarEventos();
+            }
+            inicializarEventos() {
+                // Eventos para cambio de modos de anotación y líneas
+                this.btnActivarModoAnotacion.addEventListener('click', () => this.activarModoAnotacion());
+                this.btnCancelarAnotacion.addEventListener('click', () => this.desactivarModoAnotacion());
+                this.btnCancelarFormulario.addEventListener('click', () => this.ocultarFormularioAnotacion());
+                this.btnGuardarAnotacion.addEventListener('click', () => this.agregarAnotacion());
+
+                this.btnActivarModoLineaVertical.addEventListener('click', () => this.activarModoLineaVertical());
+                this.btnCancelarLineaVertical.addEventListener('click', () => this.desactivarModoLineaVertical());
+                this.btnCancelarFormularioVertical.addEventListener('click', () => this.ocultarFormularioLineaVertical());
+                this.btnGuardarLineaVertical.addEventListener('click', () => this.agregarLineaVertical());
+
+                this.btnActivarModoLineaHorizontal.addEventListener('click', () => this.activarModoLineaHorizontal());
+                this.btnCancelarLineaHorizontal.addEventListener('click', () => this.desactivarModoLineaHorizontal());
+                this.btnCancelarFormularioHorizontal.addEventListener('click', () => this.ocultarFormularioLineaHorizontal());
+                this.btnGuardarLineaHorizontal.addEventListener('click', () => this.agregarLineaHorizontal());
+
+                // Eventos para arrastrar anotaciones existentes
+                this.grafico.addEventListener('mousedown', (e) => this.iniciarArrastre(e));
+                document.addEventListener('mousemove', (e) => this.arrastrar(e));
+                document.addEventListener('mouseup', () => this.finalizarArrastre());
+            }
+            // Métodos para el modo Anotación
+            activarModoAnotacion() {
+
+                this.modoAnotacion = true;
+                this.modoSeleccionDiv.classList.add('hidden');
+                this.modoAnotacionDiv.classList.remove('hidden');
+                this.modoAnotacionDiv.classList.add('active');
+                this.contenedorGrafico.classList.add('anotacion-activa');
+
+                this.grafico.on('plotly_click', (data) => {
+                    const punto = data.points[0];
+                    // Modo anotación
+                    this.puntoSeleccionado = { x: punto.x, y: punto.y };
+                    const fecha = new Date(punto.x);
+                    this.fechaSeleccionada.textContent = fecha.toLocaleDateString();
+                    this.valorSeleccionado.textContent = punto.y.toFixed(2);
+                    this.mostrarFormularioAnotacion();
+                });
+            }
+            desactivarModoAnotacion() {
+                this.modoAnotacion = false;
+                this.ocultarFormularioAnotacion();
+                this.modoAnotacionDiv.classList.remove('active');
+                this.modoAnotacionDiv.classList.add('hidden');
+                this.modoSeleccionDiv.classList.remove('hidden');
+                this.modoSeleccionDiv.classList.add('active');
+                this.contenedorGrafico.classList.remove('anotacion-activa');
+            }
+            mostrarFormularioAnotacion() {
+                this.formularioAnotacion.classList.remove('hidden');
+                this.inputTexto.value = '';
+                this.inputTexto.focus();
+            }
+            ocultarFormularioAnotacion() {
+                this.formularioAnotacion.classList.add('hidden');
+                this.puntoSeleccionado = null;
+            }
+            agregarAnotacion() {
+                if (!this.puntoSeleccionado || !this.inputTexto.value) {
+                    alert('Por favor, seleccione un punto y escriba el texto de la anotación.');
+                    return;
+                }
+                const { x, y } = this.puntoSeleccionado;
+                const texto = this.inputTexto.value;
+                const posicion = this.selectPosicion.value;
+                const id = this.contadorId++;
+
+                // Obtener colores y opacidades para fondo y borde
+                const colorFondo = document.getElementById('color-fondo').value;
+                const opacidadFondo = document.getElementById('opacidad-fondo').value;
+                const colorBorde = document.getElementById('color-borde').value;
+                const opacidadBorde = document.getElementById('opacidad-borde').value;
+
+                const rgbFondo = hexToRgb(colorFondo);
+                const rgbBorde = hexToRgb(colorBorde);
+                const bgColor = `rgba(${rgbFondo.r}, ${rgbFondo.g}, ${rgbFondo.b}, ${opacidadFondo})`;
+                const borderColor = `rgba(${rgbBorde.r}, ${rgbBorde.g}, ${rgbBorde.b}, ${opacidadBorde})`;
+
+                const anotacion = {
+                    id: id,
+                    x: x,
+                    y: y,
+                    text: texto,
+                    showarrow: true,
+                    arrowhead: 2,
+                    arrowsize: 1,
+                    arrowwidth: 2,
+                    arrowcolor: '#636363',
+                    ax: posicion === 'left' ? -40 : posicion === 'right' ? 40 : 0,
+                    ay: posicion === 'top' ? -40 : posicion === 'bottom' ? 40 : 0,
+                    bgcolor: bgColor,
+                    bordercolor: borderColor,
+                    borderwidth: 1,
+                    borderpad: 4,
+                    font: {
+                        family: 'Arial',
+                        size: 12,
+                        color: 'rgb(33, 33, 33)'
+                    }
+                };
+
+                this.anotaciones.push(anotacion);
+                this.actualizarGrafico();
+                this.actualizarListaAnotaciones();
+                this.ocultarFormularioAnotacion();
+                this.desactivarModoAnotacion();
+            }
+            // Métodos para el modo Línea Vertical
+            activarModoLineaVertical() {
+                this.grafico.on('plotly_click', (data) => {
+                    const punto = data.points[0];
+                    // Modo línea vertical
+                    this.puntoSeleccionado = { x: punto.x, y: punto.y };
+                    const fecha = new Date(punto.x);
+                    this.fechaLineaVertical.textContent = fecha.toLocaleDateString();
+                    this.mostrarFormularioLineaVertical();
+                });
+                this.modoLineaVertical = true;
+                this.modoSeleccionDiv.classList.add('hidden');
+                this.modoLineaVerticalDiv.classList.remove('hidden');
+                this.modoLineaVerticalDiv.classList.add('active');
+                this.contenedorGrafico.classList.add('anotacion-activa');
+            }
+            desactivarModoLineaVertical() {
+                this.modoLineaVertical = false;
+                this.ocultarFormularioLineaVertical();
+                this.modoLineaVerticalDiv.classList.remove('active');
+                this.modoLineaVerticalDiv.classList.add('hidden');
+                this.modoSeleccionDiv.classList.remove('hidden');
+                this.modoSeleccionDiv.classList.add('active');
+                this.contenedorGrafico.classList.remove('anotacion-activa');
+            }
+            mostrarFormularioLineaVertical() {
+                this.formularioLineaVertical.classList.remove('hidden');
+            }
+            ocultarFormularioLineaVertical() {
+                this.formularioLineaVertical.classList.add('hidden');
+                this.puntoSeleccionado = null;
+            }
+            // Métodos para el modo Línea Horizontal
+            activarModoLineaHorizontal() {
+                this.grafico.on('plotly_click', (data) => {
+                    const punto = data.points[0];
+                    this.puntoSeleccionado = { x: punto.x, y: punto.y };
+                    this.valorLineaHorizontal.textContent = punto.y.toFixed(2);
+                    this.mostrarFormularioLineaHorizontal();
+                });
+                this.modoLineaHorizontal = true;
+                this.modoSeleccionDiv.classList.add('hidden');
+                this.modoLineaHorizontalDiv.classList.remove('hidden');
+                this.modoLineaHorizontalDiv.classList.add('active');
+                this.contenedorGrafico.classList.add('anotacion-activa');
+            }
+            desactivarModoLineaHorizontal() {
+                this.modoLineaHorizontal = false;
+                this.ocultarFormularioLineaHorizontal();
+                this.modoLineaHorizontalDiv.classList.remove('active');
+                this.modoLineaHorizontalDiv.classList.add('hidden');
+                this.modoSeleccionDiv.classList.remove('hidden');
+                this.modoSeleccionDiv.classList.add('active');
+                this.contenedorGrafico.classList.remove('anotacion-activa');
+            }
+            mostrarFormularioLineaHorizontal() {
+                this.formularioLineaHorizontal.classList.remove('hidden');
+            }
+            ocultarFormularioLineaHorizontal() {
+                this.formularioLineaHorizontal.classList.add('hidden');
+                this.puntoSeleccionado = null;
+            }
+            actualizarListaAnotaciones() {
+                console.log('Actualizando lista de anotaciones');  // Añadir log
+                this.listaAnotaciones.innerHTML = '';
+                if (this.anotaciones.length === 0) {
+                    this.listaAnotaciones.innerHTML = '<p>No hay anotaciones.</p>';
+                    return;
+                }
+
+                this.anotaciones.forEach(anotacion => {
+                    const item = document.createElement('div');
+                    item.className = 'annotation-item';
+                    const fecha = new Date(anotacion.x).toLocaleDateString();
+                    const info = document.createElement('div');
+                    info.innerHTML = `<strong>${fecha}</strong>: ${anotacion.text.substring(0, 40)}${anotacion.text.length > 40 ? '...' : ''}`;
+                    const btnEliminar = document.createElement('button');
+                    btnEliminar.textContent = 'Eliminar';
+                    btnEliminar.addEventListener('click', () => this.eliminarAnotacion(anotacion.id));
+                    console.log("anotacion ID ->:" + anotacion.id)
+                    item.appendChild(info);
+                    item.appendChild(btnEliminar);
+                    this.listaAnotaciones.appendChild(item);
+                });
+            }
+            agregarLineaVertical() {
+                if (!this.puntoSeleccionado) {
+                    alert('Por favor, seleccione un punto en el gráfico.');
+                    return;
+                }
+
+                const x = this.puntoSeleccionado.x;
+                const texto = this.textoLineaVertical.value;
+                const color = this.inputColorLineaVertical.value;
+                const grosor = parseFloat(this.inputGrosorLineaVertical.value);
+                const yMin = Math.min(...globalDatasets.map(item => parseFloat(item.valor)));
+                const yMax = Math.max(...globalDatasets.map(item => parseFloat(item.valor)));
+
+                const shape = {
+                    type: 'line',
+                    x0: x,
+                    x1: x,
+                    y0: yMin,
+                    y1: yMax,
+                    line: {
+                        color: color,
+                        width: grosor
+                    },
+                    id: 'vline-' + Date.now() // ID único basado en el timestamp
+                };
+
+                console.log("ID de la línea vertical:", shape.id); // Mostrar el ID en consola
+
+                if (texto.trim() !== '') {
+                    const annotation = {
+                        id: 'anno-' + Date.now(),  // Asignamos un id único a la anotación
+                        x: x,
+                        y: yMax,
+                        xanchor: 'left',
+                        yanchor: 'bottom',
+                        text: texto,
+                        showarrow: false,
+                        vlineId: shape.id  // Guardamos el ID de la línea vertical asociada
+                    };
+                    this.anotaciones.push(annotation);  // Ahora la anotación tiene un id
+                }
+
+                this.lineasVerticales.push(shape);
+                this.actualizarGrafico();
+                this.ocultarFormularioLineaVertical();
+                this.desactivarModoLineaVertical();
+                this.actualizarListaAnotaciones();
+            }
+            agregarLineaHorizontal() {
+                if (!this.puntoSeleccionado) {
+                    alert('Por favor, seleccione un punto en el gráfico.');
+                    return;
+                }
+                const y = this.puntoSeleccionado.y;
+                const texto = this.textoLineaHorizontal.value;
+                const color = this.inputColorLineaHorizontal.value;
+                const grosor = parseFloat(this.inputGrosorLineaHorizontal.value);
+
+                // Usar fechas extraídas de globalDatasets
+                const timestamps = globalDatasets.map(item => new Date(item.timestamp).toLocaleString('en-US', {
+                    month: 'numeric',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                    timeZone: 'UTC'
+                }));
+
+                // Para la línea horizontal, usar el primer y último valor de los timestamps
+                const xMin = timestamps[0];
+                const xMax = timestamps[timestamps.length - 1];
+                const shape = {
+                    type: 'line',
+                    x0: xMin,
+                    x1: xMax,
+                    y0: y,
+                    y1: y,
+                    line: {
+                        color: color,
+                        width: grosor
+                    },
+                    id: 'hline-' + Date.now() // ID único basado en el timestamp
+                };
+
+                console.log("ID de la línea horizontal:", shape.id); // Mostrar el ID en consola
+
+                if (texto.trim() !== '') {
+                    const annotation = {
+                        id: 'anno-' + Date.now(),  // Asignamos un id único a la anotación
+                        x: xMin,  // Cambié para que coincida con la línea
+                        y: y,
+                        xanchor: 'left',
+                        yanchor: 'bottom',
+                        text: texto,
+                        showarrow: false,
+                        hlineId: shape.id // Guardamos el ID de la línea horizontal asociada
+                    };
+                    this.anotaciones.push(annotation);
+                }
+
+                this.lineasHorizontales.push(shape);
+                this.actualizarGrafico();
+                this.ocultarFormularioLineaHorizontal();
+                this.desactivarModoLineaHorizontal();
+                this.actualizarListaAnotaciones();
+            }
+            eliminarAnotacion(id) {
+                console.log("id ->:" + id);
+                if (id === undefined || id === null) {
+                    console.error("Error: El id no es válido.");
+                    return;
+                }
+
+                console.log("Intentando eliminar elemento con id:", id);
+
+                // Eliminar la anotación si se encuentra
+                const anotacionIndex = this.anotaciones.findIndex(a => a.id === id);
+                if (anotacionIndex !== -1) {
+                    console.log("Eliminando anotación con id:", id);
+                    // Si la anotación tiene un vlineId asociado, eliminamos también la línea vertical
+                    const vlineId = this.anotaciones[anotacionIndex].vlineId;
+                    if (vlineId) {
+                        console.log("Eliminando línea vertical asociada con id:", vlineId);
+                        const lineaVerticalIndex = this.lineasVerticales.findIndex(l => l.id === vlineId);
+                        if (lineaVerticalIndex !== -1) {
+                            this.lineasVerticales.splice(lineaVerticalIndex, 1);
+                            console.log("Línea vertical eliminada con id:", vlineId);
+                        } else {
+                            console.log("No se encontró línea vertical con id:", vlineId);
+                        }
+                    }
+
+                    // Si la anotación tiene un hlineId asociado, eliminamos también la línea horizontal
+                    const hlineId = this.anotaciones[anotacionIndex].hlineId;
+                    if (hlineId) {
+                        console.log("Eliminando línea horizontal asociada con id:", hlineId);
+                        const lineaHorizontalIndex = this.lineasHorizontales.findIndex(l => l.id === hlineId);
+                        if (lineaHorizontalIndex !== -1) {
+                            this.lineasHorizontales.splice(lineaHorizontalIndex, 1);
+                            console.log("Línea horizontal eliminada con id:", hlineId);
+                        } else {
+                            console.log("No se encontró línea horizontal con id:", hlineId);
+                        }
+                    }
+
+                    // Eliminar la anotación
+                    this.anotaciones.splice(anotacionIndex, 1);
+                } else {
+                    console.log("No se encontró anotación con id:", id);
+                }
+
+                // Actualizar el gráfico y la lista de anotaciones visualmente
+                this.actualizarGrafico();
+                this.actualizarListaAnotaciones();
+            }
+            actualizarGrafico() {
+                // Asegúrate de que las líneas y anotaciones se mantengan actualizadas
+                Plotly.relayout('line-chart', {
+                    annotations: this.anotaciones, // Asegúrate de que las anotaciones estén actualizadas
+                    shapes: [...this.lineasVerticales, ...this.lineasHorizontales] // Asegúrate de que las líneas también estén actualizadas
+                });
+            }
+
+            // Métodos para arrastrar anotaciones (ya implementados en la versión anterior)
+            iniciarArrastre(e) {
+                if (this.modoAnotacion && !this.formularioAnotacion.classList.contains('hidden')) {
+                    return;
+                }
+                const plotlyDiv = this.grafico;
+                const annotationElements = plotlyDiv.querySelectorAll('.annotation');
+                for (let i = 0; i < annotationElements.length; i++) {
+                    const rect = annotationElements[i].getBoundingClientRect();
+                    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                        const texto = annotationElements[i].querySelector('text').textContent;
+                        this.anotacionSeleccionada = this.anotaciones.findIndex(a => a.text === texto);
+                        if (this.anotacionSeleccionada !== -1) {
+                            this.modoArrastre = true;
+                            this.offsetX = e.clientX;
+                            this.offsetY = e.clientY;
+                            plotlyDiv.style.cursor = 'move';
+                            e.preventDefault();
+                            break;
+                        }
+                    }
+                }
+            }
+            arrastrar(e) {
+                if (this.modoArrastre && this.anotacionSeleccionada !== -1) {
+                    const deltaX = e.clientX - this.offsetX;
+                    const deltaY = e.clientY - this.offsetY;
+                    this.offsetX = e.clientX;
+                    this.offsetY = e.clientY;
+                    const anotacion = this.anotaciones[this.anotacionSeleccionada];
+                    anotacion.ax += deltaX;
+                    anotacion.ay += deltaY;
+                    this.actualizarGrafico();
+                }
+            }
+            finalizarArrastre() {
+                if (this.modoArrastre) {
+                    this.modoArrastre = false;
+                    this.anotacionSeleccionada = null;
+                    this.grafico.style.cursor = 'auto';
+                }
+            }
+        }
+
+        const gestor = new GestorAnotaciones();
+
+        // Actualizar visualmente los valores de opacidad y grosor en tiempo real
+        document.getElementById('opacidad-fondo').addEventListener('input', function () {
+            this.nextElementSibling.textContent = 'Opacidad: ' + this.value;
+        });
+        document.getElementById('opacidad-borde').addEventListener('input', function () {
+            this.nextElementSibling.textContent = 'Opacidad: ' + this.value;
+        });
+        document.getElementById('grosor-linea-vertical').addEventListener('input', function () {
+            document.getElementById('valor-grosor-vertical').textContent = this.value + 'px';
+        });
+        document.getElementById('grosor-linea-horizontal').addEventListener('input', function () {
+            document.getElementById('valor-grosor-horizontal').textContent = this.value + 'px';
+        });
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         CREAR METRICAS                  ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        function calculateOutliers(values) {
+            // Ordenar los valores
+            values.sort((a, b) => a - b);
+
+            // Calcular Q1 y Q3
+            const Q1 = quantile(values, 0.25);  // Cuartil 25%
+            const Q3 = quantile(values, 0.75);  // Cuartil 75%
+            const IQR = Q3 - Q1;  // Rango intercuartílico
+
+            // Calcular los límites inferior y superior para detectar atípicos
+            const lowerLimit = Q1 - 1.5 * IQR;
+            const upperLimit = Q3 + 1.5 * IQR;
+
+            // Filtrar los valores atípicos
+            const outliers = values.filter(value => value < lowerLimit || value > upperLimit);
+
+            return outliers.length;  // Retornar la cantidad de valores atípicos
+        }
+
+        function quantile(arr, q) {
+            const pos = (arr.length - 1) * q;
+            const base = Math.floor(pos);
+            const rest = pos - base;
+            if (arr[base + 1] !== undefined) {
+                return arr[base] + rest * (arr[base + 1] - arr[base]);
+            } else {
+                return arr[base];
+            }
+        }
+
+        function calculateStatistics(datasets) {
+            const mean = (arr) => arr.reduce((acc, val) => acc + val, 0) / arr.length;
+            const standardDeviation = (arr, mean) => {
+                const variance = arr.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / arr.length;
+                return Math.sqrt(variance);
+            };
+
+            const groupedByKpi = datasets.reduce((acc, item) => {
+                if (!acc[item.id_kpi]) {
+                    acc[item.id_kpi] = [];
+                }
+                acc[item.id_kpi].push(parseFloat(item.valor)); // Tomamos los valores de "valor"
+                return acc;
+            }, {});
+
+            let cardsHtml = '';
+
+            Object.keys(groupedByKpi).forEach(kpi => {
+                let values = groupedByKpi[kpi];
+
+                values = values.filter(value => value !== null && value !== undefined && value !== '' && !isNaN(value));
+
+                // Calcular el valor mínimo de los datos válidos
+                const kpiMin = values.length > 0 ? Math.min(...values) : null; // Si hay datos válidos, se calcula el mínimo
+                const kpiMean = mean(values);
+                const kpiStdDev = standardDeviation(values, kpiMean);
+                const kpiMax = Math.max(...values);
+                const outlierCount = calculateOutliers(values);
+
+                // Obtener el nombre del "item" del diccionario
+                const kpiItem = kpisDictionary[kpi] ? kpisDictionary[kpi].item : 'Desconocido'; // Si no se encuentra el "item", usar "Desconocido"
+
+                // Crear una fila con dos columnas para cada KPI
+                cardsHtml += `
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title mb-0">${kpiItem}</h5>
+                        <p class="text-muted small mb-0">${kpi}</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- Columna 1: Estadísticas del KPI -->
+                            <div class="col-md-2">
+                                <div class="metrics-stats">
+                                <p><strong>Media:</strong> ${kpiMean.toFixed(2)}</p>
+                                <p><strong>Desviación estándar:</strong> ${kpiStdDev.toFixed(2)}</p>
+                                <p><strong>Valor máximo:</strong> ${kpiMax.toFixed(2)}</p>
+                                <p><strong>Valor mínimo:</strong> ${kpiMin ? kpiMin.toFixed(2) : 'N/A'}</p>
+                                    <p><strong>Valores atípicos:</strong> ${outlierCount}</p>
+                                </div>
+                            </div>
+
+                            <!-- Columna 2: Gráfico de distribución del KPI -->
+                            <div class="col-md-5">
+                                <h6 class="text-center mb-2">Histograma</h6>
+                                <div id="chart-hist-${kpi}" class="chart-wrapper"></div>
+                            </div>
+
+                            <!-- Columna 3: Gráfico de boxplot del KPI -->
+                            <div class="col-md-5">
+                                <h6 class="text-center mb-2">Boxplot</h6>
+                                <div id="chart-box-${kpi}" class="chart-wrapper"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+            });
+
+            document.getElementById('metricas-container').innerHTML = cardsHtml;
+
+            // Crear los gráficos después de que se inyecten en el DOM
+            Object.keys(groupedByKpi).forEach(kpi => {
+                const chartId = `chart-${kpi}`;
+                const values = groupedByKpi[kpi];
+
+                // Crear gráfico de distribución continua
+                const traceHist = {
+                    x: values,
+                    type: 'histogram',
+                    marker: {
+                        color: 'rgba(0, 116, 185, 0.7)',
+                        line: {
+                            color: 'rgba(0, 116, 185, 1)',
+                            width: 1
+                        }
+                    },
+                    hoverinfo: 'y+count',
+                    hoverlabel: {
+                        bgcolor: 'white',
+                        font: {
+                            family: 'Roboto, Arial, sans-serif',
+                            color: '#2c3e50'
+                        },
+                        bordercolor: '#0074B9'
+                    },
+                    name: 'Frecuencia'
+                };
+
+                const traceBoxplot = {
+                    y: values,
+                    type: 'box',
+                    boxpoints: 'suspectedoutliers',
+                    jitter: 0.3,
+                    pointpos: 0,
+                    marker: {
+                        color: 'rgba(0, 116, 185, 0.7)',
+                        size: 6,
+                        outliercolor: 'rgba(219, 39, 39, 0.7)',
+                        line: {
+                            outliercolor: 'rgba(219, 39, 39, 1)',
+                            outlierwidth: 2
+                        }
+                    },
+                    line: {
+                        color: 'rgba(0, 116, 185, 1)'
+                    },
+                    fillcolor: 'rgba(0, 116, 185, 0.3)',
+                    hoverlabel: {
+                        bgcolor: 'white',
+                        font: {
+                            family: 'Roboto, Arial, sans-serif',
+                            color: '#2c3e50'
+                        },
+                        bordercolor: '#0074B9'
+                    },
+                    name: kpi
+                };
+
+                const layoutHist = {
+                    autosize: true,
+                    height: null, // Usar null para que se ajuste al contenedor
+                    minheight: 220, // Altura mínima para el histograma
+                    title: {
+                        text: ``,
+                        font: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 16,
+                            color: '#2c3e50'
+                        }
+                    },
+                    xaxis: {
+                        title: {
+                            text: 'Valor',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        gridcolor: '#f0f0f0',
+                        zerolinecolor: '#e5e7eb',
+                        automargin: true,
+                        nticks: 10, // Limitar a 10 indicadores en el eje X
+                        fixedrange: false // Permitir zoom en eje X
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Frecuencia',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        gridcolor: '#f0f0f0',
+                        zerolinecolor: '#e5e7eb',
+                        automargin: true,
+                        fixedrange: false // Permitir zoom en eje Y
+                    },
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    margin: {
+                        l: 50,
+                        r: 20,
+                        t: 10, // Reducir margen superior ya que tenemos un título h6 fuera del gráfico
+                        b: 50,
+                    },
+                    bargap: 0.05,
+                    hovermode: 'closest'
+                };
+
+                const layoutBoxplot = {
+                    autosize: true,
+                    height: null, // Usar null para que se ajuste al contenedor
+                    minheight: 220, // Altura mínima para el boxplot
+                    title: {
+                        text: ``,
+                        font: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 16,
+                            color: '#2c3e50'
+                        }
+                    },
+                    xaxis: {
+                        title: {
+                            text: '',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        showticklabels: false,
+                        automargin: true,
+                        fixedrange: false // Permitir zoom en eje X
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Valor',
+                            font: {
+                                family: 'Roboto, Arial, sans-serif',
+                                size: 14,
+                                color: '#2c3e50'
+                            }
+                        },
+                        tickfont: {
+                            family: 'Roboto, Arial, sans-serif',
+                            size: 11,
+                            color: '#4b5563'
+                        },
+                        gridcolor: '#f0f0f0',
+                        zerolinecolor: '#e5e7eb',
+                        automargin: true,
+                        fixedrange: false // Permitir zoom en eje Y
+                    },
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    margin: {
+                        l: 50,
+                        r: 20,
+                        t: 10, // Reducir margen superior ya que tenemos un título h6 fuera del gráfico
+                        b: 20,
+                    },
+                    hovermode: 'closest'
+                };
+
+                const config = {
+                    responsive: true,
+                    displayModeBar: true,
+                    modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+                    displaylogo: false,
+                    toImageButtonOptions: {
+                        format: 'png',
+                        filename: `${kpi}_grafico`,
+                        scale: 2
+                    },
+                    scrollZoom: true, // Habilitar zoom con scroll
+                    doubleClick: 'reset', // Doble clic para resetear el zoom
+                    showTips: true, // Mostrar consejos de uso
+                    // Añadir margen para la barra de herramientas
+                    margin: {
+                        t: 40,
+                        r: 30,
+                        b: 30,
+                        l: 30
+                    }
+                };
+
+                // Generar los gráficos en su contenedor
+                const histContainer = document.getElementById(`chart-hist-${kpi}`);
+                const boxContainer = document.getElementById(`chart-box-${kpi}`);
+
+                if (histContainer) {
+                    Plotly.newPlot(`chart-hist-${kpi}`, [traceHist], layoutHist, config);
+
+                    // Mantener el tamaño del contenedor al hacer zoom
+                    histContainer.addEventListener('plotly_relayout', function () {
+                        // Asegurar que el contenedor mantenga su altura definida en CSS
+                        const computedStyle = window.getComputedStyle(histContainer);
+                        const height = computedStyle.getPropertyValue('height');
+                        histContainer.style.height = height;
+                    });
+
+                    // Ajustar el gráfico al contenedor después de renderizar
+                    window.addEventListener('resize', function () {
+                        Plotly.relayout(`chart-hist-${kpi}`, {
+                            'autosize': true
+                        });
+                    });
+                }
+
+                if (boxContainer) {
+                    Plotly.newPlot(`chart-box-${kpi}`, [traceBoxplot], layoutBoxplot, config);
+
+                    // Mantener el tamaño del contenedor al hacer zoom
+                    boxContainer.addEventListener('plotly_relayout', function () {
+                        // Asegurar que el contenedor mantenga su altura definida en CSS
+                        const computedStyle = window.getComputedStyle(boxContainer);
+                        const height = computedStyle.getPropertyValue('height');
+                        boxContainer.style.height = height;
+                    });
+
+                    // Ajustar el gráfico al contenedor después de renderizar
+                    window.addEventListener('resize', function () {
+                        Plotly.relayout(`chart-box-${kpi}`, {
+                            'autosize': true
+                        });
+                    });
+                }
+            });
+        }
+
+        document.getElementById('cargar-metricas').addEventListener('click', () => {
+            if (globalDatasets && globalDatasets.length > 0) {
+                calculateStatistics(globalDatasets);
+            } else {
+                console.log("No hay datos para procesar");
+            }
+        });
+
+
+        ///////////////////////////////////////////////////////////////////////
+        ///////////////         DESCARGAR DATOS                 ///////////////
+        ///////////////////////////////////////////////////////////////////////
+
+        document.getElementById("descargar-datos-xlsx").addEventListener("click", function () {
+
+            console.log(globalDatasetsXlsx);
+
+            const ws_data = globalDatasetsXlsx.map(dataset => {
+                const item = kpisDictionary[dataset.id_kpi] ? kpisDictionary[dataset.id_kpi].item : '';
+                return [dataset.id_kpi, item, dataset.timestamp, dataset.valor];
+            });
+
+            const ws_header = [["Tag", "Nombre", "Timestamp", "Valor"]];
+
+            const ws = XLSX.utils.aoa_to_sheet([].concat(ws_header, ws_data));
+            const wb = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(wb, ws, "Métricas");
+            XLSX.writeFile(wb, "metricas.xlsx");
+        });
+
+        // Configurar el botón para guardar datos
+        const saveTrueDataBtn = document.getElementById('saveTrueDataBtn');
+        const saveTrueDataModal = document.getElementById('saveTrueDataModal');
+        let modalInstance = null;
+
+        if (saveTrueDataBtn && saveTrueDataModal) {
+            modalInstance = new bootstrap.Modal(saveTrueDataModal);
+
+            saveTrueDataBtn.addEventListener('click', async function () {
+                // Verificar que el gráfico exista
+                if (!window.Plotly || !document.getElementById('line-chart') || !document.getElementById('line-chart').data) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No hay datos para guardar',
+                        text: 'Por favor, genere el gráfico primero',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    return;
+                }
+
+                try {
+                    // Obtener información de los filtros
+                    const selectedKPIs = $('#kpi-select').val();
+                    const selectedFecha = document.getElementById('fecha-rapida-a').value;
+
+                    // Generar título automático
+                    let autoTitle = selectedKPIs.join(', ');
+                    autoTitle += ` (${selectedFecha})`;
+
+                    // Capturar la imagen del gráfico principal
+                    const mainChartImage = await Plotly.toImage(document.getElementById('line-chart'), { format: 'png', width: 800, height: 450 });
+                    const mainChartBase64 = mainChartImage.split(',')[1];
+
+                    // Pre-llenar el título en el modal
+                    document.getElementById('trueDataTitle').value = autoTitle;
+
+                    // Mostrar la previsualización del gráfico principal
+                    document.getElementById('previewOverview').src = mainChartImage;
+
+                    // Preparar el objeto de gráficos
+                    const charts = {
+                        overview: {
+                            image: mainChartBase64,
+                            title: 'Vista General'
+                        }
+                    };
+
+                    // Verificar si hay métricas disponibles
+                    const metricasContainer = document.getElementById('metricas-container');
+                    if (metricasContainer && metricasContainer.children.length > 0) {
+                        // Cargar métricas si no están cargadas
+                        if (metricasContainer.children.length === 0) {
+                            // Llamar a la función para cargar métricas
+                            if (globalDatasets && globalDatasets.length > 0) {
+                                calculateStatistics(globalDatasets);
+                            }
+                        }
+
+                        // Esperar un momento para que se generen los gráficos
+                        await new Promise(resolve => setTimeout(resolve, 500));
+
+                        // Capturar histogramas y boxplots para cada KPI
+                        for (const kpi of selectedKPIs) {
+                            const histChart = document.getElementById(`chart-hist-${kpi}`);
+                            const boxChart = document.getElementById(`chart-box-${kpi}`);
+
+                            if (histChart) {
+                                try {
+                                    const histImage = await Plotly.toImage(histChart, { format: 'png', width: 600, height: 300 });
+                                    charts[`histogram_${kpi}`] = {
+                                        image: histImage.split(',')[1],
+                                        title: `Histograma - ${kpi}`
+                                    };
+                                } catch (error) {
+                                    console.error(`Error al capturar histograma para ${kpi}:`, error);
+                                }
+                            }
+
+                            if (boxChart) {
+                                try {
+                                    const boxImage = await Plotly.toImage(boxChart, { format: 'png', width: 600, height: 300 });
+                                    charts[`boxplot_${kpi}`] = {
+                                        image: boxImage.split(',')[1],
+                                        title: `Boxplot - ${kpi}`
+                                    };
+                                } catch (error) {
+                                    console.error(`Error al capturar boxplot para ${kpi}:`, error);
+                                }
+                            }
+                        }
+                    }
+
+                    // Mostrar el modal
+                    modalInstance.show();
+
+                    // Configurar el botón de guardado dentro del modal
+                    const confirmSaveBtn = document.getElementById('confirmSaveTrueData');
+                    if (confirmSaveBtn) {
+                        confirmSaveBtn.onclick = async function () {
+                            const titleInput = document.getElementById('trueDataTitle');
+                            const title = titleInput ? titleInput.value : '';
+
+                            if (!title) {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Título requerido',
+                                    text: 'Por favor, ingrese un título para los datos',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                                return;
+                            }
+
+                            try {
+                                const descriptionInput = document.getElementById('trueDataDescription');
+
+                                const response = await fetch('/api/true-data/save', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body: JSON.stringify({
+                                        title: title,
+                                        description: descriptionInput ? descriptionInput.value : '',
+                                        kpis: selectedKPIs,
+                                        charts: charts
+                                    })
+                                });
+
+                                if (!response.ok) {
+                                    throw new Error('Error al guardar los datos');
+                                }
+
+                                modalInstance.hide();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Datos guardados',
+                                    text: 'Los datos de streaming se han guardado correctamente',
+                                    confirmButtonText: 'Aceptar'
+                                });
+
+                                // Actualizar el contador en el sidebar si existe
+                                if (window.elementsManager) {
+                                    window.elementsManager.loadCounts();
+                                }
+                            } catch (error) {
+                                console.error('Error:', error);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'No se pudieron guardar los datos de streaming',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                            }
+                        };
+                    }
+                } catch (error) {
+                    console.error('Error al preparar los datos para guardar:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error al preparar los datos para guardar',
+                        confirmButtonText: 'Aceptar'
+                    });
+                }
+            });
+        }
+
+        // Configurar el botón para guardar métricas
+        const saveMetricsBtn = document.getElementById('saveMetricsBtn');
+        const saveMetricsModal = document.getElementById('saveMetricsModal');
+        let metricsModalInstance = null;
+
+        if (saveMetricsBtn && saveMetricsModal) {
+            metricsModalInstance = new bootstrap.Modal(saveMetricsModal);
+
+            saveMetricsBtn.addEventListener('click', function () {
+                // Verificar que las métricas existan
+                const metricasContainer = document.getElementById('metricas-container');
+                if (!metricasContainer || metricasContainer.children.length === 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No hay métricas para guardar',
+                        text: 'Por favor, genere las métricas primero',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    return;
+                }
+
+                try {
+                    // Obtener información de los filtros
+                    const selectedKPIs = $('#kpi-select').val();
+                    const selectedFecha = document.getElementById('fecha-rapida-a').value;
+
+                    // Generar título automático
+                    let autoTitle = `Métricas: ${selectedKPIs.join(', ')}`;
+                    autoTitle += ` (${selectedFecha})`;
+
+                    // Pre-llenar el título en el modal
+                    document.getElementById('metricsTitle').value = autoTitle;
+
+                    // Limpiar el contenedor de vista previa
+                    const previewContainer = document.getElementById('metricsPreviewContainer');
+                    previewContainer.innerHTML = '';
+
+                    // Capturar las imágenes de las métricas
+                    const metricsCharts = {};
+                    const promises = [];
+
+                    // Buscar todos los gráficos de histograma y boxplot
+                    const histCharts = document.querySelectorAll('[id^="chart-hist-"]');
+                    const boxCharts = document.querySelectorAll('[id^="chart-box-"]');
+
+                    // Función para capturar una imagen de un gráfico
+                    const captureChart = async (chartElement, chartType, kpiId) => {
+                        try {
+                            const dataUrl = await Plotly.toImage(chartElement, { format: 'png', width: 600, height: 300 });
+                            const base64Image = dataUrl.split(',')[1];
+
+                            // Crear una vista previa
+                            const previewCard = document.createElement('div');
+                            previewCard.className = 'preview-card';
+                            previewCard.innerHTML = `
+                                <div class="preview-title">${chartType}: ${kpiId}</div>
+                                <img class="preview-image" src="${dataUrl}" alt="${chartType} ${kpiId}">
+                            `;
+                            previewContainer.appendChild(previewCard);
+
+                            return {
+                                type: chartType,
+                                kpiId: kpiId,
+                                image: base64Image
+                            };
+                        } catch (error) {
+                            console.error(`Error al capturar ${chartType} para ${kpiId}:`, error);
+                            return null;
+                        }
+                    };
+
+                    // Capturar histogramas
+                    histCharts.forEach(chart => {
+                        const kpiId = chart.id.replace('chart-hist-', '');
+                        promises.push(captureChart(chart, 'histogram', kpiId));
+                    });
+
+                    // Capturar boxplots
+                    boxCharts.forEach(chart => {
+                        const kpiId = chart.id.replace('chart-box-', '');
+                        promises.push(captureChart(chart, 'boxplot', kpiId));
+                    });
+
+                    // Procesar todas las capturas
+                    Promise.all(promises)
+                        .then(results => {
+                            // Filtrar resultados nulos
+                            const validResults = results.filter(result => result !== null);
+
+                            if (validResults.length === 0) {
+                                throw new Error('No se pudieron capturar las métricas');
+                            }
+
+                            // Organizar los resultados
+                            validResults.forEach(result => {
+                                const chartKey = `${result.type}_${result.kpiId}`;
+                                metricsCharts[chartKey] = {
+                                    image: result.image,
+                                    title: `${result.type} - ${result.kpiId}`
+                                };
+                            });
+
+                            // Mostrar el modal
+                            metricsModalInstance.show();
+
+                            // Configurar el botón de guardado dentro del modal
+                            const confirmSaveBtn = document.getElementById('confirmSaveMetrics');
+                            if (confirmSaveBtn) {
+                                confirmSaveBtn.onclick = async function () {
+                                    const titleInput = document.getElementById('metricsTitle');
+                                    const title = titleInput ? titleInput.value : '';
+
+                                    if (!title) {
+                                        Swal.fire({
+                                            icon: 'warning',
+                                            title: 'Título requerido',
+                                            text: 'Por favor, ingrese un título para las métricas',
+                                            confirmButtonText: 'Aceptar'
+                                        });
+                                        return;
+                                    }
+
+                                    try {
+                                        const descriptionInput = document.getElementById('metricsDescription');
+
+                                        const response = await fetch('/api/true-data/save', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                            },
+                                            body: JSON.stringify({
+                                                title: title,
+                                                description: descriptionInput ? descriptionInput.value : '',
+                                                kpis: selectedKPIs,
+                                                charts: metricsCharts
+                                            })
+                                        });
+
+                                        if (!response.ok) {
+                                            throw new Error('Error al guardar las métricas');
+                                        }
+
+                                        metricsModalInstance.hide();
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Métricas guardadas',
+                                            text: 'Las métricas se han guardado correctamente',
+                                            confirmButtonText: 'Aceptar'
+                                        });
+
+                                        // Actualizar el contador en el sidebar si existe
+                                        if (window.elementsManager) {
+                                            window.elementsManager.loadCounts();
+                                        }
+                                    } catch (error) {
+                                        console.error('Error:', error);
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: 'No se pudieron guardar las métricas',
+                                            confirmButtonText: 'Aceptar'
+                                        });
+                                    }
+                                };
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error al procesar las métricas:', error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error al procesar las métricas',
+                                confirmButtonText: 'Aceptar'
+                            });
+                        });
+                } catch (error) {
+                    console.error('Error al preparar las métricas para guardar:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error al preparar las métricas para guardar',
+                        confirmButtonText: 'Aceptar'
+                    });
+                }
+            });
+        }
+
+        // Estilizar los botones de acción
+        document.querySelectorAll('#saveTrueDataBtn, #cargar-metricas, #descargar-datos-xlsx').forEach(button => {
+            button.classList.add('btn-primary');
+        });
+
+        // Asegurar que los gráficos se ajusten correctamente cuando se cambia entre pestañas
+        const tabLinks = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        tabLinks.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (e) {
+                // Obtener el ID del tab activado
+                const targetId = e.target.getAttribute('data-bs-target');
+
+                // Si es el tab de visualización, ajustar el gráfico principal
+                if (targetId === '#vista-general' && window.Plotly) {
+                    const lineChart = document.getElementById('line-chart');
+                    if (lineChart && lineChart._fullLayout) {
+                        setTimeout(() => {
+                            Plotly.relayout('line-chart', {
+                                'xaxis.autorange': true,
+                                'yaxis.autorange': true
+                            });
+                        }, 100);
+                    }
+                }
+
+                // Si es el tab de métricas, ajustar los gráficos de métricas
+                if (targetId === '#metricas' && window.Plotly) {
+                    const metricasContainer = document.getElementById('metricas-container');
+                    if (metricasContainer && metricasContainer.children.length > 0) {
+                        // Buscar todos los gráficos de histograma y boxplot
+                        const histCharts = document.querySelectorAll('[id^="chart-hist-"]');
+                        const boxCharts = document.querySelectorAll('[id^="chart-box-"]');
+
+                        // Ajustar cada gráfico
+                        setTimeout(() => {
+                            histCharts.forEach(chart => {
+                                if (chart._fullLayout) {
+                                    Plotly.relayout(chart.id, {
+                                        'xaxis.autorange': true,
+                                        'yaxis.autorange': true
+                                    });
+                                }
+                            });
+
+                            boxCharts.forEach(chart => {
+                                if (chart._fullLayout) {
+                                    Plotly.relayout(chart.id, {
+                                        'xaxis.autorange': true,
+                                        'yaxis.autorange': true
+                                    });
+                                }
+                            });
+                        }, 100);
+                    }
+                }
+            });
+        });
+
+        // Ajustar gráficos cuando cambia el tamaño de la ventana
+        window.addEventListener('resize', function () {
+            // Debounce para evitar demasiadas actualizaciones
+            clearTimeout(window.resizeTimer);
+            window.resizeTimer = setTimeout(function () {
+                // Ajustar gráfico principal si existe
+                const lineChart = document.getElementById('line-chart');
+                if (lineChart && lineChart._fullLayout) {
+                    Plotly.relayout('line-chart', {
+                        'xaxis.autorange': true,
+                        'yaxis.autorange': true
+                    });
+                }
+
+                // Ajustar gráficos de métricas si existen
+                const histCharts = document.querySelectorAll('[id^="chart-hist-"]');
+                const boxCharts = document.querySelectorAll('[id^="chart-box-"]');
+
+                histCharts.forEach(chart => {
+                    if (chart._fullLayout) {
+                        Plotly.relayout(chart.id, {
+                            'xaxis.autorange': true,
+                            'yaxis.autorange': true
+                        });
+                    }
+                });
+
+                boxCharts.forEach(chart => {
+                    if (chart._fullLayout) {
+                        Plotly.relayout(chart.id, {
+                            'xaxis.autorange': true,
+                            'yaxis.autorange': true
+                        });
+                    }
+                });
+            }, 250);
+        });
+    });
+
+</script>
+{% endblock %}

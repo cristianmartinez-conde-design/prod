@@ -1,0 +1,46 @@
+{% macro breadcrumb(items) %}
+<nav aria-label="breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb">
+    
+    {% for item in items %}
+      {# --- INICIO: Lógica Corregida --- #}
+      
+      {# 
+        A. Verificamos si 'item' es una secuencia (lista o tupla)
+           PERO no un string.
+        Formato esperado: (label, url) 
+      #}
+      {% if item is sequence and item is not string %}
+        {% set label = item[0] %}
+        {% set url = item[1] %}
+        
+        {% if loop.last %}
+          {# 1. Último item (siempre 'active', sin link) #}
+          <li class="breadcrumb-item active" aria-current="page">{{ label }}</li>
+        {% elif url %}
+          {# 2. Item intermedio CON url (con link) #}
+          <li class="breadcrumb-item"><a href="{{ url }}">{{ label }}</a></li>
+        {% else %}
+          {# 3. Item intermedio SIN url (sin link, no-activo) #}
+          {#    (Este es el caso de 'Analisis') #}
+          <li class="breadcrumb-item">{{ label }}</li>
+        {% endif %}
+      
+      {# 
+        B. Fallback: Si es un string simple (como en el Home: ["Home"]) 
+      #}
+      {% else %}
+        {% if loop.last %}
+          {# 4. Último item (activo) #}
+          <li class="breadcrumb-item active" aria-current="page">{{ item }}</li>
+        {% else %}
+          {# 5. Item intermedio (sin link, no-activo) #}
+          <li class="breadcrumb-item">{{ item }}</li>
+        {% endif %}
+      {% endif %}
+      {# --- FIN: Lógica Corregida --- #}
+    {% endfor %}
+
+  </ol>
+</nav>
+{% endmacro %}

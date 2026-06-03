@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Error{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:900px;">
+  <div class="alert alert-danger mt-4">
+    <h4 class="alert-heading">Ocurrió un error</h4>
+    <p class="mb-0">
+      {{ error or "Se produjo un error inesperado." }}
+    </p>
+  </div>
+  <a href="{{ url_for('views.home') }}" class="btn btn-secondary mt-2">Volver al inicio</a>
+</div>
+{% endblock %}

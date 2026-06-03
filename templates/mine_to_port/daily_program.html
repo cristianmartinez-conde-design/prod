@@ -1,0 +1,556 @@
+{% extends "base.html" %}
+
+{% block title %}GIO - Mine to Port - Programa Diario{% endblock %}
+
+{% block styles %}
+<style>
+    .mine-to-port-program {
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        color: #006064;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .page-subtitle {
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+
+    .content-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        min-height: calc(100vh - 200px);
+    }
+
+    .placeholder-content {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .placeholder-icon {
+        font-size: 4rem;
+        color: #006064;
+        margin-bottom: 1rem;
+    }
+
+    /* Estilos para la tabla compacta */
+    .table-responsive {
+        margin-bottom: 0.5rem;
+        width: 100%;
+    }
+
+    .table-custom {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+        table-layout: auto;
+    }
+
+    .table-custom th,
+    .table-custom td {
+        border: 1px solid #ddd;
+        padding: 4px;
+        text-align: center;
+        font-size: 0.85rem;
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
+    }
+
+    .table-custom th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+
+    .table-custom tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    .table-custom tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .header-row {
+        background-color: #006064;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .header-row th {
+        font-weight: 800;
+        padding: 4px;
+        text-align: center;
+    }
+
+    .title-cell {
+        text-align: center;
+        font-weight: 800;
+        font-size: 1.2em;
+        padding: 10px;
+    }
+
+    #downloadImage {
+        margin-bottom: 20px;
+        background-color: #006064;
+        border-color: #006064;
+    }
+
+    #downloadImage:hover {
+        background-color: #004d4d;
+        border-color: #004d4d;
+    }
+
+    /* Estilo para filas de total_turno */
+    .total-turno-row {
+        font-weight: bold;
+        background-color: #e6f7ff;
+    }
+
+    /* Estilos para dispositivos móviles */
+    @media (max-width: 768px) {
+        .content-container {
+            padding: 1rem;
+        }
+
+        .table-custom th,
+        .table-custom td {
+            padding: 3px;
+            font-size: 0.75rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+        }
+    }
+
+    /* Estilos para la tabla */
+    .table-custom {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        font-size: 0.9em;
+    }
+
+    .table-custom th,
+    .table-custom td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: center;
+    }
+
+    .table-custom th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+
+    .header-row th {
+        background-color: #006064;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        font-size: 1.2em;
+        padding: 12px;
+    }
+
+    .header-row th[style*="color: black"] {
+        background-color: #ffffff;
+    }
+
+    .total-turno-row {
+        background-color: #ffffff;
+        font-weight: bold;
+    }
+
+    /* Estilos para los valores adicionales */
+    .additional-values {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        margin-top: 0px;
+        padding: 2px 5px;
+        background-color: #f5f5f5;
+        border-radius: 3px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .value-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 0px 5px;
+        min-width: auto;
+        margin-right: 8px;
+    }
+
+    .value-label {
+        font-weight: bold;
+        color: #006064;
+        margin-right: 2px;
+        font-size: 0.9em;
+    }
+
+    .value-data {
+        font-size: 0.9em;
+        font-weight: bold;
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mine-to-port-program">
+    <div class="page-heder">
+        <h1 class="page-title">Programa Diario - Envío de Mineral</h1>
+        <p class="page-subtitle">Monitorea el cumplimiento diario de los KPIs operacionales y su desviación frente al plan semanal.</p>
+    </div>
+    <button class="btn btn-primary" id="downloadImage">Capturar pantalla</button>
+
+    <div class="content-container" id="captura">
+        <div style="display: flex; align-items: center; margin-top: 30px; margin-bottom: 30px;">
+            <h1 class="page-title" style="margin: 0;"><strong>PROGRAMA DIARIO - ENVÍO DE MINERAL</strong> | {{ fecha }}</h1>
+            <h5 class="page-subtitle" style="margin: 0; margin-left: auto;  font-weight: bold; color: #006064;">datos
+                cargados: {{ fecha_insert }}</h5>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th colspan="2"
+                                    style="text-align: center; background-color: rgb(0, 122, 148); color: white;">
+                                    RESUMEN PROGRAMA - Día {{ fecha }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr class="header-row">
+                                <th colspan="{{ (df_turno_total_list[0]|length -5) if df_turno_total_list and df_turno_total_list|length > 0 else 20 }}"
+                                    style="color: black;">Plan de
+                                    Alimentación</th>
+                            </tr>
+                            <tr>
+                                <th style="background-color: white; min-width: 200px !important; width: 200px;">region
+                                </th>
+                                <th style="background-color: white;">t</th>
+                                <th style="background-color: white;">Fino/h</th>
+                                <th style="background-color: white;">Cu</th>
+                                <th style="background-color: white;">Mo</th>
+                                <th style="background-color: white;">Fe</th>
+                                <th style="background-color: white;">LeyCC</th>
+                                <th style="background-color: white;">Rec</th>
+                                <th style="background-color: white;">RecG</th>
+                                <th style="background-color: white;">ConCal g/t</th>
+                                <th style="background-color: white;">As</th>
+                                <th style="background-color: white;">Calcio</th>
+                                <th style="background-color: white;">Pirita</th>
+                                <th style="background-color: white;">F80</th>
+                                <th style="background-color: white;">Min. Duros</th>
+                                <th style="background-color: white;">Min. Blandos</th>
+                                <th style="background-color: white;">Rdto. Modelo</th>
+                                <th style="background-color: white;">AxB</th>
+                                <th style="background-color: white;">P80</th>
+                                <th style="background-color: white;">CuS/Cut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if df_turno_total_list and df_turno_total_list|length > 0 %}
+                            {% for row in df_turno_total_list %}
+                            <tr {% if row.region=='total_turno' %}class="total-turno-row" {% endif %}>
+                                {% for key, value in row.items() %}
+                                {% if key != 'date' and key != 'fecha' and key != 'turno' and key != 'porc_min_duros'
+                                and key != 'consumo_cal_h' %}
+                                <td>{{ value }}</td>
+                                {% endif %}
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="20" style="text-align: center; padding: 20px;">No tenemos datos</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+
+                    <!-- Valores adicionales para total_dia -->
+                    {% for row in df_turno_total_list %}
+                    {% if row.region == 'total_dia' %}
+                    <div class="additional-values">
+                        <div class="value-item">
+                            <span class="value-label">Porcentaje Min. Duro:</span>
+                            <span class="value-data">{{ row.porc_min_duros }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Rdto Modelo:</span>
+                            <span class="value-data">{{ row.rendimiento_modelo }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Consumo cal/hr:</span>
+                            <span class="value-data">{{ row.consumo_cal_h }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">CuS/Cut:</span>
+                            <span class="value-data">{{ row.cus_cut }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th colspan="2" style="text-align: center; background-color: aquamarine;">PROGRAMA
+                                    MINERO TURNO A - Día {{ fecha }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr class="header-row">
+                                <th colspan="{{ (df_turno_a_list[0]|length -5) if df_turno_a_list and df_turno_a_list|length > 0 else 20 }}"
+                                    style="color: black;">Plan de
+                                    Alimentación</th>
+                            </tr>
+                            <tr>
+                                <th style="background-color: white; min-width: 200px !important; width: 200px;">region
+                                </th>
+                                <th style="background-color: white;">t</th>
+                                <th style="background-color: white;">Fino/h</th>
+                                <th style="background-color: white;">Cu</th>
+                                <th style="background-color: white;">Mo</th>
+                                <th style="background-color: white;">Fe</th>
+                                <th style="background-color: white;">LeyCC</th>
+                                <th style="background-color: white;">Rec</th>
+                                <th style="background-color: white;">RecG</th>
+                                <th style="background-color: white;">ConCal g/t</th>
+                                <th style="background-color: white;">As</th>
+                                <th style="background-color: white;">Calcio</th>
+                                <th style="background-color: white;">Pirita</th>
+                                <th style="background-color: white;">F80</th>
+                                <th style="background-color: white;">Min. Duros</th>
+                                <th style="background-color: white;">Min. Blandos</th>
+                                <th style="background-color: white;">Rdto. Modelo</th>
+                                <th style="background-color: white;">AxB</th>
+                                <th style="background-color: white;">P80</th>
+                                <th style="background-color: white;">CuS/Cut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if df_turno_a_list and df_turno_a_list|length > 0 %}
+                            {% for row in df_turno_a_list %}
+                            <tr {% if row.region=='total_turno' %}class="total-turno-row" {% endif %}>
+                                {% for key, value in row.items() %}
+                                {% if key != 'date' and key != 'fecha' and key != 'turno' and key != 'porc_min_duros'
+                                and key != 'consumo_cal_h' %}
+                                <td>{{ value }}</td>
+                                {% endif %}
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="20" style="text-align: center; padding: 20px;">No tenemos datos</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                    {% for row in df_turno_a_list %}
+                    {% if row.region == 'total_turno' %}
+                    <div class="additional-values">
+                        <div class="value-item">
+                            <span class="value-label">Porcentaje Min. Duro:</span>
+                            <span class="value-data">{{ row.porc_min_duros }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Rdto Modelo:</span>
+                            <span class="value-data">{{ row.rendimiento_modelo }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Consumo cal/hr:</span>
+                            <span class="value-data">{{ row.consumo_cal_h }}</span>
+                        </div>                        
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th colspan="2" style="text-align: center; background-color: orange;">PROGRAMA MINERO
+                                    TURNO
+                                    B - Día {{ fecha }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table-custom">
+                        <thead>
+                            <tr class="header-row">
+                                <th colspan="{{ (df_turno_b_list[0]|length -5) if df_turno_b_list and df_turno_b_list|length > 0 else 20 }}"
+                                    style="color: black;">Plan de
+                                    Alimentación</th>
+                            </tr>
+                            <tr>
+                                <th style="background-color: white; min-width: 200px !important; width: 200px;">region
+                                </th>
+                                <th style="background-color: white;">t</th>
+                                <th style="background-color: white;">Fino/h</th>
+                                <th style="background-color: white;">Cu</th>
+                                <th style="background-color: white;">Mo</th>
+                                <th style="background-color: white;">Fe</th>
+                                <th style="background-color: white;">LeyCC</th>
+                                <th style="background-color: white;">Rec</th>
+                                <th style="background-color: white;">RecG</th>
+                                <th style="background-color: white;">ConCal g/t</th>
+                                <th style="background-color: white;">As</th>
+                                <th style="background-color: white;">Calcio</th>
+                                <th style="background-color: white;">Pirita</th>
+                                <th style="background-color: white;">F80</th>
+                                <th style="background-color: white;">Min. Duros</th>
+                                <th style="background-color: white;">Min. Blandos</th>
+                                <th style="background-color: white;">Rdto. Modelo</th>
+                                <th style="background-color: white;">AxB</th>
+                                <th style="background-color: white;">P80</th>
+                                <th style="background-color: white;">CuS/Cut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if df_turno_b_list and df_turno_b_list|length > 0 %}
+                            {% for row in df_turno_b_list %}
+                            <tr {% if row.region=='total_turno' %}class="total-turno-row" {% endif %}>
+                                {% for key, value in row.items() %}
+                                {% if key != 'date' and key != 'fecha' and key != 'turno' and key != 'porc_min_duros'
+                                and key != 'consumo_cal_h' %}
+                                <td>{{ value }}</td>
+                                {% endif %}
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="20" style="text-align: center; padding: 20px;">No tenemos datos</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                    {% for row in df_turno_b_list %}
+                    {% if row.region == 'total_turno' %}
+                    <div class="additional-values">
+                        <div class="value-item">
+                            <span class="value-label">Porcentaje Min. Duro:</span>
+                            <span class="value-data">{{ row.porc_min_duros }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Rdto Modelo:</span>
+                            <span class="value-data">{{ row.rendimiento_modelo }}</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-label">Consumo cal/hr:</span>
+                            <span class="value-data">{{ row.consumo_cal_h }}</span>
+                        </div>                        
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Cargar librería dom-to-image -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+<script>
+    window.addEventListener('load', function () {
+        const btnDownload = document.getElementById('downloadImage');
+
+        btnDownload.addEventListener('click', function () {
+            console.log("Iniciando captura de pantalla");
+
+            const captura = document.getElementById('captura');
+
+            // Asegurarnos de que solo la sección 'captura' sea capturada
+            captura.style.backgroundColor = "white"; // Fondo blanco para la captura
+
+            try {
+                // Usar dom-to-image para capturar la sección 'captura' y descargarla como imagen .jpg
+                domtoimage.toJpeg(captura, { quality: 0.95 }) // Usamos 'toJpeg' para formato .jpg
+                    .then(function (dataUrl) {
+                        console.log("Imagen generada correctamente");
+                        const link = document.createElement('a');
+                        link.href = dataUrl;
+
+                        // Obtener la fecha actual en la zona horaria local
+                        const fechaActual = new Date();
+                        // Formatear la fecha para el nombre del archivo (YYYY-MM-DD)
+                        const fechaFormateada = fechaActual.toLocaleDateString('es-CL', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit'
+                        }).split('/').reverse().join('-');
+
+                        link.download = 'programa_diario_' + fechaFormateada + '.jpg';
+                        link.click(); // Simula el clic para descargar el archivo
+                    })
+                    .catch(function (error) {
+                        console.error('Error capturando la imagen:', error);
+                        alert('Ocurrió un error al capturar la imagen. Por favor, inténtelo de nuevo.');
+                    });
+            } catch (error) {
+                console.error("Error capturando la pantalla:", error);
+                alert('Ocurrió un error al capturar la pantalla. Por favor, inténtelo de nuevo.');
+            }
+        });
+    });
+</script>
+{% endblock %}

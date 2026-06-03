@@ -1,0 +1,1481 @@
+{% extends "base.html" %}
+{% from "components/time_series/kpi_selector.html" import kpi_selector %}
+{% from "components/time_series/charts_container.html" import charts_container %}
+{% from "components/loading.html" import loading %}
+{% block title %}GIO - Series de Tiempo{% endblock %}
+
+{% block content %}
+<div class="container-fluid use-amsa-bg">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="mb-0">Series de Tiempo</h1>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Panel de Configuración -->
+        <div class="col-lg-3 minpadding">
+            {{ kpi_selector('h') }}
+        </div>
+
+        <!-- Área de Visualización -->
+        <div class="col-lg-9 row">
+            {{ charts_container() }}
+        </div>
+    </div>
+    <!-- <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-primary" id="saveTimeSeriesBtn">
+            <i class="fas fa-save me-2"></i>Guardar Serie
+        </button>
+    </div> -->
+
+    <!-- Modal para guardar serie de tiempo -->
+    <div class="modal fade" id="saveTimeSeriesModal" tabindex="-1" aria-labelledby="saveTimeSeriesModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="saveTimeSeriesModalLabel">Guardar Serie de Tiempo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="timeSeriesTitle" class="form-label">Título</label>
+                        <input type="text" class="form-control" id="timeSeriesTitle"
+                            placeholder="Ingrese un título para la serie">
+                    </div>
+                    <div class="mb-3">
+                        <label for="timeSeriesDescription" class="form-label">Descripción (opcional)</label>
+                        <textarea class="form-control" id="timeSeriesDescription" rows="2"
+                            placeholder="Ingrese una descripción"></textarea>
+                    </div>
+                    <div class="chart-previews">
+                        <h6>Vista previa</h6>
+                        <div class="preview-row">
+                            <div class="preview-card">
+                                <div class="preview-title">Vista General</div>
+                                <img id="previewOverview" class="preview-image" alt="Vista General">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Distribución</div>
+                                <img id="previewDistribution" class="preview-image" alt="Distribución">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Box Plot</div>
+                                <img id="previewBoxplot" class="preview-image" alt="Box Plot">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Scatter Plot</div>
+                                <img id="previewScatter" class="preview-image" alt="Scatter Plot">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmSaveTimeSeries">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{ loading() }}
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/time_series.css') }}">
+<!-- Agregar Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* Estilos para el modal de guardado */
+    .chart-previews {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .preview-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 10px 0;
+    }
+
+    .preview-card {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease;
+    }
+
+    .preview-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .preview-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background: white;
+    }
+
+    /* Ajustes para el modal */
+    #saveTimeSeriesModal .modal-dialog {
+        max-width: 800px;
+    }
+
+    #saveTimeSeriesModal .modal-body {
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .preview-row {
+            grid-template-columns: 1fr;
+        }
+
+        .preview-card {
+            max-width: 100%;
+        }
+
+        .preview-image {
+            height: 120px;
+        }
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .preview-card {
+        animation: fadeIn 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- jQuery primero -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap Bundle con Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Otros scripts existentes -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script src="{{ url_for('static', filename='js/time_series/charts_appearence.js') }}"></script>
+<script src="{{ url_for('static', filename='js/time_series/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/kpi_data_series_time.js') }}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // console.log(kpiData)
+        // Inicializar Select2 con el formato personalizado
+        $('#kpi-select').select2({
+            placeholder: 'Selecciona KPI',
+            templateResult: formatKPIOption,
+            templateSelection: formatKPIOption,
+            escapeMarkup: function (markup) {
+                return markup;
+            },
+            width: '100%',
+            dropdownParent: $('#kpi-select').parent()
+        });
+
+        const validationMessage = document.getElementById('validation-message');
+        validationMessage.textContent = 'Por favor, seleccione un KPI y complete los filtros para visualizar los gráficos.';
+        validationMessage.classList.remove('d-none');
+        document.getElementById('charts-container').classList.add('d-none');
+
+        let overviewChart = null;
+        let distributionChart = null;
+        let boxplotChart = null;
+        let scatterChart = null;
+
+        const seriesTypesToInitials = {
+            'Real': 'Real',
+            'Plan Semanal': 'St',
+            'Plan Mensual': 'Ps',
+            'Diferencia Plan Semanal-Real': 'diff_St_Real',
+            'Diferencia Plan Mensual-Real': 'diff_Ps_Real'
+        };
+
+        function updateKPIList() {
+            const procesoSelect = document.getElementById('proceso-select');
+            const subprocesoSelect = document.getElementById('subproceso-select');
+            const kpiSelect = document.getElementById('kpi-select');
+
+            const selectedValues = Array.from(kpiSelect.selectedOptions).map(option => option.value);
+            // Obtener valores seleccionados
+            const selectedProceso = procesoSelect.value;
+            const selectedSubproceso = subprocesoSelect.value;
+
+            // Filtrar KPIs según las selecciones
+            const filteredKPIs = kpiData.filter(kpi => {
+                return (!selectedProceso || kpi.proceso === selectedProceso) &&
+                    (!selectedSubproceso || kpi.sub_proceso === selectedSubproceso);
+            });
+            // Limpiar el selector de KPIs
+            $('#kpi-select').val(null).trigger('change');
+            kpiSelect.innerHTML = '<option value=""></option>';
+
+            // Llenar el selector con los KPIs filtrados
+            filteredKPIs.forEach(kpi => {
+                const option = document.createElement('option');
+                option.value = kpi.id_kpi;
+                option.textContent = kpi.id_kpi_visualizacion
+                kpiSelect.appendChild(option);
+            });
+        }
+
+        function updateSubproceso() {
+            const procesoSelect = document.getElementById('proceso-select');
+            const selectedProceso = procesoSelect.value;
+
+            // Filtrar subprocesos
+            const subprocesoSelect = document.getElementById('subproceso-select');
+            subprocesoSelect.innerHTML = '<option value="">Todos</option>';
+            const subprocesos = [...new Set(kpiData
+                .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                .map(kpi => kpi.sub_proceso)
+                .filter(Boolean))];
+            subprocesos.forEach(subproceso => {
+                const option = document.createElement('option');
+                option.value = subproceso;
+                option.textContent = subproceso;
+                subprocesoSelect.appendChild(option);
+            });
+
+            // Actualizar la lista de KPIs después de cambiar los filtros
+            updateKPIList();
+        }
+
+        // Función para llenar los filtros de proceso, subproceso
+        async function fillFilters() {
+            try {
+                // Llenar el filtro de proceso
+                const procesoSelect = document.getElementById('proceso-select');
+                const procesos = [...new Set(kpiData.map(kpi => kpi.proceso).filter(Boolean))];
+                procesoSelect.innerHTML = '<option value="">Todos</option>';
+                procesos.forEach(proceso => {
+                    const option = document.createElement('option');
+                    option.value = proceso;
+                    option.textContent = proceso;
+                    procesoSelect.appendChild(option);
+                });
+                updateSubproceso();
+                // Agregar eventos para actualizar los filtros
+                procesoSelect.addEventListener('change', () => {
+                    updateSubproceso();
+                    updateKPIList();
+                });
+            } catch (error) {
+                console.error('Error al llenar los filtros:', error);
+            }
+        }
+
+        // Inicializar KPIs sin filtros}
+        document.getElementById('subproceso-select').addEventListener('change', updateKPIList);
+        fillFilters();
+
+        // Inicializar tooltips
+        const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        tooltips.forEach(tooltip => new bootstrap.Tooltip(tooltip));
+
+        let kpiChartTypes = {};
+
+        // Add the KPI to style select change handler
+        document.getElementById('kpi-to-style-select').addEventListener('change', function () {
+            const selectedOption = this.value;
+            if (selectedOption) {
+                const chartTypeSelect = document.getElementById('chart-type-select');
+                chartTypeSelect.value = 'line'; // Default to line
+            }
+        });
+
+        // Modify the chart type change event listener
+        document.getElementById('chart-type-select').addEventListener('change', function () {
+            const selectedOption = document.getElementById('kpi-to-style-select').value;
+            const calculoType = document.getElementById('calculo-select').value;
+            const periodoSelect = document.getElementById('periodo-select');
+
+            if (!selectedOption) {
+                alert('Por favor seleccione una serie para estilizar primero');
+                return;
+            }
+
+            const [kpiId, seriesTypePlan] = selectedOption.split('|');
+            const seriesType = seriesTypesToInitials[seriesTypePlan];
+            const chartType = this.value;
+
+            // Initialize nested structure if it doesn't exist
+            if (!kpiChartTypes[kpiId]) {
+                kpiChartTypes[kpiId] = {};
+            }
+            kpiChartTypes[kpiId][seriesType] = chartType;
+
+            // Update the chart based on whether we're showing diff data or regular data
+            if (calculoType === 'diff') {
+                const periodoType = document.getElementById('periodo-select').value;
+                // Update diff datasets
+                overviewChart.data.datasets.forEach(dataset => {
+                    if (dataset.tipo_dato === `diff_${periodoType}_Real`) {
+                        const chartTypeConfig = CHART_TYPES[chartType];
+                        const configuredDataset = chartTypeConfig.configureDataset(dataset);
+
+                        // Store current properties
+                        const currentState = {
+                            borderColor: dataset.borderColor,
+                            hidden: dataset.hidden
+                        };
+
+                        // Apply new configuration
+                        Object.assign(dataset, configuredDataset);
+
+                        // Restore properties
+                        dataset.borderColor = currentState.borderColor;
+                        dataset.hidden = currentState.hidden;
+                    }
+                });
+                // Update diff colors after changing chart type
+                updateDiffColors(overviewChart);
+            } else {
+                // Original logic for regular data
+                overviewChart.data.datasets.forEach((dataset, datasetIndex) => {
+                    const kpiName = dataset.kpi
+                    const [, datasetType] = dataset.label.split(' - ');
+                    if (kpiName === kpiId && datasetType === seriesType) {
+                        const isVisible = overviewChart.isDatasetVisible(datasetIndex);
+
+                        const currentState = {
+                            borderColor: dataset.borderColor,
+                            borderWidth: dataset.borderWidth,
+                            borderDash: dataset.borderDash
+                        };
+
+                        const chartTypeConfig = CHART_TYPES[chartType];
+                        const configuredDataset = chartTypeConfig.configureDataset(dataset);
+                        Object.assign(dataset, configuredDataset);
+
+                        dataset.borderColor = currentState.borderColor;
+                        if (chartType === 'bar') {
+                            dataset.backgroundColor = `${currentState.borderColor}80`;
+                        }
+
+                        const lineType = LINE_TYPES[datasetType];
+                        if (lineType) {
+                            dataset.borderWidth = lineType.borderWidth;
+                            dataset.borderDash = lineType.borderDash;
+                        }
+
+                        dataset.hidden = !isVisible;
+                    }
+                });
+            }
+
+            overviewChart.update('active');
+        });
+
+        function updateKPIToStyleSelect() {
+            const kpiToStyleSelect = document.getElementById('kpi-to-style-select');
+            const selectedKPIs = $('#kpi-select').val(); // Get selected KPIs
+
+            // Clear current options
+            kpiToStyleSelect.innerHTML = '';
+
+            // Add default empty option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Seleccione una serie';
+            kpiToStyleSelect.appendChild(defaultOption);
+
+            // If there are selected KPIs, add only their Real series as options
+            if (selectedKPIs && selectedKPIs.length > 0) {
+                selectedKPIs.forEach(kpi => {
+                    const option = document.createElement('option');
+                    option.value = `${kpi}|Real`;
+                    option.textContent = `${kpi.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase())} - Datos Reales`;
+                    kpiToStyleSelect.appendChild(option);
+                });
+
+                // Automatically select the first KPI if we just got data from the API
+                if (overviewChart && overviewChart.data) {
+                    const firstKPI = selectedKPIs[0];
+                    kpiToStyleSelect.value = `${firstKPI}|Real`;
+                    // Trigger change event to update any dependent elements
+                    kpiToStyleSelect.dispatchEvent(new Event('change'));
+                }
+            }
+        }
+
+        $('#kpi-select').on('change', function () {
+            updateKPIToStyleSelect();
+        });
+
+        // Call this initially to set up the initial state
+        updateKPIToStyleSelect();
+
+        // Modificar el event listener del botón aplicar
+        document.getElementById('aplicar-filtros').addEventListener('click', async function () {
+            await updatePageData();
+        });
+
+        async function updatePageData() {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            try {
+                loadingOverlay.classList.remove('d-none');
+                const kpiSelect = document.getElementById('kpi-select');
+                const fechaInicioA = document.getElementById('fecha-inicio-a').value;
+                const fechaFinA = document.getElementById('fecha-fin-a').value;
+                const validationMessage = document.getElementById('validation-message');
+                const periodGroup = document.getElementById('period-group-select').value;
+                const kpiSelectedValues = $('#kpi-select').val(); // Returns an array of selected values
+
+                const selectedKpiNames = $('#kpi-select option:selected').map(function () {
+                    return $(this).text();
+                }).get();
+
+                // Reset calculo-select to "none"
+                document.getElementById('calculo-select').value = 'none';
+                // Also reset and disable the periodo-select since it's only used with diff calculations
+                const periodoSelect = document.getElementById('periodo-select');
+                periodoSelect.value = 'St';
+                periodoSelect.disabled = true;
+
+                // Validar KPI seleccionado
+                if (!kpiSelectedValues) {
+                    validationMessage.textContent = 'Por favor, seleccione un KPI antes de continuar.';
+                    validationMessage.classList.remove('d-none');
+                    return;
+                }
+
+                // Validar fechas del periodo A
+                if (!fechaInicioA || !fechaFinA) {
+                    validationMessage.textContent = 'Por favor, complete las fechas del Periodo';
+                    validationMessage.classList.remove('d-none');
+                    return;
+                }
+
+                // Validar que la fecha fin no sea menor que la fecha inicio para periodo A
+                if (new Date(fechaFinA) < new Date(fechaInicioA)) {
+                    validationMessage.textContent = 'La fecha fin del Periodo A no puede ser menor que la fecha inicio.';
+                    validationMessage.classList.remove('d-none');
+                    return;
+                }
+
+                // Si todas las validaciones pasan, construir el objeto de filtros
+                const filtros = {
+                    kpi: kpiSelectedValues,
+                    kpiNames: selectedKpiNames,
+                    proceso: document.getElementById('proceso-select').value,
+                    subproceso: document.getElementById('subproceso-select').value,
+                    periodGroup: periodGroup,
+                    periodoA: {
+                        inicio: fechaInicioA,
+                        fin: fechaFinA
+                    },
+                };
+
+                // Ocultar mensaje de validación y mostrar gráficos
+                validationMessage.classList.add('d-none');
+                document.getElementById('charts-container').classList.remove('d-none');
+
+                await updateCharts(filtros)
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ocurrió un error al actualizar los gráficos');
+            } finally {
+                // Ocultar overlay de carga
+                loadingOverlay.classList.add('d-none');
+            }
+        }
+
+        async function updateCharts(filtros) {
+            try {
+                const response = await fetch('/api/time-series/data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(filtros)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                // console.log('Datos recibidos del servidor:', data);
+                removePlanSelectors();
+
+                // Destroy existing charts
+                if (overviewChart) overviewChart.destroy();
+                if (distributionChart) distributionChart.destroy();
+                if (boxplotChart) boxplotChart.destroy();
+                if (scatterChart) scatterChart.destroy();
+
+                // Create new charts
+                overviewChart = createLineChart('overview-chart', data.periodoA,
+                    `Vista General - Periodo A (${moment(filtros.periodoA.inicio).format('DD/MM/YYYY')} - ${moment(filtros.periodoA.fin).format('DD/MM/YYYY')})`,
+                    filtros.criterios);
+
+                // Store diff data in the chart object
+                if (data.diff_datasets) {
+                    overviewChart.diffData = data.diff_datasets;
+                }
+                distributionChart = createDistributionChart(data.normalized_period);
+                boxplotChart = createBoxPlotChart(data.normalized_period);
+                scatterChart = createScatterPlot(data.periodoA);
+
+                // Update the KPI style selector with the first KPI selected
+                updateKPIToStyleSelect();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        function resetCalculations(chart) {
+            if (!chart || !chart.originalData) return;
+
+            // Reset to original data
+            chart.data.labels = [...chart.originalData.labels];
+            chart.data.datasets = JSON.parse(JSON.stringify(chart.originalData.datasets));
+
+            // Reset chart options
+            chart.options.scales.y.grid.drawZeroLine = false;
+
+            chart.update();
+        }
+
+        // Modify the periodo-select change handler
+        document.getElementById('periodo-select').addEventListener('change', function () {
+            const calculoType = document.getElementById('calculo-select').value;
+            if (calculoType !== 'diff') return;
+
+            const selectedPeriod = this.value;
+            const chartTypeSelect = document.getElementById('chart-type-select');
+            const kpiToStyle = document.getElementById('kpi-to-style-select').value;
+            const [selectedKpi] = kpiToStyle ? kpiToStyle.split('|') : [''];
+
+            if (!overviewChart || !overviewChart.diffData) {
+                console.warn('No diff data available');
+                return;
+            }
+
+            // Find the matching diff dataset
+            const diffDataset = overviewChart.diffData.datasets.find(diff => {
+                const diffKpi = diff.datasets[0]?.kpi;
+                return diffKpi === selectedKpi && diff.datasets[0]?.tipo_dato === `diff_${selectedPeriod}_Real`;
+            });
+
+            if (diffDataset) {
+                // Update chart with diff data
+                overviewChart.data.labels = diffDataset.labels;
+                overviewChart.data.datasets = diffDataset.datasets;
+
+                // Sync the chart type selector with the current dataset type
+                if (kpiChartTypes[selectedKpi] && kpiChartTypes[selectedKpi][`diff_${selectedPeriod}_Real`]) {
+                    chartTypeSelect.value = kpiChartTypes[selectedKpi][`diff_${selectedPeriod}_Real`];
+                } else {
+                    // Default to line if no stored preference
+                    document.getElementById('diff-colors-container').classList.add('d-none');
+                    chartTypeSelect.value = 'line';
+                    updateDiffColors(overviewChart);
+                }
+
+                // Add horizontal line at y=0 for reference
+                overviewChart.options.scales.y.grid.drawZeroLine = true;
+                overviewChart.options.scales.y.grid.zeroLineColor = 'rgba(0,0,0,0.1)';
+                overviewChart.options.scales.y.grid.zeroLineWidth = 1;
+
+                // Update Y axis scale based on KPI info
+                if (overviewChart.diffData.kpiInfo && overviewChart.diffData.kpiInfo.length > 0) {
+                    const kpiInfo = overviewChart.diffData.kpiInfo[selectedPeriod === 'St' ? 0 : 1];
+
+                    if (kpiInfo) {
+                        overviewChart.options.scales.y = {
+                            ...overviewChart.options.scales.y,
+                            suggestedMin: kpiInfo.minValue,
+                            suggestedMax: kpiInfo.maxValue,
+                            ticks: {
+                                callback: value => `${value}${kpiInfo.unit}`
+                            }
+                        };
+                    }
+                }
+
+                // Apply the chart type and update colors if needed
+                const chartType = chartTypeSelect.value;
+                overviewChart.data.datasets.forEach(dataset => {
+                    if (dataset.tipo_dato === `diff_${selectedPeriod}_Real`) {
+                        const chartTypeConfig = CHART_TYPES[chartType];
+                        const configuredDataset = chartTypeConfig.configureDataset(dataset);
+                        Object.assign(dataset, configuredDataset);
+                    }
+                });
+
+                overviewChart.update();
+
+                if (chartType === 'bar') {
+                    updateDiffColors(overviewChart);
+                }
+            } else {
+                console.warn('No matching diff dataset found');
+            }
+        });
+        // Add this to ensure the select is updated when the chart is first created
+        document.addEventListener('DOMContentLoaded', function () {
+            updateKPIToStyleSelect();
+        });
+
+        // Add this function to create a chart type selector for a specific plan type
+        function createChartTypeSelector(kpiId, planType) {
+            const container = document.createElement('div');
+            container.className = 'mb-3';
+            container.id = `chart-type-${kpiId}-${planType}-container`;
+
+            const label = document.createElement('label');
+            label.className = 'form-label';
+            label.textContent = `Tipo de gráfico - ${planType === 'St' ? 'Plan Semanal' : 'Plan Mensual'}`;
+
+            const select = document.createElement('select');
+            select.className = 'form-select';
+            select.id = `chart-type-${kpiId}-${planType}-select`;
+
+            select.innerHTML = `
+            <option value="line">Line</option>
+            <option value="bar">Bar</option>
+        `;
+
+            // Set initial value based on stored chart type
+            if (kpiChartTypes[kpiId] && kpiChartTypes[kpiId][planType]) {
+                select.value = kpiChartTypes[kpiId][planType];
+            }
+
+            select.addEventListener('change', function () {
+                const chartType = this.value;
+                if (!overviewChart) return;
+
+                // Initialize nested structure if it doesn't exist
+                if (!kpiChartTypes[kpiId]) {
+                    kpiChartTypes[kpiId] = {};
+                }
+                kpiChartTypes[kpiId][planType] = chartType;
+
+                // Update only the specific dataset in the existing chart
+                overviewChart.data.datasets.forEach((dataset, datasetIndex) => {
+                    const kpiName = dataset.kpi
+                    const [, datasetTypePlan] = dataset.label.split(' - ');
+                    const datasetType = seriesTypesToInitials[datasetTypePlan];
+                    if (kpiName === kpiId && datasetType === planType) {
+                        // Store current visibility and color state
+                        const isVisible = overviewChart.isDatasetVisible(datasetIndex);
+                        const currentState = {
+                            borderColor: dataset.borderColor,
+                            borderWidth: dataset.borderWidth,
+                            borderDash: dataset.borderDash
+                        };
+
+                        // Apply new chart type configuration
+                        const chartTypeConfig = CHART_TYPES[chartType];
+                        const configuredDataset = chartTypeConfig.configureDataset(dataset);
+                        Object.assign(dataset, configuredDataset);
+
+                        // Restore original properties
+                        dataset.borderColor = currentState.borderColor;
+                        if (chartType === 'bar') {
+                            dataset.backgroundColor = `${currentState.borderColor}80`;
+                        }
+
+                        // Restore line style based on type
+                        const lineType = LINE_TYPES[planType];
+                        if (lineType) {
+                            dataset.borderWidth = lineType.borderWidth;
+                            dataset.borderDash = lineType.borderDash;
+                        }
+
+                        // Restore visibility
+                        dataset.hidden = !isVisible;
+                    }
+                });
+
+                overviewChart.update('active');
+            });
+
+            container.appendChild(label);
+            container.appendChild(select);
+
+            return container;
+        }
+
+        // Add this object to track visible plans for each KPI
+        let visiblePlans = {};
+
+        // Modify the Chart.js legend click handler
+        Chart.defaults.plugins.legend.onClick = function (e, legendItem, legend) {
+            const index = legendItem.datasetIndex;
+            const chart = legend.chart;
+
+            // Add logging to identify which chart is being clicked
+
+            const kpiName = chart.data.datasets[index].kpi
+            const [, seriesTypePlan] = chart.data.datasets[index].label.split(' - ');
+            const seriesType = seriesTypesToInitials[seriesTypePlan];
+            const planChartTypesContainer = document.getElementById('plan-chart-types');
+
+            // Toggle dataset visibility using Chart.js built-in method
+            const isCurrentlyVisible = chart.isDatasetVisible(index);
+            chart.setDatasetVisibility(index, !isCurrentlyVisible);
+
+            if (chart.canvas.id == 'distribution-chart' || chart.canvas.id == 'boxplot-chart') {
+                chart.update();
+                return;
+            }
+
+            // Initialize KPI tracking if not exists
+            if (!visiblePlans[kpiName]) {
+                visiblePlans[kpiName] = { St: false, Ps: false };
+            }
+
+            // Handle plan type selectors
+            if (seriesType === 'St' || seriesType === 'Ps') {
+                const containerId = `chart-type-${kpiName}-${seriesType}-container`;
+                visiblePlans[kpiName][seriesType] = !isCurrentlyVisible;
+
+                if (!isCurrentlyVisible) {
+                    // Add selector if it doesn't exist
+                    if (!document.getElementById(containerId)) {
+                        const selector = createChartTypeSelector(kpiName, seriesType);
+
+                        // Set the initial value based on the current chart type
+                        const dataset = chart.data.datasets[index];
+                        const currentChartType = dataset.type || 'line';
+                        selector.querySelector('select').value = currentChartType;
+
+                        // Find the right position to insert the new selector
+                        const kpiSelectors = Array.from(planChartTypesContainer.children);
+                        const kpiSelectorIndex = kpiSelectors.findIndex(el =>
+                            el.id.startsWith(`chart-type-${kpiName}`)
+                        );
+
+                        if (kpiSelectorIndex >= 0) {
+                            // Insert after existing selectors for this KPI
+                            const nextElement = kpiSelectors[kpiSelectorIndex + 1];
+                            if (nextElement) {
+                                planChartTypesContainer.insertBefore(selector, nextElement);
+                            } else {
+                                planChartTypesContainer.appendChild(selector);
+                            }
+                        } else {
+                            planChartTypesContainer.appendChild(selector);
+                        }
+                    }
+                } else {
+                    // Remove selector if it exists
+                    const existingSelector = document.getElementById(containerId);
+                    if (existingSelector) {
+                        existingSelector.remove();
+                    }
+                }
+
+                // Update selectors visibility based on current KPI selection
+                updatePlanSelectorsVisibility();
+            }
+
+            chart.update();
+        };
+
+        // Add this function to update selectors visibility
+        function updatePlanSelectorsVisibility() {
+            const selectedKPI = document.getElementById('kpi-to-style-select').value.split('|')[0];
+            const planChartTypesContainer = document.getElementById('plan-chart-types');
+            // Hide all plan selector containers first
+            planChartTypesContainer.querySelectorAll('[id^="chart-type-"][id$="-container"]').forEach(container => {
+                container.style.display = 'none';
+            });
+
+            // Show only selectors for the selected KPI
+            if (visiblePlans[selectedKPI]) {
+                Object.entries(visiblePlans[selectedKPI]).forEach(([planType, isVisible]) => {
+                    const container = document.getElementById(`chart-type-${selectedKPI}-${planType}-container`);
+                    if (container && isVisible) {
+                        container.style.display = 'block';
+                    }
+                });
+            }
+        }
+
+        // Modify the kpi-to-style-select change handler
+        document.getElementById('kpi-to-style-select').addEventListener('change', function () {
+            const selectedOption = this.value;
+            if (selectedOption) {
+                const chartTypeSelect = document.getElementById('chart-type-select');
+                chartTypeSelect.value = 'line'; // Default to line
+
+                // Update plan selectors visibility
+                updatePlanSelectorsVisibility();
+            }
+        });
+
+        // Add this function to handle cleaning up plan selectors
+        function removePlanSelectors() {
+            const planChartTypesContainer = document.getElementById('plan-chart-types');
+            while (planChartTypesContainer.firstChild) {
+                planChartTypesContainer.removeChild(planChartTypesContainer.firstChild);
+            }
+        }
+
+        // Modify the calculo-select event listener
+        document.getElementById('calculo-select').addEventListener('change', function () {
+            const periodoSelect = document.getElementById('periodo-select');
+            const calculoType = this.value;
+
+            if (!overviewChart) {
+                alert('Por favor, seleccione KPIs y aplique los filtros primero.');
+                return;
+            }
+
+            // Remove plan selectors only when switching to diff calculation
+            if (calculoType === 'diff') {
+                removePlanSelectors();
+                periodoSelect.disabled = false;
+            } else {
+                periodoSelect.disabled = true;
+
+                if (overviewChart && overviewChart.data.datasets) {
+                    // Clear existing plan selectors
+                    removePlanSelectors();
+
+                    // Rebuild plan selectors based on visible datasets
+                    const planChartTypesContainer = document.getElementById('plan-chart-types');
+                    const selectedKPI = document.getElementById('kpi-to-style-select').value.split('|')[0];
+
+                    overviewChart.data.datasets.forEach(dataset => {
+                        const kpiName = dataset.kpi
+                        const [, seriesType] = dataset.label.split(' - ');
+
+                        if (kpiName === selectedKPI && (seriesType === 'St' || seriesType === 'Ps')) {
+                            if (!dataset.hidden) {
+                                if (!visiblePlans[kpiName]) {
+                                    visiblePlans[kpiName] = { St: false, Ps: false };
+                                }
+                                visiblePlans[kpiName][seriesType] = true;
+
+                                const selector = createChartTypeSelector(kpiName, seriesType);
+                                planChartTypesContainer.appendChild(selector);
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Store original data if not already stored
+            if (!overviewChart.originalData) {
+                overviewChart.originalData = JSON.parse(JSON.stringify(overviewChart.data));
+            }
+
+            // Reset to original data first
+            resetCalculations(overviewChart);
+
+            if (calculoType === 'diff') {
+                periodoSelect.disabled = false;
+                // Store original data if not already stored
+                if (!overviewChart.originalData) {
+                    overviewChart.originalData = JSON.parse(JSON.stringify(overviewChart.data));
+                }
+                // Trigger change event on periodo select to show initial diff data
+                periodoSelect.dispatchEvent(new Event('change'));
+            } else {
+                periodoSelect.disabled = true;
+
+                if (this.value === 'none' && overviewChart && overviewChart.originalData) {
+                    // Restore from original data
+                    overviewChart.data.labels = [...overviewChart.originalData.labels];
+                    overviewChart.data.datasets = JSON.parse(JSON.stringify(overviewChart.originalData.datasets));
+
+                    // Reset y-axis zero line configuration
+                    overviewChart.options.scales.y.grid.drawZeroLine = false;
+
+                    overviewChart.update();
+                } else if (overviewChart && overviewChart.originalData) {
+                    resetCalculations(overviewChart);
+                }
+            }
+
+            // Update visibility of plan selectors
+            updatePlanSelectorsVisibility();
+        });
+
+        // Add visibility toggle for diff colors container
+        const calculoSelect = document.getElementById('calculo-select');
+        const chartTypeSelect = document.getElementById('chart-type-select');
+        const diffColorsContainer = document.getElementById('diff-colors-container');
+
+        function updateDiffColorsVisibility() {
+            const isVisible = calculoSelect.value === 'diff' && chartTypeSelect.value === 'bar';
+            diffColorsContainer.classList.toggle('d-none', !isVisible);
+        }
+
+        calculoSelect.addEventListener('change', updateDiffColorsVisibility);
+        chartTypeSelect.addEventListener('change', updateDiffColorsVisibility);
+
+        // Add color picker event listeners
+        document.getElementById('diff-positive-color').addEventListener('change', function () {
+            if (overviewChart) {
+                updateDiffColors(overviewChart);
+            }
+        });
+
+        document.getElementById('diff-negative-color').addEventListener('change', function () {
+            if (overviewChart) {
+                updateDiffColors(overviewChart);
+            }
+        });
+
+        // Design tab event listeners
+        document.getElementById('show-grid-checkbox')?.addEventListener('change', function () {
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.options.scales.x.grid.display = this.checked;
+                    chart.options.scales.x.grid.color = this.checked ? COLORS.GRID : undefined;
+                    chart.options.scales.y.grid.display = this.checked;
+                    chart.options.scales.y.grid.color = this.checked ? COLORS.GRID : undefined;
+                    if (chart.options.scales.y2) {
+                        chart.options.scales.y2.grid.display = this.checked;
+                        chart.options.scales.y2.grid.color = this.checked ? COLORS.GRID : undefined;
+                    }
+                    chart.update();
+                }
+            });
+        });
+
+        // Legend position handler - applies to all charts
+        document.getElementById('legend-position-select')?.addEventListener('change', function () {
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.options.plugins.legend.position = this.value;
+                    chart.update();
+                }
+            });
+        });
+
+        // Point size handler - only for charts with points (line and scatter)
+        document.getElementById('point-size-range')?.addEventListener('input', function () {
+            document.getElementById('point-size-value').textContent = `${this.value}px`;
+            const pointSize = parseFloat(this.value);
+
+            // Apply to overview chart line datasets
+            if (overviewChart) {
+                overviewChart.data.datasets.forEach(dataset => {
+                    if (dataset.type === 'line' || !dataset.type) {
+                        dataset.pointRadius = pointSize;
+                    }
+                });
+                overviewChart.options.elements.point.radius = pointSize;
+                overviewChart.options.elements.point.hoverRadius = pointSize + 2;
+                overviewChart.update();
+            }
+
+            // Apply to scatter plot
+            if (scatterChart) {
+                scatterChart.data.datasets.forEach(dataset => {
+                    dataset.pointRadius = pointSize;
+                });
+                scatterChart.options.elements.point.radius = pointSize;
+                scatterChart.options.elements.point.hoverRadius = pointSize + 2;
+                scatterChart.update();
+            }
+        });
+
+        // Line width handler - only for line charts
+        document.getElementById('line-width-range')?.addEventListener('input', function () {
+            document.getElementById('line-width-value').textContent = `${this.value}px`;
+            const lineWidth = parseFloat(this.value);
+
+            if (overviewChart) {
+                overviewChart.data.datasets.forEach(dataset => {
+                    if ((dataset.type === 'line' || !dataset.type) && !dataset.tipo_dato?.startsWith('diff_')) {
+                        dataset.borderWidth = lineWidth;
+                    }
+                });
+                overviewChart.update();
+            }
+        });
+
+        // Font family handler - applies to all charts
+        document.getElementById('font-family-select')?.addEventListener('change', function () {
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+            const fontFamily = this.value;
+
+            charts.forEach(chart => {
+                if (!chart) return;
+
+                // Create a new font configuration
+                const fontConfig = {
+                    family: fontFamily
+                };
+
+                // Update title font
+                if (chart.options.plugins.title) {
+                    chart.options.plugins.title.font = {
+                        ...chart.options.plugins.title.font,
+                        ...fontConfig
+                    };
+                }
+
+                // Update legend font
+                if (chart.options.plugins.legend?.labels) {
+                    chart.options.plugins.legend.labels.font = {
+                        ...chart.options.plugins.legend.labels.font,
+                        ...fontConfig
+                    };
+                }
+
+                // Update axis fonts
+                ['x', 'y'].forEach(axis => {
+                    if (chart.options.scales[axis]?.ticks) {
+                        chart.options.scales[axis].ticks.font = {
+                            ...chart.options.scales[axis].ticks.font,
+                            ...fontConfig
+                        };
+                    }
+                });
+            });
+
+            // Update all charts once after configurations are set
+            charts.forEach(chart => chart?.update('none'));
+        });
+
+        // Font size handler - applies to all charts
+        document.getElementById('font-size-range')?.addEventListener('input', function () {
+            document.getElementById('font-size-value').textContent = `${this.value}px`;
+            const fontSize = parseInt(this.value);
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+
+            charts.forEach(chart => {
+                if (!chart) return;
+
+                // Create a new font configuration
+                const fontConfig = {
+                    size: fontSize
+                };
+
+                // Update title font
+                if (chart.options.plugins.title) {
+                    chart.options.plugins.title.font = {
+                        ...chart.options.plugins.title.font,
+                        ...fontConfig
+                    };
+                }
+
+                // Update legend font
+                if (chart.options.plugins.legend?.labels) {
+                    chart.options.plugins.legend.labels.font = {
+                        ...chart.options.plugins.legend.labels.font,
+                        ...fontConfig
+                    };
+                }
+
+                // Update axis fonts
+                ['x', 'y'].forEach(axis => {
+                    if (chart.options.scales[axis]?.ticks) {
+                        chart.options.scales[axis].ticks.font = {
+                            ...chart.options.scales[axis].ticks.font,
+                            ...fontConfig
+                        };
+                    }
+                });
+            });
+
+            // Update all charts once after configurations are set
+            charts.forEach(chart => chart?.update('none'));
+        });
+
+        // X-axis rotation handler - applies to all charts
+        document.getElementById('x-rotation-range')?.addEventListener('input', function () {
+            document.getElementById('x-rotation-value').textContent = `${this.value}°`;
+            const rotation = parseInt(this.value);
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.options.scales.x.ticks.maxRotation = rotation;
+                    chart.options.scales.x.ticks.minRotation = rotation;
+                    chart.update();
+                }
+            });
+        });
+
+        // Animation handler - applies to all charts
+        document.getElementById('enable-animations-checkbox')?.addEventListener('change', function () {
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.options.animation.duration = this.checked ? 1000 : 0;
+                    chart.options.transitions.active.animation.duration = this.checked ? 300 : 0;
+                    chart.update();
+                }
+            });
+        });
+
+        // Tooltip style handler - applies to all charts
+        document.getElementById('tooltip-style-select')?.addEventListener('change', function () {
+            const charts = [overviewChart, distributionChart, boxplotChart, scatterChart];
+            const isDark = this.value === 'dark';
+
+            charts.forEach(chart => {
+                if (chart) {
+                    chart.options.plugins.tooltip = {
+                        ...chart.options.plugins.tooltip,
+                        backgroundColor: isDark ? 'rgba(0, 0, 0, 0.8)' : 'rgba(255, 255, 255, 0.8)',
+                        titleColor: isDark ? '#fff' : '#000',
+                        bodyColor: isDark ? '#fff' : '#000',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'
+                    };
+                    chart.update();
+                }
+            });
+        });
+
+        // Funcionalidad de guardado de series de tiempo
+        const saveTimeSeriesBtn = document.getElementById('saveTimeSeriesBtn');
+        const saveTimeSeriesModal = document.getElementById('saveTimeSeriesModal');
+        let modalInstance = null;
+
+        if (saveTimeSeriesBtn && saveTimeSeriesModal) {
+            modalInstance = new bootstrap.Modal(saveTimeSeriesModal);
+
+            saveTimeSeriesBtn.addEventListener('click', async function () {
+                // Verificar que los gráficos existan y estén definidos en el scope global
+                if (typeof overviewChart === 'undefined' ||
+                    typeof distributionChart === 'undefined' ||
+                    typeof boxplotChart === 'undefined' ||
+                    typeof scatterChart === 'undefined' ||
+                    !overviewChart || !distributionChart || !boxplotChart || !scatterChart) {
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No hay datos para guardar',
+                        text: 'Por favor, genere los gráficos primero',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    return;
+                }
+
+                try {
+                    // Obtener información de los filtros
+                    const selectedKPIs = $('#kpi-select').val();
+                    const selectedKPINames = $('#kpi-select option:selected').map(function () {
+                        return $(this).text();
+                    }).get();
+                    const proceso = document.getElementById('proceso-select').value;
+                    const subproceso = document.getElementById('subproceso-select').value;
+                    const fechaInicio = document.getElementById('fecha-inicio-a').value;
+                    const fechaFin = document.getElementById('fecha-fin-a').value;
+                    const periodGroup = document.getElementById('period-group-select').value;
+
+                    // Generar título automático
+                    let autoTitle = selectedKPINames.join(', ');
+                    if (proceso) autoTitle += ` - ${proceso}`;
+                    if (subproceso) autoTitle += ` - ${subproceso}`;
+                    autoTitle += ` (${moment(fechaInicio).format('DD/MM/YYYY')} - ${moment(fechaFin).format('DD/MM/YYYY')})`;
+                    if (periodGroup !== 'diario') {
+                        autoTitle += ` [${periodGroup}]`;
+                    }
+
+                    // Capturar las imágenes de los gráficos
+                    const charts = {
+                        overview: {
+                            image: overviewChart.toBase64Image().split(',')[1],
+                            title: 'Vista General'
+                        },
+                        distribution: {
+                            image: distributionChart.toBase64Image().split(',')[1],
+                            title: 'Distribución'
+                        },
+                        boxplot: {
+                            image: boxplotChart.toBase64Image().split(',')[1],
+                            title: 'Box Plot'
+                        },
+                        scatter: {
+                            image: scatterChart.toBase64Image().split(',')[1],
+                            title: 'Scatter Plot'
+                        }
+                    };
+
+                    // Pre-llenar el título en el modal
+                    document.getElementById('timeSeriesTitle').value = autoTitle;
+
+                    // Mostrar las previsualizaciones
+                    document.getElementById('previewOverview').src = 'data:image/png;base64,' + charts.overview.image;
+                    document.getElementById('previewDistribution').src = 'data:image/png;base64,' + charts.distribution.image;
+                    document.getElementById('previewBoxplot').src = 'data:image/png;base64,' + charts.boxplot.image;
+                    document.getElementById('previewScatter').src = 'data:image/png;base64,' + charts.scatter.image;
+
+                    // Mostrar el modal
+                    modalInstance.show();
+
+                    // Configurar el botón de guardado dentro del modal
+                    const confirmSaveBtn = document.getElementById('confirmSaveTimeSeries');
+                    if (confirmSaveBtn) {
+                        confirmSaveBtn.onclick = async function () {
+                            const titleInput = document.getElementById('timeSeriesTitle');
+                            const title = titleInput ? titleInput.value : '';
+
+                            if (!title) {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Título requerido',
+                                    text: 'Por favor, ingrese un título para la serie',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                                return;
+                            }
+
+                            try {
+                                const descriptionInput = document.getElementById('timeSeriesDescription');
+
+                                const response = await fetch('/api/time-series/save', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body: JSON.stringify({
+                                        title: title,
+                                        description: descriptionInput ? descriptionInput.value : '',
+                                        kpis: selectedKPIs,
+                                        charts: charts
+                                    })
+                                });
+
+                                if (!response.ok) {
+                                    throw new Error('Error al guardar la serie');
+                                }
+
+                                modalInstance.hide();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Serie guardada',
+                                    text: 'La serie de tiempo se ha guardado correctamente',
+                                    confirmButtonText: 'Aceptar'
+                                });
+
+                                // Actualizar el contador en el sidebar si existe
+                                if (window.elementsManager) {
+                                    window.elementsManager.loadCounts();
+                                }
+                            } catch (error) {
+                                console.error('Error:', error);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'No se pudo guardar la serie de tiempo',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                            }
+                        };
+                    }
+                } catch (error) {
+                    console.error('Error al preparar la serie para guardar:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error al preparar la serie para guardar',
+                        confirmButtonText: 'Aceptar'
+                    });
+                }
+            });
+        }
+
+        // Inicializar Select2 después de que el DOM esté listo
+        const kpiSelect = document.getElementById('kpi-select');
+        if (kpiSelect) {
+            $(kpiSelect).select2({
+                placeholder: 'Selecciona KPI',
+                templateResult: formatKPIOption,
+                templateSelection: formatKPIOption,
+                escapeMarkup: function (markup) {
+                    return markup;
+                },
+                width: '100%',
+                dropdownParent: $(kpiSelect).parent()
+            });
+        }
+    });
+
+    // Agregar la función formatKPIOption aquí
+    function formatKPIOption(kpi) {
+        if (!kpi.id) {
+            return kpi.text;
+        }
+
+        const kpiDataItem = kpiData.find(item => item.id_kpi === kpi.id);
+        if (!kpiDataItem) return kpi.text;
+
+        // Obtener el número de círculos verdes según 'certificacion_final'
+        const numCircles = kpiDataItem ? kpiDataItem.certificacion_final : 0;
+
+        // Crear el contenido del tooltip
+        const tooltipContent = kpiDataItem ?
+            `<div class='tooltip-content'>
+                    <div class='tooltip-text'>${kpiDataItem.comentario_certificacion}</div>
+                    <div class='tooltip-button'>
+
+                        <button class='btn btn-sm btn-primary more-info-btn' type='button' data-kpi-id="${kpiDataItem.id_kpi}">
+                            Más información
+                        </button>
+                    </div>
+                </div>` : '';
+
+        // Crear los círculos
+        const circles = Array.from({ length: 3 }, (_, index) => {
+            let color;
+            if (numCircles === 4) {
+                if (index < 2) {
+                    color = '#28a745'; // Verde
+                } else {
+                    color = 'red'; // Rojo
+                }
+            } else {
+                color = index < numCircles ? '#28a745' : 'gray';
+            }
+            return `<span class="certification-circle" style="background-color: ${color};"></span>`;
+        }).join('');
+
+        const $kpi = $(
+            `<span class="kpi-option">
+            <span class="kpi-text">${kpiDataItem.id_kpi_visualizacion || kpi.text}</span>
+            <span class="circles-container" 
+                  data-bs-toggle="tooltip" 
+                  data-bs-placement="top" 
+                  data-bs-custom-class="custom-tooltip"
+                  data-bs-html="true"
+                  data-bs-title="${tooltipContent.replace(/"/g, '&quot;')}">
+                ${circles}
+            </span>
+        </span>`
+        );
+
+        setTimeout(() => {
+            const container = $kpi.find('.circles-container')[0];
+            if (container) {
+                const tooltip = new bootstrap.Tooltip(container, {
+                    template: `
+                    <div class="tooltip custom-tooltip" role="tooltip">
+                        <div class="tooltip-arrow"></div>
+                        <div class="tooltip-inner"></div>
+                    </div>
+                `,
+                    html: true,
+                    sanitize: false,
+                    placement: 'top',
+                    offset: [0, 10],
+                    trigger: 'manual'
+                });
+
+                $(container).on('mouseenter', function () {
+                    tooltip.show();
+                }).on('mouseleave', function () {
+                    setTimeout(() => {
+                        if (!$('.tooltip:hover').length) {
+                            tooltip.hide();
+                        }
+                    }, 100);
+                });
+
+                $(container).on('shown.bs.tooltip', function () {
+                    $('.more-info-btn').on('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const kpiId = $(this).data('kpi-id');
+                        tooltip.hide();
+                        showKPIInfo(kpiId);
+                    });
+
+                    $('.tooltip').on('mouseleave', function () {
+                        tooltip.hide();
+                    });
+                });
+            }
+        }, 0);
+
+        return $kpi;
+    }
+
+    // Agregar la función showKPIInfo aquí
+    function showKPIInfo(kpiId) {
+        const kpi = kpiData.find(k => k.id_kpi === kpiId);
+        if (!kpi) return;
+
+        const modalContent = `
+                <div class="modal-header">
+                    <h5 class="modal-title">Información del KPI</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="kpi-info">
+                        <div class="info-section">
+                            <h6 class="info-title">Información General</h6>
+                            <p><strong>Proceso:</strong> ${kpi.proceso || 'No definido'}</p>
+                            <p><strong>Subproceso:</strong> ${kpi.sub_proceso || 'No definido'}</p>
+                            <p><strong>Dominio:</strong> ${kpi.dominio || 'No definido'}</p>
+                        </div>
+                        <div class="info-section">
+                            <h6 class="info-title">Detalles Técnicos</h6>
+                            <p><strong>Descripción:</strong> ${kpi.descripcion || 'No definido'}</p>
+                            <p><strong>Fórmula:</strong> ${kpi.formula || 'No definido'}</p>
+                            <p><strong>Unidad de Medida:</strong> ${kpi.unidad_medida || 'No definido'}</p>
+                            <p><strong>Frecuencia:</strong> ${kpi.frecuencia || 'No definido'}</p>
+                        
+                            <p><strong>Sistema Fuente:</strong> ${kpi.sistema_fuente || 'No definido'}</p>
+                            <p><strong>Tag Real:</strong> ${kpi.tag_real || 'No definido'}</p>
+                            <p><strong>Tag PS:</strong> ${kpi.tag_plan_semanal || 'No definido'}</p>
+                            <p><strong>Tag PM:</strong> ${kpi.tag_plan_mensual || 'No definido'}</p>
+                        </div>
+                        <div class="info-section">
+                            <h6 class="info-title">Estado de Certificación</h6>
+                            <p><strong>Nivel de Certificación:</strong> ${kpi.certificacion_final}/4</p>
+                            <p><strong>Comentario:</strong> ${kpi.comentario_certificacion || 'No hay comentarios'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        const modalDialog = document.querySelector('#kpiInfoModal .modal-content');
+        modalDialog.innerHTML = modalContent;
+
+        const modal = new bootstrap.Modal(document.getElementById('kpiInfoModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

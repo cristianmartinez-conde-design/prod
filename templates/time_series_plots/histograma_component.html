@@ -1,0 +1,297 @@
+<!-- histograma_component.html Component -->
+<div class="plot-content" id="content-histograma">
+    <div class="plot-placeholder">
+        <h5>Histograma</h5>
+        <p>Aquí se mostrará la distribución de frecuencias de los valores de los KPIs agrupados por unidad de medida.</p>
+        <div class="text-muted">
+            <small>Selecciona KPIs y haz clic en "Aplicar" para generar los histogramas</small>
+        </div>
+    </div>
+</div>
+
+<script>
+    function generateHistogramChart(chartId, kpisForUnit, unit) {
+        const traces = [];
+        
+        const container = document.getElementById(chartId);
+        if (!container || container.offsetWidth === 0) {
+            return;
+        }
+        
+        container.style.width = '100%';
+        container.style.height = '480px';
+        container.style.position = 'relative';
+        container.style.overflow = 'hidden';
+        
+        const tipoColors = {
+            'v_r': '#2E86C1',
+            'v_st': '#F39C12',   
+            'v_ps': '#27AE60',
+            'v_pa': '#8E44AD'
+        };
+        
+        const tipoLabels = {
+            'v_r': 'Real',
+            'v_st': 'Plan Semanal', 
+            'v_ps': 'Plan Mensual',
+            'v_pa': 'Plan Anual'
+        };
+        
+        function isValidValue(value) {
+            return value !== null && 
+                   value !== undefined && 
+                   !isNaN(value) && 
+                   value !== 'NaN' && 
+                   isFinite(value) &&
+                   typeof value === 'number';
+        }
+        
+        function calculateOptimalBins(data) {
+            const n = data.length;
+            if (n < 2) return 5;
+            const sturgesBins = Math.ceil(Math.log2(n) + 1);
+            return Math.max(5, Math.min(50, sturgesBins));
+        }
+        
+        function calculateStandardDeviation(data) {
+            const mean = data.reduce((sum, val) => sum + val, 0) / data.length;
+            const squaredDiffs = data.map(val => Math.pow(val - mean, 2));
+            const avgSquaredDiff = squaredDiffs.reduce((sum, val) => sum + val, 0) / data.length;
+            return Math.sqrt(avgSquaredDiff);
+        }
+        
+        function calculateStatistics(data) {
+            if (data.length === 0) return null;
+            const sorted = [...data].sort((a, b) => a - b);
+            const sum = data.reduce((acc, val) => acc + val, 0);
+            const mean = sum / data.length;
+            return {
+                count: data.length,
+                mean: mean,
+                std: calculateStandardDeviation(data),
+                min: sorted[0],
+                max: sorted[sorted.length - 1]
+            };
+        }
+        
+        function adjustColorBrightness(hexColor, variation) {
+            const r = parseInt(hexColor.slice(1, 3), 16);
+            const g = parseInt(hexColor.slice(3, 5), 16);
+            const b = parseInt(hexColor.slice(5, 7), 16);
+            const factor = 1 - variation;
+            const newR = Math.max(0, Math.min(255, Math.round(r * factor)));
+            const newG = Math.max(0, Math.min(255, Math.round(g * factor)));
+            const newB = Math.max(0, Math.min(255, Math.round(b * factor)));
+            return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+        }
+        
+        function createSequentialPrettyRanges(dataMin, dataMax, numBins) {
+            const dataRange = dataMax - dataMin;
+            if (dataRange === 0) {
+                const singleValue = dataMin;
+                const step = Math.pow(10, Math.floor(Math.log10(Math.abs(singleValue) || 1))) * 0.1 || 0.1;
+                dataMin = singleValue - step * 2.5;
+                dataMax = singleValue + step * 2.5;
+                numBins = 5;
+            }
+            const rawStep = (dataMax - dataMin) / numBins;
+            const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+            const normalized = rawStep / magnitude;
+            
+            let prettyNormalized;
+            if (normalized <= 1) prettyNormalized = 1;
+            else if (normalized <= 2) prettyNormalized = 2;
+            else if (normalized <= 5) prettyNormalized = 5;
+            else prettyNormalized = 10;
+            
+            const prettyStep = prettyNormalized * magnitude;
+            const startMagnitude = Math.pow(10, Math.floor(Math.log10(prettyStep)));
+            const prettyStart = Math.floor(dataMin / startMagnitude) * startMagnitude;
+            
+            const ranges = [], rangeLabels = [], tickPositions = [], actualBinEdges = [];
+            let currentStart = prettyStart;
+            
+            for (let i = 0; i < numBins + 1; i++) {
+                const currentEnd = currentStart + prettyStep;
+                if (i === 0) actualBinEdges.push(currentStart);
+                actualBinEdges.push(currentEnd);
+                
+                if (i < numBins) {
+                    ranges.push({ start: currentStart, end: currentEnd });
+                    const decimals = Math.max(0, -Math.floor(Math.log10(prettyStep)));
+                    const startStr = prettyStep >= 1 ? Math.round(currentStart).toString() : currentStart.toFixed(decimals);
+                    const endStr = prettyStep >= 1 ? Math.round(currentEnd).toString() : currentEnd.toFixed(decimals);
+                    rangeLabels.push(`${startStr} a ${endStr}`);
+                    tickPositions.push((currentStart + currentEnd) / 2);
+                }
+                currentStart = currentEnd;
+            }
+            
+            return { ranges, labels: rangeLabels, tickPositions, binEdges: actualBinEdges, binWidth: prettyStep };
+        }
+        
+        let allValidData = [];
+        let hasValidData = false;
+        let globalMin = Infinity;
+        let globalMax = -Infinity;
+        
+        kpisForUnit.forEach(kpi => {
+            ['v_r', 'v_st', 'v_ps', 'v_pa'].forEach(tipo => {
+                if (Array.isArray(kpi[tipo])) {
+                    const validData = kpi[tipo].filter(isValidValue);
+                    if (validData.length > 0) {
+                        hasValidData = true;
+                        allValidData = allValidData.concat(validData);
+                        globalMin = Math.min(globalMin, ...validData);
+                        globalMax = Math.max(globalMax, ...validData);
+                    }
+                }
+            });
+        });
+        
+        if (!hasValidData) {
+            container.innerHTML = `<div class="text-center"><p class="text-warning">No se encontraron datos válidos para generar el histograma.</p></div>`;
+            return;
+        }
+        
+        const globalBins = calculateOptimalBins(allValidData);
+        const prettyRangeSystem = createSequentialPrettyRanges(globalMin, globalMax, globalBins);
+        
+        kpisForUnit.forEach((kpi, kpiIndex) => {
+            ['v_r', 'v_st', 'v_ps', 'v_pa'].forEach(tipo => {
+                if (Array.isArray(kpi[tipo])) {
+                    const validData = kpi[tipo].filter(isValidValue);
+                    if (validData.length > 0) {
+                        const traceName = `${kpi.id_kpi} - ${tipoLabels[tipo]}`;
+                        const statistics = calculateStatistics(validData);
+                        const kpiVariation = kpiIndex * 0.15;
+                        const adjustedColor = adjustColorBrightness(tipoColors[tipo], kpiVariation);
+                        
+                        traces.push({
+                            x: validData,
+                            type: 'histogram',
+                            name: traceName,
+                            marker: {
+                                color: adjustedColor,
+                                opacity: 0.8,
+                                line: { color: adjustedColor, width: 1 }
+                            },
+                            xbins: {
+                                start: prettyRangeSystem.binEdges[0],
+                                end: prettyRangeSystem.binEdges[prettyRangeSystem.binEdges.length - 1],
+                                size: prettyRangeSystem.binWidth
+                            },
+                            hovertemplate: `<b>${traceName}</b><br>Rango: %{x}<br>Frecuencia: %{y}<br>N = ${statistics.count}<br>Media: ${statistics.mean.toFixed(2)}<extra></extra>`,
+                            customdata: statistics,
+                        });
+                    }
+                }
+            });
+        });
+        
+        const containerWidth = container.offsetWidth || 800;
+        const containerHeight = container.offsetHeight || 480;
+        
+        const allDates = new Set();
+        kpisForUnit.forEach(kpi => {
+            if (Array.isArray(kpi.fechas)) {
+                kpi.fechas.forEach(fecha => allDates.add(fecha.split(' ')[0]));
+            }
+        });
+        const uniqueDates = Array.from(allDates).sort();
+        const startDate = uniqueDates[0];
+        const endDate = uniqueDates[uniqueDates.length - 1];
+        const dateRangeString = `(${startDate} a ${endDate})`;
+        
+        const kpiNames = kpisForUnit.map(kpi => kpi.id_kpi);
+        let kpiTitlePart;
+
+        if (kpiNames.length === 1) {
+            kpiTitlePart = kpiNames[0];
+        } else if (kpiNames.length === 2) {
+            kpiTitlePart = kpiNames.join(' y ');
+        } else {
+            const othersCount = kpiNames.length - 2;
+            kpiTitlePart = `${kpiNames[0]}, ${kpiNames[1]} y ${othersCount} más`;
+        }
+        
+        const finalTitle = `${kpiTitlePart} – Periodo Analizado ${dateRangeString}`;
+        
+        const layout = {
+            title: {
+                text: finalTitle,
+                font: { size: 18, color: '#333' },
+                y: 0.95,
+                x: 0.5,
+                xanchor: 'center',
+                yanchor: 'top'
+            },
+            xaxis: {
+                title: { text: `Rangos de valores (${unit})`, font: { size: 12 } },
+                gridcolor: '#ecf0f1',
+                showgrid: true,
+                tickfont: { size: 9 },
+                tickmode: 'array',
+                tickvals: prettyRangeSystem.tickPositions,
+                ticktext: prettyRangeSystem.labels,
+                tickangle: -45,
+                range: [
+                    prettyRangeSystem.binEdges[0] - prettyRangeSystem.binWidth * 0.1, 
+                    prettyRangeSystem.binEdges[prettyRangeSystem.binEdges.length - 1] + prettyRangeSystem.binWidth * 0.1
+                ],
+                autorange: false
+            },
+            yaxis: {
+                title: { text: 'Frecuencia', font: { size: 12 } },
+                gridcolor: '#ecf0f1',
+                zeroline: false,
+                tickfont: { size: 10 }
+            },
+            legend: {
+                y: -0.3,
+                x: 0.5, 
+                xanchor: 'center', 
+                yanchor: 'top',
+                orientation: 'h', 
+                bgcolor: 'rgba(255,255,255,0.9)',
+                bordercolor: '#bdc3c7', 
+                borderwidth: 1, 
+                font: { size: 10 }
+            },
+            barmode: 'group',
+            bargap: 0.1,
+            bargroupgap: 0.1,
+            hovermode: 'closest',
+            plot_bgcolor: 'white',
+            paper_bgcolor: 'white',
+            margin: { l: 70, r: 60, t: 80, b: 150 },
+            showlegend: true,
+            autosize: false,
+            width: containerWidth - 20,
+            height: containerHeight - 20,
+        };
+        
+        const config = {
+            responsive: true,
+            displayModeBar: true,
+            modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'],
+            displaylogo: false,
+            toImageButtonOptions: {
+                format: 'png',
+                filename: `histograma_${unit}_${new Date().toISOString().split('T')[0]}`,
+                height: containerHeight,
+                width: containerWidth,
+                scale: 1
+            }
+        };
+        
+        try {
+            Plotly.newPlot(chartId, traces, layout, config);
+        } catch (error) {
+            if (typeof window.showToast === 'function') {
+                window.showToast(`Error al generar histograma: ${error.message}`, 'danger');
+            }
+            container.innerHTML = `<div class="text-center text-danger p-4"><h6>Error al generar histograma</h6><p>${error.message}</p></div>`;
+        }
+    }
+</script>

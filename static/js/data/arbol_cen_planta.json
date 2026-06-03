@@ -1,0 +1,637 @@
+{
+  "nodes": [
+    {
+      "id": "Cu Fino Producido Total",
+      "label": "Cu CEN- Producción Cu [t]",
+      "x": -4982.506904981826,
+      "y": 444.0955308913431,
+      "isGray": false
+    },
+    {
+      "id": "Con Cu Fino Producido",
+      "label": "CuF Producido [t]",
+      "x": -5628.036043213578,
+      "y": 444.0955308913433,
+      "isGray": false
+    },
+    {
+      "id": "Produccion De Cobre Hidro",
+      "label": "Catados Total -Producción Cu [t]",
+      "x": -4522.824759406535,
+      "y": 446.0521509948552,
+      "isGray": false
+    },
+    {
+      "id": "ÁREA SECA",
+      "label": "ÁREA SECA",
+      "x": -4209.5770766246005,
+      "y": -884.5798314042937,
+      "isGray": true
+    },
+    {
+      "id": "LIXIVIACIÓN",
+      "label": "LIXIVIACIÓN",
+      "x": -4225.545776214613,
+      "y": 114.24607391685534,
+      "isGray": true
+    },
+    {
+      "id": "EXTRACCIÓN POR SOLVENTES",
+      "label": "EXTRACCIÓN POR SOLVENTES",
+      "x": -4225.545776214613,
+      "y": 845.4776916776046,
+      "isGray": true
+    },
+    {
+      "id": "ELECTRO OBTENCIÓN",
+      "label": "ELECTRO OBTENCIÓN",
+      "x": -4225.545776214613,
+      "y": 1420.4839088452004,
+      "isGray": true
+    },
+    {
+      "id": "MET_1",
+      "label": "MET",
+      "x": -3862.429661710145,
+      "y": -1175.285071130998,
+      "isGray": true
+    },
+    {
+      "id": "MET_2",
+      "label": "MET",
+      "x": -3862.429661710145,
+      "y": -64.65559672680934,
+      "isGray": true
+    },
+    {
+      "id": "OXE_1",
+      "label": "OXE",
+      "x": -3862.429661710145,
+      "y": -631.0123601519609,
+      "isGray": true
+    },
+    {
+      "id": "OXE_2",
+      "label": "OXE",
+      "x": -3862.429661710145,
+      "y": 323.72566306005285,
+      "isGray": true
+    },
+    {
+      "id": "Eficiencia Tren A B",
+      "label": "Eficiencia SX [%]",
+      "x": -3862.429661710145,
+      "y": 631.9925126032201,
+      "isGray": false
+    },
+    {
+      "id": "Pls",
+      "label": "Cobre PLS [gpl]",
+      "x": -3862.429661710145,
+      "y": 1031.6764278729815,
+      "isGray": false
+    },
+    {
+      "id": "Pls Flujo A B",
+      "label": "Flujo PLS [m3h]",
+      "x": -3862.429661710145,
+      "y": 842.4643616016583,
+      "isGray": false
+    },
+    {
+      "id": "Met Produccion De Cobre",
+      "label": "Producción Cu [t]",
+      "x": -3862.429661710145,
+      "y": 1541.9112133237418,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Produccion De Cobre",
+      "label": "Producción Cu [t]",
+      "x": -3862.429661710145,
+      "y": 1310.179581598188,
+      "isGray": false
+    },
+    {
+      "id": "Met Mineral Apilado",
+      "label": "Mineral Apilado [t]",
+      "x": -3483.3661432413624,
+      "y": -1155.1804660457615,
+      "isGray": false
+    },
+    {
+      "id": "Met Humedad",
+      "label": "Humedad [%]",
+      "x": -3495.746980721607,
+      "y": -1371.4609334895347,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Mineral Apilado",
+      "label": "Mineral Apilado [t]",
+      "x": -3495.746980721607,
+      "y": -514.5085534818394,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Humedad",
+      "label": "Humedad [%]",
+      "x": -3495.746980721607,
+      "y": -735.1381195794227,
+      "isGray": false
+    },
+    {
+      "id": "Met Mineral Beneficiado",
+      "label": "Mineral Beneficiado [kt]",
+      "x": -3495.746980721607,
+      "y": 26.644484975717482,
+      "isGray": false
+    },
+    {
+      "id": "Met Recuperacion",
+      "label": "Recuperación [%]",
+      "x": -3495.746980721607,
+      "y": -162.28969124796848,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Mineral Beneficiado",
+      "label": "Mineral Beneficiado [kt]",
+      "x": -3495.746980721607,
+      "y": 289.98790074430633,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Recuperacion",
+      "label": "Recuperación [%]",
+      "x": -3495.746980721607,
+      "y": 511.9097749716883,
+      "isGray": false
+    },
+    {
+      "id": "Met Ley Co3",
+      "label": "Ley CO3 [%]",
+      "x": -2999,
+      "y": -868.6121291586802,
+      "isGray": false
+    },
+    {
+      "id": "Met Ley Cus",
+      "label": "Ley CuS [%]",
+      "x": -2999,
+      "y": -1064.509481016537,
+      "isGray": false
+    },
+    {
+      "id": "Met Ley Cut",
+      "label": "Ley CuT [%]",
+      "x": -2999,
+      "y": -1264.103009324542,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Ley Co3",
+      "label": "Ley CO3 [%]",
+      "x": -2999,
+      "y": -317.881838086592,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Ley Cus",
+      "label": "Ley CuS [%]",
+      "x": -2999,
+      "y": -672.7147773008232,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Ley Cut",
+      "label": "Ley CuT [%]",
+      "x": -2999,
+      "y": -495.2983076937076,
+      "isGray": false
+    },
+    {
+      "id": "Met Ley De Beneficio",
+      "label": "Ley Cu Beneficio [%]",
+      "x": -2999,
+      "y": 20.318307101972145,
+      "isGray": false
+    },
+    {
+      "id": "Oxe Ley De Beneficio",
+      "label": "Ley CuT Beneficio [%]",
+      "x": -2965.3275680654547,
+      "y": 383.9318267291331,
+      "isGray": false
+    },
+    {
+      "id": "Beneficio Oxe Ley Cus",
+      "label": "Ley CuS Beneficio [%]",
+      "x": -2999,
+      "y": 214.36757073475476,
+      "isGray": false
+    },
+    {
+      "id": "Ms Cu Fino Pagable Filtrado",
+      "label": "Concentradora -CuF Filtrado Pagable [t]",
+      "x": -5373.645547603145,
+      "y": 443.7745560555016,
+      "isGray": false
+    },
+    {
+      "id": "Concentrado Transportado",
+      "label": "Concentrado Transportado [t]",
+      "x": -5374.839930463937,
+      "y": 203.8937625114054,
+      "isGray": false
+    },
+    {
+      "id": "Concentrado Cu Final",
+      "label": "Concentrado Final [t]",
+      "x": -5628.798383055946,
+      "y": 246.88093110911095,
+      "isGray": false
+    },
+    {
+      "id": "Con Ley Cu Concentrado Producido",
+      "label": "Ley Cu Concentrado [%]",
+      "x": -5629.959087638552,
+      "y": 652.3581137316177,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Tratado",
+      "label": "Total Mineral Tratado [t]",
+      "x": -6032.693757399655,
+      "y": -276.4761266968165,
+      "isGray": false
+    },
+    {
+      "id": "Ley Cu",
+      "label": "Ley Cu [%]",
+      "x": -6002.382557510301,
+      "y": 1286.945996968672,
+      "isGray": false
+    },
+    {
+      "id": "Recuperacion Cu",
+      "label": "Recuperación [%]",
+      "x": -5991.963061432124,
+      "y": 442.22133039087515,
+      "isGray": false
+    },
+    {
+      "id": "Sag Rendimiento",
+      "label": "Rendimiento [tph]",
+      "x": -6690.252718859115,
+      "y": 147.57927166176978,
+      "isGray": false
+    },
+    {
+      "id": "Chancado 23",
+      "label": "Chancado 2/3\" [t]",
+      "x": -6332.739572482011,
+      "y": -495.14568213282627,
+      "isGray": false
+    },
+    {
+      "id": "Chancado Coeficiente De Marcha",
+      "label": "Coeficiente de Marcha [%]",
+      "x": -6690.252718859115,
+      "y": -606.1679284045671,
+      "isGray": false
+    },
+    {
+      "id": "Chancado Rendimiento",
+      "label": "Rendimiento [tph]",
+      "x": -6690.252718859115,
+      "y": -401.9461687795023,
+      "isGray": false
+    },
+    {
+      "id": "Sag Coeficiente De Marcha",
+      "label": "Coeficiente de Marcha [%]",
+      "x": -6690.252718859115,
+      "y": -116.88812044708772,
+      "isGray": false
+    },
+    {
+      "id": "Sag",
+      "label": "Producción SAG [kt]",
+      "x": -6332.739572482011,
+      "y": 54.46817997034407,
+      "isGray": false
+    },
+    {
+      "id": "Mineral A Chancado",
+      "label": "Mineral a Chancado [kt]",
+      "x": -6332.739572482011,
+      "y": 1286.4890741122877,
+      "isGray": false
+    },
+    {
+      "id": "Mineral A Chancado Encuentro",
+      "label": "Mineral Encuentro [kt]",
+      "x": -6958.246760277408,
+      "y": 1085.157556223348,
+      "isGray": false
+    },
+    {
+      "id": "Mineral A Chancado Esperanza",
+      "label": "Mineral Esperanza [kt]",
+      "x": -6955.998249922834,
+      "y": 1288.697868767336,
+      "isGray": false
+    },
+    {
+      "id": "Esperanza Sur",
+      "label": "Esperanza Sur",
+      "x": -6688.004208504543,
+      "y": 1474.8995613485401,
+      "isGray": true
+    },
+    {
+      "id": "Mineral A Chancado Esperanza Sur",
+      "label": "Mineral Esperanza Sur [kt]",
+      "x": -6953.749739568261,
+      "y": 1474.6354938458694,
+      "isGray": false
+    },
+    {
+      "id": "Encuentro",
+      "label": "Encuentro",
+      "x": -6685.75569814997,
+      "y": 1084.9112987482188,
+      "isGray": true
+    },
+    {
+      "id": "Esperanza",
+      "label": "Esperanza",
+      "x": -6690.252718859115,
+      "y": 1286.5753297981055,
+      "isGray": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "Cu Fino Producido Total",
+      "target": "Ms Cu Fino Pagable Filtrado",
+      "side": "left"
+    },
+    {
+      "source": "Ms Cu Fino Pagable Filtrado",
+      "target": "Con Cu Fino Producido",
+      "side": "left"
+    },
+    {
+      "source": "Cu Fino Producido Total",
+      "target": "Produccion De Cobre Hidro",
+      "side": "right"
+    },
+    {
+      "source": "Produccion De Cobre Hidro",
+      "target": "ÁREA SECA",
+      "side": "right"
+    },
+    {
+      "source": "Produccion De Cobre Hidro",
+      "target": "LIXIVIACIÓN",
+      "side": "right"
+    },
+    {
+      "source": "Produccion De Cobre Hidro",
+      "target": "EXTRACCIÓN POR SOLVENTES",
+      "side": "right"
+    },
+    {
+      "source": "Produccion De Cobre Hidro",
+      "target": "ELECTRO OBTENCIÓN",
+      "side": "right"
+    },
+    {
+      "source": "ÁREA SECA",
+      "target": "MET_1",
+      "side": "right"
+    },
+    {
+      "source": "ÁREA SECA",
+      "target": "OXE_1",
+      "side": "right"
+    },
+    {
+      "source": "LIXIVIACIÓN",
+      "target": "OXE_2",
+      "side": "right"
+    },
+    {
+      "source": "LIXIVIACIÓN",
+      "target": "MET_2",
+      "side": "right"
+    },
+    {
+      "source": "EXTRACCIÓN POR SOLVENTES",
+      "target": "Eficiencia Tren A B",
+      "side": "right"
+    },
+    {
+      "source": "EXTRACCIÓN POR SOLVENTES",
+      "target": "Pls",
+      "side": "right"
+    },
+    {
+      "source": "EXTRACCIÓN POR SOLVENTES",
+      "target": "Pls Flujo A B",
+      "side": "right"
+    },
+    {
+      "source": "ELECTRO OBTENCIÓN",
+      "target": "Met Produccion De Cobre",
+      "side": "right"
+    },
+    {
+      "source": "ELECTRO OBTENCIÓN",
+      "target": "Oxe Produccion De Cobre",
+      "side": "right"
+    },
+    {
+      "source": "MET_1",
+      "target": "Met Mineral Apilado",
+      "side": "right"
+    },
+    {
+      "source": "MET_1",
+      "target": "Met Humedad",
+      "side": "right"
+    },
+    {
+      "source": "OXE_1",
+      "target": "Oxe Mineral Apilado",
+      "side": "right"
+    },
+    {
+      "source": "OXE_1",
+      "target": "Oxe Humedad",
+      "side": "right"
+    },
+    {
+      "source": "MET_2",
+      "target": "Met Mineral Beneficiado",
+      "side": "right"
+    },
+    {
+      "source": "MET_2",
+      "target": "Met Recuperacion",
+      "side": "right"
+    },
+    {
+      "source": "OXE_2",
+      "target": "Oxe Mineral Beneficiado",
+      "side": "right"
+    },
+    {
+      "source": "OXE_2",
+      "target": "Oxe Recuperacion",
+      "side": "right"
+    },
+    {
+      "source": "Met Mineral Apilado",
+      "target": "Met Ley Co3",
+      "side": "right"
+    },
+    {
+      "source": "Met Mineral Apilado",
+      "target": "Met Ley Cus",
+      "side": "right"
+    },
+    {
+      "source": "Met Mineral Apilado",
+      "target": "Met Ley Cut",
+      "side": "right"
+    },
+    {
+      "source": "Oxe Mineral Apilado",
+      "target": "Oxe Ley Co3",
+      "side": "right"
+    },
+    {
+      "source": "Oxe Mineral Apilado",
+      "target": "Oxe Ley Cus",
+      "side": "right"
+    },
+    {
+      "source": "Oxe Mineral Apilado",
+      "target": "Oxe Ley Cut",
+      "side": "right"
+    },
+    {
+      "source": "Met Mineral Beneficiado",
+      "target": "Met Ley De Beneficio",
+      "side": "right"
+    },
+    {
+      "source": "Oxe Mineral Beneficiado",
+      "target": "Oxe Ley De Beneficio",
+      "side": "right"
+    },
+    {
+      "source": "Oxe Mineral Beneficiado",
+      "target": "Beneficio Oxe Ley Cus",
+      "side": "right"
+    },
+    {
+      "source": "Ms Cu Fino Pagable Filtrado",
+      "target": "Concentrado Transportado",
+      "side": "left"
+    },
+    {
+      "source": "Con Cu Fino Producido",
+      "target": "Concentrado Cu Final",
+      "side": "left"
+    },
+    {
+      "source": "Con Cu Fino Producido",
+      "target": "Con Ley Cu Concentrado Producido",
+      "side": "left"
+    },
+    {
+      "source": "Con Cu Fino Producido",
+      "target": "Mineral Tratado",
+      "side": "left"
+    },
+    {
+      "source": "Con Cu Fino Producido",
+      "target": "Ley Cu",
+      "side": "left"
+    },
+    {
+      "source": "Con Cu Fino Producido",
+      "target": "Recuperacion Cu",
+      "side": "left"
+    },
+    {
+      "source": "Sag",
+      "target": "Sag Rendimiento",
+      "side": "left"
+    },
+    {
+      "source": "Mineral Tratado",
+      "target": "Chancado 23",
+      "side": "left"
+    },
+    {
+      "source": "Chancado 23",
+      "target": "Chancado Coeficiente De Marcha",
+      "side": "left"
+    },
+    {
+      "source": "Chancado 23",
+      "target": "Chancado Rendimiento",
+      "side": "left"
+    },
+    {
+      "source": "Sag",
+      "target": "Sag Coeficiente De Marcha",
+      "side": "left"
+    },
+    {
+      "source": "Mineral Tratado",
+      "target": "Sag",
+      "side": "left"
+    },
+    {
+      "source": "Ley Cu",
+      "target": "Mineral A Chancado",
+      "side": "left"
+    },
+    {
+      "source": "Mineral A Chancado",
+      "target": "Encuentro",
+      "side": "left"
+    },
+    {
+      "source": "Mineral A Chancado",
+      "target": "Esperanza",
+      "side": "left"
+    },
+    {
+      "source": "Mineral A Chancado",
+      "target": "Esperanza Sur",
+      "side": "left"
+    },
+    {
+      "source": "Encuentro",
+      "target": "Mineral A Chancado Encuentro",
+      "side": "left"
+    },
+    {
+      "source": "Esperanza",
+      "target": "Mineral A Chancado Esperanza",
+      "side": "left"
+    },
+    {
+      "source": "Esperanza Sur",
+      "target": "Mineral A Chancado Esperanza Sur",
+      "side": "left"
+    }
+  ]
+}

@@ -1,0 +1,1214 @@
+<!--  programar_modal_component.html -->
+<style>
+#programarModal .modal-dialog {
+    max-width: 600px;
+    margin: 1.75rem auto;
+}
+
+#programarModal .modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+#programarModal .modal-header {
+    background: linear-gradient(135deg, #00768A 0%, #17a2b8 100%);
+    color: white;
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+#programarModal .modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#programarModal .modal-title .title-icon {
+    width: 24px;
+    height: 24px;
+}
+
+#programarModal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+#programarModal .btn-close:hover {
+    opacity: 1;
+}
+
+#programarModal .modal-body {
+    padding: 2rem;
+    background-color: #fafbfc;
+}
+
+#programarModal .modal-footer {
+    background-color: white;
+    border-top: 1px solid #dee2e6;
+    border-radius: 0 0 12px 12px;
+    padding: 1rem 2rem;
+}
+
+.programar-form {
+    width: 100%;
+}
+
+.form-section {
+    margin-bottom: 2rem;
+}
+
+.form-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-title {
+    color: #495057;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.tipo-actualizacion-container {
+    width: 100%;
+}
+
+.tipo-actualizacion-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    background-color: transparent;
+    border: none;
+    padding: 0px;
+    margin: 0px;
+    width: 100%;
+    overflow: visible;
+}
+
+.tipo-actualizacion-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-width: 100px;
+    max-width: 160px;
+    width: auto;
+    height: 44px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: Calibri, sans-serif;
+    text-align: center;
+    background-color: rgb(255, 255, 255);
+    color: rgb(55, 65, 81);
+    border: 2px solid rgb(229, 231, 235);
+    border-radius: 8px;
+    margin: 0px;
+    box-shadow: none;
+    outline: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    opacity: 1;
+    box-sizing: border-box;
+    overflow: hidden;
+    isolation: isolate;
+    contain: layout style;
+    transform: none;
+}
+
+.tipo-actualizacion-btn:hover {
+    background-color: rgb(249, 250, 251);
+    border-color: rgb(156, 163, 175);
+    color: rgb(31, 41, 55);
+}
+
+.tipo-actualizacion-btn.active {
+    background-color: #00768A;
+    color: white;
+    border-color: #00768A;
+    font-weight: 700;
+}
+
+.tipo-actualizacion-btn.active:hover {
+    background-color: #005d6b;
+    border-color: #005d6b;
+}
+
+.tipo-actualizacion-btn span {
+    display: block;
+    flex: 1 1 0%;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conditional-section {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.conditional-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    color: #495057;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.form-control {
+    width: 100%;
+    height: 42px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: Calibri, sans-serif;
+    color: rgb(55, 65, 81);
+    border: 1px solid rgb(229, 231, 235);
+    border-radius: 8px;
+    background-color: rgb(255, 255, 255);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+    border-color: #00768A;
+    box-shadow: 0 0 0 0.2rem rgba(0, 118, 138, 0.25);
+}
+
+.form-control:disabled {
+    background-color: rgb(249, 250, 251);
+    color: rgb(156, 163, 175);
+    cursor: not-allowed;
+    border-color: rgb(229, 231, 235);
+}
+
+.form-select {
+    width: 100%;
+    height: 42px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: Calibri, sans-serif;
+    color: rgb(55, 65, 81);
+    border: 1px solid rgb(229, 231, 235);
+    border-radius: 8px;
+    background-color: rgb(255, 255, 255);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.form-select:focus {
+    border-color: #00768A;
+    box-shadow: 0 0 0 0.2rem rgba(0, 118, 138, 0.25);
+}
+
+.form-select-scrollable {
+    height: 120px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.form-select-scrollable option {
+    padding: 8px 12px;
+    margin-bottom: 2px;
+    border-radius: 4px;
+}
+
+.time-input-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.time-input-group .form-control {
+    flex: 1;
+}
+
+.time-input-group .time-separator {
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.btn-programar-primary {
+    background-color: #00768A;
+    border-color: #00768A;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-programar-primary:hover {
+    background-color: #005d6b;
+    border-color: #005d6b;
+    color: white;
+}
+
+.btn-programar-primary:disabled {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-programar-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-programar-secondary:hover {
+    background-color: #5a6268;
+    border-color: #5a6268;
+    color: white;
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.form-textarea {
+    width: 100%;
+    min-height: 80px;
+    max-height: 120px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: Calibri, sans-serif;
+    color: rgb(55, 65, 81);
+    border: 1px solid rgb(229, 231, 235);
+    border-radius: 8px;
+    background-color: rgb(255, 255, 255);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+}
+
+.form-textarea:focus {
+    border-color: #00768A;
+    box-shadow: 0 0 0 0.2rem rgba(0, 118, 138, 0.25);
+}
+
+.form-label.required::after {
+    content: " *";
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #dc3545;
+}
+</style>
+
+<div id="programarModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="programarModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="programarModalLabel">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2v4"></path>
+                        <path d="M16 2v4"></path>
+                        <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                        <path d="M3 10h18"></path>
+                        <path d="M8 14h.01"></path>
+                        <path d="M12 14h.01"></path>
+                        <path d="M16 14h.01"></path>
+                        <path d="M8 18h.01"></path>
+                        <path d="M12 18h.01"></path>
+                    </svg>
+                    <span>Programar Análisis</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form class="programar-form" id="programarForm">
+                    <div class="form-section">
+                        <label class="section-title">Nombre de la Serie</label>
+                        <div class="form-group">
+                            <label for="nombreSerie" class="form-label required">Nombre de la serie temporal</label>
+                            <input type="text" class="form-control" id="nombreSerie" placeholder="Ingrese el nombre de la serie temporal" maxlength="100" required>
+                            <div class="invalid-feedback" id="nombreSerieError"></div>
+                            <div class="form-text">Proporcione un nombre descriptivo para identificar esta serie temporal</div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <label class="section-title">Descripción</label>
+                        <div class="form-group">
+                            <label for="descripcionSerie" class="form-label">Descripción de la serie temporal (opcional)</label>
+                            <textarea class="form-textarea" id="descripcionSerie" placeholder="Ingrese una descripción detallada de la serie temporal..." maxlength="500"></textarea>
+                            <div class="form-text">Describa el propósito y características de esta serie temporal (máximo 500 caracteres)</div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <label class="section-title">Tipo de Actualización</label>
+                        <div class="tipo-actualizacion-container">
+                            <div class="tipo-actualizacion-buttons">
+                                <button type="button" class="tipo-actualizacion-btn active" data-tipo="diario" id="tipoActualizacionDiario">
+                                    <span>Diario</span>
+                                </button>
+                                <button type="button" class="tipo-actualizacion-btn" data-tipo="semanal" id="tipoActualizacionSemanal">
+                                    <span>Semanal</span>
+                                </button>
+                                <button type="button" class="tipo-actualizacion-btn" data-tipo="mensual" id="tipoActualizacionMensual">
+                                    <span>Mensual</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="conditional-section active" id="diarioSection">
+                        <div class="form-section">
+                            <label class="section-title">Configuración Diaria</label>
+                            
+                            <div class="form-group">
+                                <label for="diarioHora" class="form-label">Hora de ejecución</label>
+                                <div class="time-input-group">
+                                    <input type="number" class="form-control" id="diarioHora" min="0" max="23" value="13" placeholder="HH">
+                                    <span class="time-separator">:</span>
+                                    <input type="number" class="form-control" id="diarioMinuto" min="0" max="59" value="00" placeholder="MM">
+                                </div>
+                                <div class="form-text">Especifica la hora diaria para ejecutar el análisis (formato 24 horas)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="conditional-section" id="semanalSection">
+                        <div class="form-section">
+                            <label class="section-title">Configuración Semanal</label>
+                            
+                            <div class="form-group">
+                                <label for="semanalDia" class="form-label">Día de la semana</label>
+                                <select class="form-select" id="semanalDia">
+                                    <option value="1">Lunes</option>
+                                    <option value="2">Martes</option>
+                                    <option value="3">Miércoles</option>
+                                    <option value="4">Jueves</option>
+                                    <option value="5">Viernes</option>
+                                    <option value="6">Sábado</option>
+                                    <option value="0">Domingo</option>
+                                </select>
+                                <div class="form-text">Selecciona el día de la semana para ejecutar el análisis</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="semanalHora" class="form-label">Hora de ejecución</label>
+                                <div class="time-input-group">
+                                    <input type="number" class="form-control" id="semanalHora" min="0" max="23" value="13" placeholder="HH">
+                                    <span class="time-separator">:</span>
+                                    <input type="number" class="form-control" id="semanalMinuto" min="0" max="59" value="00" placeholder="MM">
+                                </div>
+                                <div class="form-text">Especifica la hora para ejecutar el análisis (formato 24 horas)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="conditional-section" id="mensualSection">
+                        <div class="form-section">
+                            <label class="section-title">Configuración Mensual</label>
+                            
+                            <div class="form-group">
+                                <label for="mensualDia" class="form-label">Día del mes</label>
+                                <select class="form-select form-select-scrollable" id="mensualDia" size="10">
+                                    <option value="1" selected>1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                    <option value="13">13</option>
+                                    <option value="14">14</option>
+                                    <option value="15">15</option>
+                                    <option value="16">16</option>
+                                    <option value="17">17</option>
+                                    <option value="18">18</option>
+                                    <option value="19">19</option>
+                                    <option value="20">20</option>
+                                    <option value="21">21</option>
+                                    <option value="22">22</option>
+                                    <option value="23">23</option>
+                                    <option value="24">24</option>
+                                    <option value="25">25</option>
+                                    <option value="26">26</option>
+                                    <option value="27">27</option>
+                                    <option value="28">28</option>
+                                    <option value="-1">Último día del mes</option>
+                                </select>
+                                <div class="form-text">Selecciona el día del mes para ejecutar el análisis</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="mensualHora" class="form-label">Hora de ejecución</label>
+                                <div class="time-input-group">
+                                    <input type="number" class="form-control" id="mensualHora" min="0" max="23" value="17" placeholder="HH">
+                                    <span class="time-separator">:</span>
+                                    <input type="number" class="form-control" id="mensualMinuto" min="0" max="59" value="00" placeholder="MM">
+                                </div>
+                                <div class="form-text">Especifica la hora para ejecutar el análisis (formato 24 horas)</div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-programar-secondary" data-bs-dismiss="modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+                        <path d="m12 19-7-7 7-7"></path>
+                        <path d="M19 12H5"></path>
+                    </svg>
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-programar-primary" id="configurarProgramacionBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+                        <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    Programar Análisis
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let selectedTipoActualizacion = 'diario';
+    let modalTriggerElement = null;
+
+    function formatDate(date) {
+        if (!(date instanceof Date) || isNaN(date)) return '';
+        return date.toISOString().split('T')[0];
+    }
+
+    function calculateDateRange(rangeType) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let fechaInicio = new Date(today);
+        let fechaFin = new Date(today);
+
+        switch (rangeType) {
+            case '7days':
+                fechaInicio.setDate(today.getDate() - 6);
+                break;
+            case 'current-month':
+                fechaInicio = new Date(today.getFullYear(), today.getMonth(), 1);
+                break;
+            case 'current-year':
+                fechaInicio = new Date(today.getFullYear(), 0, 1);
+                break;
+            default:
+                return null;
+        }
+
+        if (fechaInicio > fechaFin) {
+             fechaInicio = new Date(fechaFin);
+        }
+
+        return {
+            fechaInicio: formatDate(fechaInicio),
+            fechaFin: formatDate(fechaFin)
+        };
+    }
+
+    const programarModal = document.getElementById('programarModal');
+    const configurarBtn = document.getElementById('configurarProgramacionBtn');
+    const tipoActualizacionButtons = document.querySelectorAll('.tipo-actualizacion-btn');
+    const conditionalSections = document.querySelectorAll('.conditional-section');
+
+    function collectAppearanceData() {
+        const globalSettings = {};
+        const kpiSpecificSettings = {};
+
+        globalSettings.showGrid = document.getElementById('showGridSwitch')?.checked ?? true;
+        globalSettings.showGridX = document.getElementById('showGridXSwitch')?.checked ?? true;
+        globalSettings.showGridY = document.getElementById('showGridYSwitch')?.checked ?? true;
+        globalSettings.gridColor = document.getElementById('gridColorPicker')?.value ?? '#e9ecef';
+        globalSettings.legendPosition = document.getElementById('legendPositionSelect')?.value ?? 'bottom';
+        globalSettings.xAxisRotation = parseInt(document.getElementById('xAxisRotationSlider')?.value ?? 45, 10);
+        globalSettings.fontFamily = document.getElementById('fontStyleSelect')?.value ?? 'Helvetica';
+        globalSettings.fontSize = parseInt(document.getElementById('fontSizeSlider')?.value ?? 14, 10);
+
+        const kpiControlsContainer = document.getElementById('kpi-appearance-controls-container');
+        if (kpiControlsContainer && window.currentPlotData) {
+            const uniqueKpis = [...new Map(window.currentPlotData.map(kpi => [kpi.id_kpi, kpi])).values()];
+            const planLabels = { 'v_r': 'Real', 'v_st': 'Plan Mensual', 'v_ps': 'Plan Semanal', 'v_pa': 'Plan Anual' };
+
+            uniqueKpis.forEach(kpi => {
+                ['v_r', 'v_st', 'v_ps', 'v_pa'].forEach(planKey => {
+                    if (kpi[planKey] && Array.isArray(kpi[planKey])) {
+                        const legendGroup = `${kpi.id_kpi} - ${planLabels[planKey]}`;
+                        const legendGroupSanitized = legendGroup.replace(/[^a-zA-Z0-9-_]/g, '');
+                        const kpiSettings = {};
+                        const overrides = window.kpiStyleOverrides ? (window.kpiStyleOverrides[legendGroup] || {}) : {};
+
+                        kpiSettings.name = overrides.name ?? document.getElementById(`legend-name-${legendGroupSanitized}`)?.value ?? legendGroup;
+                        kpiSettings.color = overrides.color ?? document.getElementById(`color-picker-${legendGroupSanitized}`)?.value;
+                        kpiSettings.opacity = overrides.opacity !== undefined ? parseFloat(overrides.opacity) : parseFloat(document.getElementById(`opacity-slider-${legendGroupSanitized}`)?.value ?? 1);
+                        kpiSettings.lineWidth = overrides['line.width'] !== undefined ? parseFloat(overrides['line.width']) : parseFloat(document.getElementById(`line-width-${legendGroupSanitized}`)?.value);
+                        kpiSettings.lineDash = overrides['line.dash'] ?? document.getElementById(`line-style-${legendGroupSanitized}`)?.value;
+                        kpiSettings.markerSize = overrides['marker.size'] !== undefined ? parseFloat(overrides['marker.size']) : parseFloat(document.getElementById(`marker-size-${legendGroupSanitized}`)?.value);
+                        kpiSettings.markerSymbol = overrides['marker.symbol'] ?? document.getElementById(`marker-symbol-${legendGroupSanitized}`)?.value;
+                        kpiSettings.type = overrides.type ?? (document.getElementById(`bar-switch-${legendGroupSanitized}`)?.checked ? 'bar' : 'scatter');
+
+                        kpiSettings.toggles = {};
+                        const statSwitches = kpiControlsContainer.querySelectorAll(`#collapsePlan-${legendGroupSanitized} .stat-switch`);
+                        statSwitches.forEach(sw => {
+                            const statName = sw.dataset.statName;
+                            if (statName) {
+                                kpiSettings.toggles[statName] = sw.checked;
+                            }
+                        });
+
+                        kpiSpecificSettings[legendGroup] = kpiSettings;
+                    }
+                });
+            });
+        }
+        return { globalSettings, kpiSpecificSettings };
+    }
+
+    function collectXAxisSettings() {
+        const selectedRadio = document.querySelector('.xaxis-spacing-radio:checked');
+        const selectedMode = selectedRadio?.value || 'auto';
+        const settings = {
+            mode: selectedMode,
+            dtick: null,
+            tickformat: null
+        };
+
+        if (selectedMode === 'auto') {
+            if (typeof calculateAutoDtick === 'function' && window.currentPlotData) {
+                let startDate = window.currentPlotData[0]?.fechas?.[0];
+                let endDate = window.currentPlotData[0]?.fechas?.[window.currentPlotData[0]?.fechas?.length - 1];
+                let totalDays = calculateTotalDays(startDate, endDate);
+                
+                settings.dtick = calculateAutoDtick(totalDays);
+                settings.tickformat = settings.dtick === 'M1' ? '%Y-%m' : '%Y-%m-%d';
+            } else {
+                settings.dtick = 86400000;
+                settings.tickformat = '%Y-%m-%d';
+            }
+        } else if (selectedMode === 'M1') {
+            settings.dtick = 'M1';
+            settings.tickformat = '%Y-%m';
+        } else if (selectedMode === 'custom') {
+            const days = document.getElementById('xaxis-spacing-days')?.value || 1;
+            const msPerDay = 86400000;
+            settings.dtick = msPerDay * parseInt(days, 10);
+            settings.tickformat = '%Y-%m-%d';
+        }
+
+        return settings;
+    }
+
+    function collectAdvancedData() {
+        const controlLimitsSettings = {};
+        const rangoEjesSettings = {};
+
+        const limitsContainer = document.getElementById('control-limits-kpi-list');
+        if (limitsContainer) {
+            const kpiAccordions = limitsContainer.querySelectorAll('.accordion-item');
+            kpiAccordions.forEach(item => {
+                const kpiButton = item.querySelector('.kpi-accordion-btn');
+                if (!kpiButton) return;
+
+                const collapseDiv = item.querySelector('.accordion-collapse');
+                if (!collapseDiv) return;
+
+                const sanitizedId = collapseDiv.id.replace('collapse-kpi-', '');
+                const kpiIdElement = item.querySelector(`.criterio-select[data-sanitized-id="${sanitizedId}"]`);
+                if (!kpiIdElement) return;
+                const kpiId = kpiIdElement.dataset.kpiId;
+
+                const kpiLimitSettings = {};
+
+                const criterioSelect = item.querySelector(`.criterio-select[data-sanitized-id="${sanitizedId}"]`);
+                kpiLimitSettings.criterionType = criterioSelect ? criterioSelect.value : 'Ninguno';
+
+                if (kpiLimitSettings.criterionType === 'Estadístico') {
+                    const deviationSelect = item.querySelector(`#desviacion-select-${sanitizedId}`);
+                    kpiLimitSettings.standardDeviations = deviationSelect ? parseInt(deviationSelect.value, 10) : null;
+                } else if (kpiLimitSettings.criterionType === 'Manual') {
+                    const firstPeriod = item.querySelector(`#manual-periods-container-${sanitizedId} .manual-period:first-child`);
+                    if (firstPeriod) {
+                        const limSupInput = firstPeriod.querySelector('.manual-lim-sup');
+                        const limInfInput = firstPeriod.querySelector('.manual-lim-inf');
+                        kpiLimitSettings.manualUpperLimit = limSupInput?.value !== '' ? parseFloat(limSupInput.value) : null;
+                        kpiLimitSettings.manualLowerLimit = limInfInput?.value !== '' ? parseFloat(limInfInput.value) : null;
+                    } else {
+                        kpiLimitSettings.manualUpperLimit = null;
+                        kpiLimitSettings.manualLowerLimit = null;
+                    }
+                }
+
+                if (kpiLimitSettings.criterionType !== 'Ninguno') {
+                    kpiLimitSettings.limitColorUpper = item.querySelector(`#limit-color-superior-${sanitizedId}`)?.value;
+                    kpiLimitSettings.limitColorLower = item.querySelector(`#limit-color-inferior-${sanitizedId}`)?.value;
+
+                    const outlierSwitch = item.querySelector(`#outlier-switch-${sanitizedId}`);
+                    kpiLimitSettings.outliersEnabled = outlierSwitch ? outlierSwitch.checked : false;
+
+                    if (kpiLimitSettings.outliersEnabled) {
+                        kpiLimitSettings.outlierShape = item.querySelector(`#outlier-shape-${sanitizedId}`)?.value;
+                        kpiLimitSettings.outlierSize = item.querySelector(`#outlier-size-${sanitizedId}`)?.value;
+                        kpiLimitSettings.outlierColorUpper = item.querySelector(`#outlier-color-superior-${sanitizedId}`)?.value;
+                        kpiLimitSettings.outlierColorLower = item.querySelector(`#outlier-color-inferior-${sanitizedId}`)?.value;
+                    }
+                }
+
+                controlLimitsSettings[kpiId] = kpiLimitSettings;
+            });
+        }
+
+        const axisRangesContainer = document.getElementById('axis-ranges-unit-list');
+        if (axisRangesContainer) {
+            const unitAccordions = axisRangesContainer.querySelectorAll('.accordion-item');
+            unitAccordions.forEach(item => {
+                const collapseDiv = item.querySelector('.accordion-collapse');
+                if(!collapseDiv) return;
+
+                const sanitizedUnitId = collapseDiv.id.replace('collapse-axis-','');
+                const minInput = item.querySelector(`#yaxis-min-${sanitizedUnitId}`);
+                const maxInput = item.querySelector(`#yaxis-max-${sanitizedUnitId}`);
+
+                if(minInput && maxInput) {
+                    const unit = minInput.dataset.unit;
+                    const minVal = minInput.value;
+                    const maxVal = maxInput.value;
+
+                    if (minVal !== '' || maxVal !== '') {
+                        rangoEjesSettings[unit] = {
+                            min: minVal !== '' ? parseFloat(minVal) : null,
+                            max: maxVal !== '' ? parseFloat(maxVal) : null
+                        };
+                    }
+                }
+            });
+        }
+        const xAxisSettings = collectXAxisSettings();
+        return { controlLimits: controlLimitsSettings, rango_ejes: rangoEjesSettings, eje_x: xAxisSettings };
+    }
+
+    function switchTipoActualizacion(tipo) {
+        tipoActualizacionButtons.forEach(btn => {
+            const btnTipo = btn.getAttribute('data-tipo');
+            if (btnTipo === tipo) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        conditionalSections.forEach(section => {
+            const sectionId = `${tipo}Section`;
+            if (section.id === sectionId) {
+                section.classList.add('active');
+            } else {
+                section.classList.remove('active');
+            }
+        });
+
+        selectedTipoActualizacion = tipo;
+    }
+
+    tipoActualizacionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const tipo = this.getAttribute('data-tipo');
+            switchTipoActualizacion(tipo);
+        });
+    });
+
+    function validateForm() {
+        let isValid = true;
+        const errors = [];
+
+        document.getElementById('nombreSerie').classList.remove('is-invalid');
+        document.getElementById('nombreSerieError').textContent = '';
+
+        const selectedTimeRange = window.selectedTimeRange;
+        const fechaInicioInput = document.getElementById('fechaInicio');
+        const fechaFinInput = document.getElementById('fechaFin');
+
+        let fechaInicioValue = fechaInicioInput ? fechaInicioInput.value : null;
+        let fechaFinValue = fechaFinInput ? fechaFinInput.value : null;
+        
+        let isCustom = selectedTimeRange === 'custom' || (!selectedTimeRange && (fechaInicioValue || fechaFinValue));
+
+        if (!selectedTimeRange && !isCustom) {
+            errors.push('Debe seleccionar un rango temporal en la pestaña "Básico"');
+            isValid = false;
+        }
+
+        if (isCustom) {
+            if (!fechaInicioValue || !fechaFinValue) {
+                errors.push('Complete ambas fechas (inicio y fin) o seleccione un rango predefinido');
+                isValid = false;
+            }
+            if (fechaInicioValue && fechaFinValue && new Date(fechaInicioValue) > new Date(fechaFinValue)) {
+                errors.push('La fecha de inicio debe ser anterior o igual a la fecha de fin');
+                isValid = false;
+            }
+        }
+
+        const nombreSerie = document.getElementById('nombreSerie').value.trim();
+        if (!nombreSerie) {
+            errors.push('El nombre de la serie es obligatorio');
+            document.getElementById('nombreSerie').classList.add('is-invalid');
+            document.getElementById('nombreSerieError').textContent = 'El nombre de la serie es obligatorio';
+            isValid = false;
+        }
+
+        const descripcionSerie = document.getElementById('descripcionSerie').value.trim();
+        if (descripcionSerie && descripcionSerie.length > 500) {
+            errors.push('La descripción no puede exceder 500 caracteres');
+            isValid = false;
+        }
+
+        switch (selectedTipoActualizacion) {
+            case 'diario':
+                const diarioHora = document.getElementById('diarioHora').value;
+                const diarioMinuto = document.getElementById('diarioMinuto').value;
+
+                if (!diarioHora || diarioHora < 0 || diarioHora > 23) {
+                    errors.push('Hora debe estar entre 0 y 23');
+                    isValid = false;
+                }
+                if (!diarioMinuto || diarioMinuto < 0 || diarioMinuto > 59) {
+                    errors.push('Minutos deben estar entre 0 y 59');
+                    isValid = false;
+                }
+                break;
+
+            case 'semanal':
+                const semanalDia = document.getElementById('semanalDia').value;
+                const semanalHora = document.getElementById('semanalHora').value;
+                const semanalMinuto = document.getElementById('semanalMinuto').value;
+
+                if (!semanalDia) {
+                    errors.push('Debe seleccionar un día de la semana');
+                    isValid = false;
+                }
+                if (!semanalHora || semanalHora < 0 || semanalHora > 23) {
+                    errors.push('Hora debe estar entre 0 y 23');
+                    isValid = false;
+                }
+                if (!semanalMinuto || semanalMinuto < 0 || semanalMinuto > 59) {
+                    errors.push('Minutos deben estar entre 0 y 59');
+                    isValid = false;
+                }
+                break;
+
+            case 'mensual':
+                const mensualDia = document.getElementById('mensualDia').value;
+                const mensualHora = document.getElementById('mensualHora').value;
+                const mensualMinuto = document.getElementById('mensualMinuto').value;
+
+                if (!mensualDia) {
+                    errors.push('Debe seleccionar un día del mes');
+                    isValid = false;
+                }
+                if (!mensualHora || mensualHora < 0 || mensualHora > 23) {
+                    errors.push('Hora debe estar entre 0 y 23');
+                    isValid = false;
+                }
+                if (!mensualMinuto || mensualMinuto < 0 || mensualMinuto > 59) {
+                    errors.push('Minutos deben estar entre 0 y 59');
+                    isValid = false;
+                }
+                break;
+        }
+
+        return { isValid, errors };
+    }
+
+    function getFullKpiData(kpiId) {
+        if (typeof window.kpiData === 'undefined' || !Array.isArray(window.kpiData)) {
+            return null;
+        }
+        return window.kpiData.find(kpi => kpi.id_kpi === kpiId);
+    }
+
+    function getCurrentSelectionData() {
+        let selectedKpis = [];
+        let acumulacionData = null;
+
+        if (typeof window.getKpiSelectorState === 'function') {
+            const kpiSelectorData = window.getKpiSelectorState();
+            const basicKpiList = kpiSelectorData.selectedKpis || [];
+
+            selectedKpis = basicKpiList.map(selectedKpi => {
+                const fullKpiData = getFullKpiData(selectedKpi.id);
+
+                if (fullKpiData) {
+                    return {
+                        id_kpi: fullKpiData.id_kpi,
+                        id_kpi_visualizacion: fullKpiData.id_kpi_visualizacion,
+                        unidad_de_medida: fullKpiData.unidad_de_medida || 'N/A'
+                    };
+                }
+
+                return {
+                    id_kpi: selectedKpi.id,
+                    id_kpi_visualizacion: selectedKpi.name,
+                    unidad_de_medida: 'N/A'
+                };
+            });
+        }
+
+        if (typeof window.selectedAcumulacion !== 'undefined') {
+            acumulacionData = {
+                value: window.selectedAcumulacion,
+                label: getAcumulacionLabel(window.selectedAcumulacion)
+            };
+        }
+
+        return { selectedKpis, acumulacionData };
+    }
+
+    function getAcumulacionLabel(acumulacionValue) {
+        const labels = {
+            'diario': 'Diario',
+            'semanal': 'Semanal',
+            'mensual': 'Mensual'
+        };
+        return labels[acumulacionValue] || acumulacionValue;
+    }
+
+    function collectFormData() {
+        const { selectedKpis, acumulacionData } = getCurrentSelectionData();
+        const appearanceSettings = collectAppearanceData();
+        const advancedSettings = collectAdvancedData();
+
+        const selectedTimeRange = window.selectedTimeRange;
+        const fechaInicioInput = document.getElementById('fechaInicio');
+        const fechaFinInput = document.getElementById('fechaFin');
+        let timeRangeData;
+
+        const isCustom = selectedTimeRange === 'custom' || (!selectedTimeRange && fechaInicioInput && fechaInicioInput.value);
+
+        if (isCustom) {
+            timeRangeData = {
+                value: 'custom',
+                label: 'Rango personalizado',
+                fechaInicio: fechaInicioInput.value,
+                fechaFin: fechaFinInput.value
+            };
+        } else {
+            const calculatedDates = calculateDateRange(selectedTimeRange);
+            timeRangeData = {
+                value: selectedTimeRange,
+                label: getTimeRangeLabel(selectedTimeRange), // This function is missing, adding a basic version
+                fechaInicio: calculatedDates.fechaInicio,
+                fechaFin: calculatedDates.fechaFin
+            };
+        }
+        
+        // Basic getTimeRangeLabel implementation if not present
+        if (typeof getTimeRangeLabel === 'undefined') {
+            window.getTimeRangeLabel = function(rangeValue) {
+                const labels = {
+                    '7days': 'Últ. 7 días',
+                    'current-month': 'Mes actual',
+                    'current-year': 'Año actual'
+                };
+                return labels[rangeValue] || rangeValue;
+            }
+        }
+
+        const today = new Date();
+        const todayAtMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+        const [startY, startM, startD] = timeRangeData.fechaInicio.split('-').map(Number);
+        const startDate = new Date(startY, startM - 1, startD);
+
+        const [endY, endM, endD] = timeRangeData.fechaFin.split('-').map(Number);
+        const endDate = new Date(endY, endM - 1, endD);
+
+        const msPerDay = 1000 * 60 * 60 * 24;
+
+        const dias_pasado = Math.round((todayAtMidnight.getTime() - startDate.getTime()) / msPerDay);
+        const dias_futuro = Math.round((endDate.getTime() - todayAtMidnight.getTime()) / msPerDay);
+
+
+        const baseData = {
+            nombreSerie: document.getElementById('nombreSerie').value.trim(),
+            descripcion: document.getElementById('descripcionSerie').value.trim(),
+            tipoActualizacion: selectedTipoActualizacion,
+            selectedKpis: selectedKpis,
+            acumulacion: acumulacionData.value,
+            
+            timeRange: timeRangeData,
+            dias_pasado: dias_pasado,
+            dias_futuro: dias_futuro,
+
+            appearanceSettings: appearanceSettings,
+            advancedSettings: advancedSettings,
+            customPlotTitles: window.customPlotTitles || {},
+            customUnitTitles: window.customUnitTitles || {}
+        };
+
+        switch (selectedTipoActualizacion) {
+            case 'diario':
+                return {
+                    ...baseData,
+                    configuracion: {
+                        hora: parseInt(document.getElementById('diarioHora').value),
+                        minuto: parseInt(document.getElementById('diarioMinuto').value)
+                    }
+                };
+
+            case 'semanal':
+                return {
+                    ...baseData,
+                    configuracion: {
+                        dia: parseInt(document.getElementById('semanalDia').value),
+                        hora: parseInt(document.getElementById('semanalHora').value),
+                        minuto: parseInt(document.getElementById('semanalMinuto').value)
+                    }
+                };
+
+            case 'mensual':
+                return {
+                    ...baseData,
+                    configuracion: {
+                        dia: document.getElementById('mensualDia').value === '-1' ? -1 : parseInt(document.getElementById('mensualDia').value),
+                        hora: parseInt(document.getElementById('mensualHora').value),
+                        minuto: parseInt(document.getElementById('mensualMinuto').value)
+                    }
+                };
+        }
+    }
+
+    if (programarModal) {
+        programarModal.addEventListener('show.bs.modal', function(event) {
+            modalTriggerElement = event.relatedTarget;
+
+            const { selectedKpis } = getCurrentSelectionData();
+
+            if (!selectedKpis || selectedKpis.length === 0) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Debe seleccionar al menos un KPI antes de programar un análisis', 'warning');
+                }
+                event.preventDefault();
+                return;
+            }
+
+            document.getElementById('programarForm').reset();
+            switchTipoActualizacion('diario');
+
+            document.getElementById('nombreSerie').classList.remove('is-invalid');
+            document.getElementById('nombreSerieError').textContent = '';
+        });
+
+        programarModal.addEventListener('shown.bs.modal', function() {
+            const firstInput = document.getElementById('nombreSerie');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        });
+
+        programarModal.addEventListener('hide.bs.modal', function() {
+            const focusedElement = document.activeElement;
+            if (programarModal.contains(focusedElement)) {
+                focusedElement.blur();
+            }
+        });
+
+        programarModal.addEventListener('hidden.bs.modal', function() {
+            if (modalTriggerElement) {
+                modalTriggerElement.focus();
+            }
+        });
+    }
+
+    if (configurarBtn) {
+        configurarBtn.addEventListener('click', async function() {
+            const { selectedKpis } = getCurrentSelectionData();
+            if (!selectedKpis || selectedKpis.length === 0) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Debe seleccionar al menos un KPI antes de programar un análisis', 'warning');
+                }
+                return;
+            }
+
+            const validation = validateForm();
+
+            if (!validation.isValid) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(`Errores de validación:<br>• ${validation.errors.join('<br>• ')}`, 'warning');
+                }
+                return;
+            }
+
+            const formData = collectFormData();
+
+            let originalText;
+            try {
+                configurarBtn.disabled = true;
+                originalText = configurarBtn.innerHTML;
+                configurarBtn.innerHTML = `
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    Programando...
+                `;
+
+                const response = await fetch('/analysis/time-series-plots/schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const responseData = await response.json();
+
+                if (responseData && responseData.status === "success") {
+                    if (typeof window.showToast === 'function') {
+                        const tipoLabel = selectedTipoActualizacion.charAt(0).toUpperCase() + selectedTipoActualizacion.slice(1);
+                        window.showToast(`Análisis ${tipoLabel.toLowerCase()} programado exitosamente para "${formData.nombreSerie}"`, 'success');
+                    }
+
+                    const modalInstance = bootstrap.Modal.getInstance(programarModal);
+                    modalInstance.hide();
+
+                } else {
+                    throw new Error(responseData.error || 'Error desconocido del backend');
+                }
+
+            } catch (error) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(`Error al programar análisis: ${error.message}`, 'danger');
+                }
+            } finally {
+                configurarBtn.disabled = false;
+                if (originalText) {
+                    configurarBtn.innerHTML = originalText;
+                }
+            }
+        });
+    }
+
+    const hourInputs = document.querySelectorAll('#diarioHora, #semanalHora, #mensualHora');
+    const minuteInputs = document.querySelectorAll('#diarioMinuto, #semanalMinuto, #mensualMinuto');
+
+    hourInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            let value = parseInt(this.value, 10);
+            if (value < 0) this.value = 0;
+            if (value > 23) this.value = 23;
+        });
+    });
+
+    minuteInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            let value = parseInt(this.value, 10);
+            if (value < 0) this.value = 0;
+            if (value > 59) this.value = 59;
+        });
+    });
+
+    const descripcionTextarea = document.getElementById('descripcionSerie');
+    if (descripcionTextarea) {
+        descripcionTextarea.addEventListener('input', function() {
+            const maxLength = this.maxLength;
+            const currentLength = this.value.length;
+            const helpText = this.nextElementSibling.nextElementSibling;
+
+            if (currentLength > maxLength) {
+                this.value = this.value.substring(0, maxLength);
+            }
+
+            if (helpText) {
+                helpText.textContent = `Describa el propósito y características de esta serie temporal (máximo ${maxLength} caracteres)`;
+            }
+        });
+    }
+
+    document.getElementById('nombreSerie').addEventListener('input', function() {
+        if (this.value.trim()) {
+            this.classList.remove('is-invalid');
+            document.getElementById('nombreSerieError').textContent = '';
+        }
+    });
+
+    window.ProgramarModal = {
+        show: function() {
+            const modalInstance = bootstrap.Modal.getOrCreateInstance(programarModal);
+            modalInstance.show();
+        },
+        hide: function() {
+            const modalInstance = bootstrap.Modal.getInstance(programarModal);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+        },
+        setCurrentState: function() {
+        },
+        getFormData: function() {
+            return collectFormData();
+        },
+        validateForm: function() {
+            return validateForm();
+        }
+    };
+});
+</script>

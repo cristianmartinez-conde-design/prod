@@ -1,0 +1,276 @@
+.custom-scroll-container #customAccordionPasosArbol,
+#customAccordionPasosArbol {
+  background: rgb(234, 242, 244) !important;
+}
+/* Estilos personalizados para el acordeón de pasos */
+.custom-accordion-item {
+  border: 1px solid #cfd9e2 !important;
+  background: rgb(234, 242, 244) !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: border-color .25s, box-shadow .25s, background .25s;
+}
+.custom-accordion-item:last-child { margin-bottom: 0; }
+.custom-accordion-item.expanded {
+  background: #ffffff !important;
+  border-color: #00748d !important;
+  box-shadow: 0 2px 6px rgba(0,116,141,0.12), 0 0 0 2px rgba(0,116,141,0.10) !important;
+}
+.custom-accordion-header {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+.custom-accordion-btn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    background: none !important;
+    border: none !important;
+    font-size: 1.08rem !important;
+    font-weight: 500 !important;
+    padding-left: 0.5rem !important;
+    padding-right: 1.5rem !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #1a202c !important;
+}
+/* Chevron nativo de Bootstrap visible y alineado al diseño */
+.custom-accordion-btn::after {
+  margin-left: auto !important;
+}
+.custom-accordion-item.expanded .custom-accordion-btn::after {
+  transform: rotate(180deg) !important; /* Para mantener coherencia con el estado abierto */
+}
+.step-card {
+  position: relative;
+  width: 100%;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0.75rem 1rem !important;
+  transition: background .2s !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  letter-spacing: .25px;
+  box-shadow: none !important;
+}
+.custom-accordion-item:hover { border-color: #b8c5d1 !important; }
+.custom-accordion-item:hover .step-card { background: rgba(255,255,255,0.55) !important; }
+.custom-accordion-item.expanded .step-card { background: #ffffff !important; }
+.custom-accordion-item .accordion-collapse { background: rgb(234, 242, 244) !important; }
+.custom-accordion-item .accordion-body { background: rgb(234, 242, 244) !important; }
+/* Las tarjetas internas tenían inline style en blanco, lo igualamos al fondo */
+.custom-accordion-item .accordion-body .card { 
+  background: rgb(234, 242, 244) !important; 
+  border: none !important;
+  box-shadow: none !important;
+}
+.custom-accordion-item.expanded { --tw-ring-color: rgba(0,116,141,0.10); }
+.step-number {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #00748d;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.step-icon {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e1f3f6;
+  color: #004852;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.step-label {
+  flex: 1;
+  text-align: left;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1e293b;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.step-status {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d1d5db;
+  margin-right: 4px;
+  flex-shrink: 0;
+  transition: background .25s;
+}
+.step-status.active { background: #10b981; }
+.step-status.warning { background: #f59e0b; }
+.step-status.error { background: #ef4444; }
+.step-chevron { 
+  color: #64748b;
+  transition: transform .25s ease;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+.custom-accordion-item.expanded .step-chevron { transform: rotate(90deg); }
+.step-card:focus { box-shadow: inset 0 0 0 2px rgba(0,116,141,0.45) !important; }
+.step-card:focus-visible { outline: none !important; }
+.custom-step-circle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: #00748d !important;
+    color: #fff !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+    margin-right: 8px !important;
+    border: none !important;
+}
+.custom-step-title {
+    flex: 1 !important;
+    font-size: 1.08rem !important;
+    font-weight: 500 !important;
+    color: #1a202c !important;
+    letter-spacing: 0.01em !important;
+    background: none !important;
+    border: none !important;
+}
+
+/* Botones custom plataforma */
+.custom-btn-primary {
+    background-color: rgba(0, 118, 138, 1);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    box-shadow: none;
+    transition: background 0.2s;
+    outline: none;
+    font-weight: 700;
+}
+.custom-btn-primary:hover, .custom-btn-primary:focus {
+    background-color: rgba(1, 71, 83, 1);
+    color: #fff;
+    box-shadow: none;
+    outline: none;
+}
+.custom-btn-secondary {
+    background-color: rgba(255, 255, 255, 1);
+    color: rgba(0, 118, 138, 1);
+    border-color: rgba(0, 118, 138, 1);
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    box-shadow: none;
+    transition: background 0.2s;
+    outline: none;
+    font-weight: 700;
+}
+.custom-btn-secondary:hover, .custom-btn-secondary:focus {
+    background-color: rgba(0, 118, 138, 1);
+    color: #fff;
+    box-shadow: none;
+    outline: none;
+}
+.custom-btn-other {
+    background-color: rgba(1, 71, 83, 1);
+    color: rgba(255, 255, 255, 1);
+    border-color: rgba(0, 118, 138, 1);
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    box-shadow: none;
+    transition: background 0.2s;
+    outline: none;
+    font-weight: 700;
+}
+.custom-btn-other:hover, .custom-btn-other:focus {
+    background-color: rgba(0, 118, 138, 1);
+    color: #fff;
+    box-shadow: none;
+    outline: none;
+}
+
+/* Radio custom group */
+.custom-radio-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.custom-radio {
+  position: absolute;
+  opacity: 0;
+}
+
+.custom-radio-label {
+  display: inline-block;
+  padding: 4px 16px;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 999px;
+  background: transparent;
+  color: #374151;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+  line-height: 1.2;
+}
+
+.custom-radio:checked + .custom-radio-label {
+  background: rgba(0, 118, 138, 1);
+  color: #fff;
+  border-color: rgba(0, 118, 138, 1);
+}
+
+.custom-radio-label:hover {
+  border-color: rgba(1, 71, 83, 1);
+}
+
+@media (max-width: 576px) {
+  .custom-accordion-btn {
+    gap: 8px !important;
+    padding-left: 0.5rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .step-number {
+    width: 24px;
+    height: 24px;
+    font-size: 0.85rem;
+  }
+
+  .step-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 0.8rem;
+  }
+
+  .step-label {
+    font-size: 1rem;
+  }
+
+  .step-status {
+    width: 10px;
+    height: 10px;
+  }
+
+  .custom-accordion-item .mb-4.d-flex { flex-wrap: wrap; }
+}

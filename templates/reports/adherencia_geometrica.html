@@ -1,0 +1,1498 @@
+{% extends "base.html" %}
+
+{% block head %}
+<style>
+    /* Estilo personalizado para el botón limpiar filtros */
+    .btn-limpiar-filtros {
+        border: 2px solid #dc3545 !important;
+        border-radius: 8px !important;
+        color: #dc3545 !important;
+        background-color: white !important;
+        font-weight: bold !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .btn-limpiar-filtros:hover {
+        background-color: rgba(248, 248, 248, 0.9) !important;
+        color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        box-shadow: 0 2px 5px rgba(220, 53, 69, 0.2) !important;
+    }
+    
+    .btn-limpiar-filtros:active {
+        background-color: rgba(248, 248, 248, 1) !important;
+        transform: translateY(1px) !important;
+    }
+    
+    /* Selectores con fuente en negrita */
+    .form-select-filtros {
+        border: 1px solid rgba(194, 227, 233, 0.3) !important;
+        border-radius: 8px !important;
+        font-weight: bold !important;
+    }
+
+    /* HOVER MÁS ESPECÍFICO para el botón outline-secondary */
+    .btn.btn-outline-secondary:hover,
+    .btn.btn-outline-secondary:focus,
+    .btn.btn-outline-secondary:active,
+    .btn.btn-outline-secondary.active {
+        background-color: rgba(240, 245, 250, 0.6) !important;
+        border-color: rgba(51, 145, 161, 0.4) !important;
+        color: rgba(51, 145, 161, 1) !important;
+        box-shadow: none !important;
+    }
+
+    /* Asegurar que no hay otros estilos interfiriendo */
+    .btn.btn-outline-secondary {
+        background-color: white !important;
+        border-color: rgba(51, 145, 161, 0.3) !important;
+        color: rgba(51, 145, 161, 1) !important;
+    }
+
+    /* NUEVO: Estilos para el botón activo en la navegación de reportes */
+    .btn-activo {
+        border: 2px solid rgba(51, 145, 161, 1) !important;
+        border-radius: 8px !important;
+        color: white !important;
+        background-color: rgba(51, 145, 161, 1) !important;
+        font-weight: bold !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 4px 8px rgba(51, 145, 161, 0.3) !important;
+    }
+    
+    .btn-activo:hover {
+        background-color: rgba(51, 145, 161, 0.9) !important;
+        border-color: rgba(51, 145, 161, 1) !important;
+    }
+
+    .btn-activo:active {
+        background-color: rgba(51, 145, 161, 0.8) !important;
+    }
+    
+    /* NUEVO: Estilo para botón activo */
+    .btn-activo {
+        position: relative;
+    }
+    
+    .btn-activo::before {
+        content: '';
+        position: absolute;
+        top: -3px;
+        left: -3px;
+        right: -3px;
+        bottom: -3px;
+        background: linear-gradient(45deg, rgba(51, 145, 161, 0.3), rgba(51, 145, 161, 0.1));
+        border-radius: 11px;
+        z-index: -1;
+        animation: pulseGlow 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulseGlow {
+        0%, 100% {
+            opacity: 0.5;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+    }
+    
+    /* Mejora para el hover del botón activo */
+    .btn-activo:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 12px rgba(51, 145, 161, 0.4) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid dashboard-container use-amsa-bg" style="background-color: rgb(255, 255, 255);">
+    <div class="row justify-content-center align-items-center">
+        <div class="card w-100" style="margin-bottom: 10px; padding: 20px;">
+            <h3 style="color: rgba(51, 145, 161, 1); font-weight: bold; margin: 0 0 15px 0;">
+                Adherencia Geométrica VS Plan Mensual
+            </h3>
+            
+            <!-- Navegación entre reportes - CAJA MEJORADA CON BOTONES CENTRADOS -->
+            <div class="card shadow-sm mb-4" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px; width: 100%; margin: 0 auto 30px auto;">
+                <div class="card-body" style="padding: 25px 30px;">
+                    <div class="row align-items-center justify-content-center">
+                        <!-- Etiqueta "Planes:" -->
+                        <div class="col-lg-1 col-md-2">
+                            <label class="form-label mb-0" style="color: rgba(51, 145, 161, 1); font-weight: bold; font-size: 16px;">
+                                Planes:
+                            </label>
+                        </div>
+                        
+                        <!-- Espacio adicional a la izquierda para empujar botones hacia la derecha -->
+                        <div class="col-lg-2 col-md-1">
+                            <div style="height: 1px;"></div>
+                        </div>
+                        
+                        <!-- Botones de navegación CENTRADOS con estado activo -->
+                        <div class="col-lg-6 col-md-7">
+                            <div class="row g-3 justify-content-center">
+                                <div class="col-lg-4 col-md-4 col-sm-6">
+                                    <!-- BOTÓN ACTIVO: Plan Mensual -->
+                                    <button type="button" 
+                                            class="btn w-100 btn-activo" 
+                                            onclick="window.location.href='/reports/adherencia-geometrica'"
+                                            style="
+                                                border: 2px solid rgba(51, 145, 161, 1); 
+                                                border-radius: 8px; 
+                                                color: white; 
+                                                background-color: rgba(51, 145, 161, 1);
+                                                font-weight: bold;
+                                                transition: all 0.2s ease;
+                                                box-shadow: 0 4px 8px rgba(51, 145, 161, 0.3);
+                                            "
+                                            onmouseover="this.style.backgroundColor='rgba(51, 145, 161, 0.9)'; this.style.borderColor='rgba(51, 145, 161, 1)';"
+                                            onmouseout="this.style.backgroundColor='rgba(51, 145, 161, 1)'; this.style.borderColor='rgba(51, 145, 161, 1)';"
+                                            onmousedown="this.style.backgroundColor='rgba(51, 145, 161, 0.8)';"
+                                            onmouseup="this.style.backgroundColor='rgba(51, 145, 161, 0.9)';">
+                                        <i class="fa fa-check-circle" style="margin-right: 5px;"></i>Plan Mensual
+                                    </button>
+                                </div>
+                                <div class="col-lg-4 col-md-4 col-sm-6">
+                                    <!-- BOTÓN INACTIVO: Presupuesto -->
+                                    <button type="button" 
+                                            class="btn w-100" 
+                                            onclick="window.location.href='/reports/adherencia_geometrica_ppto'"
+                                            style="
+                                                border: 1px solid rgba(51, 145, 161, 0.5); 
+                                                border-radius: 8px; 
+                                                color: rgba(51, 145, 161, 1); 
+                                                background-color: white;
+                                                font-weight: bold;
+                                                transition: all 0.2s ease;
+                                            "
+                                            onmouseover="this.style.backgroundColor='rgba(240, 245, 250, 0.6)'; this.style.borderColor='rgba(51, 145, 161, 0.7)';"
+                                            onmouseout="this.style.backgroundColor='white'; this.style.borderColor='rgba(51, 145, 161, 0.5)';"
+                                            onmousedown="this.style.backgroundColor='rgba(240, 245, 250, 0.8)';"
+                                            onmouseup="this.style.backgroundColor='rgba(240, 245, 250, 0.6)';">
+                                        Presupuesto
+                                    </button>
+                                </div>
+                                <div class="col-lg-4 col-md-4 col-sm-6">
+                                    <!-- BOTÓN INACTIVO: Outlook 6+6 -->
+                                    <button type="button" 
+                                            class="btn w-100" 
+                                            onclick="window.location.href='/reports/adherencia_geometrica_6_6'"
+                                            style="
+                                                border: 1px solid rgba(51, 145, 161, 0.5); 
+                                                border-radius: 8px; 
+                                                color: rgba(51, 145, 161, 1); 
+                                                background-color: white;
+                                                font-weight: bold;
+                                                transition: all 0.2s ease;
+                                            "
+                                            onmouseover="this.style.backgroundColor='rgba(240, 245, 250, 0.6)'; this.style.borderColor='rgba(51, 145, 161, 0.7)';"
+                                            onmouseout="this.style.backgroundColor='white'; this.style.borderColor='rgba(51, 145, 161, 0.5)';"
+                                            onmousedown="this.style.backgroundColor='rgba(240, 245, 250, 0.8)';"
+                                            onmouseup="this.style.backgroundColor='rgba(240, 245, 250, 0.6)';">
+                                        Outlook 6+6
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Espacio equilibrado a la derecha (reducido) -->
+                        <div class="col-lg-3 col-md-2">
+                            <!-- Espacio para mantener equilibrio visual -->
+                            <div style="height: 1px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CAJA DE FILTROS MEJORADA - MÁS ANCHA -->
+            <div class="card shadow-sm mb-4" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px; width: 100%; margin: 0 auto 30px auto;">
+                <div class="card-body" style="padding: 25px 30px;">
+                    <div class="row align-items-center">
+                        <!-- Etiqueta "Filtrar por:" -->
+                        <div class="col-lg-1 col-md-2">
+                            <label class="form-label mb-0" style="color: rgba(51, 145, 161, 1); font-weight: bold; font-size: 16px;">
+                                Filtrar por:
+                            </label>
+                        </div>
+                        
+                        <!-- Formulario de filtros -->
+                        <div class="col-lg-11 col-md-10">
+                            <form id="filtros-form" class="row g-3">
+                                <div class="col-lg-2 col-md-3">
+                                    <select name="cia" class="form-select form-select-filtros" onchange="actualizarSemanas(); aplicarFiltros();">
+                                        {% for c in cia_options %}
+                                            <option value="{{ c }}" {% if c == cia %}selected{% endif %}>{{ c }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-3">
+                                    <select name="anio" class="form-select form-select-filtros" onchange="actualizarSemanas(); aplicarFiltros();">
+                                        <option value="">Año</option>
+                                        {% for a in anios %}
+                                            <option value="{{ a }}" {% if a == anio_seleccionado %}selected{% endif %}>{{ a }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-3">
+                                    <select name="mes" class="form-select form-select-filtros" onchange="actualizarSemanas(); aplicarFiltros();">
+                                        <option value="">Mes</option>
+                                        <!-- Los meses se cargarán dinámicamente por JavaScript -->
+                                    </select>
+                                </div>
+                                <div class="col-lg-3 col-md-3">
+                                    <!-- Filtro de Semana oculto temporalmente -->
+                                    <select name="semana" id="semana-select" class="form-select form-select-filtros" onchange="aplicarFiltros();" style="display: none;">
+                                        <option value="">Semana</option>
+                                        {% for s in semanas %}
+                                            <option value="{{ s }}" {% if s == semana_seleccionada %}selected{% endif %}>{{ s }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    
+                                    <!-- Botón de limpiar filtros con estilo inline forzado -->
+                                    <button type="button" 
+                                            class="btn btn-outline-secondary w-100" 
+                                            onclick="limpiarFiltros();" 
+                                            style="border: 1px solid rgba(185, 190, 190, 0.3); border-radius: 8px; color: rgba(51, 145, 161, 1);"
+                                            onmouseover="this.style.backgroundColor='rgba(240, 245, 250, 0.6)'; this.style.borderColor='rgba(51, 145, 161, 0.4)';"
+                                            onmouseout="this.style.backgroundColor='white'; this.style.borderColor='rgba(185, 190, 190, 0.3)';"
+                                            onmousedown="this.style.backgroundColor='rgba(240, 245, 250, 0.8)';"
+                                            onmouseup="this.style.backgroundColor='rgba(240, 245, 250, 0.6)';">
+                                        <i class="fa fa-refresh"></i> Limpiar filtros
+                                    </button>
+                                </div>
+                                <!-- Espacio adicional disponible -->
+                                <div class="col-lg-3 col-md-12">
+                                    <!-- Espacio reservado para futuras funcionalidades o mejor distribución -->
+                                    <div style="height: 1px;"></div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <h3 id="titulo-principal" class="text-center mb-5" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 24px;">
+                        Resumen Adherencia Geométrica Cierre por Fases de Mineral y Desarrollo 
+                    </h3>                
+            <!-- NUEVOS GRÁFICOS ARRIBA: Fases específicas por proceso -->
+            <div class="row justify-content-center align-items-start mt-5 mb-5">
+                <!-- Gráfico Fases Mineral (izquierda) -->
+                <div class="col-lg-6 mb-4">
+                    <h4 class="text-center mb-3" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 16px;">
+                        Fases de Mineral 
+                    </h4>
+                    <div class="card h-100 shadow-sm" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px;">
+                        <div class="card-body" style="padding: 25px 20px;">
+                            <div id="grafico-mineral-proceso" style="width:100%;height:400px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Gráfico Fases Desarrollo (derecha) -->
+                <div class="col-lg-6 mb-4">
+                    <h4 class="text-center mb-3" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 16px;">
+                        Fases de Desarrollo 
+                    </h4>
+                    <div class="card h-100 shadow-sm" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px;">
+                        <div class="card-body" style="padding: 25px 20px;">
+                            <div id="grafico-desarrollo-proceso" style="width:100%;height:400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+                    <h3 class="text-center mb-5" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 24px;">
+                        Resumen Evolución Adherencia Geométrica por Fases de Mineral y Desarrollo
+                    </h3>                 
+            <!-- GRÁFICOS EXISTENTES ABAJO: Evolución mensual PPTO -->
+            <div class="row justify-content-center align-items-start mt-5 mb-5">
+                <!-- Gráfico Fases Mineral PPTO (izquierda) -->
+                <div class="col-lg-6 mb-4">
+                    <h4 class="text-center mb-3" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 16px;">
+                        Fases de Mineral 
+                    </h4>
+                    <div class="card h-100 shadow-sm" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px;">
+                        <div class="card-body" style="padding: 25px 20px;">
+                            <div id="grafico-fases-mineral-ppto" style="width:100%;height:400px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Gráfico Fases Desarrollo PPTO (derecha) -->
+                <div class="col-lg-6 mb-4">
+                    <h4 class="text-center mb-3" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 16px;">
+                    Fases de Desarrollo
+                    </h4>
+                    <div class="card h-100 shadow-sm" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px;">
+                        <div class="card-body" style="padding: 25px 20px;">
+                            <div id="grafico-fases-desarrollo-ppto" style="width:100%;height:400px;"></div>
+                        </div>
+                    </div>
+                </div>
+             </div>
+             
+             <!-- NUEVOS GRÁFICOS: Evolución mensual por fases individuales -->
+             <div class="row justify-content-center align-items-start mt-5 mb-5">
+                <div class="col-12">
+                    <h3 class="text-center mb-5" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 24px;">
+                        Evolución Adherencia Geométrica por cada Fase de Mineral y Desarrollo 
+                    </h3>
+                    
+                    <div class="row" style="margin-left: -10px; margin-right: -10px;">
+                        <!-- COLUMNA IZQUIERDA: Fases Minerales -->
+                        <div class="col-lg-6" style="padding-left: 20px; padding-right: 20px;">
+                            <h4 class="text-center mb-4" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 18px; border-bottom: 2px solid rgba(51, 145, 161, 0.2); padding-bottom: 12px; margin-bottom: 30px;">
+                                Fases de Mineral
+                            </h4>
+                            <div class="row" id="contenedor-fases-mineral-individuales" style="padding: 0 10px;">
+                                <!-- Los gráficos de fases minerales se generarán dinámicamente aquí -->
+                            </div>
+                        </div>
+                        
+                        <!-- COLUMNA DERECHA: Fases Desarrollo -->
+                        <div class="col-lg-6" style="padding-left: 20px; padding-right: 20px;">
+                            <h4 class="text-center mb-4" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 18px; border-bottom: 2px solid rgba(51, 145, 161, 0.2); padding-bottom: 12px; margin-bottom: 30px;">
+                                Fases de Desarrollo
+                            </h4>
+                            <div class="row" id="contenedor-fases-desarrollo-individuales" style="padding: 0 10px;">
+                                <!-- Los gráficos de fases desarrollo se generarán dinámicamente aquí -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script>
+const ALL_DATA = {{ all_data|safe }};
+const ALL_DATA_CIERRE_MES = {{ all_data_cierre_mes|safe }};
+const ALL_DATA_PPTO = {{ all_data_ppto|safe }};
+const ALL_DATA_PPTO_FASES = {{ all_data_ppto_fases|safe }};
+
+// Debug temporal - verificar datos
+console.log('Debug - ALL_DATA_PPTO_FASES:', ALL_DATA_PPTO_FASES);
+console.log('Debug - Tipo de ALL_DATA_PPTO_FASES:', typeof ALL_DATA_PPTO_FASES);
+console.log('Debug - Longitud de ALL_DATA_PPTO_FASES:', ALL_DATA_PPTO_FASES ? ALL_DATA_PPTO_FASES.length : 'undefined');
+
+if (ALL_DATA_PPTO_FASES && ALL_DATA_PPTO_FASES.length > 0) {
+    console.log('Debug - Primer registro:', ALL_DATA_PPTO_FASES[0]);
+    console.log('Debug - Columnas disponibles:', Object.keys(ALL_DATA_PPTO_FASES[0]));
+    console.log('Debug - Procesos únicos:', [...new Set(ALL_DATA_PPTO_FASES.map(r => r.proceso))]);
+    console.log('Debug - CIAs únicas:', [...new Set(ALL_DATA_PPTO_FASES.map(r => r.cia))]);
+    console.log('Debug - Meses únicos:', [...new Set(ALL_DATA_PPTO_FASES.map(r => r.mes))]);
+} else {
+    console.log('Debug - ALL_DATA_PPTO_FASES está vacío o undefined');
+}
+
+// Función genérica para graficar barras apiladas
+function plotStackedBar(divId, labels, dentro, atraso, fuera) {
+    console.log(`plotStackedBar called for ${divId}:`, { labels, dentro, atraso, fuera });
+    
+    const div = document.getElementById(divId);
+    if (!div) {
+        console.error(`Element with id '${divId}' not found`);
+        return;
+    }
+    
+    if (!labels.length || (dentro.every(v => v === 0) && atraso.every(v => v === 0) && fuera.every(v => v === 0))) {
+        console.warn(`No data to show for ${divId}`);
+        div.innerHTML = '<div class="text-center text-muted" style="margin-top:40px;"><i class="fa fa-filter"></i> Sin datos para mostrar</div>';
+        return;
+    }
+    
+    console.log(`Creating plot for ${divId} with ${labels.length} labels`);
+    div.innerHTML = ""; // Limpia el mensaje si hay datos
+    
+    // Trazas de barras con hover unificado - COLORES MÁS OSCUROS Y FONDO TRANSPARENTE
+    const trace1 = {
+        x: labels,
+        y: dentro,
+        name: 'Dentro del Plan',
+        type: 'bar',
+        marker: { color: '#72D98A' },
+        text: dentro.map(v => v + '%'),
+        textposition: 'inside',
+        insidetextanchor: 'middle',
+        hoverinfo: 'text',
+        hovertemplate: '<b>%{x}</b><br>' +
+                      '<b><span style="color:#4CAF50">● Dentro del Plan: %{y}%</span></b><br>' +      // VERDE MÁS OSCURO
+                      '<b><span style="color:#D32F2F">● Atraso: %{customdata.atraso}%</span></b><br>' +  // ROJO MÁS OSCURO
+                      '<b><span style="color:#FF8F00">● Fuera del Plan: %{customdata.fuera}%</span></b>' + // AMARILLO MÁS OSCURO
+                      '<extra></extra>',
+        customdata: labels.map((label, i) => ({
+            atraso: atraso[i],
+            fuera: fuera[i],
+            label: label
+        })),
+        hoverlabel: { 
+            bgcolor: 'rgba(255, 255, 255, 0.9)',     // FONDO TRANSPARENTE (90% opacidad)
+            font: { 
+                color: 'black',
+                size: 14, 
+                family: 'Arial, sans-serif', 
+                weight: 'bold'
+            },
+            bordercolor: '#4CAF50',                   // BORDE VERDE MÁS OSCURO
+            borderwidth: 2
+        },
+        showlegend: false,
+        legendgroup: 'dentro'
+    };
+    const trace2 = {
+        x: labels,
+        y: atraso,
+        name: 'Atraso',
+        type: 'bar',
+        marker: { color: '#EF7974' },
+        text: atraso.map(v => v + '%'),
+        textposition: 'inside',
+        insidetextanchor: 'middle',
+        hoverinfo: 'text',
+        hovertemplate: '<b>%{x}</b><br>' +
+                      '<b><span style="color:#4CAF50">● Dentro del Plan: %{customdata.dentro}%</span></b><br>' +  // VERDE MÁS OSCURO
+                      '<b><span style="color:#D32F2F">● Atraso: %{y}%</span></b><br>' +                        // ROJO MÁS OSCURO
+                      '<b><span style="color:#FF8F00">● Fuera del Plan: %{customdata.fuera}%</span></b>' +      // AMARILLO MÁS OSCURO
+                      '<extra></extra>',
+        customdata: labels.map((label, i) => ({
+            dentro: dentro[i],
+            fuera: fuera[i],
+            label: label
+        })),
+        hoverlabel: { 
+            bgcolor: 'rgba(255, 255, 255, 0.9)',     // FONDO TRANSPARENTE (90% opacidad)
+            font: { 
+                color: 'black',
+                size: 14, 
+                family: 'Arial, sans-serif', 
+                weight: 'bold'
+            },
+            bordercolor: '#D32F2F',                   // BORDE ROJO MÁS OSCURO
+            borderwidth: 2
+        },
+        showlegend: false,
+        legendgroup: 'atraso'
+    };
+    const trace3 = {
+        x: labels,
+        y: fuera,
+        name: 'Fuera del Plan',
+        type: 'bar',
+        marker: { color: '#FFE36D' },
+        text: fuera.map(v => v + '%'),
+        textposition: 'inside',
+        insidetextanchor: 'middle',
+        hoverinfo: 'text',
+        hovertemplate: '<b>%{x}</b><br>' +
+                      '<b><span style="color:#4CAF50">● Dentro del Plan: %{customdata.dentro}%</span></b><br>' +  // VERDE MÁS OSCURO
+                      '<b><span style="color:#D32F2F">● Atraso: %{customdata.atraso}%</span></b><br>' +          // ROJO MÁS OSCURO
+                      '<b><span style="color:#FF8F00">● Fuera del Plan: %{y}%</span></b>' +                     // AMARILLO MÁS OSCURO
+                      '<extra></extra>',
+        customdata: labels.map((label, i) => ({
+            dentro: dentro[i],
+            atraso: atraso[i],
+            label: label
+        })),
+        hoverlabel: { 
+            bgcolor: 'rgba(255, 255, 255, 0.9)',     // FONDO TRANSPARENTE (90% opacidad)
+            font: { 
+                color: 'black',
+                size: 14, 
+                family: 'Arial, sans-serif', 
+                weight: 'bold'
+            },
+            bordercolor: '#FF8F00',                   // BORDE AMARILLO MÁS OSCURO
+            borderwidth: 2
+        },
+        showlegend: false,
+        legendgroup: 'fuera'
+    };
+    
+    // Trazas INVISIBLES solo para mostrar círculos en la leyenda
+    const legendTrace1 = {
+        x: [null],
+        y: [null],
+        name: 'Dentro del Plan',
+        type: 'scatter',
+        mode: 'markers',
+        marker: { 
+            color: '#72D98A',
+            size: 10,
+            symbol: 'circle'
+        },
+        showlegend: true,
+        legendgroup: 'dentro',
+        hoverinfo: 'skip'
+    };
+    
+    const legendTrace2 = {
+        x: [null],
+        y: [null],
+        name: 'Atraso',
+        type: 'scatter',
+        mode: 'markers',
+        marker: { 
+            color: '#EF7974',
+            size: 10,
+            symbol: 'circle'
+        },
+        showlegend: true,
+        legendgroup: 'atraso',
+        hoverinfo: 'skip'
+    };
+    
+    const legendTrace3 = {
+        x: [null],
+        y: [null],
+        name: 'Fuera del Plan',
+        type: 'scatter',
+        mode: 'markers',
+        marker: { 
+            color: '#FFE36D',
+            size: 10,
+            symbol: 'circle'
+        },
+        showlegend: true,
+        legendgroup: 'fuera',
+        hoverinfo: 'skip'
+    };
+    
+    // Trace para mostrar "Target 85%" en la leyenda con línea
+    const trace4 = {
+        x: [labels[0]], 
+        y: [85],
+        name: 'Target 85%',
+        type: 'scatter',
+        mode: 'lines',
+        line: {
+            color: 'black',
+            width: 3,
+            dash: 'dot'
+        },
+        visible: 'legendonly',
+        showlegend: true,
+        hoverinfo: 'skip'
+    };
+    
+    const layout = {
+        barmode: 'stack',
+        xaxis: {
+            title: '',
+            tickangle: -45,
+            tickfont: { size: 10, color: '#666' },
+            showgrid: false,
+            zeroline: false,
+            showline: false
+        },
+        yaxis: { 
+            title: '',
+            zeroline: false,
+            range: [0, 160],
+            tickfont: { size: 11, color: '#666' },
+            showgrid: false,
+            showline: false
+        },
+        shapes: [{
+            type: 'line',
+            x0: -0.5,
+            y0: 85,
+            x1: labels.length - 0.5,
+            y1: 85,
+            line: {
+                color: 'black',
+                width: 2,
+                dash: 'dot'
+            }
+        }],
+        legend: {
+            orientation: 'h',
+            x: 0.5,
+            xanchor: 'center',
+            y: 1.02,
+            yanchor: 'bottom',
+            itemsizing: 'constant',
+            itemwidth: 30,
+            tracegroupgap: 15,
+            font: { size: 12 },
+            bgcolor: 'rgba(0, 0, 0, 0)',
+            bordercolor: 'rgba(0, 0, 0, 0)',
+            borderwidth: 0
+        },
+        margin: { t: 60, r: 30, l: 50, b: 80 },
+        height: 400,
+        font: { size: 12, color: '#666' },
+        plot_bgcolor: 'white',
+        paper_bgcolor: 'white',
+        // NUEVAS CONFIGURACIONES para suprimir hover automático
+        hovermode: 'closest',  // Solo mostrar el hover más cercano
+        showTips: false        // Desactivar tips automáticos
+    };
+    
+    const config = {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['pan2d', 'select2d', 'lasso2d', 'autoScale2d', 'toggleSpikelines'],
+        displaylogo: false
+    };
+    
+    try {
+        // Agregar todas las trazas: barras + leyendas circulares + target
+        Plotly.newPlot(divId, [trace1, trace2, trace3, legendTrace1, legendTrace2, legendTrace3, trace4], layout, config);
+        console.log(`Plot successfully created for ${divId}`);
+    } catch (error) {
+        console.error(`Error creating plot for ${divId}:`, error);
+    }
+}
+
+// Función para ordenar fases según la CIA - CORREGIDA
+function ordenarFases(fases, datos, cia, proceso) {
+    // Definir el orden específico para cada CIA
+    const ordenFases = {
+        'ANT': {
+            'fase mineral': ['FASE 01','Fase 01','FASE 02','Fase 02','FASE 03','Fase 03', 'FASE 04','Fase 04','FASE 05', 'F05', 'F5',  'Fase 04','Fase 05', 'FASE 06', 'F06', 'FASE 07', 'F07', 'Fase 07', 'Fase 11', 'F11', 'TOTAL MES'],
+            'fase desarrollo': ['FASE 01','Fase 01','FASE 02','Fase 02','FASE 03','Fase 03', 'FASE 04','Fase 04','FASE 05', 'F05', 'F5','Fase 05', 'Fase 06', 'FASE 06', 'F06', 'FASE 07', 'F07', 'Fase 07', 'Fase 11', 'F11', 'TOTAL MES']  
+        },
+        'MLP': {
+            'fase mineral': ['F9', 'F9SE','F10N', 'F10', 'F11', 'F11W', 'F12N', 'F12', 'TOTAL MES'],
+            'fase desarrollo': ['F9', 'F9SE','F10N', 'F10', 'F11', 'F11W', 'F12N', 'F12', 'TOTAL MES']
+        },
+        'CEN': {
+            'fase mineral': ['ESP F07', 'ESP F10', 'ESS F03','ESS F04', 'ESS F05','LLA F02', 'LLA F03', 'ENC F01', 'TOTAL MES'],
+            'fase desarrollo': ['ESP F07', 'ESP F10','ESS F03' ,'ESS F04', 'ESS F05','LLA F02', 'LLA F03', 'ENC F01', 'TOTAL MES']
+        },
+        'CMZ': {
+            'fase mineral': ['F8', 'F9BE', 'TOTAL MES'],
+            'fase desarrollo': ['F9W', 'F12', 'TOTAL MES']
+        }
+    };
+
+    console.log(`ordenarFases called with CIA: ${cia}, proceso: ${proceso}`);
+    console.log(`Fases originales:`, fases);
+
+    // Si no hay orden definido para esta CIA, devolver como está
+    if (!ordenFases[cia] || !ordenFases[cia][proceso]) {
+        console.log(`No hay orden definido para CIA: ${cia}, proceso: ${proceso}`);
+        return { fases, datos };
+    }
+
+    const ordenDeseado = ordenFases[cia][proceso];
+    console.log(`Orden deseado:`, ordenDeseado);
+
+    // Crear mapas de índices para ordenamiento
+    const indices = {};
+    fases.forEach((fase, idx) => {
+        indices[fase] = idx;
+    });
+
+    console.log(`Índices originales:`, indices);
+
+    // Ordenar según el orden definido
+    const fasesOrdenadas = [];
+    const datosOrdenados = [];
+
+    ordenDeseado.forEach(faseDeseada => {
+        const idx = indices[faseDeseada];
+        if (idx !== undefined) {
+            fasesOrdenadas.push(fases[idx]);
+            datosOrdenados.push(datos[idx]);
+            console.log(`Agregada fase: ${faseDeseada} en posición ${idx}`);
+        } else {
+            console.log(`Fase no encontrada: ${faseDeseada}`);
+        }
+    });
+
+    // Agregar cualquier fase que no esté en el orden definido
+    fases.forEach((fase, idx) => {
+        if (!ordenDeseado.includes(fase)) {
+            fasesOrdenadas.push(fase);
+            datosOrdenados.push(datos[idx]);
+            console.log(`Agregada fase no definida: ${fase}`);
+        }
+    });
+
+    console.log(`Fases ordenadas:`, fasesOrdenadas);
+    return { fases: fasesOrdenadas, datos: datosOrdenados };
+}
+
+function aplicarFiltros(e) {
+    if (e) e.preventDefault();
+
+    // Obtén los valores de los filtros
+    const cia = document.querySelector('[name="cia"]').value;
+    const anio = document.querySelector('[name="anio"]').value;
+    const mes = document.querySelector('[name="mes"]').value;
+    const semana = document.querySelector('[name="semana"]').value;
+
+    console.log('Filtros aplicados:', { cia, anio, mes, semana });
+
+    // ACTUALIZAR TÍTULO PRINCIPAL DINÁMICAMENTE CON EL MES SELECCIONADO
+    const tituloPrincipal = document.getElementById('titulo-principal');
+    
+    if (mes && tituloPrincipal) {
+        tituloPrincipal.textContent = `Resumen Adherencia Geométrica Cierre ${mes} por Fases de Mineral y Desarrollo`;
+    } else if (tituloPrincipal) {
+        tituloPrincipal.textContent = `Resumen Adherencia Geométrica Cierre por Fases de Mineral y Desarrollo`;
+    }
+
+    const mesesOrden = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    
+    // Función para obtener meses hasta el mes seleccionado
+    function getMesesHastaMesSeleccionado(mesSeleccionado) {
+        if (!mesSeleccionado) {
+            return mesesOrden;
+        }
+        const indiceMesSeleccionado = mesesOrden.indexOf(mesSeleccionado);
+        if (indiceMesSeleccionado === -1) {
+            return mesesOrden;
+        }
+        const mesesHasta = mesesOrden.slice(0, indiceMesSeleccionado + 1);
+        console.log(`Mostrando meses desde Enero hasta ${mesSeleccionado}:`, mesesHasta);
+        return mesesHasta;
+    }
+
+    // Obtener rango de meses a mostrar
+    const mesesAMostrar = getMesesHastaMesSeleccionado(mes);
+
+    // NUEVOS GRÁFICOS ARRIBA: PPTO_FASES (por fases específicas) - CON FILTRADO DE FASES SIN DATOS
+    if (ALL_DATA_PPTO_FASES) {
+        // Filtro y agrupación para gráfico Fases Mineral por Proceso
+        let dfFasesMineral = ALL_DATA_PPTO_FASES.filter(row =>
+            (!cia || row.cia === cia) &&
+            row.proceso === 'fase mineral_pm' &&
+            (!mes || row.mes === mes)
+        );
+        
+        console.log('Datos filtrados Mineral (proceso):', dfFasesMineral);
+        
+        // AGRUPAR datos por fase (sumar valores para fases duplicadas)
+        const grupoMineral = {};
+        dfFasesMineral.forEach(row => {
+            const fase = row.fases;
+            if (!grupoMineral[fase]) {
+                grupoMineral[fase] = {
+                    fases: fase,
+                    Dentro: 0,
+                    Atraso: 0,
+                    Fuera: 0,
+                    count: 0
+                };
+            }
+            grupoMineral[fase].Dentro += parseFloat(row.Dentro || 0);
+            grupoMineral[fase].Atraso += parseFloat(row.Atraso || 0);
+            grupoMineral[fase].Fuera += parseFloat(row.Fuera || 0);
+            grupoMineral[fase].count++;
+        });
+        
+        // Convertir agrupación a array y calcular promedios
+        const datosAgrupadosMineral = Object.values(grupoMineral).map(grupo => ({
+            fases: grupo.fases,
+            Dentro: grupo.Dentro / grupo.count,
+            Atraso: grupo.Atraso / grupo.count,
+            Fuera: grupo.Fuera / grupo.count
+        }))
+        // ✅ FILTRAR SOLO FASES CON DATOS (al menos un valor distinto de cero)
+        .filter(fase => {
+            const tieneValores = (fase.Dentro > 0) || (fase.Atraso > 0) || (fase.Fuera > 0);
+            console.log(`Fase ${fase.fases}: Dentro=${fase.Dentro}, Atraso=${fase.Atraso}, Fuera=${fase.Fuera}, tieneValores=${tieneValores}`);
+            return tieneValores;
+        });
+        
+        console.log('FASES MINERALES CON DATOS para', cia, ':', datosAgrupadosMineral.map(row => row.fases));
+        
+        if (datosAgrupadosMineral.length > 0) {
+            // Aplicar ordenamiento para fases minerales
+            const resultadoMineral = ordenarFases(
+                datosAgrupadosMineral.map(row => row.fases),
+                datosAgrupadosMineral,
+                cia,
+                'fase mineral'
+            );
+            
+            let fasesMinerales = resultadoMineral.fases;
+            let dentroFasesMineral = resultadoMineral.datos.map(row => Math.round(parseFloat(row.Dentro) * 100));
+            let atrasoFasesMineral = resultadoMineral.datos.map(row => Math.round(parseFloat(row.Atraso) * 100));
+            let fueraFasesMineral = resultadoMineral.datos.map(row => Math.round(parseFloat(row.Fuera) * 100));
+            
+            console.log('📊 Creando gráfico Mineral con', fasesMinerales.length, 'fases con datos');
+            plotStackedBar('grafico-mineral-proceso', fasesMinerales, dentroFasesMineral, atrasoFasesMineral, fueraFasesMineral);
+        } else {
+            console.log('⚠️ No hay fases minerales con datos para mostrar');
+            const div = document.getElementById('grafico-mineral-proceso');
+            if (div) {
+                div.innerHTML = '<div class="text-center text-muted" style="margin-top:40px;"><i class="fa fa-info-circle"></i> Sin datos para mostrar en este mes</div>';
+            }
+        }
+
+        // Filtro y agrupación para gráfico Fases Desarrollo por Proceso
+        let dfFasesDesarrollo = ALL_DATA_PPTO_FASES.filter(row =>
+            (!cia || row.cia === cia) &&
+            row.proceso === 'fase desarrollo_pm' &&
+            (!mes || row.mes === mes)
+        );
+        
+        console.log('Datos filtrados Desarrollo (proceso):', dfFasesDesarrollo);
+        
+        // AGRUPAR datos por fase (sumar valores para fases duplicadas)
+        const grupoDesarrollo = {};
+        dfFasesDesarrollo.forEach(row => {
+            const fase = row.fases;
+            if (!grupoDesarrollo[fase]) {
+                grupoDesarrollo[fase] = {
+                    fases: fase,
+                    Dentro: 0,
+                    Atraso: 0,
+                    Fuera: 0,
+                    count: 0
+                };
+            }
+            grupoDesarrollo[fase].Dentro += parseFloat(row.Dentro || 0);
+            grupoDesarrollo[fase].Atraso += parseFloat(row.Atraso || 0);
+            grupoDesarrollo[fase].Fuera += parseFloat(row.Fuera || 0);
+            grupoDesarrollo[fase].count++;
+        });
+        
+        // Convertir agrupación a array y calcular promedios
+        const datosAgrupadosDesarrollo = Object.values(grupoDesarrollo).map(grupo => ({
+            fases: grupo.fases,
+            Dentro: grupo.Dentro / grupo.count,
+            Atraso: grupo.Atraso / grupo.count,
+            Fuera: grupo.Fuera / grupo.count
+        }))
+        // ✅ FILTRAR SOLO FASES CON DATOS (al menos un valor distinto de cero)
+        .filter(fase => {
+            const tieneValores = (fase.Dentro > 0) || (fase.Atraso > 0) || (fase.Fuera > 0);
+            console.log(`Fase ${fase.fases}: Dentro=${fase.Dentro}, Atraso=${fase.Atraso}, Fuera=${fase.Fuera}, tieneValores=${tieneValores}`);
+            return tieneValores;
+        });
+        
+        console.log('FASES DESARROLLO CON DATOS para', cia, ':', datosAgrupadosDesarrollo.map(row => row.fases));
+        
+        if (datosAgrupadosDesarrollo.length > 0) {
+            // Aplicar ordenamiento para fases desarrollo
+            const resultadoDesarrollo = ordenarFases(
+                datosAgrupadosDesarrollo.map(row => row.fases),
+                datosAgrupadosDesarrollo,
+                cia,
+                'fase desarrollo'
+            );
+            
+            let fasesDesarrollo = resultadoDesarrollo.fases;
+            let dentroFasesDesarrollo = resultadoDesarrollo.datos.map(row => Math.round(parseFloat(row.Dentro) * 100));
+            let atrasoFasesDesarrollo = resultadoDesarrollo.datos.map(row => Math.round(parseFloat(row.Atraso) * 100));
+            let fueraFasesDesarrollo = resultadoDesarrollo.datos.map(row => Math.round(parseFloat(row.Fuera) * 100));
+            
+            console.log('📊 Creando gráfico Desarrollo con', fasesDesarrollo.length, 'fases con datos');
+            plotStackedBar('grafico-desarrollo-proceso', fasesDesarrollo, dentroFasesDesarrollo, atrasoFasesDesarrollo, fueraFasesDesarrollo);
+        } else {
+            console.log('⚠️ No hay fases desarrollo con datos para mostrar');
+            const div = document.getElementById('grafico-desarrollo-proceso');
+            if (div) {
+                div.innerHTML = '<div class="text-center text-muted" style="margin-top:40px;"><i class="fa fa-info-circle"></i> Sin datos para mostrar en este mes</div>';
+            }
+        }
+    }
+
+    // GRÁFICOS EXISTENTES ABAJO: ALL_DATA_PPTO (evolución mensual) - MODIFICADO
+    // Filtro para gráfico Fases Mineral PPTO (evolución mensual)
+    let dfFasesMineralPpto = ALL_DATA_PPTO.filter(row =>
+        (!cia || row.cia === cia) &&
+        row.proceso === 'fase mineral_pm' &&
+        row.fase === 'TOTAL MES' &&
+        mesesAMostrar.includes(row.mes) // NUEVO: Solo meses hasta el seleccionado
+    );
+    
+    // Usar solo los meses hasta el seleccionado y que tengan datos
+    let mesesFasesMineralPpto = mesesAMostrar.filter(m => dfFasesMineralPpto.some(r => r.mes === m));
+    
+    let dentroFasesMineralPpto = mesesFasesMineralPpto.map(m => {
+        let row = dfFasesMineralPpto.find(r => r.mes === m);
+        return row ? Math.round(parseFloat(row.dentro_del_plan) * 100) : 0;
+    });
+    let atrasoFasesMineralPpto = mesesFasesMineralPpto.map(m => {
+        let row = dfFasesMineralPpto.find(r => r.mes === m);
+        return row ? Math.round(parseFloat(row.atraso) * 100) : 0;
+    });
+    let fueraFasesMineralPpto = mesesFasesMineralPpto.map(m => {
+        let row = dfFasesMineralPpto.find(r => r.mes === m);
+        return row ? Math.round(parseFloat(row.fuera_del_plan) * 100) : 0;
+    });
+    
+    console.log(`Mineral PPTO - Meses a mostrar: ${mesesFasesMineralPpto.join(', ')}`);
+    plotStackedBar('grafico-fases-mineral-ppto', mesesFasesMineralPpto, dentroFasesMineralPpto, atrasoFasesMineralPpto, fueraFasesMineralPpto);
+    
+    // Filtro para gráfico Fases Desarrollo PPTO (evolución mensual)
+    let dfFasesDesarrolloPpto = ALL_DATA_PPTO.filter(row =>
+        (!cia || row.cia === cia) &&
+        row.proceso === 'fase desarrollo_pm' &&
+        row.fase === 'TOTAL MES' &&
+        mesesAMostrar.includes(row.mes) // NUEVO: Solo meses hasta el seleccionado
+    );
+    
+    // Usar solo los meses hasta el seleccionado y que tengan datos
+    let mesesFasesDesarrolloPpto = mesesAMostrar.filter(m => dfFasesDesarrolloPpto.some(r => r.mes === m));
+    
+    let dentroFasesDesarrolloPpto = mesesFasesDesarrolloPpto.map(m => {
+        let row = dfFasesDesarrolloPpto.find(r => r.mes === m);
+        return row ? Math.round(parseFloat(row.dentro_del_plan) * 100) : 0;
+    });
+    let atrasoFasesDesarrolloPpto = mesesFasesDesarrolloPpto.map(m => {
+        let row = dfFasesDesarrolloPpto.find(r => r.mes === m);
+        return row ? Math.round(parseFloat(row.atraso) * 100) : 0;
+    });
+    let fueraFasesDesarrolloPpto = mesesFasesDesarrolloPpto.map(m => {
+        let row = dfFasesDesarrolloPpto.find(r => r.mes === m);
+        return row ? Math.round(parseFloat(row.fuera_del_plan) * 100) : 0;
+    });
+    
+    console.log(`Desarrollo PPTO - Meses a mostrar: ${mesesFasesDesarrolloPpto.join(', ')}`);
+    plotStackedBar('grafico-fases-desarrollo-ppto', mesesFasesDesarrolloPpto, dentroFasesDesarrolloPpto, atrasoFasesDesarrolloPpto, fueraFasesDesarrolloPpto);
+    
+    // Limpiar gráficos dinámicos anteriores
+    limpiarGraficosDinamicos();
+
+    // NUEVOS GRÁFICOS INDIVIDUALES AL FINAL - MODIFICADO
+    if (ALL_DATA_PPTO_FASES && mes) { // Solo generar si hay un mes específico seleccionado
+        
+        // Procesar Fases Minerales Individuales
+        const fasesMineralesData = ALL_DATA_PPTO_FASES.filter(row =>
+            (!cia || row.cia === cia) &&
+            row.proceso === 'fase mineral_pm' &&
+            row.fases !== 'TOTAL MES' &&
+            mesesAMostrar.includes(row.mes) // NUEVO: Solo datos hasta el mes seleccionado
+        );
+
+        // Obtener fases únicas del mes seleccionado
+        const fasesMineralesDelMes = [...new Set(
+            fasesMineralesData
+                .filter(row => row.mes === mes)
+                .map(row => row.fases)
+        )];
+
+        console.log(`Fases minerales encontradas en ${mes}:`, fasesMineralesDelMes);
+
+        // Generar un gráfico por cada fase mineral
+        fasesMineralesDelMes.forEach(fase => {
+            // Recopilar datos de evolución mensual para esta fase específica - SOLO HASTA EL MES SELECCIONADO
+            const datosEvolucion = {
+                meses: mesesAMostrar, // NUEVO: Solo hasta el mes seleccionado
+                dentro: mesesAMostrar.map(m => {
+                    const registro = fasesMineralesData.find(row => row.fases === fase && row.mes === m);
+                    return registro ? Math.round(parseFloat(registro.Dentro || 0) * 100) : 0;
+                }),
+                atraso: mesesAMostrar.map(m => {
+                    const registro = fasesMineralesData.find(row => row.fases === fase && row.mes === m);
+                    return registro ? Math.round(parseFloat(registro.Atraso || 0) * 100) : 0;
+                }),
+                fuera: mesesAMostrar.map(m => {
+                    const registro = fasesMineralesData.find(row => row.fases === fase && row.mes === m);
+                    return registro ? Math.round(parseFloat(registro.Fuera || 0) * 100) : 0;
+                })
+            };
+
+            // Filtrar solo los meses que tienen datos
+            const mesesConDatos = mesesAMostrar.filter((m, idx) => 
+                datosEvolucion.dentro[idx] > 0 || 
+                datosEvolucion.atraso[idx] > 0 || 
+                datosEvolucion.fuera[idx] > 0
+            );
+
+            if (mesesConDatos.length > 0) {
+                const indicesConDatos = mesesConDatos.map(m => mesesAMostrar.indexOf(m));
+                
+                const datosFiltrados = {
+                    meses: mesesConDatos,
+                    dentro: indicesConDatos.map(idx => datosEvolucion.dentro[idx]),
+                    atraso: indicesConDatos.map(idx => datosEvolucion.atraso[idx]),
+                    fuera: indicesConDatos.map(idx => datosEvolucion.fuera[idx])
+                };
+
+                console.log(`Creando gráfico para ${fase} con meses: ${mesesConDatos.join(', ')}`);
+                crearGraficoFaseIndividual('contenedor-fases-mineral-individuales', fase, datosFiltrados, 'Fase Mineral');
+            }
+        });
+
+        // Procesar Fases Desarrollo Individuales
+        const fasesDesarrolloData = ALL_DATA_PPTO_FASES.filter(row =>
+            (!cia || row.cia === cia) &&
+            row.proceso === 'fase desarrollo_pm' &&
+            row.fases !== 'TOTAL MES' &&
+            mesesAMostrar.includes(row.mes) // NUEVO: Solo datos hasta el mes seleccionado
+        );
+
+        // Obtener fases únicas del mes seleccionado
+        const fasesDesarrolloDelMes = [...new Set(
+            fasesDesarrolloData
+                .filter(row => row.mes === mes)
+                .map(row => row.fases)
+        )];
+
+        console.log(`Fases desarrollo encontradas en ${mes}:`, fasesDesarrolloDelMes);
+
+        // Generar un gráfico por cada fase desarrollo
+        fasesDesarrolloDelMes.forEach(fase => {
+            // Recopilar datos de evolución mensual para esta fase específica - SOLO HASTA EL MES SELECCIONADO
+            const datosEvolucion = {
+                meses: mesesAMostrar, // NUEVO: Solo hasta el mes seleccionado
+                dentro: mesesAMostrar.map(m => {
+                    const registro = fasesDesarrolloData.find(row => row.fases === fase && row.mes === m);
+                    return registro ? Math.round(parseFloat(registro.Dentro || 0) * 100) : 0;
+                }),
+                atraso: mesesAMostrar.map(m => {
+                    const registro = fasesDesarrolloData.find(row => row.fases === fase && row.mes === m);
+                    return registro ? Math.round(parseFloat(registro.Atraso || 0) * 100) : 0;
+                }),
+                fuera: mesesAMostrar.map(m => {
+                    const registro = fasesDesarrolloData.find(row => row.fases === fase && row.mes === m);
+                    return registro ? Math.round(parseFloat(registro.Fuera || 0) * 100) : 0;
+                })
+            };
+
+            // Filtrar solo los meses que tienen datos
+            const mesesConDatos = mesesAMostrar.filter((m, idx) => 
+                datosEvolucion.dentro[idx] > 0 || 
+                datosEvolucion.atraso[idx] > 0 || 
+                datosEvolucion.fuera[idx] > 0
+            );
+
+            if (mesesConDatos.length > 0) {
+                const indicesConDatos = mesesConDatos.map(m => mesesAMostrar.indexOf(m));
+                
+                const datosFiltrados = {
+                    meses: mesesConDatos,
+                    dentro: indicesConDatos.map(idx => datosEvolucion.dentro[idx]),
+                    atraso: indicesConDatos.map(idx => datosEvolucion.atraso[idx]),
+                    fuera: indicesConDatos.map(idx => datosEvolucion.fuera[idx])
+                };
+
+                console.log(`Creando gráfico para ${fase} con meses: ${mesesConDatos.join(', ')}`);
+                crearGraficoFaseIndividual('contenedor-fases-desarrollo-individuales', fase, datosFiltrados, 'Fase Desarrollo');
+            }
+        });
+
+    } else {
+        // Mostrar mensaje si no hay mes seleccionado
+        const contenedorMineral = document.getElementById('contenedor-fases-mineral-individuales');
+        const contenedorDesarrollo = document.getElementById('contenedor-fases-desarrollo-individuales');
+        
+        const mensajeSinMes = '<div class="col-12 text-center text-muted" style="margin-top:40px;"><i class="fa fa-calendar"></i> Seleccione un mes para ver las fases individuales</div>';
+        
+        if (contenedorMineral) contenedorMineral.innerHTML = mensajeSinMes;
+        if (contenedorDesarrollo) contenedorDesarrollo.innerHTML = mensajeSinMes;
+    }
+}
+
+// MODIFICAR LA FUNCIÓN crearGraficoFaseIndividual PARA AJUSTAR EL LAYOUT
+
+function crearGraficoFaseIndividual(contenedorId, fase, datos, proceso) {
+    const contenedor = document.getElementById(contenedorId);
+    if (!contenedor) {
+        console.error(`Contenedor ${contenedorId} no encontrado`);
+        return;
+    }
+
+    // Crear un div único para esta fase
+    const faseId = `grafico-${proceso.replace(/\s+/g, '-')}-${fase.replace(/[^a-zA-Z0-9]/g, '')}`;
+    const graficoDiv = document.createElement('div');
+    
+    // MEJORADO: Más espacio entre gráficos
+    graficoDiv.className = 'col-12 mb-5';
+    
+    graficoDiv.innerHTML = `
+        <h5 class="text-center mb-3" style="color:rgba(51, 145, 161, 1); font-weight:bold; font-size: 16px;">
+            ${fase}
+        </h5>
+        <div class="card h-100 shadow-sm" style="border: 1px solid rgba(51, 145, 161, 0.2); border-radius: 15px;">
+            <div class="card-body" style="padding: 25px 20px;">
+                <div id="${faseId}" style="width:100%; height:400px; min-height:400px;"></div>
+            </div>
+        </div>
+    `;
+
+    contenedor.appendChild(graficoDiv);
+
+    // Crear el gráfico con barras apiladas (mismo formato que los existentes)
+    plotStackedBar(faseId, datos.meses, datos.dentro, datos.atraso, datos.fuera);
+}
+
+// Función para limpiar contenedores de gráficos dinámicos
+function limpiarGraficosDinamicos() {
+    const contenedorMineral = document.getElementById('contenedor-fases-mineral-individuales');
+    const contenedorDesarrollo = document.getElementById('contenedor-fases-desarrollo-individuales');
+    
+    if (contenedorMineral) contenedorMineral.innerHTML = '';
+    if (contenedorDesarrollo) contenedorDesarrollo.innerHTML = '';
+    
+    console.log('Contenedores de gráficos dinámicos limpiados');
+}
+
+// NUEVA FUNCIÓN: Actualizar meses disponibles según datos reales
+function actualizarMeses() {
+    const cia = document.querySelector('[name="cia"]').value;
+    const anio = document.querySelector('[name="anio"]').value;
+    
+    console.log('Actualizando meses disponibles para:', { cia, anio });
+    
+    // Debug de datos disponibles
+    console.log('ALL_DATA_PPTO disponible:', ALL_DATA_PPTO ? ALL_DATA_PPTO.length : 'No');
+    console.log('ALL_DATA_PPTO_FASES disponible:', ALL_DATA_PPTO_FASES ? ALL_DATA_PPTO_FASES.length : 'No');
+    
+    // Obtener meses únicos que tienen datos reales
+    let mesesConDatos = [];
+    
+    // Buscar en ALL_DATA_PPTO (datos de evolución mensual)
+    if (ALL_DATA_PPTO && ALL_DATA_PPTO.length > 0) {
+        const datosFiltrados = ALL_DATA_PPTO.filter(row => {
+            const cumpleCIA = !cia || row.cia === cia;
+            const cumpleAnio = !anio || String(row.anio) === String(anio);
+            const tieneMes = row.mes && row.mes.trim() !== '';
+            const esFaseTotalMes = row.fase === 'TOTAL MES';
+            const esProcesoValido = row.proceso === 'fase mineral_pm' || row.proceso === 'fase desarrollo_pm';
+            
+            // Validar que tenga al menos un valor mayor a 0
+            const dentroValido = parseFloat(row.dentro_del_plan || 0) > 0;
+            const atrasoValido = parseFloat(row.atraso || 0) > 0;
+            const fueraValido = parseFloat(row.fuera_del_plan || 0) > 0;
+            const tieneValoresValidos = dentroValido || atrasoValido || fueraValido;
+            
+            return cumpleCIA && cumpleAnio && tieneMes && esFaseTotalMes && esProcesoValido && tieneValoresValidos;
+        });
+        
+        mesesConDatos = mesesConDatos.concat(datosFiltrados.map(row => row.mes));
+    }
+    
+    // Buscar en ALL_DATA_PPTO_FASES (datos de fases específicas)
+    if (ALL_DATA_PPTO_FASES && ALL_DATA_PPTO_FASES.length > 0) {
+        const datosFiltrados = ALL_DATA_PPTO_FASES.filter(row => {
+            const cumpleCIA = !cia || row.cia === cia;
+            const cumpleAnio = !anio || String(row.anio) === String(anio);
+            const tieneMes = row.mes && row.mes.trim() !== '';
+            const esProcesoValido = row.proceso === 'fase mineral_pm' || row.proceso === 'fase desarrollo_pm';
+            
+            // Validar que tenga al menos un valor mayor a 0
+            const dentroValido = parseFloat(row.Dentro || 0) > 0;
+            const atrasoValido = parseFloat(row.Atraso || 0) > 0;
+            const fueraValido = parseFloat(row.Fuera || 0) > 0;
+            const tieneValoresValidos = dentroValido || atrasoValido || fueraValido;
+            
+            return cumpleCIA && cumpleAnio && tieneMes && esProcesoValido && tieneValoresValidos;
+        });
+        
+        mesesConDatos = mesesConDatos.concat(datosFiltrados.map(row => row.mes));
+    }
+    
+    // Eliminar duplicados y ordenar según orden natural de meses
+    const mesesOrden = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    
+    const mesesUnicos = [...new Set(mesesConDatos)]
+        .sort((a, b) => mesesOrden.indexOf(a) - mesesOrden.indexOf(b));
+    
+    console.log('Meses con datos VÁLIDOS encontrados:', mesesUnicos);
+    
+    // Actualizar el select de meses
+    const mesSelect = document.querySelector('[name="mes"]');
+    const mesActual = mesSelect.value;
+    
+    mesSelect.innerHTML = '<option value="">Mes</option>';
+    
+    if (mesesUnicos.length === 0) {
+        console.log('No se encontraron meses con datos válidos para los filtros actuales');
+        mesSelect.innerHTML += '<option value="" disabled>No hay meses disponibles</option>';
+    } else {
+        mesesUnicos.forEach(mes => {
+            const selected = mes === mesActual ? 'selected' : '';
+            mesSelect.innerHTML += `<option value="${mes}" ${selected}>${mes}</option>`;
+        });
+        
+        // NUEVO: Seleccionar automáticamente el último mes disponible si no hay uno seleccionado
+        if (!mesActual && mesesUnicos.length > 0) {
+            const ultimoMes = mesesUnicos[mesesUnicos.length - 1];
+            mesSelect.value = ultimoMes;
+            console.log(`Seleccionado automáticamente el último mes disponible: ${ultimoMes}`);
+        }
+    }
+    
+    // Si el mes actual ya no está disponible, seleccionar el último disponible
+    if (mesActual && !mesesUnicos.includes(mesActual) && mesesUnicos.length > 0) {
+        const ultimoMes = mesesUnicos[mesesUnicos.length - 1];
+        mesSelect.value = ultimoMes;
+        console.log(`Mes "${mesActual}" ya no disponible, seleccionando último disponible: ${ultimoMes}`);
+    }
+    
+    console.log('Meses actualizados:', mesesUnicos.length, 'meses disponibles');
+    console.log('Mes seleccionado final:', mesSelect.value);
+}
+
+// MODIFICAR: actualizarSemanas para incluir actualizarMeses
+function actualizarSemanas() {
+    const cia = document.querySelector('[name="cia"]').value;
+    const anio = document.querySelector('[name="anio"]').value;
+    const mes = document.querySelector('[name="mes"]').value;
+    
+    // Primero actualizar meses disponibles
+    actualizarMeses();
+    
+    // Luego actualizar semanas (si se necesita)
+    let semanasDisponibles = [];
+    
+    if (ALL_DATA && ALL_DATA.length > 0) {
+        semanasDisponibles = ALL_DATA
+            .filter(row =>
+                (!cia || row.cia === cia) &&
+                (!anio || row.anio == anio) &&
+                (!mes || row.mes === mes)
+            )
+            .map(row => row.semana)
+            .filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+        semanasDisponibles.sort((a, b) => {
+            let na = parseInt(a.replace(/\D/g, '')) || 0;
+            let nb = parseInt(b.replace(/\D/g, '')) || 0;
+            return na - nb;
+        });
+    }
+
+    const semanaSelect = document.getElementById('semana-select');
+    if (semanaSelect) {
+        const semanaActual = semanaSelect.value;
+        semanaSelect.innerHTML = '<option value="">Semana</option>';
+        semanasDisponibles.forEach(s => {
+            semanaSelect.innerHTML += `<option value="${s}" ${s === semanaActual ? 'selected' : ''}>${s}</option>`;
+        });
+    }
+    
+    console.log('Semanas actualizadas:', semanasDisponibles.length, 'semanas disponibles');
+}
+
+// NUEVA FUNCIÓN: Limpiar filtros
+function limpiarFiltros() {
+    const ciaSelect = document.querySelector('[name="cia"]');
+    const anioSelect = document.querySelector('[name="anio"]');
+    const mesSelect = document.querySelector('[name="mes"]');
+    const semanaSelect = document.querySelector('[name="semana"]');
+    
+    if (ciaSelect && ciaSelect.options.length > 0) {
+        ciaSelect.selectedIndex = 0; // Seleccionar la primera opción (generalmente la primera CIA)
+    }
+    if (anioSelect) {
+        anioSelect.value = '';
+    }
+    if (mesSelect) {
+        mesSelect.value = '';
+    }
+    if (semanaSelect) {
+        semanaSelect.value = '';
+    }
+    
+    console.log('Filtros limpiados');
+    
+    // Actualizar meses y aplicar filtros después de limpiar
+    actualizarSemanas();
+    aplicarFiltros();
+}
+
+// MODIFICAR: Inicialización al cargar la página - CON CARGA DINÁMICA DE MESES
+document.addEventListener('DOMContentLoaded', function () {
+    console.log('Página cargada, inicializando filtros dinámicos...');
+    
+    // Debug inicial de datos
+    console.log('Debug inicial - ALL_DATA_PPTO:', ALL_DATA_PPTO ? ALL_DATA_PPTO.length : 'undefined');
+    console.log('Debug inicial - ALL_DATA_PPTO_FASES:', ALL_DATA_PPTO_FASES ? ALL_DATA_PPTO_FASES.length : 'undefined');
+    
+    if (ALL_DATA_PPTO && ALL_DATA_PPTO.length > 0) {
+        console.log('Primer registro PPTO:', ALL_DATA_PPTO[0]);
+        console.log('Procesos únicos en PPTO:', [...new Set(ALL_DATA_PPTO.map(r => r.proceso))]);
+        console.log('Años únicos en PPTO:', [...new Set(ALL_DATA_PPTO.map(r => r.anio))]);
+        console.log('CIAs únicas en PPTO:', [...new Set(ALL_DATA_PPTO.map(r => r.cia))]);
+        console.log('Meses únicos en PPTO:', [...new Set(ALL_DATA_PPTO.map(r => r.mes))]);
+    }
+    
+    // Selecciona el año actual si no hay uno seleccionado
+    const anioSelect = document.querySelector('[name="anio"]');
+    if (anioSelect && !anioSelect.value) {
+        const anioActual = new Date().getFullYear().toString();
+        console.log('Intentando seleccionar año actual:', anioActual);
+        
+        for (let option of anioSelect.options) {
+            console.log('Opción de año disponible:', option.value);
+            if (option.value === anioActual) {
+                option.selected = true;
+                console.log('Año actual seleccionado:', anioActual);
+                break;
+            }
+        }
+    }
+
+    console.log('CIA seleccionada:', document.querySelector('[name="cia"]').value);
+    console.log('Año seleccionado:', document.querySelector('[name="anio"]').value);
+
+    // NUEVO: Cargar meses dinámicamente al inicio
+    setTimeout(() => {
+        console.log('Ejecutando actualizarMeses después de 200ms...');
+        actualizarMeses();
+        
+        console.log('Meses disponibles después de actualizar:', 
+            Array.from(document.querySelector('[name="mes"]').options)
+                .map(o => o.value)
+                .filter(v => v !== ''));
+        
+        // Aplicar filtros después de actualizar meses
+        setTimeout(() => {
+            console.log('Ejecutando aplicarFiltros inicial...');
+            aplicarFiltros();
+        }, 100);
+    }, 200);
+});
+</script>
+
+<!-- Performance monitoring script -->
+<script>
+(function() {
+    const MAX_REPORT = 15;
+    const fetchLogs = [];
+    const xhrLogs = [];
+
+    // Wrap fetch
+    if (window.fetch) {
+        const _fetch = window.fetch.bind(window);
+        window.fetch = function(...args) {
+            const url = args[0];
+            const start = performance.now();
+            return _fetch(...args).then(res => {
+                try {
+                    fetchLogs.push({
+                        type: 'fetch',
+                        url: String(url),
+                        duration: Math.round(performance.now() - start),
+                        status: res && res.status ? res.status : null
+                    });
+                } catch(e){}
+                return res;
+            }).catch(err => {
+                try {
+                    fetchLogs.push({
+                        type: 'fetch',
+                        url: String(url),
+                        duration: Math.round(performance.now() - start),
+                        error: String(err)
+                    });
+                } catch(e){}
+                throw err;
+            });
+        };
+    }
+
+    // Wrap XHR
+    (function() {
+        const origOpen = XMLHttpRequest.prototype.open;
+        const origSend = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+            this._monitor_method = method;
+            this._monitor_url = url;
+            return origOpen.call(this, method, url, ...rest);
+        };
+        XMLHttpRequest.prototype.send = function(body) {
+            const xhr = this;
+            const start = performance.now();
+            function onEnd(evt) {
+                try {
+                    const duration = Math.round(performance.now() - start);
+                    xhrLogs.push({
+                        type: 'xhr',
+                        method: xhr._monitor_method,
+                        url: xhr._monitor_url,
+                        duration,
+                        status: xhr.status || null,
+                        event: evt.type
+                    });
+                } catch(e){}
+                cleanup();
+            }
+            function cleanup() {
+                xhr.removeEventListener('load', onEnd);
+                xhr.removeEventListener('error', onEnd);
+                xhr.removeEventListener('abort', onEnd);
+            }
+            xhr.addEventListener('load', onEnd);
+            xhr.addEventListener('error', onEnd);
+            xhr.addEventListener('abort', onEnd);
+            return origSend.call(this, body);
+        };
+    })();
+
+    function getResourceTimings() {
+        try {
+            return performance.getEntriesByType('resource').map(e => ({
+                type: e.initiatorType || 'resource',
+                name: e.name,
+                duration: Math.round(e.duration),
+                start: Math.round(e.startTime),
+                transferSize: e.transferSize || 0
+            }));
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function reportSlowResources() {
+        const resources = getResourceTimings();
+        const other = []
+            .concat(fetchLogs.map(f => ({ type: f.type, name: f.url, duration: f.duration, meta: f })))
+            .concat(xhrLogs.map(x => ({ type: x.type, name: x.url, duration: x.duration, meta: x })));
+
+        const combined = resources
+            .map(r => ({ type: r.type, name: r.name, duration: r.duration, meta: r }))
+            .concat(other);
+
+        const byName = {};
+        combined.forEach(item => {
+            const key = item.name;
+            if (!byName[key] || (item.duration > byName[key].duration)) byName[key] = item;
+        });
+        const list = Object.values(byName).sort((a, b) => b.duration - a.duration).slice(0, MAX_REPORT);
+
+        if (list.length) {
+            console.groupCollapsed(`TOP ${list.length} recursos/llamadas más lentas (ms)`);
+            list.forEach(it => console.log(`${it.duration} ms — [${it.type}] ${it.name}`, it.meta || ''));
+            console.groupEnd();
+        } else {
+            console.log('No resource timings detectados todavía.');
+        }
+
+        // Envío al servidor (opcional) para imprimir en terminal
+        try {
+            const payload = {
+                path: location.pathname,
+                pageLoadMs: Math.round(performance.now()),
+                resources: list.map(i => ({ type: i.type, name: i.name, duration: i.duration, meta: i.meta })),
+                ts: new Date().toISOString()
+            };
+            if (navigator.sendBeacon) {
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                navigator.sendBeacon('/api/log_page_load_time', blob);
+            } else {
+                fetch('/api/log_page_load_time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(()=>{});
+            }
+        } catch (err) {
+            console.warn('No se pudo enviar timings al servidor', err);
+        }
+    }
+
+    // Ejecutar report después del load y con retardo para incluir llamadas tardías
+    window.addEventListener('load', function() {
+        try {
+            // Log simple de carga de página (ms y s)
+            const loadMs = Math.round(performance.now());
+            console.log(`PAGE LOAD TIME: ${loadMs} ms (${(loadMs/1000).toFixed(2)} s) — path: ${location.pathname}`);
+            // Ejecutar report en 1s y 4s para capturar llamadas tardías
+            setTimeout(reportSlowResources, 1000);
+            setTimeout(reportSlowResources, 4000);
+        } catch (e) {
+            console.warn('Instrumentación de rendimiento fallo:', e);
+        }
+    });
+})();
+</script>
+{% endblock %}

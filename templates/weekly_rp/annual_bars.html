@@ -1,0 +1,502 @@
+{# Gráfico anual Budget vs Real/Proyectado (TOTAL AMSA) #}
+<div class="card shadow-sm mb-3" id="bars-annual-card">
+  	<div class="card-header fw-semibold">
+    	<i class="fas fa-chart-bar me-2"></i>Budget vs Real / Proyectado (Año)
+  	</div>
+  	<div class="card-body">
+		<div class="row">
+			<div class="col-lg-10 border-end">
+				<div style="min-height:350px;">
+					<canvas id="bars-annual-months" height="300"></canvas>
+					<div id="bars-annual-empty-months" class="text-muted small d-none">Sin datos mes a mes.</div>
+				</div>
+			</div>
+				<div class="col-lg-2">
+					<div style="min-height:350px;">
+						<canvas id="bars-annual-fy" height="300"></canvas>
+						<div id="bars-annual-empty-fy" class="text-muted small d-none">Sin datos FY.</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+(async function(){
+  let monthsChartInstance = null; // Gráfico 1: Mes a Mes
+  let fyChartInstance = null;     // Gráfico 2: Totales FY
+  const initialPayload = {{ (bars_payload or {}) | tojson }};
+//   console.log('[bars] initialPayload recibido:', initialPayload);
+
+  // Helper para parsear números formateados (ej: "1.234") del DOM de otras tablas
+  function parseDomNumber(txt) {
+    if (txt == null) return null;
+    let s = String(txt).trim();
+    if (s === '' || s === '—') return null;
+    s = s.replace(/[^\d.,\-+]/g, ''); // Limpiar caracteres no numéricos
+    
+    // Lógica robusta para manejar "." y ","
+    const hasDot = s.indexOf('.') !== -1;
+    const hasComma = s.indexOf(',') !== -1;
+    if (hasDot && hasComma) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) { // Formato 1.234,56
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else { // Formato 1,234.56
+        s = s.replace(/,/g, '');
+      }
+    }
+    // Si solo hay coma, es decimal (ej: 1234,56)
+    else if (hasComma) { 
+      s = s.replace(',', '.');
+    }
+    // Si solo hay punto, asumimos que es separador de miles (ej: 1.234)
+    // ya que los decimales son menos comunes en tus totales.
+    else if (hasDot) {
+        // Si es un formato tipo 50.7 (del propio gráfico), se manejará bien.
+        // Si es 1.234, parseFloat lo tratará como 1.234 (incorrecto)
+        // Asumimos que los números leídos de las tablas son enteros (sin decimales)
+        s = s.replace(/\./g, '');
+    }
+
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+  // Helper: cargar Chart.js si no existe
+  async function ensureChartJs(){
+    if (typeof Chart !== 'undefined') {
+    //   console.log('[bars] Chart.js ya está presente');
+      return true;
+    }
+    console.warn('[bars] Chart.js no encontrado. Cargando CDN...');
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+      s.onload = () => { console.log('[bars] Chart.js cargado'); resolve(true); };
+      s.onerror = () => { console.error('[bars] Error cargando Chart.js'); resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function showEmpty(msg){
+    const el = document.getElementById('bars-annual-empty');
+    if (msg) el.textContent = msg;
+    el?.classList.remove('d-none');
+  }
+
+  function showEmpty(msg){
+    const el = document.getElementById('bars-annual-empty');
+    if (msg) el.textContent = msg;
+    el?.classList.remove('d-none');
+  }
+
+  // --- NUEVA FUNCIÓN (Dividida en dos) ---
+  function fetchDataFromDOM() {
+    // console.log('[bars] Fetching data from DOM...');
+    
+    // --- A. Preparar datos base y tablas ---
+    const labels = [...(initialPayload.labels || [])]; 
+    const types = [...(initialPayload.types || [])];
+    const newBudget = [...(initialPayload.budget || [])];
+    const newReal = [...(initialPayload.real || [])];
+    
+    if (labels.length === 0 || types.length === 0) {
+      console.error('[bars] No initial labels/types found. Aborting DOM fetch.');
+      return null;
+    }
+
+    const monthlyRoot = document.getElementById('mc-close-month-card');
+    const projectedRoot = document.getElementById('mc-proj-month');
+    const yearRoot = document.getElementById('mc-year-proj');
+
+    if (!monthlyRoot || !projectedRoot || !yearRoot) {
+      console.warn('[bars] DOM fetch failed: One or more source tables not found.');
+      return null; 
+    }
+
+    const currentMonth = {{ (projected_month_payload.month or 0) | tojson }};
+    if (currentMonth === 0) {
+      console.error('[bars] No se pudo determinar el mes actual.');
+      return null; 
+    }
+
+    // --- B. Loop Mes a Mes (Ene-Dic) ---
+    // Bucle SÓLO para los 12 meses
+    for (let i = 0; i < types.length; i++) { 
+      const monthIndex = i + 1; 
+
+      // 1. OBTENER BUDGET
+      let budgetCell = null;
+      if (monthIndex < currentMonth) {
+        budgetCell = monthlyRoot.querySelector(`tfoot [data-cia="TOTAL"][data-month="${monthIndex}"][data-field="budget"]`);
+        if (budgetCell) newBudget[i] = parseDomNumber(budgetCell.textContent);
+      } else if (monthIndex === currentMonth) {
+        budgetCell = projectedRoot.querySelector(`tfoot [data-row-id="TOTAL"] [data-field="bg"]`);
+        if (budgetCell) newBudget[i] = parseDomNumber(budgetCell.textContent);
+      }
+      // Meses futuros (Dic) se quedan con el valor de initialPayload
+      
+      // 2. OBTENER REAL
+      let realCell = null;
+      switch (types[i]) {
+        case 'BAL': 
+          realCell = monthlyRoot.querySelector(`tfoot [data-cia="TOTAL"][data-month="${monthIndex}"][data-field="real"]`);
+          if (realCell) newReal[i] = parseDomNumber(realCell.textContent);
+          break;
+        case 'PROY_CUR': 
+          realCell = projectedRoot.querySelector(`tfoot [data-row-id="TOTAL"] [data-field="proj"]`);
+          if (realCell) newReal[i] = parseDomNumber(realCell.textContent);
+          break;
+        case 'PROY_FUT': 
+          realCell = yearRoot.querySelector(`tfoot [data-row-id="TOTAL"] [data-field="o66_month_${monthIndex}"]`);
+          if (realCell) newReal[i] = parseDomNumber(realCell.textContent);
+          break;
+      }
+    }
+
+    // --- C. Leer datos FY Totales ---
+    const proyFYCell = yearRoot.querySelector(`tfoot [data-row-id="TOTAL"] [data-field="proy_dic"]`);
+    const bgFYCell = yearRoot.querySelector(`tfoot [data-row-id="TOTAL"] [data-field="bg_fy"]`);
+    
+    // ¡AQUÍ ESTÁ LA CORRECCIÓN!
+    // El "Proyectado FY" (barra azul cielo) que quieres es proy_dic.
+    // El "Budget FY" (barra verde-azul) que quieres es bg_fy.
+    const proyFYValue = parseDomNumber(proyFYCell?.textContent);
+    const bgFYValue = parseDomNumber(bgFYCell?.textContent);
+
+    // console.log(`[bars] DOM Fetch complete. Meses (B):`, newBudget, 'Meses (R):', newReal);
+    // console.log(`[bars] DOM Fetch complete. FY (Proy): ${proyFYValue}`, 'FY (BG):', bgFYValue);
+    
+    // --- D. Retornar dos payloads separados ---
+    return {
+      // Payload 1: Meses
+      months: { 
+        labels: labels, 
+        budget: newBudget, 
+        real: newReal, 
+        types: types 
+      },
+      // Payload 2: Totales FY (Estructura corregida para Delta)
+      fy: {
+        labels: ['FY Total'], // Una sola categoría para comparar
+        budget: [bgFYValue],   // Barra Budget (BG FY)
+        real: [proyFYValue], // Barra Real (Proy FY)
+        types: ['PROY_FUT']    // Color para la barra Real
+      }
+    };
+  }
+  // --- FIN NUEVA FUNCIÓN ---
+
+  // === Función Principal para construir/actualizar el gráfico ===
+  // === Función Principal GENÉRICA para construir/actualizar un gráfico ===
+  async function buildAndRenderChart(canvasId, chartInstance, payload, showDeltas = true) {
+    
+    // Validaciones
+    if (!payload || !Array.isArray(payload.labels)) {
+      console.warn(`[bars-${canvasId}] buildAndRenderChart: payload vacío o sin labels`);
+      showEmpty(canvasId.includes('month') ? 'bars-annual-empty-months' : 'bars-annual-empty-fy');
+      return null;
+    }
+
+    const L = payload.labels.length;
+    const budget = Array.isArray(payload.budget) ? payload.budget : [];
+    const real   = Array.isArray(payload.real)   ? payload.real   : [];
+    const types  = Array.isArray(payload.types)  ? payload.types  : [];
+    
+    // --- Transformación de datos (División /1000) ---
+    const new_unit = 'kt'; // <--- Cambiado de Mt a kt
+    
+    // Limpiar etiquetas (Ene-25 -> Ene)
+    const transformedLabels = payload.labels.map(label => {
+      if (!label) return label;
+	  const monthMap = {
+            'jan': 'Ene', 'feb': 'Feb', 'mar': 'Mar', 'apr': 'Abr',
+            'may': 'May', 'jun': 'Jun', 'jul': 'Jul', 'aug': 'Ago',
+            'sep': 'Sep', 'oct': 'Oct', 'nov': 'Nov', 'dec': 'Dic',
+            // Para normalizar mayúsculas si ya viene en español
+            'ene': 'Ene', 'abr': 'Abr', 'ago': 'Ago', 'dic': 'Dic' 
+        };
+      if (label.includes('-')) { 
+        let cleanLabel = label.split('-')[0];
+		const key = cleanLabel.toLowerCase(); // "jan"
+            if (monthMap[key]) {
+                return monthMap[key]; // Devuelve "Ene"
+            }
+        return cleanLabel.charAt(0).toUpperCase() + cleanLabel.slice(1);
+      }
+      return label; 
+    });
+
+    const transformValue = (v) => {
+      if (typeof v !== 'number') return v; 
+      return parseFloat((v / 1000).toFixed(1)); 
+    };
+
+    const transformedBudget = budget.map(transformValue);
+    const transformedReal = real.map(transformValue);
+    // console.log(`[bars-${canvasId}] Datos transformados (div/1000)`);
+    // --- Fin Transformación ---
+
+    const hasAny = (arr) => arr.some(v => v !== null && v !== undefined);
+    if (!hasAny(budget) && !hasAny(real)){
+      console.warn(`[bars-${canvasId}] Todos los valores son nulos`);
+      showEmpty(canvasId.includes('month') ? 'bars-annual-empty-months' : 'bars-annual-empty-fy');
+      return null;
+    }
+
+    const ok = await ensureChartJs();
+    if (!ok){ 
+      showEmpty(canvasId.includes('month') ? 'bars-annual-empty-months' : 'bars-annual-empty-fy');
+      return null; 
+    }
+
+    const colorBudget = "#00778B";
+    const colorRealByType = {
+      "BAL":     "#F7B84B",
+      "PROY_CUR":"#808080",
+      "PROY_FUT":"#7ED6DB"
+    };
+    const realColors = types.map(t => colorRealByType[t] || "transparent");
+
+    const canvas = document.getElementById(canvasId);
+    if (!canvas){ console.error(`[bars] Canvas ${canvasId} no encontrado`); return null; }
+    const ctx = canvas.getContext('2d');
+
+    // Plugin de etiquetas (Adaptado)
+    // Plugin de etiquetas (Adaptado)
+    const labelPlugin = {
+      id: 'mcLabelPlugin',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        try {
+          const dsB = chart.data.datasets[0]; // Budget
+          const dsR = chart.data.datasets[1]; // Real
+          const mB = chart.getDatasetMeta(0);
+          const mR = chart.getDatasetMeta(1);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '12px sans-serif';
+          for (let i = 0; i < chart.data.labels.length; i++) {
+            const elB = mB.data[i], elR = mR.data[i];
+            const vB = dsB.data[i], vR = dsR.data[i]; 
+            if (vB == null && vR == null) continue;
+            const yTop = (el) => {
+              if (!el) return null;
+              const p = el.getProps(['y', 'base'], true);
+              return Math.min(p.y, p.base) - 4;
+            };
+            const topB_Y = (vB == null) ? null : yTop(elB);
+            const topR_Y = (vR == null) ? null : yTop(elR);
+            ctx.fillStyle = '#444'; 
+            ctx.textBaseline = 'bottom';
+            if(topB_Y) ctx.fillText(vB.toFixed(1), elB.x, topB_Y);
+            if(topR_Y) ctx.fillText(vR.toFixed(1), elR.x, topR_Y);
+
+            // Mostrar Deltas solo si está activado (para el gráfico de meses)
+            if (showDeltas && vB != null && vR != null) { 
+              const delta = vR - vB;
+              const pct = (vB !== 0) ? (delta / Math.abs(vB)) * 100 : 0; 
+              const topY_Overall = (topB_Y != null && topR_Y != null) ? Math.min(topB_Y, topR_Y) : (topB_Y || topR_Y);
+              const pillHeight = 28;
+              const pillY_Base = topY_Overall - 40;
+              const pillY_Top = pillY_Base - pillHeight;
+              const midX = (elB.x + elR.x) / 2;
+              const pillWidth = 70;
+              const pillColor = (delta >= 0 ? 'rgba(46, 125, 50, 0.12)' : 'rgba(198, 40, 40, 0.12)');
+              const textColor = (delta >= 0 ? '#2e7d32' : '#c62828');
+              ctx.fillStyle = pillColor;
+              ctx.beginPath();
+              ctx.roundRect(midX - (pillWidth/2), pillY_Top, pillWidth, pillHeight, [pillHeight/2]);
+              ctx.fill();
+              const deltaText = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}${new_unit}`;
+              const pctText = `(${pct.toFixed(1)}%)`;
+              ctx.fillStyle = textColor;
+              ctx.font = 'bold 11px sans-serif';
+              ctx.textBaseline = 'middle'; 
+              ctx.fillText(deltaText, midX, pillY_Top + (pillHeight / 2) - 7);
+              ctx.font = '11px sans-serif';
+              ctx.fillText(pctText, midX, pillY_Top + (pillHeight / 2) + 7);
+              ctx.strokeStyle = '#CCC';
+              ctx.lineWidth = 1;
+
+              const labelOffset = 18; // Offset para que la línea y flecha terminen por encima del número
+
+              // Dibujar la línea de la izquierda (conectando con Budget)
+              if (topB_Y != null) { // Solo dibujar si la barra existe
+                ctx.beginPath();
+                ctx.moveTo(elB.x, pillY_Base);
+                ctx.lineTo(elB.x, topB_Y - labelOffset); // Terminar antes de la etiqueta
+                ctx.stroke();
+              }
+
+              // Dibujar la línea de la derecha (conectando con Real) y la flecha
+              if (topR_Y != null) { // Solo dibujar si la barra existe
+                const arrowLength = 5; // Longitud de la flecha
+                const arrowWidth = 3;  // Ancho de la flecha
+                const finalLineY_R = topR_Y - labelOffset; // Punto final para la línea y la base de la flecha
+
+                ctx.beginPath();
+                ctx.moveTo(elR.x, pillY_Base);
+                ctx.lineTo(elR.x, finalLineY_R); // Ir hasta el punto final antes de la etiqueta
+
+                // Dibujar la punta de la flecha
+                ctx.lineTo(elR.x - arrowWidth, finalLineY_R - arrowLength);
+                ctx.moveTo(elR.x, finalLineY_R); // Mover el punto de partida al final de la línea
+                ctx.lineTo(elR.x + arrowWidth, finalLineY_R - arrowLength);
+                ctx.stroke();
+              }
+            }
+          }
+        } catch (err) { console.error(`[bars-${canvasId}] labelPlugin error:`, err); } 
+        finally { ctx.restore(); }
+      }
+    };
+
+    // Calcular Y-Max (Ajustado)
+    const allValues = [...transformedBudget, ...transformedReal].filter(v => typeof v === 'number');
+    const dataMax = allValues.length > 0 ? Math.max(...allValues) : 70;
+    const paddedMax = dataMax * (showDeltas ? 1.5 : 1.1); // Menos padding si no hay deltas
+    const yAxisMax = Math.ceil(paddedMax / 10) * 10;
+    // console.log(`[bars-${canvasId}] DataMax: ${dataMax}, yAxisMax con padding: ${yAxisMax}`);
+
+    // --- Destruir gráfico anterior si existe ---
+    if (chartInstance) {
+    //   console.log(`[bars-${canvasId}] Destruyendo instancia de gráfico anterior...`);
+      chartInstance.destroy();
+    }
+
+    // console.log(`[bars-${canvasId}] creando Chart…`);
+    const currentMonth = {{ (projected_month_payload.month or 0) | tojson }};
+
+    // Configuración de la Leyenda
+    const legendConfig = { 
+      display:true, 
+      position:'bottom',
+      labels: {
+        generateLabels: function(chart) {
+          const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+          
+          // Si no es el gráfico de meses, mostrar leyenda simple
+          if (!showDeltas || chart.data.labels.length === 1) {
+            return originalLabels.map(l => {
+              if(l.text === 'Real') {
+                l.fillStyle = colorRealByType['PROY_FUT']; // Azul cielo
+                l.strokeStyle = colorRealByType['PROY_FUT'];
+              }
+              return l;
+            });
+          }
+          
+          // Si ES el gráfico de meses, mostrar leyenda compleja
+          const customLabels = [
+            { 
+              text: 'Proyectado ' + (transformedLabels[currentMonth - 1] || ''), 
+              fillStyle: colorRealByType['PROY_CUR'], 
+              hidden: false, fontColor: '#666', strokeStyle: colorRealByType['PROY_CUR'] 
+            },
+            { 
+              text: 'Real Proyectado', 
+              fillStyle: colorRealByType['PROY_FUT'], 
+              hidden: false, fontColor: '#666', strokeStyle: colorRealByType['PROY_FUT'] 
+            }
+          ];
+          
+          const realLabel = originalLabels.find(l => l.text === 'Real');
+          if (realLabel) {
+            realLabel.fillStyle = colorRealByType['BAL']; // Amarillo
+            realLabel.strokeStyle = colorRealByType['BAL'];
+          }
+          return originalLabels.concat(customLabels);
+        }
+      }
+    };
+
+    // Crear la instancia
+    const newChartInstance = new Chart(ctx, { 
+      type: 'bar',
+      data: {
+        labels: transformedLabels,
+        datasets: [
+          { label: 'Budget', data: transformedBudget, backgroundColor: colorBudget, order: 1 },
+          { label: 'Real', data: transformedReal, backgroundColor: realColors, order: 2 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { 
+            grid: { display:false }, 
+            ticks: { autoSkip:false, maxRotation:0 } 
+          },
+          y: { 
+            beginAtZero:true, 
+            grid: {display: false, color:'rgba(0,0,0,.06)' },
+            max: yAxisMax
+          }
+        },
+        plugins: {
+		  datalabels: {
+			display: false
+		  },
+          legend: legendConfig, // <--- Leyenda dinámica
+          tooltip: {
+            callbacks: {
+              label(ctx){
+                const v = ctx.parsed.y;
+                return ` ${ctx.dataset.label}: ${v==null ? '—' : v.toFixed(1)}`;
+              }
+            }
+          }
+        }
+      },
+      plugins: [labelPlugin]
+    });
+
+    return newChartInstance; // Devolver la nueva instancia
+  } // --- Fin de buildAndRenderChart ---
+
+  // ==== 7. Ejecución al Cargar y Escuchadores ====
+  
+  // Función unificada para refrescar AMBOS gráficos
+  async function refreshAllCharts(source = 'unknown') {
+    // console.log(`[bars] Refrescando todos los gráficos (source: ${source})`);
+    const allData = fetchDataFromDOM();
+    
+    if (allData && allData.months && allData.fy) {
+      // Renderizar Gráfico 1: Meses
+      monthsChartInstance = await buildAndRenderChart(
+        'bars-annual-months', 
+        monthsChartInstance, 
+        allData.months,
+        true // showDeltas = true
+      );
+      
+      // Renderizar Gráfico 2: Totales FY
+      fyChartInstance = await buildAndRenderChart(
+        'bars-annual-fy', 
+        fyChartInstance, 
+        allData.fy,
+        true // showDeltas = true
+      );
+    } else {
+      console.warn(`[bars] No se pudieron obtener datos del DOM para refrescar (source: ${source})`);
+    }
+  }
+
+  // Carga inicial
+  // Esperar a que JS cargue y las otras tablas existan.
+  await ensureChartJs(); 
+  setTimeout(() => {
+    refreshAllCharts('initial load');
+  }, 500); // 500ms para que las otras tablas (monthly, projected) terminen sus propios cálculos
+
+  // Escuchador de notificaciones de otras tablas
+  document.addEventListener('projectionAppUpdated', (e) => {
+    if (e.detail?.source === 'annualBars') return; // No auto-notificarse
+    
+    // Refrescar ambos gráficos cuando cualquier otra tabla notifique un cambio
+    refreshAllCharts(e.detail?.source || 'external');
+  });
+  
+})();
+</script>

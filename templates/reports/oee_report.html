@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid dashboard-container use-amsa-bg" style="background-color: rgb(255, 255, 255);">
+    <div class="row justify-content-center align-items-center">
+        <div class="card w-100" style="margin-bottom: 10px; padding: 20px;">
+            <h3 style="color: rgba(51, 145, 161, 1); font-weight: bold; margin: 0 0 15px 0;">
+                Reporte Adherencia geométrica cierre semanal y mensual
+            </h3>
+            <form method="get" class="d-flex gap-2 mb-4" style="max-width:800px;margin:auto;">
+                <select name="anio" class="form-control" onchange="this.form.submit()">
+                    <option value="">Año</option>
+                    {% for a in anios %}
+                        <option value="{{ a }}" {% if a == anio_seleccionado %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+                <select name="mes" class="form-control" onchange="this.form.submit()">
+                    <option value="">Mes</option>
+                    {% for m in meses %}
+                        <option value="{{ m }}" {% if m == mes_seleccionado %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+                <select name="semana" class="form-control">
+                    <option value="">Semana</option>
+                    {% for s in semanas %}
+                        <option value="{{ s }}" {% if s == semana_seleccionada %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Aplicar filtro</button>
+            </form>
+            {% if anio_seleccionado and mes_seleccionado and semana_seleccionada %}
+                <div id="grafico-fases" style="width:100%;max-width:1400px;height:700px;margin:auto;"></div>
+            {% else %}
+                <div class="text-center text-muted" style="margin-top:40px;">
+                    <i class="fa fa-filter"></i> Selecciona año, mes y semana para ver el gráfico.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if anio_seleccionado and mes_seleccionado and semana_seleccionada %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script>
+    const chartData = {{ chart_data | tojson | safe }};
+    const fases = chartData.FASE || [];
+    const dentroPlan = chartData["Dentro del Plan"] || [];
+    const atraso = chartData["Atraso"] || [];
+    const fueraPlan = chartData["Fuera del Plan"] || [];
+
+    const trace1 = {
+        x: fases,
+        y: dentroPlan,
+        name: 'Dentro del Plan',
+        type: 'bar',
+        marker: { color: 'rgba(0, 200, 83, 0.7)' }, // Verde semáforo agua intenso
+        text: dentroPlan.map(v => v + '%'),
+        textposition: 'inside',
+        insidetextanchor: 'middle'
+    };
+    const trace2 = {
+        x: fases,
+        y: atraso,
+        name: 'Atraso',
+        type: 'bar',
+        marker: { color: 'rgba(229, 57, 53, 0.7)' }, // Rojo semáforo agua intenso
+        text: atraso.map(v => v + '%'),
+        textposition: 'inside',
+        insidetextanchor: 'middle'
+    };
+    const trace3 = {
+        x: fases,
+        y: fueraPlan,
+        name: 'Fuera del Plan',
+        type: 'bar',
+        marker: { color: 'rgba(255, 214, 0, 0.7)' }, // Amarillo semáforo agua intenso
+        text: fueraPlan.map(v => v + '%'),
+        textposition: 'inside',
+        insidetextanchor: 'middle'
+    };
+
+    const data = [trace1, trace2, trace3];
+    const layout = {
+        barmode: 'stack',
+        title: 'Distribución por FASES',
+        yaxis: { title: 'Porcentaje (%)' },
+        margin: { t: 80, r: 60, l: 80, b: 80 },
+        height: 700,
+        width: 1400,
+        font: { size: 16 },
+        hoverlabel: { font: { size: 22 } } // <-- Agranda el tooltip
+    };
+
+    Plotly.newPlot('grafico-fases', data, layout, {responsive: true});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,2576 @@
+{% macro data_table(config, readonly=False) %}
+<div id="amTableShell" class="table-container is-preload">
+	
+	<div class="table-header-top d-flex justify-content-between align-items-center mb-3">
+		<div class="d-flex flex-column">
+			<h5 class="m-0">{{ config.title }}</h5>
+			<span class="text-muted small">
+				Datos actualizados al: {{ data_date_str | default('Fecha no disponible') }}
+			</span>
+		</div>
+		
+		{# 🔽 oculta controles de edición en modo video wall y si no tiene permiso #}
+		{% if not readonly and has_perm(Permission.HOME_EDITAR_VALORES) %}
+		<div class="btn-group ms-2" hidden>
+			<button id="btnEditToggle" class="btn btn-outline-primary">Editar datos</button>
+			<button id="btnCommitValues" class="btn btn-outline-success">Ver valores</button>
+		</div>
+		{% endif %}
+	</div>
+
+	{# 🔽 Botones ocultos para forzar vista CEN #}
+	<div class="btn-group scope-btn-group mb-3 " style="display: none;">
+		<button id="btnAMSA" class="btn btn-primary">AMSA</button>
+		<button id="btnMLP" class="btn btn-secondary">MLP</button>
+		<button id="btnCEN" class="btn btn-secondary">CEN</button>
+		<button id="btnANT" class="btn btn-secondary">ANT</button>
+		<button id="btnCMZ" class="btn btn-secondary">CMZ</button>
+	</div>
+
+	<div id="defaultTable" class="table-responsive">
+		<h6 class="text-center expandable-header" data-header="Producción">Producción</h6>
+		<table class="table table-hover data-table" id="produccionTable">
+			<thead>
+				<tr>
+					<th colspan="2"></th>
+					{% for group, columns in config.group_headers.items() %}
+					<th colspan="{{ columns|length }}" class="text-center">{{ group }}</th>
+					{% endfor %}
+				</tr>
+				<tr>
+					<th colspan="2"></th>
+					{% for group, dates in config.nested_group_headers.items() %}
+					<th colspan="{{ config.group_headers[group]|length }}" class="text-center">{{ dates[0] }}</th>
+					{% endfor %}
+				</tr>
+				<tr>
+					{% for header in config.headers %}
+					<th class="text-center">{{ header }}</th>
+					{% endfor %}
+				</tr>
+			</thead>
+			<tbody>
+				{% for indicator_name, indicator_config in config.table_formats.indicators.items() if
+				indicator_config.category == 'Planta' %}
+				{% for row in config.data if row[0] == indicator_name %}
+				{% set indicator_id = row[0] %}
+				{% set indicator_config = config.table_formats.indicators.get(indicator_id, {}) %}
+				{% set decimals = indicator_config.get('decimals', 0) %}
+				<tr>
+					<td class="text-center">{{ indicator_config.visual_name or row[0] }}</td>
+					<td class="text-center">{{ row[1] }}</td>
+					{% for cell in row[2:-2] %}
+					{% set cell_idx = loop.index0 + 2 %}
+					{% if cell_idx in [5,10,18,25] and cell is number %}
+					<td class="text-center">{{ "%.0f"|format(cell) }}%</td>
+					{% elif cell_idx in [6,11,19,26] and cell is number %}
+					<td class="text-center">
+						<span class="dot
+											{% if cell == 1 %}bg-success
+											{% elif cell == 0 %}bg-warning
+											{% else %}bg-danger
+											{% endif %}">
+						</span>
+					</td>
+					{% elif cell_idx in [2,3,4,7,8,9,12,13,14,15,16,17,20,21,22,23,24] and cell is number %}
+					<td class="text-center">{{ "{{:,.{}f}}".format(decimals).format(cell|round(decimals, 'common')) }}
+					</td>
+					{% else %}
+					<td class="text-center">{{ cell }}</td>
+					{% endif %}
+					{% endfor %}
+				</tr>
+				{% endfor %}
+				{% endfor %}
+			</tbody>
+			<tfoot>
+				<tr id="produccionTotals"></tr>
+			</tfoot>
+		</table>
+
+		<h6 class="text-center mt-4 expandable-header" data-header="Extracción">Extracción</h6>
+		<table class="table table-hover data-table" id="extraccionTable">
+			<thead>
+				<tr>
+					<th colspan="2"></th>
+					{% for group, columns in config.group_headers.items() %}
+					<th colspan="{{ columns|length }}" class="text-center">{{ group }}</th>
+					{% endfor %}
+				</tr>
+				<tr>
+					<th colspan="2"></th>
+					{% for group, dates in config.nested_group_headers.items() %}
+					<th colspan="{{ config.group_headers[group]|length }}" class="text-center">{{ dates[0] }}</th>
+					{% endfor %}
+				</tr>
+				<tr>
+					{% for header in config.headers %}
+					<th class="text-center">{{ header }}</th>
+					{% endfor %}
+				</tr>
+			</thead>
+			<tbody>
+				{% for indicator_name, indicator_config in config.table_formats.indicators.items() if
+				indicator_config.category == 'Mina' %}
+				{% for row in config.data if row[0] == indicator_name %}
+				{% set indicator_id = row[0] %}
+				{% set indicator_config = config.table_formats.indicators.get(indicator_id, {}) %}
+				{% set decimals = indicator_config.get('decimals', 0) %}
+				<tr>
+					<td class="text-center">{{ indicator_config.visual_name or row[0] }}</td>
+					<td class="text-center">{{ row[1] }}</td>
+					{% for cell in row[2:-2] %}
+					{% set cell_idx = loop.index0 + 2 %}
+					{% if cell_idx in [5,10,18,25] and cell is number %}
+					<td class="text-center">{{ "%.0f"|format(cell) }}%</td>
+					{% elif cell_idx in [6,11,19,26] and cell is number %}
+					<td class="text-center">
+						<span class="dot
+											{% if cell == 1 %}bg-success
+											{% elif cell == 0 %}bg-warning
+											{% else %}bg-danger
+											{% endif %}">
+						</span>
+					</td>
+					{% elif cell_idx in [2,3,4,7,8,9,12,13,14,15,16,17,20,21,22,23,24] and cell is number %}
+					<td class="text-center">{{ "{{:,.{}f}}".format(decimals).format(cell|round(decimals, 'common')) }}
+					</td>
+					{% else %}
+					<td class="text-center">{{ cell }}</td>
+					{% endif %}
+					{% endfor %}
+				</tr>
+				{% endfor %}
+				{% endfor %}
+			</tbody>
+			<tfoot>
+				<tr id="extraccionTotals"></tr>
+			</tfoot>
+		</table>
+	</div>
+
+	<div id="filteredTable" class="table-responsive d-none">
+		<table class="table table-hover data-table" id="table_{{ config.id }}">
+			<thead>
+				<tr>
+					<th colspan="2" scope="col"></th>
+					{% set group_list = config.group_headers.items() %}
+					{% for group, columns in group_list %}
+					<th colspan="{{ columns|length }}" scope="col"
+						class="text-center {% if not loop.last %}th-separator{% endif %}">
+						{{ group }}
+					</th>
+					{% endfor %}
+				</tr>
+				<tr>
+					<th colspan="2"></th>
+					{% for group, dates in config.nested_group_headers.items() %}
+					<th colspan="{{ config.group_headers[group]|length }}" class="text-center">{{ dates[0] }}</th>
+					{% endfor %}
+				</tr>
+				<tr>
+					{% for header in config.headers %}
+					<th class="text-center">{{ header }}</th>
+					{% endfor %}
+				</tr>
+			</thead>
+			<tbody id="filteredTableBody">
+				</tbody>
+		</table>
+	</div>
+	<h6 id="cuGrupoHeader" class="m-0 small-header">(*) Producción Cu Grupo Minero: MLP + CEN + ANT + 0.5 * CMZ </h6>
+	<h6 id="cuCenMsgHeader" class="m-0 small-header">(*) Rendimiento: Considera SAG y Chancado 2° / 3° </h6>
+
+</div>
+<style>
+	/* Keep your existing styles */
+	.table-container {
+		background: white;
+		border-radius: 12px;
+		padding: 1.5rem;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.table th {
+		background-color: #005d70;
+		color: white;
+	}
+
+	.dot {
+		height: 15px;
+		width: 15px;
+		border-radius: 50%;
+		display: inline-block;
+		margin: 0 auto;
+	}
+
+	.bg-success {
+		background-color: #22c55e;
+	}
+
+	.bg-warning {
+		background-color: #f59e0b;
+	}
+
+	.bg-danger {
+		background-color: #ef4444;
+	}
+
+	.small-header {
+		color: #999999;
+		padding: 0px;
+		margin: 0px;
+	}
+
+	/* Centrar todas las celdas */
+	td.text-center {
+		text-align: center;
+	}
+
+	/* Encabezados principales */
+	.group-header-category {
+		background-color: #007A94 !important;
+		color: white !important;
+		font-weight: 600;
+		font-size: 1.1rem;
+	}
+
+	/* Hacer clickeables los headers de sección (Planta/Mina en la vista filtrada) */
+	.group-header-category {
+		cursor: pointer;
+	}
+
+	/* Headers expandibles (solo títulos de AMSA: Producción / Extracción) */
+	.expandable-header {
+		background-color: #007A94;
+		color: white;
+		font-weight: 600;
+		font-size: 1.05rem;
+		padding: 0.4rem;
+		border-radius: 6px;
+		cursor: pointer;
+		user-select: none;
+		transition: background 0.2s;
+	}
+
+	.expandable-header:hover {
+		background-color: #005d70;
+	}
+
+	/* Sub-headers expandibles (p. ej. CEN: Súlfuros, OX, OXE, Total / Rajo…) */
+	.sub-header-category.expandable {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	.sub-header-category.expandable:hover {
+		background-color: #ccebf0 !important;
+	}
+
+	/* Indicadores visuales para expandido/colapsado */
+	/* .expanded::after { content: " ▼"; }
+.collapsed::after { content: " ►"; } */
+
+	/* Sub-separadores */
+	.sub-header-category {
+		background-color: #e6f7fa !important;
+		color: #007A94 !important;
+		font-weight: 500;
+		font-size: 0.95rem;
+		padding: 0.3rem 0;
+		text-align: center;
+	}
+
+	.th-separator {
+		border-right: 1px solid #ddd !important;
+	}
+
+	/* Estilo para KPIs expandibles (padres) */
+	.expandable-parent {
+		color: #007A94;
+		font-weight: 600;
+		cursor: pointer;
+		padding: 0.2rem 0.4rem;
+		margin: 0 -0.4rem;
+		border-radius: 4px;
+		transition: all 0.2s ease;
+		display: inline-block;
+	}
+
+	.expandable-parent:hover {
+		background-color: #e6f7fa;
+		color: #005d70;
+	}
+
+	/* Para mantener alineación vertical */
+	td.text-center .expandable-parent {
+		line-height: 1.2;
+	}
+
+	/* Alinear a la izquierda solo la primera columna (Indicador) */
+	#filteredTableBody td:first-child,
+	#produccionTable td:first-child,
+	#extraccionTable td:first-child {
+		text-align: left;
+		padding-left: 12px;
+	}
+
+	/* Excepción: primera celda (Indicador) → alinear a la izquierda */
+	td.text-center:first-child {
+		text-align: left;
+		padding-left: 12px;
+	}
+
+	/* Hijos: fondo claro */
+	.expandable-child {
+		background-color: #f8f9fa !important;
+	}
+
+	/* Sangría para padres expandibles */
+	.indented-parent {
+		text-align: left !important;
+		padding-left: 1rem !important;
+		font-size: 0.95em;
+		color: #444;
+	}
+
+	/* Sangría para hijos (1rem más que el padre) */
+	.indented-child {
+		text-align: left !important;
+		padding-left: 2rem !important;
+		font-size: 0.95em;
+		color: #444;
+	}
+
+	/* Evita que los encabezados se rompan en "R-PM", "R-BG", etc. */
+	.table th {
+		word-break: keep-all;
+		white-space: nowrap;
+	}
+
+	.row-readonly td {
+		background-color: #f7fafc !important;
+	}
+
+	.row-readonly .form-control {
+		background-color: #f7fafc;
+		pointer-events: none;
+	}
+
+		/* Evita el "flash" inicial del resumen al cargar. Se remueve en JS al estar listo */
+	.table-container.is-preload { visibility: hidden; }
+	.table-container.fade-in { animation: dashFadeIn .15s ease-out both; }
+
+	@keyframes dashFadeIn {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+	}
+
+	/* --- 🔽 Estilos para Botones de Scope --- */
+
+	/* 1. Contenedor de botones (para que ocupe el ancho completo) */
+	.scope-btn-group {
+		display: flex;
+		width: 100%; /* 🔽 MODIFICADO: Ocupa el ancho completo de la fila */
+	}
+
+	/* 2. Botones individuales (para que se expandan) */
+	.scope-btn-group .btn {
+		flex-grow: 1;
+		/* Cada botón se estira por igual */
+		margin: 0 0.2rem;
+		/* Pequeña separación entre botones */
+		transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+		border-radius: 6px;
+		/* Bordes redondeados como en la foto */
+		font-weight: 600;
+	}
+
+	/* Quitar márgenes de los extremos */
+	.scope-btn-group .btn:first-child {
+		margin-left: 0;
+	}
+
+	.scope-btn-group .btn:last-child {
+		margin-right: 0;
+	}
+
+	/* 3. Estilo Inactivo (usa .btn-secondary que ya pone el JS) */
+	.scope-btn-group .btn.btn-secondary {
+		background-color: #ffffff;
+		color: #007A94;
+		border: 1px solid #007A94;
+	}
+
+	/* 4. Estilo Activo (usa .btn-primary que ya pone el JS) */
+	.scope-btn-group .btn.btn-primary {
+		background-color: #007A94 !important; /* <-- Este es el color solicitado */
+		color: #ffffff;
+		border: 1px solid #007A94 !important;
+	}
+
+	/* 5. Hover sobre inactivo */
+	.scope-btn-group .btn.btn-secondary:hover {
+		background-color: #007A94;
+		color: #ffffff;
+	}
+
+	/* 6. Hover sobre activo (opcional, para un efecto más oscuro) */
+	.scope-btn-group .btn.btn-primary:hover {
+		background-color: #005d70;
+		border-color: #005d70;
+	}
+	/* --- 🔼 FIN: Estilos para Botones de Scope --- */
+
+	.table th {
+		background-color: #005d70;
+		color: white;
+	}
+
+	.dot {
+		height: 15px;
+		width: 15px;
+		border-radius: 50%;
+		display: inline-block;
+		margin: 0 auto;
+	}
+
+	.bg-success {
+		background-color: #22c55e;
+	}
+
+	.bg-warning {
+		background-color: #f59e0b;
+	}
+
+	.bg-danger {
+		background-color: #ef4444;
+	}
+
+	.small-header {
+		color: #999999;
+		padding: 0px;
+		margin: 0px;
+	}
+
+	/* Centrar todas las celdas */
+	td.text-center {
+		text-align: center;
+	}
+
+	/* Encabezados principales */
+	.group-header-category {
+		background-color: #007A94 !important;
+		color: white !important;
+		font-weight: 600;
+		font-size: 1.1rem;
+	}
+
+	/* Hacer clickeables los headers de sección (Planta/Mina en la vista filtrada) */
+	.group-header-category {
+		cursor: pointer;
+	}
+
+	/* Headers expandibles (solo títulos de AMSA: Producción / Extracción) */
+	.expandable-header {
+		background-color: #007A94;
+		color: white;
+		font-weight: 600;
+		font-size: 1.05rem;
+		padding: 0.4rem;
+		border-radius: 6px;
+		cursor: pointer;
+		user-select: none;
+		transition: background 0.2s;
+	}
+
+	.expandable-header:hover {
+		background-color: #005d70;
+	}
+
+	/* Sub-headers expandibles (p. ej. CEN: Súlfuros, OX, OXE, Total / Rajo…) */
+	.sub-header-category.expandable {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	.sub-header-category.expandable:hover {
+		background-color: #ccebf0 !important;
+	}
+
+	/* Indicadores visuales para expandido/colapsado */
+	/* .expanded::after { content: " ▼"; }
+	.collapsed::after { content: " ►"; } */
+
+	/* Sub-separadores */
+	.sub-header-category {
+		background-color: #e6f7fa !important;
+		color: #007A94 !important;
+		font-weight: 500;
+		font-size: 0.95rem;
+		padding: 0.3rem 0;
+		text-align: center;
+	}
+
+	.th-separator {
+		border-right: 1px solid #ddd !important;
+	}
+
+	/* Estilo para KPIs expandibles (padres) */
+	.expandable-parent {
+		color: #007A94;
+		font-weight: 600;
+		cursor: pointer;
+		padding: 0.2rem 0.4rem;
+		margin: 0 -0.4rem;
+		border-radius: 4px;
+		transition: all 0.2s ease;
+		display: inline-block;
+	}
+
+	.expandable-parent:hover {
+		background-color: #e6f7fa;
+		color: #005d70;
+	}
+
+	/* Para mantener alineación vertical */
+	td.text-center .expandable-parent {
+		line-height: 1.2;
+	}
+
+	/* Alinear a la izquierda solo la primera columna (Indicador) */
+	#filteredTableBody td:first-child,
+	#produccionTable td:first-child,
+	#extraccionTable td:first-child {
+		text-align: left;
+		padding-left: 12px;
+	}
+
+	/* Excepción: primera celda (Indicador) → alinear a la izquierda */
+	td.text-center:first-child {
+		text-align: left;
+		padding-left: 12px;
+	}
+
+	/* Hijos: fondo claro */
+	.expandable-child {
+		background-color: #f8f9fa !important;
+	}
+
+	/* Sangría para padres expandibles */
+	.indented-parent {
+		text-align: left !important;
+		padding-left: 1rem !important;
+		font-size: 0.95em;
+		color: #444;
+	}
+
+	/* Sangría para hijos (1rem más que el padre) */
+	.indented-child {
+		text-align: left !important;
+		padding-left: 2rem !important;
+		font-size: 0.95em;
+		color: #444;
+	}
+
+	/* Evita que los encabezados se rompan en "R-PM", "R-BG", etc. */
+	.table th {
+		word-break: keep-all;
+		white-space: nowrap;
+	}
+
+	.row-readonly td {
+		background-color: #f7fafc !important;
+	}
+
+	.row-readonly .form-control {
+		background-color: #f7fafc;
+		pointer-events: none;
+	}
+
+		/* Evita el "flash" inicial del resumen al cargar. Se remueve en JS al estar listo */
+	.table-container.is-preload { visibility: hidden; }
+	.table-container.fade-in { animation: dashFadeIn .15s ease-out both; }
+
+	@keyframes dashFadeIn {
+	from { opacity: 0; }
+	to  	{ opacity: 1; }
+	}
+
+	/* SOLUCIÓN SIMPLE: Hover con azul más claro */
+	.table th {
+		background-color: #005d70 !important;
+		color: white;
+		transition: background-color 0.2s ease;
+	}
+
+	.table th:hover {
+		background-color: #007a94 !important; /* 25% más claro */
+		color: white;
+	}
+
+	/* Para encabezados en thead específicamente */
+	.table thead th:hover {
+		background-color: #007a94 !important;
+		color: white;
+	}
+
+</style>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		const defaultTable = document.getElementById('defaultTable');
+		const filteredTable = document.getElementById('filteredTable');
+		const tbody = document.getElementById('filteredTableBody');
+
+		// Extract config from template
+		const ciaCategories = {{ (config.options.categories if config.options else { }) | tojson }};
+		const indicators = {{ config.table_formats.indicators | tojson | safe }};
+		const kpiGroups = {{ (config.table_formats.kpi_groups if config.table_formats.kpi_groups else { }) | tojson }};
+		const subHeaders = {{ (config.table_formats.sub_headers if config.table_formats.sub_headers else[]) | tojson }};
+		const totalsConfig = {{ (config.table_formats.totals if config.table_formats.totals else { }) | tojson }};
+		const totalsOrder = {{ config.totals_order | tojson | safe }};
+		const allData = {{ config.data | tojson }};
+		const headers = {{ config.headers | tojson }};
+		const DATA_COL_START = 2; // columnas de datos empiezan en headers[2] => tds[2]
+		const SECTION_ENDS = [6, 11, 19];
+
+		// Piado
+		const pisado = {{ (pisado_formats if pisado_formats else { }) | tojson | safe }};
+		const editWhitelist = pisado.edit_whitelist || {};
+		const lockRowsCfg = pisado.lock_rows || {};
+		const editableCols = new Set((pisado.editable_columns || ["PM", "R", "BG", "F3+9", "O6+6"]).map(s => s.toUpperCase()));
+
+		// === Feature flags ===
+		const OVERRIDES_READ_MODE = 'off';
+
+		const HEADER_OFFSET = (
+			normalizeHeader(headers[0]).toUpperCase() === 'INDICADOR' &&
+			normalizeHeader(headers[1]) === ''
+		) ? 2 : 0;
+
+		// headers de datos realmente alineados con tds[2..]
+		const dataHeaders = headers.slice(HEADER_OFFSET);
+
+		// === DEBUG GLOBAL ===
+		const PISADO_DEBUG = true;
+
+		// Límite de cada bloque (DAY/WTD/MTD/YTD) dentro de dataHeaders usando separadores vacíos ('')
+		const BLOCK_ENDS_HDR = (() => {
+			const ends = [];
+			let start = 0;
+			for (let i = 0; i < dataHeaders.length; i++) {
+				if (!normalizeHeader(dataHeaders[i])) { // '' => separador
+					if (i - 1 >= start) ends.push(i - 1);
+					start = i + 1;
+				}
+			}
+			if (start <= dataHeaders.length - 1) ends.push(dataHeaders.length - 1);
+			return ends; // p.ej. [3, 8, 16, 23]
+		})();
+
+		// === DateKey unificado ===
+		const RAW_UPDATE = "{{ g.last_update | default('', true) }}";
+		let LAST_OVERRIDE_DATE_KEY = null; // se setea en applyServerOverrides cuando el GET resulte OK
+
+		// ----Listo/oculto hasta render estable (evita flash y sirve al PDF) ----
+		const DASH_SHELL = document.getElementById('amTableShell');
+		let DASH_READY = false;
+
+		function markDashboardReadyOnce() {
+			if (DASH_READY) return;
+			DASH_READY = true;
+
+			// Mostrar el shell y hacer fade-in
+			if (DASH_SHELL) {
+				DASH_SHELL.classList.remove('is-preload');
+				DASH_SHELL.classList.add('fade-in');
+			}
+
+			// Señal global para exportPDF (y cualquier otra lógica que espere "ready")
+			document.documentElement.dataset.dashboardReady = '1';
+			document.dispatchEvent(new CustomEvent('dashboardReady'));
+		}
+
+		// `scopeChanged` se dispara al final de showCIA(); lo usamos para marcar "ready" una sola vez.
+		document.addEventListener('scopeChanged', () => {
+			// Espera 1 frame para garantizar que el DOM quedó pintado
+			requestAnimationFrame(() => markDashboardReadyOnce());
+		});
+
+
+		function pickPreferredDateKey() {
+			// Reutiliza tu helper existente
+			const variants = buildDateKeyVariants(RAW_UPDATE);
+			// Preferimos la primera variante “real” (no __NO_PARAM__)
+			for (const v of variants) if (v !== "__NO_PARAM__") return v;
+			return null; // si no hay, dejamos null (servidor debe aceptar sin date_key)
+		}
+
+		// Dado un índice efectivo (en dataHeaders), devuelve [start,end] del bloque al que pertenece
+		function getBlockBoundsForEffectiveIdx(eIdx) {
+			let start = 0;
+			let end = dataHeaders.length - 1;
+			for (const bEnd of BLOCK_ENDS_HDR) {
+				if (eIdx <= bEnd) { end = bEnd; break; }
+				start = bEnd + 1;
+			}
+			return [start, end];
+		}
+
+		// Devuelve DAY/WTD/MTD/YTD si existe; si no, cadena vacía
+		function getTimePrefix(h) {
+			const m = String(h || "").match(/^(DAY|WTD|MTD|YTD)\b/i);
+			return m ? m[0].toUpperCase() : "";
+		}
+
+		// Busca por etiqueta dentro del mismo bloque del índice efectivo
+		function findHeaderIndexInSameBlock(eIdx, labelOptions) {
+			const [startIdx, endIdx] = getBlockBoundsForEffectiveIdx(eIdx);
+			const wanted = new Set(labelOptions.map(s => s.toUpperCase()));
+			for (let i = startIdx; i <= endIdx; i++) {
+				const base = normalizeHeader(dataHeaders[i]).toUpperCase();
+				if (!isDerived(base) && wanted.has(base)) return i;
+			}
+			return -1;
+		}
+
+		// === Dump legible de columnas y permisos de edición ===
+		function debugDumpEditableMatrix(headers, contextLabel = "") {
+			if (!PISADO_DEBUG) return;
+			try {
+				const rows = headers.map((h, idx) => {
+					const normalized = normalizeHeader(h);
+					const derived = isDerived(h);
+					const editable = !derived && isEditableColumn(h);
+					return {
+						idx,
+						header: h,
+						normalized,
+						derived,
+						editable
+					};
+				});
+				// console.group(`[Pisado][DEBUG] ${contextLabel} · headers=${headers.length}`);
+				// console.log("[Pisado][DEBUG] headers (raw):", headers);
+				// console.table(rows);
+				// console.groupEnd();
+			} catch (e) {
+				console.error("[Pisado][DEBUG] fallo al dumpear matriz de columnas:", e);
+			}
+		}
+		// Track expanded states
+		// headers: Producción/Extracción (vista default AMSA)
+		// parents: KPIs padres (jerarquía KPI→hijos)
+		// subHeaders: sub-divisores (p.ej. CEN: Súlfuros, OX, OXE, Total...)
+		// groups: headers de sección en vista filtrada (Planta/Mina)
+		const expandedState = {};
+		let currentCIA = 'AMSA'; // por defecto AMSA
+
+		// --- Toggle headers de la vista default (AMSA): Producción / Extracción ---
+		document.querySelectorAll('.expandable-header').forEach(el => {
+			const key = el.dataset.header;
+			el.classList.add('expanded'); // estado inicial expandido
+
+			el.addEventListener('click', () => {
+				if (!expandedState[currentCIA]) {
+					expandedState[currentCIA] = { headers: {}, parents: {}, subHeaders: {}, groups: {} };
+				}
+				const table = el.nextElementSibling; // la <table> que sigue al <h6>
+				const isOn = expandedState[currentCIA].headers[key] ?? true;
+
+				if (isOn) {
+					table.classList.add('d-none');
+					el.classList.remove('expanded'); el.classList.add('collapsed');
+
+					// 🔴 Resetear todos los padres dentro de esta tabla
+					table.querySelectorAll('tr[data-indicator]').forEach(r => {
+						const parentKey = `P:${r.dataset.indicator}`;
+						expandedState[currentCIA].parents[parentKey] = false;
+					});
+				} else {
+					table.classList.remove('d-none');
+					el.classList.add('expanded'); el.classList.remove('collapsed');
+				}
+				expandedState[currentCIA].headers[key] = !isOn;
+			});
+		});
+
+		// Helper: Format cell
+		function formatCell(cell, cellIdx, indicatorId) {
+			// *** Manejo de valores nulos o no numéricos ***
+			if (cell === null || cell === undefined || cell === "" || (typeof cell === 'number' && isNaN(cell))) {
+				return ""; // Mostrar celda vacía
+			}
+			if (typeof cell !== 'number') {
+				return cell; // Si no es número pero no es nulo, devolver tal cual (ej. texto)
+			}
+			// *** Formato para números ***
+			const indicatorConfig = indicators[indicatorId] || {};
+			const decimals = indicatorConfig.decimals !== undefined ? indicatorConfig.decimals : 0;
+			if ([5, 10, 18, 25].includes(cellIdx)) {
+				return `${Math.round(cell)}%`;
+			}
+			if ([6, 11, 19, 26].includes(cellIdx)) {
+				const color = cell === 1 ? 'bg-success' : cell === 0 ? 'bg-warning' : 'bg-danger';
+				return `<span class="dot ${color}"></span>`;
+			}
+			if ([2, 3, 4, 7, 8, 9, 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 24].includes(cellIdx)) {
+				return new Intl.NumberFormat('es-CL', {
+					minimumFractionDigits: decimals,
+					maximumFractionDigits: decimals
+				}).format(cell);
+			}
+			return cell;
+		}
+
+		// --- Jerarquía por contexto ---
+		function getChildrenForParent(parentId, context) {
+			// 1) pisado.composites por scope o ALL
+			const fromPisado = (pisado.composites?.[context]?.[parentId]) ?? (pisado.composites?.ALL?.[parentId]);
+			if (Array.isArray(fromPisado)) return fromPisado;
+
+			// 2) fallback a table_formats.kpi_groups (tu lógica existente)
+			const group = kpiGroups[parentId];
+			if (!group) return null;
+
+			if (typeof group === 'object' && !Array.isArray(group)) {
+				return group[context] || null;
+			}
+			if (Array.isArray(group)) {
+				return group;
+			}
+			return null;
+		}
+
+		function isChildOfAnyParent(indicatorId, context) {
+			for (const parentId in kpiGroups) {
+				const children = getChildrenForParent(parentId, context);
+				if (children && children.includes(indicatorId)) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		// Build and show filtered table for a CIA
+		function showCIA(cia) {
+
+			currentCIA = cia;
+			if (cia === 'CMZ') {
+				console.debug('[Pisado][CMZ] whitelist=', editWhitelist?.CMZ || null);
+				console.debug('[Pisado][CMZ] lock_rows=', lockRowsCfg?.CMZ || null);
+				console.debug('[Pisado][CMZ] composites parent->children=', pisado?.composites?.CMZ || null);
+			}
+
+			if (!expandedState[currentCIA]) {
+				expandedState[currentCIA] = { headers: {}, parents: {}, subHeaders: {}, groups: {} };
+			}
+			const cuGrupoHeader = document.getElementById('cuGrupoHeader');
+			const cuCenMsgHeader = document.getElementById('cuCenMsgHeader');
+
+			if (cuGrupoHeader) {
+				cuGrupoHeader.style.display = (cia === 'AMSA') ? 'block' : 'none';
+			}
+			if (cuCenMsgHeader) {
+				cuCenMsgHeader.style.display = (cia === 'CEN') ? 'block' : 'none';
+			}
+
+			defaultTable.classList.add('d-none');
+			filteredTable.classList.remove('d-none');
+
+			// Update ONLY the CIA buttons (no tocar botones de edición)
+			['AMSA', 'MLP', 'CEN', 'ANT', 'CMZ'].forEach(tag => {
+				const btn = document.getElementById(`btn${tag}`);
+				if (!btn) return;
+				if (tag === cia) {
+					btn.classList.remove('btn-secondary');
+					btn.classList.add('btn-primary');
+				} else {
+					btn.classList.remove('btn-primary');
+					btn.classList.add('btn-secondary');
+				}
+			});
+
+			const categoryKeys = Object.keys(ciaCategories);
+			if (!categoryKeys.includes(cia)) {
+				tbody.innerHTML = `<tr><td colspan="${headers.length}">No data available for ${cia}</td></tr>`;
+				return;
+			}
+
+			const allowedIndicators = ciaCategories[cia];
+			const plantaRows = [];
+			const minaRows = [];
+
+			// Map data by indicator ID for quick lookup
+			const dataMap = {};
+			allData.forEach(row => {
+				dataMap[row[0]] = row;
+			});
+
+			// Filter and group
+			allowedIndicators.forEach(indicatorId => {
+				const row = dataMap[indicatorId];
+				if (!row) return;
+
+				const indicatorConfig = indicators[indicatorId] || {};
+				let visualName = indicatorConfig.visual_name || indicatorId;
+
+				if (cia === 'AMSA' && indicatorConfig.contextual_names?.AMSA) {
+					visualName = indicatorConfig.contextual_names.AMSA;
+				}
+
+				const unidad = indicatorConfig.unit || row[1];
+				const cells = row.slice(2, -2).map((cell, idx) => {
+					const cellIdx = idx + 2;
+					return formatCell(cell, cellIdx, indicatorId);
+				});
+
+				const formattedRow = {
+					id: indicatorId,
+					visualName,
+					unidad,
+					cells,
+					category: indicatorConfig.category
+				};
+
+				const isChild = isChildOfAnyParent(indicatorId, cia);
+
+				if (!isChild) {
+					if (indicatorConfig.category === 'Planta') {
+						plantaRows.push(formattedRow);
+					} else if (indicatorConfig.category === 'Mina') {
+						minaRows.push(formattedRow);
+					}
+				}
+			});
+
+			// Build table
+			const fragment = document.createDocumentFragment();
+
+			function addHeader(label, cia) {
+				let displayLabel = label;
+				if (cia === 'AMSA') {
+					if (label === 'Planta') displayLabel = 'Producción';
+					else if (label === 'Mina') displayLabel = 'Extracción';
+				}
+
+				const tr = document.createElement('tr');
+				tr.dataset.section = label; // Planta o Mina
+
+				const td = document.createElement('td');
+				td.setAttribute('colspan', headers.length);
+				td.textContent = displayLabel;
+				td.className = 'group-header-category text-center py-2 fw-bold';
+				td.dataset.section = label; // para el handler de click
+
+				tr.appendChild(td);
+				fragment.appendChild(tr);
+			}
+
+			// Verifica si el sub-header debe mostrarse en esta CIA
+			function shouldShowSubHeader(scope) {
+				if (!scope || scope === 'all') return true;
+				if (scope === 'amsa') return cia === 'AMSA';
+				if (scope === 'cia') return cia !== 'AMSA';
+				return scope === cia; // Ej: "CEN", "MLP", etc.
+			}
+
+			// Render rows with expandable logic and sub-headers
+			function renderSection(rows, category) {
+				var currentSubKey = null;
+				// Insertar sub-separador al inicio si existe y corresponde al contexto
+				const startSubHeader = subHeaders.find(sh => {
+					const matchesPosition = (sh.after === `HEADER_${category.toUpperCase()}` || sh.after === '__START__');
+					const matchesCategory = sh.category === category;
+					return matchesPosition && matchesCategory && shouldShowSubHeader(sh.scope);
+				});
+
+				if (startSubHeader) {
+					const tr = document.createElement('tr');
+					tr.dataset.section = category;                 // tag de sección (Planta/Mina)
+					tr.dataset.subkey = startSubHeader.label;      // clave del sub-header actual
+
+					const td = document.createElement('td');
+					td.setAttribute('colspan', headers.length);
+					td.textContent = startSubHeader.label;
+					td.className = 'sub-header-category expandable';
+					td.dataset.subkey = startSubHeader.label;      // para encontrarlo al hacer click
+					td.style.backgroundColor = startSubHeader.color || '#e6f7fa';
+
+					tr.appendChild(td);
+					fragment.appendChild(tr);
+
+					// Mantener contexto: todas las filas posteriores quedan asociadas a este sub-header
+					var currentSubKey = startSubHeader.label;
+				}
+
+				rows.forEach(row => {
+					const indicatorId = row.id;
+					const hasChildren = !!getChildrenForParent(indicatorId, cia);
+
+					// Create row
+					const tr = document.createElement('tr');
+					tr.dataset.indicator = indicatorId;
+					if (isLockedRow(indicatorId, cia)) {
+						tr.dataset.locked = 'true';
+						tr.classList.add('row-readonly');
+					}
+
+					tr.dataset.section = category;              // Planta o Mina
+					if (typeof currentSubKey !== 'undefined' && currentSubKey) {
+						tr.dataset.subkey = currentSubKey;      // agrupar bajo el sub-header activo
+					}
+					// First cell: indicator name
+					const td0 = document.createElement('td');
+					td0.className = 'text-center indented-parent'; // ← 1rem
+
+					const span = document.createElement('span');
+					span.textContent = row.visualName;
+
+					if (hasChildren) {
+						span.className = 'expandable-parent';
+						span.dataset.parent = indicatorId;
+						span.title = 'Haz clic para expandir/contraer';
+					} else {
+						span.style.fontWeight = 'normal';
+						span.style.color = 'inherit';
+					}
+
+					td0.appendChild(span);
+					tr.appendChild(td0);
+
+					// Unidad
+					const td1 = document.createElement('td');
+					td1.className = 'text-center';
+					td1.textContent = row.unidad;
+					tr.appendChild(td1);
+
+					// Data cells
+					row.cells.forEach((cell, idx) => {
+						const td = document.createElement('td');
+						td.className = 'text-center';
+						td.innerHTML = cell;
+
+						const sectionEnds = [6, 11, 19];
+						if (sectionEnds.includes(idx + 2)) {
+							td.style.borderRight = '1px solid #ddd';
+						}
+
+						tr.appendChild(td);
+					});
+
+					fragment.appendChild(tr);
+
+					// Add children rows (hidden by default)
+					if (hasChildren) {
+						const childrenList = getChildrenForParent(indicatorId, cia);
+						childrenList.forEach(childId => {
+							const childRow = dataMap[childId];
+							if (!childRow || !allowedIndicators.includes(childId)) return;
+
+							const childConfig = indicators[childId] || {};
+							let childVisual = childConfig.visual_name || childId;
+							if (cia === 'AMSA' && childConfig.contextual_names?.AMSA) {
+								childVisual = childConfig.contextual_names.AMSA;
+							}
+
+							const childCells = childRow.slice(2, -2).map((cell, idx) => {
+								const cellIdx = idx + 2;
+								return formatCell(cell, cellIdx, childId);
+							});
+
+							const childTr = document.createElement('tr');
+							childTr.dataset.parent = indicatorId;
+							childTr.dataset.child = childId;
+							childTr.dataset.indicator = childId;
+							childTr.className = 'expandable-child d-none';
+							childTr.dataset.section = category;
+							if (typeof currentSubKey !== 'undefined' && currentSubKey) {
+								childTr.dataset.subkey = currentSubKey;
+							}
+
+							if (isLockedRow(childId, cia)) {
+								childTr.dataset.locked = 'true';
+								childTr.classList.add('row-readonly');
+							}
+							const td0 = document.createElement('td');
+							td0.className = 'text-center indented-child'; // ← 2rem
+							td0.textContent = childVisual;
+							childTr.appendChild(td0);
+
+							const childUnidad = childConfig.unit || childRow[1];
+							const td1 = document.createElement('td');
+							td1.className = 'text-center';
+							td1.textContent = childUnidad;
+							childTr.appendChild(td1);
+
+							childCells.forEach((cell, idx) => {
+								const td = document.createElement('td');
+								td.className = 'text-center';
+								td.innerHTML = cell;
+
+								const sectionEnds = [6, 11, 19];
+								if (sectionEnds.includes(idx + 2)) {
+									td.style.borderRight = '1px solid #ddd';
+								}
+
+								childTr.appendChild(td);
+							});
+
+							fragment.appendChild(childTr);
+						});
+					}
+
+					// Insertar sub-separador después de este KPI
+					const afterSubHeader = subHeaders.find(sh => {
+						const matchesPosition = sh.after === indicatorId;
+						const matchesCategory = sh.category === category;
+						return matchesPosition && matchesCategory && shouldShowSubHeader(sh.scope);
+					});
+
+					if (afterSubHeader) {
+						const tr = document.createElement('tr');
+						tr.dataset.section = category;
+						tr.dataset.subkey = afterSubHeader.label;
+
+						const td = document.createElement('td');
+						td.setAttribute('colspan', headers.length);
+						td.textContent = afterSubHeader.label;
+						td.className = 'sub-header-category expandable';
+						td.dataset.subkey = afterSubHeader.label;
+						td.style.backgroundColor = afterSubHeader.color || '#e6f7fa';
+
+						tr.appendChild(td);
+						fragment.appendChild(tr);
+
+						// Cambiar el contexto al nuevo sub-header
+						currentSubKey = afterSubHeader.label;
+					}
+				});
+
+				// --- Insertar sub-header TOTAL si aplica ---
+				Object.entries(totalsConfig).forEach(([totalId, totalInfo]) => {
+
+					if (!totalInfo.render) return;
+
+					const cia = String(currentCIA || "").trim().toUpperCase();
+					const scopeArr = Array.isArray(totalInfo.scope) ? totalInfo.scope : [totalInfo.scope];
+					const norm = scopeArr.filter(Boolean).map(s => String(s).trim().toUpperCase());
+
+					const inScope = norm.includes("ALL") || norm.includes(cia);
+
+					if (totalInfo.category === category && inScope) {
+
+						const subkey = `TOTAL_${totalId}`;
+
+						// Solo crea subheader si hay label definido
+						if (totalInfo.label && totalInfo.label.trim() !== "") {
+							const tr = document.createElement('tr');
+							tr.dataset.section = category;
+							tr.dataset.subkey = subkey;
+
+							const td = document.createElement('td');
+							td.setAttribute('colspan', headers.length);
+							td.textContent = totalInfo.label;
+							td.className = 'sub-header-category expandable';
+							td.dataset.subkey = subkey;
+							tr.appendChild(td);
+							fragment.appendChild(tr);
+						}
+
+						// Agregar la fila TOTAL calculada
+						const totalRow = dataMap[totalId];
+						if (totalRow) {
+							const trTotal = document.createElement('tr');
+							trTotal.dataset.subkey = subkey;
+							trTotal.dataset.indicator = totalId;
+							trTotal.dataset.section = category;
+
+							trTotal.dataset.locked = 'true';
+							trTotal.classList.add('row-readonly');
+
+							const td0 = document.createElement('td');
+							td0.className = 'text-center indented-parent';
+							td0.textContent = totalInfo.visual_name || totalInfo.label || totalId;
+							trTotal.appendChild(td0);
+
+							const td1 = document.createElement('td');
+							td1.className = 'text-center';
+							td1.textContent = totalRow[1] || "";
+							trTotal.appendChild(td1);
+
+							totalRow.slice(2, -2).forEach((cell, idx) => {
+								const td = document.createElement('td');
+								td.className = 'text-center';
+								td.innerHTML = formatCell(cell, idx + 2, totalId);
+
+								const sectionEnds = [6, 11, 19];
+								if (sectionEnds.includes(idx + 2)) {
+									td.classList.add('th-separator');
+								}
+
+								trTotal.appendChild(td);
+							});
+
+							fragment.appendChild(trTotal);
+						}
+					}
+				});
+			}
+
+			// Add Planta
+			if (plantaRows.length > 0) {
+				addHeader('Planta', cia);
+				renderSection(plantaRows, 'Planta');
+			}
+
+			// Add Mina
+			if (minaRows.length > 0) {
+				if (plantaRows.length > 0) {
+					const spacer = document.createElement('tr');
+					spacer.innerHTML = `<td colspan="${headers.length}" style="height: 8px; padding: 0; border: none;"></td>`;
+					fragment.appendChild(spacer);
+				}
+				addHeader('Mina', cia);
+				renderSection(minaRows, 'Mina');
+			}
+
+			if (plantaRows.length === 0 && minaRows.length === 0) {
+				const tr = document.createElement('tr');
+				const td = document.createElement('td');
+				td.setAttribute('colspan', headers.length);
+				td.textContent = 'No data available';
+				td.className = 'text-center';
+				tr.appendChild(td);
+				fragment.appendChild(tr);
+			}
+
+			tbody.innerHTML = '';
+			tbody.appendChild(fragment);
+
+			// Restore visibility de hijos de KPI padres
+			Object.keys(expandedState[currentCIA].parents).forEach(key => {
+				if (expandedState[currentCIA].parents[key]) {
+					const parent = key.replace(/^P:/, '');
+					const children = tbody.querySelectorAll(`tr[data-parent="${parent}"][data-child]`);
+					children.forEach(child => child.classList.remove('d-none'));
+				}
+			});
+
+			// Restaurar estados de sub-headers
+			Object.keys(expandedState[currentCIA].subHeaders).forEach(key => {
+				const on = expandedState[currentCIA].subHeaders[key];
+				const subkey = key.replace(/^S:/, '');
+				const shRow = tbody.querySelector(`.sub-header-category.expandable[data-subkey="${subkey}"]`);
+				if (!shRow) return;
+
+				const rows = tbody.querySelectorAll(`tr[data-subkey="${subkey}"]`);
+				if (on === false) {
+					rows.forEach(r => {
+						if (!r.querySelector('.sub-header-category')) r.classList.add('d-none');
+					});
+					shRow.classList.remove('expanded'); shRow.classList.add('collapsed');
+				} else {
+					rows.forEach(r => {
+						// Mostrar sub-header + parents; mantener hijos ocultos
+						if (r.querySelector('.sub-header-category') || r.dataset.indicator) {
+							r.classList.remove('d-none');
+						}
+						if (r.dataset.parent) {
+							r.classList.add('d-none');
+						}
+					});
+					shRow.classList.add('expanded'); shRow.classList.remove('collapsed');
+				}
+			});
+
+			// Restaurar estados de headers de sección (Planta/Mina)
+			Object.keys(expandedState[currentCIA].groups).forEach(key => {
+				const on = expandedState[currentCIA].groups[key];
+				const section = key.replace(/^G:/, '');
+				const groupTd = tbody.querySelector(`.group-header-category[data-section="${section}"]`);
+				if (!groupTd) return;
+
+				const rows = tbody.querySelectorAll(`tr[data-section="${section}"]`);
+				if (on === false) {
+					rows.forEach(r => {
+						if (!r.querySelector('.group-header-category')) r.classList.add('d-none');
+					});
+					groupTd.classList.remove('expanded'); groupTd.classList.add('collapsed');
+				} else {
+					rows.forEach(r => {
+						// Mostrar header de sección + sub-headers + parents; mantener hijos ocultos
+						if (r.querySelector('.group-header-category') || r.querySelector('.sub-header-category') || r.dataset.indicator) {
+							r.classList.remove('d-none');
+						}
+						if (r.dataset.parent) {
+							r.classList.add('d-none');
+						}
+					});
+					groupTd.classList.add('expanded'); groupTd.classList.remove('collapsed');
+				}
+			});
+
+			document.dispatchEvent(new CustomEvent('scopeChanged', {
+				detail: {
+					tableId: 'table_{{ config.id }}',
+					visibleTableSelector: '#filteredTable table.data-table'
+				}
+			}));
+		}
+
+		// Toggle expand/collapse on click anywhere in the parent KPI name
+		// Toggle expand/collapse: KPIs padres, sub-headers y headers de sección
+		tbody.addEventListener('click', function (e) {
+			// 1) KPI padre → muestra/oculta hijos
+			const span = e.target.closest('.expandable-parent');
+			if (span) {
+				const parent = span.dataset.parent;
+				if (!parent) return;
+
+				const key = `P:${parent}`;
+				const isExpanded = expandedState[currentCIA].parents[key] || false;
+				const children = tbody.querySelectorAll(`tr[data-parent="${parent}"][data-child]`);
+
+				if (!isExpanded) {
+					children.forEach(child => child.classList.remove('d-none'));
+					expandedState[currentCIA].parents[key] = true;
+					span.classList.add('expanded');
+				} else {
+					children.forEach(child => child.classList.add('d-none'));
+					expandedState[currentCIA].parents[key] = false;
+					span.classList.remove('expanded');
+				}
+				return; // no seguir evaluando
+			}
+
+			// 2) Sub-header (p. ej. CEN: Súlfuros, OX, OXE, Total…)
+			const subTd = e.target.closest('.sub-header-category.expandable');
+			if (subTd) {
+				const subkey = subTd.dataset.subkey;
+				if (!subkey) return;
+
+				// *** Subheader "Total" no colapsable ***
+				const isTotalSubHeader = subkey.startsWith('TOTAL_') ||
+					Object.values(totalsConfig).some(total =>
+						total.render === true &&
+						total.label === subTd.textContent.trim()
+					);
+				if (isTotalSubHeader) return;
+
+				const key = `S:${subkey}`;
+				const isExpanded = expandedState[currentCIA].subHeaders[key] ?? true;
+				const rows = tbody.querySelectorAll(`tr[data-subkey="${subkey}"]`);
+				if (isExpanded) {
+					rows.forEach(r => {
+						if (!r.querySelector('.sub-header-category')) r.classList.add('d-none');
+					});
+					expandedState[currentCIA].subHeaders[key] = false;
+					subTd.classList.remove('expanded'); subTd.classList.add('collapsed');
+					// 🔴 Resetear todos los padres dentro de este sub-header
+					rows.forEach(r => {
+						if (r.dataset.indicator) {
+							const parentKey = `P:${r.dataset.indicator}`;
+							expandedState[currentCIA].parents[parentKey] = false;
+						}
+					});
+				} else {
+					rows.forEach(r => {
+						// Mostrar solo el sub-header y los parents
+						if (r.querySelector('.sub-header-category') || r.dataset.indicator) {
+							r.classList.remove('d-none');
+						}
+						// Mantener ocultos los hijos
+						if (r.dataset.parent) {
+							r.classList.add('d-none');
+						}
+					});
+					expandedState[currentCIA].subHeaders[key] = true;
+					subTd.classList.add('expanded'); subTd.classList.remove('collapsed');
+				}
+				return;
+			}
+
+			// 3) Header de sección (Planta / Mina)
+			const groupTd = e.target.closest('.group-header-category');
+			if (groupTd) {
+				const section = groupTd.dataset.section; // 'Planta' o 'Mina'
+				if (!section) return;
+
+				const key = `G:${section}`;
+				const isExpanded = expandedState[currentCIA].groups[key] ?? true;
+				const rows = tbody.querySelectorAll(`tr[data-section="${section}"]`);
+
+				if (isExpanded) {
+					rows.forEach(r => {
+						if (!r.querySelector('.group-header-category')) r.classList.add('d-none');
+					});
+					expandedState[currentCIA].groups[key] = false;
+					groupTd.classList.remove('expanded'); groupTd.classList.add('collapsed');
+
+					// 🔴 Resetear todos los padres dentro de esta sección
+					rows.forEach(r => {
+						if (r.dataset.indicator) {
+							const parentKey = `P:${r.dataset.indicator}`;
+							expandedState[currentCIA].parents[parentKey] = false;
+						}
+					});
+				} else {
+					rows.forEach(r => {
+						// Mostrar solo: header de sección, sub-headers y parents
+						if (r.querySelector('.group-header-category') || r.querySelector('.sub-header-category') || r.dataset.indicator) {
+							r.classList.remove('d-none');
+						}
+						// Mantener ocultos los hijos
+						if (r.dataset.parent) {
+							r.classList.add('d-none');
+						}
+					});
+					expandedState[currentCIA].groups[key] = true;
+					groupTd.classList.add('expanded'); groupTd.classList.remove('collapsed');
+				}
+			}
+		});
+		// === Fuente de fecha coherente (viene de views) ===
+		const PAGE_DATE_KEY = toISODateKey("{{ overrides_date_key | default('', true) }}") || null;
+
+		// === Persistencia local de pisados (fallback visual y entre recargas) ===
+		const OVR_LS_KEY = 'vpst:overrides:v1';
+
+		function _lsRead() { try { return JSON.parse(localStorage.getItem(OVR_LS_KEY) || '{}'); } catch { return {}; } }
+		function _lsWrite(obj) { localStorage.setItem(OVR_LS_KEY, JSON.stringify(obj)); }
+
+		function saveLocalOverride(scope, indicatorId, column, value, dateKey = PAGE_DATE_KEY) {
+			const bag = _lsRead();
+			const k = `${scope}::${indicatorId}::${column}`;
+			bag[k] = { value, dateKey, ts: Date.now(), saved: false };
+			_lsWrite(bag);
+		}
+
+		function getLocalOverridesFor(scope, dateKey = PAGE_DATE_KEY) {
+			const bag = _lsRead(), out = {};
+			for (const [k, obj] of Object.entries(bag)) {
+				if (!k.startsWith(scope + '::')) continue;
+				if (dateKey && obj?.dateKey && obj.dateKey !== dateKey) continue;
+				out[k] = obj.value;
+			}
+			return out;
+		}
+
+		function markLocalSaved(keys) {
+			const bag = _lsRead();
+			keys.forEach(k => { if (bag[k]) bag[k].saved = true; });
+			_lsWrite(bag);
+		}
+
+		// ===== Pisado de datos (MÓDULO FRONT) =====
+		let editMode = false;
+		let overrideStore = {};
+		// key: `${currentCIA}::${indicatorId}::${headers[idx]}` -> value (string/number)
+
+		// ------------ Helpers de columnas (mismas reglas que backend) ------------
+		function normalizeHeader(h) {
+			if (h == null) return "";
+			// Normaliza Unicode (combina variantes visuales)
+			let s = String(h).normalize('NFKC');
+
+			// Unifica espacios y símbolos “raros”
+			s = s.replace(/\u00A0/g, ' ');                          // NBSP -> space
+			s = s.replace(/[\u2010-\u2015\u2212]/g, '-');           // dashes -> '-'
+			s = s.replace(/[\u2044\u2215]/g, '/');                  // slashes -> '/'
+			s = s.trim().replace(/\s+/g, ' ');                      // colapsa espacios
+
+			// Quita prefijo temporal (DAY/WTD/MTD/YTD)
+			s = s.replace(/^(DAY|WTD|MTD|YTD)\s*/i, '');
+			return s;
+		}
+
+		function isDerived(colName) {
+			const hh = normalizeHeader(colName).toUpperCase();
+			if (!hh || hh === "IND" || hh === "INDICADOR") return true;
+			return /^R\s*[-/]\s*(PM|BG)\s*$/.test(hh);  // R-PM, R/PM, R-BG, R/BG
+		}
+
+		function isEditableColumn(colName) {
+			let base = normalizeHeader(colName).toUpperCase();
+			if (!base) return false;
+			if (isDerived(base)) return false;
+			if (base === "REAL") base = "R";   // normalizamos
+			return editableCols.has(base);
+		}
+
+		function rowInLockList(indicatorId, ctx) {
+			const list = [
+				...(lockRowsCfg.ALL || []),
+				...((lockRowsCfg[ctx] || []))
+			];
+			return list.some(pattern => {
+				// Permite regex (empieza/termina con /.../) o exacto/prefix simple con ^...$
+				try {
+					if (pattern.startsWith('^') || pattern.endsWith('$')) {
+						return new RegExp(pattern).test(indicatorId);
+					}
+				} catch (_) { }
+				return indicatorId === pattern;
+			});
+		}
+
+		// ¿El indicador (fila) es editable en este scope?
+		function canEditRow(scope, indicatorId) {
+			const wl = editWhitelist?.[scope];
+			if (Array.isArray(wl)) {
+				// Si hay whitelist, SOLO lo que esté ahí es editable
+				return wl.includes(indicatorId);
+			}
+			// Sin whitelist: editable salvo que esté lockeado
+			return !rowInLockList(indicatorId, scope) && !isLockedRowStructureOnly(indicatorId, scope);
+		}
+
+		// console.log("[Pisado][headers]", headers);
+		// console.log("[Pisado][editable-map]", headers.map(h => ({ h, editable: isEditableColumn(h), derived: isDerived(h) })));
+
+		function cellKey(scope, indicatorId, colName) {
+			return `${scope}::${indicatorId}::${colName}`;
+		}
+
+		function numberOrNull(v) {
+			if (v === "" || v === null || v === undefined) return null;
+			const num = Number(String(v).replace(/\./g, '').replace(',', '.'));
+			return Number.isFinite(num) ? num : v;
+		}
+
+		// Convierte "DD-MM-YYYY HH:mm:ss" o "DD/MM/YYYY" a ISO "YYYY-MM-DDTHH:mm:ss"
+		function toISODateKey(s) {
+			if (!s) return null;
+			s = String(s).trim();
+
+			// dd-mm-yyyy HH:MM:SS
+			let m = s.match(/^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2}):(\d{2}))?$/);
+			if (m) {
+				const [, dd, mm, yyyy, hh = '00', mi = '00', ss = '00'] = m;
+				return `${yyyy}-${mm}-${dd}T${hh}:${mi}:${ss}`;
+			}
+
+			// dd/mm/yyyy
+			m = s.match(/^(\d{2})[\/\.](\d{2})[\/\.](\d{4})$/);
+			if (m) {
+				const [, dd, mm, yyyy] = m;
+				return `${yyyy}-${mm}-${dd}T00:00:00`;
+			}
+
+			// ya es ISO
+			if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
+
+			// no reconocible
+			return null;
+		}
+
+		// Devuelve varias formas del date_key para probar con el backend
+		function buildDateKeyVariants(raw) {
+			if (!raw) return [null];
+
+			const trimmed = String(raw).trim();
+
+			// 1) ISO con 'T' si logramos normalizar
+			const isoFull = toISODateKey(trimmed);               // "2025-10-02T12:08:23" o null
+
+			// 2) Solo fecha (muchos backends la esperan así)
+			const onlyDate = isoFull ? isoFull.slice(0, 10) : null; // "2025-10-02"
+
+			// 3) ISO con espacio en vez de 'T' (por si el backend lo parsea a la antigua)
+			let spaceFull = null;
+			// dd-mm-yyyy HH:MM:SS
+			let m = trimmed.match(/^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2}):(\d{2})$/);
+			if (m) {
+				const [, dd, mm, yyyy, hh, mi, ss] = m;
+				spaceFull = `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`; // "2025-10-02 12:08:23"
+			}
+			// yyyy-mm-ddTHH:MM:SS -> yyyy-mm-dd HH:MM:SS
+			if (!spaceFull && /^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+				spaceFull = trimmed.replace('T', ' ');
+			}
+
+			// 4) Último intento: sin date_key (que el server use default)
+			const NO_PARAM = "__NO_PARAM__";
+
+			// Filtramos duplicados y nulos manteniendo orden
+			const uniq = [];
+			[isoFull, onlyDate, spaceFull, NO_PARAM].forEach(v => {
+				if (v && !uniq.includes(v)) uniq.push(v);
+			});
+
+			return uniq.length ? uniq : [NO_PARAM];
+		}
+
+		function recalcDerivedForRow(rowTr) {
+			const indicatorId = rowTr.dataset.indicator;
+			if (!indicatorId) return;
+
+			const tds = rowTr.querySelectorAll('td');
+
+			// Lee por índice efectivo (en dataHeaders)
+			const readByEffIdx = (eIdx) => {
+				const c = tds[DATA_COL_START + eIdx];
+				if (!c) return "";
+				const raw = (c.querySelector('input')?.value ?? c.dataset.value ?? c.textContent ?? "").toString().trim();
+				const v = Number(String(raw).replace(/\./g, '').replace(',', '.'));
+				return Number.isFinite(v) ? v : "";
+			};
+
+			dataHeaders.forEach((h, eIdx) => {
+				const j = DATA_COL_START + eIdx;      // índice real de celda en la fila
+				const td = tds[j];
+				if (!td) return;
+
+				const H = normalizeHeader(h).toUpperCase();
+
+				if (H.includes("R-PM")) {
+					const realIdx = findHeaderIndexInSameBlock(eIdx, ["REAL", "R"]);
+					const pmIdx = findHeaderIndexInSameBlock(eIdx, ["PM"]);
+					if (realIdx >= 0 && pmIdx >= 0) {
+						const realVal = readByEffIdx(realIdx);
+						const pmVal = readByEffIdx(pmIdx);
+						const diff = (Number.isFinite(realVal) && Number.isFinite(pmVal)) ? (realVal - pmVal) : "";
+						td.textContent = (diff === "" ? "" : new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(diff));
+						td.dataset.value = diff;
+					}
+				} else if (H.includes("R/PM")) {
+					const realIdx = findHeaderIndexInSameBlock(eIdx, ["REAL", "R"]);
+					const pmIdx = findHeaderIndexInSameBlock(eIdx, ["PM"]);
+					if (realIdx >= 0 && pmIdx >= 0) {
+						const realVal = readByEffIdx(realIdx);
+						const pmVal = readByEffIdx(pmIdx);
+						let ratio = "";
+						if (Number.isFinite(realVal) && Number.isFinite(pmVal) && pmVal !== 0) ratio = (realVal / pmVal) * 100;
+						td.textContent = (ratio === "" ? "" : `${Math.round(ratio)}%`);
+						td.dataset.value = ratio;
+					}
+				} else if (H.includes("R-BG")) {
+					const realIdx = findHeaderIndexInSameBlock(eIdx, ["REAL", "R"]);
+					const bgIdx = findHeaderIndexInSameBlock(eIdx, ["BG", "BUDGET"]);
+					if (realIdx >= 0 && bgIdx >= 0) {
+						const realVal = readByEffIdx(realIdx);
+						const bgVal = readByEffIdx(bgIdx);
+						const diff = (Number.isFinite(realVal) && Number.isFinite(bgVal)) ? (realVal - bgVal) : "";
+						td.textContent = (diff === "" ? "" : new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(diff));
+						td.dataset.value = diff;
+					}
+				} else if (H.includes("R/BG")) {
+					const realIdx = findHeaderIndexInSameBlock(eIdx, ["REAL", "R"]);
+					const bgIdx = findHeaderIndexInSameBlock(eIdx, ["BG", "BUDGET"]);
+					if (realIdx >= 0 && bgIdx >= 0) {
+						const realVal = readByEffIdx(realIdx);
+						const bgVal = readByEffIdx(bgIdx);
+						let ratio = "";
+						if (Number.isFinite(realVal) && Number.isFinite(bgVal) && bgVal !== 0) ratio = (realVal / bgVal) * 100;
+						td.textContent = (ratio === "" ? "" : `${Math.round(ratio)}%`);
+						td.dataset.value = ratio;
+					}
+				} else if (H.endsWith("IND")) {
+					// Índice semáforo calculado en server → no tocar.
+				}
+			});
+		}
+
+
+
+
+		function enableEditingForCIA(scope) {
+			// console.log("[Pisado] enableEditingForCIA scope=", scope);
+			const rows = document.querySelectorAll('#filteredTableBody tr[data-indicator]');
+
+			rows.forEach(rowTr => {
+				const indicatorId = rowTr.dataset.indicator;
+				if (rowTr.dataset.locked === 'true' || isLockedRow(indicatorId, scope)) return;
+
+				if (scope === 'CMZ') {
+					const reason = whyLocked(scope, indicatorId);
+					console.debug(`[Pisado][CMZ][ROW] id=${indicatorId} locked=${isLockedRow(indicatorId, scope)} · ${reason}`);
+				}			
+
+				const tds = rowTr.querySelectorAll('td');
+
+				dataHeaders.forEach((h, idx) => {
+					const td = tds[DATA_COL_START + idx];
+					if (!td) return;
+
+					if (scope === 'CMZ') {
+						console.debug(`[Pisado][CMZ][COL] row=${indicatorId} col="${normalizeHeader(h)}" editable=${isEditableColumn(h)}`);
+					}
+
+					if (canEditRow(scope, indicatorId) && isEditableColumn(h)) {
+						const currentText = td.querySelector('input') ? td.querySelector('input').value : td.textContent.trim();
+
+						// Guarda el valor original solo la primera vez que entramos a edición
+						if (td.dataset.original === undefined) td.dataset.original = currentText;
+
+						td.innerHTML = `<input type="text" class="form-control form-control-sm" value="${currentText}">`;
+						td.dataset.value = currentText;
+
+						const input = td.querySelector('input');
+						input.addEventListener('blur', () => {
+							const val = input.value.trim();
+							const key = cellKey(scope, indicatorId, h);
+							overrideStore[key] = val;
+							td.dataset.value = val;
+							td.innerHTML = val;
+
+							saveLocalOverride(scope, indicatorId, h, val); // 👈 guardar local
+							// 👇 nuevo: si es R del primer bloque (DAY), propagar a WTD/MTD/YTD
+							const base = normalizeHeader(h).toUpperCase();
+							const [blkStart] = getBlockBoundsForEffectiveIdx(idx);
+							const isDayBlock = (blkStart === 0);
+							if (base === 'R' && isDayBlock) {
+								const originalDayStr = td.dataset.original ?? "";
+								propagateDayRChange(rowTr, idx, originalDayStr, val);
+							} else {
+								// comportamiento previo
+								recalcDerivedForRow(rowTr);
+								recalcUpstreamTotals(scope, indicatorId);
+							}
+							
+							recalcDerivedForRow(rowTr);
+							recalcUpstreamTotals(scope, indicatorId);
+						});
+					}
+				});
+			});
+		}
+
+
+		function disableEditingForCIA(scope) {
+			console.debug("[Pisado] disableEditingForCIA scope=", scope);
+			const rows = document.querySelectorAll('#filteredTableBody tr[data-indicator]');
+
+			rows.forEach(rowTr => {
+				const indicatorId = rowTr.dataset.indicator;
+				const tds = rowTr.querySelectorAll('td');
+				let rowChanged = false;
+
+				for (let idx = 0; idx < dataHeaders.length; idx++) {
+					const j = DATA_COL_START + idx;
+					const td = tds[j];
+					if (!td) continue;
+
+					const input = td.querySelector('input');
+					if (input) {
+						const h = dataHeaders[idx];
+						const val = input.value.trim();
+
+						// Valor original antes de entrar a edición (lo pusimos en enableEditingForCIA)
+						const original = (td.dataset.original ?? td.dataset.value ?? td.textContent ?? "").toString();
+
+						if (val !== original) {
+							rowChanged = true;
+							// Si el usuario no hizo blur, igual persistimos el cambio
+							const key = cellKey(scope, indicatorId, h);
+							overrideStore[key] = val;
+							saveLocalOverride(scope, indicatorId, h, val); // 👈 guardar local
+						}
+
+						td.textContent = val;
+						td.dataset.value = val;
+						delete td.dataset.original; // limpiamos el marcador
+					}
+				}
+
+				// 👉 Solo recalculamos derivados y totales si la fila cambió
+				if (rowChanged) {
+					recalcDerivedForRow(rowTr);
+					recalcUpstreamTotals(scope, indicatorId);
+				}
+			});
+			// intenta persistir inmediatamente
+			commitOverrides(scope).catch(() => { });
+
+		}
+
+		async function commitOverrides(scope, { alsoFromLocal = true } = {}) {
+			try {
+				// 👇 usa la última que funcionó en GET, o bien la preferida
+				const dateKey = LAST_OVERRIDE_DATE_KEY ?? pickPreferredDateKey();
+
+				const entries = Object.entries(overrideStore)
+					.filter(([k]) => k.startsWith(scope + "::"));
+
+				let payload = entries.map(([k, v]) => {
+					const [, indicatorId, column] = k.split("::");
+					return { scope, indicator_id: indicatorId, column, value: v, date_key: dateKey };
+				});
+
+				if (alsoFromLocal) {
+					const lsMap = getLocalOverridesFor(scope, dateKey);
+					for (const [k, v] of Object.entries(lsMap)) {
+						const [, indicatorId, column] = k.split("::");
+						if (!payload.some(p => p.indicator_id === indicatorId && p.column === column)) {
+							payload.push({ scope, indicator_id: indicatorId, column, value: v, date_key: dateKey });
+						}
+					}
+				}
+
+				if (!payload.length) return { ok: true, saved: 0 };
+
+				const res = await fetch('/api/overrides', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ overrides: payload, date_key: dateKey })
+				});
+				const data = await res.json().catch(() => ({}));
+
+				// console.log("[Pisado] commitOverrides response=", data);
+				if (res.ok && data.ok) {
+					// --- INICIO CAMBIO: Limpieza Profunda ---
+					
+					// 1. Borrar la persistencia del navegador (LocalStorage)
+					localStorage.removeItem(OVR_LS_KEY);
+					
+					// 2. Borrar la memoria RAM actual
+					overrideStore = {}; 
+					
+					// 3. (Opcional) Forzar recarga visual limpia si es necesario, 
+					// aunque tu código ya hace un re-render después.
+					
+					// --- FIN CAMBIO ---
+
+					return { ok: true, saved: payload.length };
+				}
+				return { ok: false };
+			} catch (e) {
+				// console.error("[Pisado] commitOverrides error", e);
+				return { ok: false, error: e };
+			}
+		}
+
+		// En caso de cerrar/recargar la pestaña, intenta enviar lo pendiente (best-effort)
+		window.addEventListener('beforeunload', () => {
+			try {
+				const scope = currentCIA;
+				const lsMap = getLocalOverridesFor(scope, PAGE_DATE_KEY);
+				if (!Object.keys(lsMap).length) return;
+				const overrides = Object.entries(lsMap).map(([k, v]) => {
+					const [, indicatorId, column] = k.split("::");
+					return { scope, indicator_id: indicatorId, column, value: v, date_key: PAGE_DATE_KEY };
+				});
+				const blob = new Blob([JSON.stringify({ overrides, date_key: PAGE_DATE_KEY })], { type: 'application/json' });
+				if (navigator.sendBeacon) navigator.sendBeacon('/api/overrides', blob);
+			} catch { }
+		});
+
+
+		// Hook botones
+		document.getElementById('btnEditToggle')?.addEventListener('click', () => {
+			editMode = !editMode;
+			const btn = document.getElementById('btnEditToggle');
+			btn.classList.toggle('btn-outline-primary', !editMode);
+			btn.classList.toggle('btn-primary', editMode);
+			if (editMode) {
+				enableEditingForCIA(currentCIA);
+				debugDumpEditableMatrix(headers, "Al entrar en modo edición");
+			} else {
+				disableEditingForCIA(currentCIA);
+			}
+		});
+
+		document.getElementById('btnCommitValues')?.addEventListener('click', async () => {
+			// Salir de edición (asegura blur)
+			if (editMode) {
+				disableEditingForCIA(currentCIA);
+				editMode = false;
+				const btn = document.getElementById('btnEditToggle');
+				btn.classList.remove('btn-primary');
+				btn.classList.add('btn-outline-primary');
+			}
+			await commitOverrides(currentCIA);
+		});
+
+
+		function applyLocalOverrides(scope) {
+			const dateKey = LAST_OVERRIDE_DATE_KEY ?? pickPreferredDateKey();
+			const map = getLocalOverridesFor(scope, dateKey);
+			if (!map || !Object.keys(map).length) return;
+
+			const rows = document.querySelectorAll('#filteredTableBody tr[data-indicator]');
+			rows.forEach(rowTr => {
+				const indicatorId = rowTr.dataset.indicator;
+				const tds = rowTr.querySelectorAll('td');
+
+				for (let idx = 0; idx < dataHeaders.length; idx++) {
+					const h = dataHeaders[idx];
+					if (!isEditableColumn(h)) continue;
+
+					const j = DATA_COL_START + idx;
+					const td = tds[j];
+					if (!td) continue;
+
+					const k = cellKey(scope, indicatorId, h);
+					if (map[k] !== undefined) {
+						td.textContent = map[k];
+						td.dataset.value = map[k];
+					}
+				}
+				recalcDerivedForRow(rowTr);
+			});
+
+			recalcAllTotalsForCIA(scope);
+		}
+
+
+		// Cuando cambie de CIA (ya tienes el handler showCIA), aplica overrides desde backend (GET)
+		// y también los locales aún no commiteados, luego re-render recalculando derivados:
+		// Cuando cambie de CIA, aplica overrides desde backend (GET) y locales, y recalcula derivados/totales
+		async function applyServerOverrides(scope) {
+			try {
+				const rawDateKey = "{{ g.last_update | default('', true) }}";
+				const variants = buildDateKeyVariants(rawDateKey);
+
+				let responseOk = false;
+				let payload = null;
+				let usedVariant = null;
+
+				for (const variant of variants) {
+					const url = new URL("/api/overrides", window.location.origin);
+					url.searchParams.set("scope", scope);
+					if (variant !== "__NO_PARAM__") {
+						url.searchParams.set("date_key", variant);
+					}
+
+					let res;
+					try {
+						res = await fetch(url.toString(), { headers: { "Accept": "application/json" } });
+					} catch (e) { continue; }
+
+					if (!res.ok) { continue; }
+
+					let data = {};
+					try { data = await res.json(); } catch (e) { continue; }
+
+					if (data && data.ok) {
+						responseOk = true;
+						payload = data;
+						usedVariant = variant;
+						break;
+					}
+				}
+
+				if (!responseOk || !payload) {
+					console.error("[Pisado] applyServerOverrides: sin datos válidos", { rawDateKey, variants });
+					return;
+				}
+
+				// 👇 *** CLAVE *** guarda la variante ganadora para los POST posteriores
+				LAST_OVERRIDE_DATE_KEY = (usedVariant === "__NO_PARAM__") ? null : usedVariant;
+
+				// ... (lo que ya tienes para pintar payload.data y recalcular) ...
+				const byKey = {};
+				payload.data.forEach(ov => {
+					byKey[cellKey(scope, ov.indicator_id, ov.column)] = ov.value;
+				});
+
+				const rows = document.querySelectorAll('#filteredTableBody tr[data-indicator]');
+				rows.forEach(rowTr => {
+					const indicatorId = rowTr.dataset.indicator;
+					const tds = rowTr.querySelectorAll('td');
+
+					for (let idx = 0; idx < dataHeaders.length; idx++) {
+						const h = dataHeaders[idx];
+						if (!isEditableColumn(h)) continue;
+
+						const j = DATA_COL_START + idx;
+						const td = tds[j];
+						if (!td) continue;
+
+						const k = cellKey(scope, indicatorId, h);
+						const serverVal = byKey[k];
+						const localVal = overrideStore[k];
+						const chosen = (localVal !== undefined) ? localVal : serverVal;
+						if (chosen !== undefined) {
+							td.textContent = chosen;
+							td.dataset.value = chosen;
+						}
+					}
+					recalcDerivedForRow(rowTr);
+				});
+
+				recalcAllTotalsForCIA(scope);
+
+			} catch (e) {
+				console.error("[Pisado] applyServerOverrides error (fatal)", e);
+			}
+		}
+
+
+
+
+		// === Bloqueo por fila (totalizadores) y jerarquía inversa ===
+		const CIA_KEYS = Object.keys(ciaCategories || {});
+		let parentsByChild = {};  // p.ej. { CEN: { "Llano 2": ["Extracción Óxidos", ...] } }
+
+		function buildParentsIndex() {
+			parentsByChild = {};
+			CIA_KEYS.forEach(ctx => {
+				parentsByChild[ctx] = {};
+				for (const pid in kpiGroups) {
+					const ch = getChildrenForParent(pid, ctx);
+					if (!ch) continue;
+					ch.forEach(c => {
+						(parentsByChild[ctx][c] ||= []).push(pid);
+					});
+				}
+			});
+		}
+		
+		function whyLocked(scope, indicatorId) {
+			const wl = editWhitelist?.[scope];
+			if (Array.isArray(wl) && !wl.includes(indicatorId)) return 'whitelist: no incluido';
+			if (rowInLockList(indicatorId, scope)) return 'lock_rows: patrón coincide';
+			if (isLockedRowStructureOnly(indicatorId, scope)) return 'estructura: padre/total/flag lock';
+			return 'no locked';
+		}
+
+		// Solo estructura (padres/TOTAL o marcas), SIN tener en cuenta whitelist ni lock_rows
+		function isLockedRowStructureOnly(indicatorId, ctx) {
+		if (getChildrenForParent(indicatorId, ctx)) return true; // es padre → totalizador
+		if (String(indicatorId).startsWith('TOTAL_')) return true;
+		const cfg = indicators[indicatorId] || {};
+		return !!(cfg.is_total || cfg.lock === true);
+		}
+
+		// Bloqueo efectivo (lock_rows o estructura) si NO está en whitelist
+		function isLockedRow(indicatorId, ctx) {
+		const wl = editWhitelist?.[ctx];
+		if (Array.isArray(wl)) {
+			// Con whitelist activa: todo lo que no está en wl se considera locked
+			return !wl.includes(indicatorId);
+		}
+		// Sin whitelist: bloquea por lock_rows o por estructura
+		if (rowInLockList(indicatorId, ctx)) return true;
+		return isLockedRowStructureOnly(indicatorId, ctx);
+		}
+
+		// Parseo seguro a número
+		function parseCellNumber(td) {
+			if (!td) return NaN;
+			const raw = td.querySelector('input')?.value ?? td.dataset.value ?? td.textContent ?? "";
+			const v = Number(String(raw).replace(/\./g, '').replace(',', '.').trim());
+			return Number.isFinite(v) ? v : NaN;
+		}
+
+		// Suma hijos directos del padre para columnas base y actualiza fila padre
+		function recalcRowTotal(parentId) {
+			const parentTr = document.querySelector(`#filteredTableBody tr[data-indicator="${parentId}"]`);
+			const childTrs = document.querySelectorAll(`#filteredTableBody tr[data-parent="${parentId}"][data-child]`);
+			if (!parentTr || !childTrs.length) return;
+
+			const parentTds = parentTr.querySelectorAll('td');
+
+			for (let idx = 0; idx < dataHeaders.length; idx++) {
+				const h = dataHeaders[idx];
+				const nh = normalizeHeader(h);
+				if (!isEditableColumn(nh)) continue; // solo columnas base
+
+				let sum = 0, hasAny = false;
+				childTrs.forEach(ct => {
+					const td = ct.querySelectorAll('td')[DATA_COL_START + idx];
+					const v = parseCellNumber(td);
+					if (Number.isFinite(v)) { sum += v; hasAny = true; }
+				});
+
+				const target = parentTds[DATA_COL_START + idx];
+				if (!target) continue;
+
+				if (hasAny) {
+					target.dataset.value = String(sum);
+					target.innerHTML = formatCell(sum, DATA_COL_START + idx, parentId); // 👈 cellIdx real
+				} else {
+					target.dataset.value = "";
+					target.textContent = "";
+				}
+			}
+			// Derivadas del padre
+			recalcDerivedForRow(parentTr);
+		}
+
+		// Recalcula hacia arriba (niños → padres → abuelos…)
+		function recalcUpstreamTotals(ctx, childId, visited = new Set()) {
+			const parents = (parentsByChild[ctx] && parentsByChild[ctx][childId]) || [];
+			parents.forEach(pid => {
+				if (visited.has(pid)) return;
+				visited.add(pid);
+				recalcRowTotal(pid);
+				recalcUpstreamTotals(ctx, pid, visited);
+			});
+		}
+
+		// Recalcula todos los totales visibles del contexto (útil tras cargar overrides)
+		function recalcAllTotalsForCIA(ctx) {
+			// Varias pasadas bastan para 2–3 niveles de jerarquía
+			for (let pass = 0; pass < 3; pass++) {
+				for (const pid in kpiGroups) {
+					if (getChildrenForParent(pid, ctx)) recalcRowTotal(pid);
+				}
+			}
+		}
+
+		// Construye el índice inverso una vez
+		buildParentsIndex();
+		// Integra con tu flujo actual: wrap de showCIA para aplicar overrides post-render
+		const _showCIA_original = showCIA;
+
+		showCIA = async function (cia) {
+			// 1) si estaba en edición: salir visualmente y flushear cambios
+			if (editMode) {
+				editMode = false;
+				const btn = document.getElementById('btnEditToggle');
+				if (btn) {
+					btn.classList.remove('btn-primary');
+					btn.classList.add('btn-outline-primary');
+				}
+			}
+			// Enviar al server lo pendiente (y también lo que esté en localStorage)
+			await commitOverrides(currentCIA, { alsoFromLocal: true }).catch(() => { });
+
+			// 2) render base del scope
+			_showCIA_original(cia);
+
+			// 3) pedir overrides al server (si el endpoint está activo) — sin romper si falla
+			if (OVERRIDES_READ_MODE !== 'off') {
+				try { await applyServerOverrides(cia); } catch (e) { 
+					console.debug('[Pisado] applyServerOverrides skipped/err', e);
+				 }
+			}
+
+			// 4) overlay local (fallback + refuerzo tras el GET)
+			applyLocalOverrides(cia);
+
+			debugDumpEditableMatrix(headers, `Post-render CIA=${cia}`);
+		};
+
+
+
+		// --- bounds por orden de bloque (0=DAY, 1=WTD, 2=MTD, 3=YTD)
+		function getBlockBoundsByOrder(n) {
+			if (!Array.isArray(BLOCK_ENDS_HDR) || BLOCK_ENDS_HDR.length === 0) return [0, dataHeaders.length - 1];
+			const end = BLOCK_ENDS_HDR[Math.min(n, BLOCK_ENDS_HDR.length - 1)];
+			const start = (n === 0) ? 0 : (BLOCK_ENDS_HDR[Math.min(n - 1, BLOCK_ENDS_HDR.length - 1)] + 1);
+			return [start, end];
+		}
+
+		// --- aplica cascada al editar R de DAY en una fila
+		function propagateDayRChange(rowTr, eIdxDayR, originalDayStr, newDayStr) {
+			const indicatorId = rowTr.dataset.indicator;
+			if (!indicatorId) return;
+
+			const oldDay = numberOrNull(originalDayStr);
+			const newDay = numberOrNull(newDayStr);
+			if (typeof oldDay !== 'number' || typeof newDay !== 'number') return;
+
+			const delta = newDay - oldDay;
+			const tds = rowTr.querySelectorAll('td');
+
+			// para WTD(1), MTD(2), YTD(3)
+			[1, 2, 3].forEach(blockOrder => {
+				const [start] = getBlockBoundsByOrder(blockOrder);
+				const rIdx = findHeaderIndexInSameBlock(start, ["R", "REAL"]);
+				if (rIdx < 0) return;
+
+				const j = DATA_COL_START + rIdx;
+				const td = tds[j];
+				if (!td) return;
+
+				const input = td.querySelector('input');
+				const baseOrig = td.dataset.original ?? td.dataset.value ?? td.textContent ?? "";
+				const origNum = numberOrNull(baseOrig);
+				if (typeof origNum !== 'number') return;
+
+				const newVal = origNum + delta;
+
+				// actualizar visualmente
+				if (input) {
+					input.value = String(newVal);
+				} else {
+					td.textContent = String(newVal);
+				}
+				td.dataset.value = String(newVal);
+
+				// ⚠️ clave: hacer que disableEditingForCIA NO lo persista
+				td.dataset.original = String(newVal);
+			});
+
+			// Recalcula derivados de toda la fila y totales hacia arriba
+			recalcDerivedForRow(rowTr);
+			recalcUpstreamTotals(currentCIA, indicatorId);
+		}
+		// Button Listeners (scopes)
+		document.getElementById('btnAMSA').addEventListener('click', () => showCIA('AMSA'));
+		document.getElementById('btnMLP').addEventListener('click', () => showCIA('MLP'));
+		document.getElementById('btnCEN').addEventListener('click', () => showCIA('CEN'));
+		document.getElementById('btnANT').addEventListener('click', () => showCIA('ANT'));
+		document.getElementById('btnCMZ').addEventListener('click', () => showCIA('CMZ'));
+
+		// Initialize - FORZADO PARA CEN
+		showCIA('CEN');
+
+		function initTooltips() {
+			// Definir tooltips (mantener igual)
+			const tooltips = {
+				'DAY': 'Día (valor diario)',
+				'WTD': 'Week to date (semana acumulada desde el lunes)',
+				'MTD': 'Month to date (mes acumulado)',
+				'YTD': 'Year to date (año acumulado)',
+				'R': 'Real',
+				'PM': 'Plan Mensual',
+				'R-PM': 'Diferencia entre "Real" y "Plan Mensual"',
+				'R/PM': 'Porcentaje del Real sobre el Plan',
+				'BG': 'Budget (presupuesto)',
+				'F': 'Forecast (pronóstico con X meses reales e Y meses de presupuesto)',
+				'O': 'Outlook (perspectiva con X meses reales e Y meses de presupuesto)',
+				'IND': 'Índice (semáforo de cumplimiento)'
+			};
+			
+			// Limpiar tooltips anteriores
+			document.querySelectorAll('.tooltip-hint').forEach(el => el.remove());
+			
+			// Procesar todas las tablas .data-table
+			document.querySelectorAll('table.data-table').forEach(table => {
+				const headerRows = table.querySelectorAll('thead tr');
+				if (headerRows.length < 3) return;
+				
+				// PRIMERA FILA: DAY, WTD, MTD, YTD
+				const firstRow = headerRows[0];
+				const firstRowCells = firstRow.querySelectorAll('th');
+				
+				firstRowCells.forEach((cell, index) => {
+					// Empezar desde índice 1 (DAY está en índice 1)
+					if (index < 1) return;
+					
+					const text = cell.textContent;
+					const cleanText = text
+						.replace(/\n/g, ' ')
+						.replace(/\s+/g, ' ')
+						.trim()
+						.toUpperCase();
+					
+					let tooltipText = '';
+					
+					if (cleanText === 'DAY') {
+						tooltipText = tooltips['DAY'];
+					} else if (cleanText === 'WTD') {
+						tooltipText = tooltips['WTD'];
+					} else if (cleanText === 'MTD') {
+						tooltipText = tooltips['MTD'];
+					} else if (cleanText === 'YTD') {
+						tooltipText = tooltips['YTD'];
+					}
+					
+					if (tooltipText) {
+						// Remover tooltip anterior
+						cell.removeAttribute('title');
+						cell.querySelector('.tooltip-hint')?.remove();
+						
+						// Agregar nuevo tooltip
+						cell.title = tooltipText;
+						cell.style.cursor = 'help';
+						
+						// Agregar SVG ⓘ (VECTORIAL - SIN PIXELACIÓN)
+						const hint = document.createElement('span');
+						hint.className = 'tooltip-hint';
+						hint.innerHTML = `
+							<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align: middle;">
+								<circle cx="12" cy="12" r="10" fill="none" stroke="#ffffff" stroke-width="2"/>
+								<path d="M12 16v-4m0-4h.01" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+							</svg>`;
+						hint.style.cssText = `
+							margin-left: 4px;
+							cursor: help;
+							vertical-align: middle;
+							display: inline-flex;
+							align-items: center;
+							justify-content: center;
+							width: 14px;
+							height: 14px;
+						`;
+						
+						// Insertar manteniendo el texto
+						if (cell.innerHTML.trim() === text.trim()) {
+							cell.innerHTML = text.trim() + ' ' + hint.outerHTML;
+						} else {
+							cell.innerHTML = cell.innerHTML + ' ' + hint.outerHTML;
+						}
+					}
+				});
+				
+				// TERCERA FILA: PM, R, R-PM, etc.
+				const thirdRow = headerRows[2];
+				const thirdRowCells = thirdRow.querySelectorAll('th');
+				
+				thirdRowCells.forEach((cell, index) => {
+					// Empezar desde índice 2 (Indicador y Unidad)
+					if (index < 2) return;
+					
+					const text = cell.textContent;
+					const cleanText = text
+						.replace(/\n/g, ' ')
+						.replace(/\s+/g, ' ')
+						.replace(/[®©™•]/g, '')
+						.trim()
+						.toUpperCase();
+					
+					let tooltipText = '';
+					
+					if (cleanText === 'R' || cleanText.includes('REAL')) {
+						tooltipText = tooltips['R'];
+					} else if (cleanText === 'PM') {
+						tooltipText = tooltips['PM'];
+					} else if (cleanText.includes('R-PM') || cleanText.includes('R/PM')) {
+						tooltipText = cleanText.includes('/') ? tooltips['R/PM'] : tooltips['R-PM'];
+					} else if (cleanText === 'BG' || cleanText.includes('BUDGET')) {
+						tooltipText = tooltips['BG'];
+					} else if (cleanText.startsWith('F')) {
+						tooltipText = tooltips['F'];
+					} else if (cleanText.startsWith('O')) {
+						tooltipText = tooltips['O'];
+					} else if (cleanText === 'IND') {
+						tooltipText = tooltips['IND'];
+					}
+					
+					if (tooltipText) {
+						cell.removeAttribute('title');
+						cell.querySelector('.tooltip-hint')?.remove();
+						
+						cell.title = tooltipText;
+						cell.style.cursor = 'help';
+						
+						const hint = document.createElement('span');
+						hint.className = 'tooltip-hint';
+						hint.innerHTML = `
+							<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align: middle;">
+								<circle cx="12" cy="12" r="10" fill="none" stroke="#ffffff" stroke-width="2"/>
+								<path d="M12 16v-4m0-4h.01" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+							</svg>`;
+						hint.style.cssText = `
+							margin-left: 4px;
+							cursor: help;
+							vertical-align: middle;
+							display: inline-flex;
+							align-items: center;
+							justify-content: center;
+							width: 14px;
+							height: 14px;
+						`;
+						
+						if (cell.innerHTML.trim() === text.trim()) {
+							cell.innerHTML = text.trim() + ' ' + hint.outerHTML;
+						} else {
+							cell.innerHTML = cell.innerHTML + ' ' + hint.outerHTML;
+						}
+					}
+				});
+			});
+		}
+
+		// Inicializar tooltips después de que la página cargue
+		setTimeout(() => initTooltips(), 500);
+		
+		// Actualizar tooltips cuando se expanden secciones
+		document.querySelectorAll('.expandable-header').forEach(el => {
+			el.addEventListener('click', () => {
+				setTimeout(() => initTooltips(), 200);
+			});
+		});
+		
+		// También actualizar tooltips al cambiar de vista (AMSA, MLP, etc.)
+		['#btnAMSA', '#btnMLP', '#btnCEN', '#btnANT', '#btnCMZ'].forEach(selector => {
+			document.querySelector(selector)?.addEventListener('click', () => {
+				setTimeout(() => initTooltips(), 300);
+			});
+		});
+		
+		// Llamar también desde showCIA para asegurar
+		const originalShowCIA = showCIA;
+		showCIA = function(cia) {
+			const result = originalShowCIA.call(this, cia);
+			setTimeout(() => initTooltips(), 100);
+			return result;
+		};
+	});
+
+	/**
+	 * Encuentra el texto del encabezado padre basándose en el colspan.
+	 * CORREGIDO: Si el índice sobrepasa la cuenta de colspan, asume que pertenece al último encabezado válido.
+	 */
+	function determinarPadre(filaHeader, indiceBuscado) {
+        if (!filaHeader) return "";
+        let cuenta = 0;
+        const ths = filaHeader.querySelectorAll('th');
+        for (let th of ths) {
+            const span = parseInt(th.getAttribute('colspan') || 1);
+            cuenta += span;
+            if (indiceBuscado < cuenta) {
+                return th.innerText.trim();
+            }
+        }
+        return "";
+    }
+
+	const ciaCategories = {{ (config.options.categories if config.options else {}) | tojson }};
+
+	// MODIFICADO PARA CEN: Siempre devuelve 'CEN'
+    function obtenerCiaPropietaria(indicatorId) {
+        return 'CEN'; 
+    }
+	
+	/**
+	 * FUNCIÓN PRINCIPAL UNIFICADA (SNAPSHOT PARA COSMOS)
+	 * Omitimos la fila de fechas (theadRows[1]) para simplificar la llave
+	 */
+	async function capturarYEnviarTabla(nombreVistaActual) {
+		console.group("📸 INICIANDO CAPTURA CEN (Clean Mode - Fix Totales)");
+
+		let table = document.querySelector('#filteredTable table');
+		if (!table || table.offsetParent === null) {
+			table = document.querySelector('.table-container:not(.d-none) table');
+		}
+
+		if (!table) {
+			console.error("❌ No se encontró ninguna tabla visible.");
+			console.groupEnd();
+			return;
+		}
+
+		const theadRows = table.querySelectorAll('thead tr');
+		const tbodyRows = table.querySelectorAll('tbody tr');
+
+		const CAMPOS_DESEADOS = [
+			'CIA', 'ID_UNICO', 'SUB_HEADER', 'INDICADOR',
+			'DAY_PM', 'DAY_R', 
+			'WTD_PM', 'WTD_R', 
+			'MTD_BG', 'MTD_PM', 'MTD_F3+9', 'MTD_O6+6', 'MTD_R', 
+			'YTD_BG', 'YTD_F3+9', 'YTD_O6+6', 'YTD_R'
+		];
+
+		const mapaIndicesColumna = {};
+		const offset = 2;
+
+		if (theadRows.length > 0) {
+			const filaFinalHeaders = theadRows[theadRows.length - 1].querySelectorAll('th');
+			filaFinalHeaders.forEach((th, i) => {
+				if (i < offset) return;
+				let textoGrupo = determinarPadre(theadRows[0], i);
+				let textoColumna = th.innerText.trim();
+				let grupoLimpio = textoGrupo.replace(/\s+/g, '_').toUpperCase();
+				let colLimpia = textoColumna.replace(/\s+/g, '_').toUpperCase();
+				let llaveGenerada = `${grupoLimpio}_${colLimpia}`.replace(/__+/g, '_');
+				if (llaveGenerada.startsWith('_')) {
+					llaveGenerada = 'YTD' + llaveGenerada;
+				}
+				mapaIndicesColumna[i] = llaveGenerada;
+			});
+		}
+
+		// Variables de estado
+		let currentSection = '';    
+		let currentSubHeader = '';  
+
+		const snapshotTabla = [];
+
+		tbodyRows.forEach((tr) => {
+			
+			// A) DETECTAR SECCIÓN PRINCIPAL
+			if (tr.querySelector('.group-header-category')) {
+				currentSection = tr.innerText.trim();
+				currentSubHeader = ''; 
+				return; 
+			}
+
+			// B) DETECTAR SUB-HEADER
+			if (tr.querySelector('.sub-header-category')) {
+				currentSubHeader = tr.innerText.trim();
+				return; 
+			}
+
+			// C) DETECTAR FILA DE DATOS
+			const indicatorId = tr.dataset.indicator;
+			if (!indicatorId) return;
+
+			const celdas = tr.querySelectorAll('td');
+			const datosFilaRaw = {};
+
+			// FORZAMOS CEN
+			datosFilaRaw['CIA'] = 'CEN';
+
+			const nombreVisual = celdas[0] ? celdas[0].innerText.trim() : '';
+			datosFilaRaw['INDICADOR'] = nombreVisual;
+
+			// --- LÓGICA DE ID ÚNICO ---
+			let prefijo = currentSubHeader ? currentSubHeader : currentSection;
+
+			// -----------------------------------------------------------------------
+			// 🔥 FIX CRÍTICO: DETECCIÓN DE TOTALES 🔥
+			// El template Jinja asigna 'data-subkey="TOTAL_..."' a las filas de totales.
+			// Si detectamos esto, forzamos el prefijo a "Total" para coincidir con VPST.
+			// -----------------------------------------------------------------------
+			if (tr.dataset.subkey && tr.dataset.subkey.startsWith('TOTAL_')) {
+				prefijo = "Total";
+			}
+			
+			// Limpieza estándar
+			prefijo = prefijo.replace(/\r?\n|\r/g, '').trim(); 
+			
+			datosFilaRaw['ID_UNICO'] = `${prefijo} - ${nombreVisual}`;
+			datosFilaRaw['SUB_HEADER'] = prefijo; 
+
+			// Extracción de valores
+			celdas.forEach((td, i) => {
+				const llave = mapaIndicesColumna[i];
+				if (llave) {
+					const input = td.querySelector('input');
+					let valor = input ? input.value : td.innerText.trim();
+					datosFilaRaw[llave] = valor;
+				}
+			});
+
+			const filaOrdenada = {};
+			CAMPOS_DESEADOS.forEach(campo => {
+				filaOrdenada[campo] = datosFilaRaw[campo] || "";
+			});
+
+			snapshotTabla.push(filaOrdenada);
+		});
+
+		if (snapshotTabla.length > 0) {
+			// Log para verificar que el FIX funcionó (busca en la consola si aparecen filas con "Total - ...")
+			const totalesEncontrados = snapshotTabla.filter(r => r.ID_UNICO.includes('Total -'));
+			console.log(`✅ Filas capturadas: ${snapshotTabla.length}. Totales detectados: ${totalesEncontrados.length}`);
+			
+			try {
+				const payload = {
+					id_vista: nombreVistaActual,
+					timestamp: new Date().toISOString(),
+					data: snapshotTabla
+				};
+
+				const response = await fetch(`/api/save-snapshot-home/${nombreVistaActual}`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(payload)
+				});
+
+				if (response.ok) {
+					console.log(`✅ Snapshot CEN enviado con éxito.`);
+				}
+			} catch (error) {
+				console.error("❌ Error enviando:", error);
+			}
+		} else {
+			console.warn("⚠️ Tabla vacía.");
+		}
+		console.groupEnd();
+	}
+	// Auto-capture on load
+    setTimeout(() => {
+        console.log("🚀 Ejecutando captura automática al cargar...");
+        capturarYEnviarTabla('Auto_Load_Home');
+    }, 1000);
+</script>
+{% endmacro %}

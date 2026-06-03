@@ -1,0 +1,906 @@
+{% extends "base.html" %}
+{% from "time_series/kpi_selector.html" import kpi_selector %}
+{% from "components/loading.html" import loading %}
+{% block title %}GIO - Series de Tiempo{% endblock %}
+
+{% block content %}
+<div>
+    <div class="row">
+        <!-- Panel de Configuración -->
+        <div class="col-lg-3">
+            {{ kpi_selector('h') }}
+        </div>
+
+        <!-- Área de Visualización -->
+        <div class="col-lg-9">
+            <div class="tabs-bar">
+            <ul class="nav nav-tabs" id="timeseriesTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="serie-tab" data-bs-toggle="tab" data-bs-target="#serie" type="button" role="tab" aria-controls="serie" aria-selected="true">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 4px;">
+                        <path d="M2 1.5C2 1.22386 1.77615 1 1.5 1C1.22386 1 1 1.22386 1 1.5V8.48914C0.999837 8.49655 0.999836 8.50398 1 8.51141V16.5C1 16.7761 1.22386 17 1.5 17H16.5C16.7761 17 17 16.7761 17 16.5C17 16.2239 16.7761 16 16.5 16H15V4.5C15 4.3078 14.8898 4.13261 14.7166 4.04935C14.5434 3.96609 14.3377 3.9895 14.1877 4.10957L9.45302 7.89728L6.24807 6.06588C6.10989 5.98692 5.94237 5.97846 5.79693 6.04309L2 7.73062V1.5ZM2 8.82494L5.97174 7.05972L9.25193 8.93412C9.43002 9.03588 9.65219 9.01856 9.81235 8.89043L14 5.54031V16H2V8.82494Z" fill="#00768A"/>
+                    </svg>
+                        Serie de tiempo
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="histograma-tab" data-bs-toggle="tab" data-bs-target="#histograma" type="button" role="tab" aria-controls="histograma" aria-selected="false">
+                    <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 4px;">
+                        <path d="M7.5 4V15H11.5V4C11.5 3.44772 11.0523 3 10.5 3H8.5C7.94772 3 7.5 3.44772 7.5 4ZM6.5 8V4C6.5 2.89543 7.39543 2 8.5 2H10.5C11.6046 2 12.5 2.89543 12.5 4V5H14.5C15.6046 5 16.5 5.89543 16.5 7V15.5C16.5 15.7761 16.2761 16 16 16H3C2.72386 16 2.5 15.7761 2.5 15.5V10C2.5 8.89543 3.39543 8 4.5 8H6.5ZM6.5 15V9H4.5C3.94772 9 3.5 9.44772 3.5 10V15H6.5ZM12.5 15H15.5V7C15.5 6.44772 15.0523 6 14.5 6H12.5V15Z" fill="#00768A"/>
+                    </svg>
+                        Histograma
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="boxplot-tab" data-bs-toggle="tab" data-bs-target="#boxplot" type="button" role="tab" aria-controls="boxplot" aria-selected="false">
+                    <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 4px;">
+                        <path d="M4.5 1.5C4.22386 1.5 4 1.72386 4 2C4 2.27614 4.22386 2.5 4.5 2.5H5.5V3.5H5C4.17157 3.5 3.5 4.17157 3.5 5V12C3.5 12.8284 4.17157 13.5 5 13.5H5.5V14.5H4.5C4.22386 14.5 4 14.7239 4 15C4 15.2761 4.22386 15.5 4.5 15.5H7.5C7.77614 15.5 8 15.2761 8 15C8 14.7239 7.77614 14.5 7.5 14.5H6.5V13.5H7C7.82843 13.5 8.5 12.8284 8.5 12V5C8.5 4.17157 7.82843 3.5 7 3.5H6.5V2.5H7.5C7.77614 2.5 8 2.27614 8 2C8 1.72386 7.77614 1.5 7.5 1.5H4.5ZM4.5 12V10.5H7.5V12C7.5 12.2761 7.27614 12.5 7 12.5H5C4.72386 12.5 4.5 12.2761 4.5 12ZM4.5 5C4.5 4.72386 4.72386 4.5 5 4.5H7C7.27614 4.5 7.5 4.72386 7.5 5V9.5H4.5V5ZM11.5 3.5C11.2239 3.5 11 3.72386 11 4C11 4.27614 11.2239 4.5 11.5 4.5H12.5V5.5H12C11.1716 5.5 10.5 6.17157 10.5 7V14C10.5 14.8284 11.1716 15.5 12 15.5H12.5V16.5H11.5C11.2239 16.5 11 16.7239 11 17C11 17.2761 11.2239 17.5 11.5 17.5H14.5C14.7761 17.5 15 17.2761 15 17C15 16.7239 14.7761 16.5 14.5 16.5H13.5V15.5H14C14.8284 15.5 15.5 14.8284 15.5 14V7C15.5 6.17157 14.8284 5.5 14 5.5H13.5V4.5H14.5C14.7761 4.5 15 4.27614 15 4C15 3.72386 14.7761 3.5 14.5 3.5H11.5ZM14.5 8.5H11.5V7C11.5 6.72386 11.7239 6.5 12 6.5H14C14.2761 6.5 14.5 6.72386 14.5 7V8.5ZM11.5 9.5H14.5V14C14.5 14.2761 14.2761 14.5 14 14.5H12C11.7239 14.5 11.5 14.2761 11.5 14V9.5Z" fill="#00768A"/>
+                    </svg>
+                        Boxplot
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="correlacion-tab" data-bs-toggle="tab" data-bs-target="#correlacion" type="button" role="tab" aria-controls="correlacion" aria-selected="false">
+                    <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 4px;">
+                        <path d="M2.5 1.5C2.5 1.22386 2.27614 1 2 1C1.72386 1 1.5 1.22386 1.5 1.5V16.5C1.5 16.7761 1.72386 17 2 17H17C17.2761 17 17.5 16.7761 17.5 16.5C17.5 16.2239 17.2761 16 17 16H2.5V1.5ZM5.5 6.5C5.5 5.67157 6.17157 5 7 5C7.82843 5 8.5 5.67157 8.5 6.5C8.5 7.32843 7.82843 8 7 8C6.17157 8 5.5 7.32843 5.5 6.5ZM7 4C5.61929 4 4.5 5.11929 4.5 6.5C4.5 7.88071 5.61929 9 7 9C8.38071 9 9.5 7.88071 9.5 6.5C9.5 5.11929 8.38071 4 7 4ZM14 3C13.1716 3 12.5 3.67157 12.5 4.5C12.5 5.32843 13.1716 6 14 6C14.8284 6 15.5 5.32843 15.5 4.5C15.5 3.67157 14.8284 3 14 3ZM11.5 4.5C11.5 3.11929 12.6193 2 14 2C15.3807 2 16.5 3.11929 16.5 4.5C16.5 5.88071 15.3807 7 14 7C12.6193 7 11.5 5.88071 11.5 4.5ZM10.5 11.5C10.5 10.6716 11.1716 10 12 10C12.8284 10 13.5 10.6716 13.5 11.5C13.5 12.3284 12.8284 13 12 13C11.1716 13 10.5 12.3284 10.5 11.5ZM12 9C10.6193 9 9.5 10.1193 9.5 11.5C9.5 12.8807 10.6193 14 12 14C13.3807 14 14.5 12.8807 14.5 11.5C14.5 10.1193 13.3807 9 12 9Z" fill="#00768A"/>
+                    </svg>
+                        Correlación
+                    </button>
+                </li>
+            </ul>
+            </div>
+            <div class="tab-content" id="timeseriesTabContent">
+                <div class="tab-pane fade show active" id="serie" role="tabpanel" aria-labelledby="serie-tab">{{ serie_plot|safe }}</div>
+                <div class="tab-pane fade" id="histograma" role="tabpanel" aria-labelledby="histograma-tab">{{ histograma_plot|safe }}</div>
+                <div class="tab-pane fade" id="boxplot" role="tabpanel" aria-labelledby="boxplot-tab">{{ boxplot_plot|safe }}</div>
+                <div class="tab-pane fade" id="correlacion" role="tabpanel" aria-labelledby="correlacion-tab">{{ correlacion_plot|safe }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para guardar serie de tiempo -->
+    <div class="modal fade" id="saveTimeSeriesModal" tabindex="-1" aria-labelledby="saveTimeSeriesModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="saveTimeSeriesModalLabel">Guardar Serie de Tiempo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="timeSeriesTitle" class="form-label">Título</label>
+                        <input type="text" class="form-control" id="timeSeriesTitle"
+                            placeholder="Ingrese un título para la serie">
+                    </div>
+                    <div class="mb-3">
+                        <label for="timeSeriesDescription" class="form-label">Descripción (opcional)</label>
+                        <textarea class="form-control" id="timeSeriesDescription" rows="2"
+                            placeholder="Ingrese una descripción"></textarea>
+                    </div>
+                    <div class="chart-previews">
+                        <h6>Vista previa</h6>
+                        <div class="preview-row">
+                            <div class="preview-card">
+                                <div class="preview-title">Vista General</div>
+                                <img id="previewOverview" class="preview-image" alt="Vista General">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Distribución</div>
+                                <img id="previewDistribution" class="preview-image" alt="Distribución">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Box Plot</div>
+                                <img id="previewBoxplot" class="preview-image" alt="Box Plot">
+                            </div>
+                            <div class="preview-card">
+                                <div class="preview-title">Scatter Plot</div>
+                                <img id="previewScatter" class="preview-image" alt="Scatter Plot">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmSaveTimeSeries">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal NUEVO para guardar configuración de la serie de tiempo (aparte) -->
+    <div class="modal fade" id="saveTimeSeriesConfigModal" tabindex="-1" aria-labelledby="saveTimeSeriesConfigModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="saveTimeSeriesConfigModalLabel">Guardar Configuración de Serie de Tiempo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="configTitle" class="form-label">Título de la Configuración</label>
+                        <input type="text" class="form-control" id="configTitle" placeholder="Ingrese un título para la configuración">
+                    </div>
+                    <div class="mb-3">
+                        <label for="configDescription" class="form-label">Descripción (opcional)</label>
+                        <textarea class="form-control" id="configDescription" rows="2" placeholder="Ingrese una descripción"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn custom-btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn custom-btn-primary" id="confirmSaveTimeSeriesConfig">Guardar Configuración</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ loading() }}
+</div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/time_series.css') }}">
+<!-- Agregar Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* Barra de pestañas a todo el ancho con fondo celeste */
+    .tabs-bar {
+        background: #d9eff0;
+        border: 1px solid #b2d6d9;
+        border-radius: 6px;
+        padding: 0; /* sin padding para que el activo ocupe todo el alto */
+        width: 100%;
+        margin-bottom: 10px;
+        overflow: hidden; /* recorta bordes del activo dentro del radio */
+    }
+    .tabs-bar .nav-tabs {
+        border-bottom: none;
+        display: flex;
+        width: 100%;
+        align-items: stretch; /* que las pestañas llenen la altura */
+    }
+    .tabs-bar .nav-item { flex: 0 0 auto; }
+    .tabs-bar .nav-tabs .nav-link {
+        background: transparent;
+        color: #00768A;
+        border: none;
+        font-weight: 500;
+        margin-right: 12px; /* espacio entre tabs */
+        width: auto;
+        height: 100%;
+        border-radius: 4px;
+        padding: 10px 16px;
+    }
+    .tabs-bar .nav-tabs .nav-link.active {
+        background: #fff;
+        color: #00768A;
+        border: 2px solid #00768A;
+        font-weight: bold;
+        height: 100%;
+    }
+    /* Estilos para el modal de guardado */
+    .chart-previews {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .preview-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding: 10px 0;
+    }
+
+    .preview-card {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease;
+    }
+
+    .preview-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .preview-title {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background: white;
+    }
+
+    /* Ajustes para el modal */
+    #saveTimeSeriesModal .modal-dialog {
+        max-width: 800px;
+    }
+
+    #saveTimeSeriesModal .modal-body {
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .preview-row {
+            grid-template-columns: 1fr;
+        }
+
+        .preview-card {
+            max-width: 100%;
+        }
+
+        .preview-image {
+            height: 120px;
+        }
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .preview-card {
+        animation: fadeIn 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- jQuery primero -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap Bundle con Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Plotly.js -->
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<!-- Otros scripts existentes -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script src="{{ url_for('static', filename='js/time_series/charts_appearence.js') }}"></script>
+<script src="{{ url_for('static', filename='js/time_series/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/data/kpi_data_series_time.js') }}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        
+        $('#kpi-select').select2({
+            placeholder: 'Selecciona KPI',
+            templateResult: formatKPIOption,
+            templateSelection: formatKPIOption,
+            escapeMarkup: function (markup) {
+                return markup;
+            },
+            width: '100%',
+            dropdownParent: $('#kpi-select').parent()
+        });
+
+        function updateKPIList() {
+            const procesoSelect = document.getElementById('proceso-select');
+            const subprocesoSelect = document.getElementById('subproceso-select');
+            const kpiSelect = document.getElementById('kpi-select');
+
+            const selectedValues = Array.from(kpiSelect.selectedOptions).map(option => option.value);
+            // Obtener valores seleccionados
+            const selectedProceso = procesoSelect.value;
+            const selectedSubproceso = subprocesoSelect.value;
+
+            // Filtrar KPIs según las selecciones
+            const filteredKPIs = kpiData.filter(kpi => {
+                return (!selectedProceso || kpi.proceso === selectedProceso) &&
+                    (!selectedSubproceso || kpi.sub_proceso === selectedSubproceso);
+            });
+            // Limpiar el selector de KPIs
+            $('#kpi-select').val(null).trigger('change');
+            kpiSelect.innerHTML = '<option value=""></option>';
+
+            // Llenar el selector con los KPIs filtrados
+            filteredKPIs.forEach(kpi => {
+                const option = document.createElement('option');
+                option.value = kpi.id_kpi;
+                option.textContent = kpi.id_kpi_visualizacion
+                kpiSelect.appendChild(option);
+            });
+        }
+
+        function updateSubproceso() {
+            const procesoSelect = document.getElementById('proceso-select');
+            const selectedProceso = procesoSelect.value;
+            const subprocesoSelect = document.getElementById('subproceso-select');
+            subprocesoSelect.innerHTML = '<option value="">Todos</option>';
+            const subprocesos = [...new Set(kpiData
+                .filter(kpi => !selectedProceso || kpi.proceso === selectedProceso)
+                .map(kpi => kpi.sub_proceso)
+                .filter(Boolean))];
+            subprocesos.forEach(subproceso => {
+                const option = document.createElement('option');
+                option.value = subproceso;
+                option.textContent = subproceso;
+                subprocesoSelect.appendChild(option);
+            });
+
+            // Actualizar la lista de KPIs después de cambiar los filtros
+            updateKPIList();
+        }
+
+        // Función para llenar los filtros de proceso, subproceso
+        async function fillFilters() {
+            try {
+                // Llenar el filtro de proceso
+                const procesoSelect = document.getElementById('proceso-select');
+                const procesos = [...new Set(kpiData.map(kpi => kpi.proceso).filter(Boolean))];
+                procesoSelect.innerHTML = '<option value="">Todos</option>';
+                procesos.forEach(proceso => {
+                    const option = document.createElement('option');
+                    option.value = proceso;
+                    option.textContent = proceso;
+                    procesoSelect.appendChild(option);
+                });
+                updateSubproceso();
+                // Agregar eventos para actualizar los filtros
+                procesoSelect.addEventListener('change', () => {
+                    updateSubproceso();
+                    updateKPIList();
+                });
+            } catch (error) {
+                console.error('Error al llenar los filtros:', error);
+            }
+        }
+
+        // Inicializar KPIs sin filtros}
+        document.getElementById('subproceso-select').addEventListener('change', updateKPIList);
+        fillFilters();
+
+        // Inicializar tooltips
+        const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        tooltips.forEach(tooltip => new bootstrap.Tooltip(tooltip));
+
+        // Modificar el event listener del botón aplicar
+        document.getElementById('aplicar-filtros').addEventListener('click', async function () {
+            await updatePageData();
+        });
+
+        async function updatePageData() {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            try {
+                loadingOverlay.classList.remove('d-none');
+                const kpiSelect = document.getElementById('kpi-select');
+                const fechaInicioA = document.getElementById('fecha-inicio-a').value;
+                const fechaFinA = document.getElementById('fecha-fin-a').value;
+                const periodGroup = document.querySelector('input[name="period-group-select"]:checked')?.id || 'diario';
+                const kpiSelectedValues = $('#kpi-select').val(); // Returns an array of selected values
+                const dateRange = document.querySelector('input[name="date-range"]:checked')?.id || null;
+                const promMensual = document.getElementById('promMensual').checked;
+                const planes = [];
+                if (document.getElementById('planSemanal').checked) {
+                    planes.push('Ps');
+                }
+                if (document.getElementById('planMensual').checked) {
+                    planes.push('St');
+                }
+                if (document.getElementById('budget').checked) {
+                    planes.push('Bud');
+                }
+
+                const selectedKpiNames = $('#kpi-select option:selected').map(function () {
+                    return $(this).text();
+                }).get();
+
+                // Validar KPI seleccionado
+                if (!kpiSelectedValues) {
+                    console.log('Por favor, seleccione un KPI antes de continuar.');
+                    alert('Por favor, seleccione un KPI antes de continuar.');
+                    return;
+                }
+
+                // Validar fechas del periodo A solo si no hay dateRange seleccionado
+                if (!dateRange && (!fechaInicioA || !fechaFinA)) {
+                    console.log('Por favor, complete las fechas del Periodo');
+                    alert('Por favor, complete las fechas del Periodo');
+                    return;
+                }
+
+                // Validar que la fecha fin no sea menor que la fecha inicio para periodo A
+                if (new Date(fechaFinA) < new Date(fechaInicioA)) {
+                    console.log('La fecha fin del Periodo A no puede ser menor que la fecha inicio.');
+                    alert('La fecha fin del Periodo A no puede ser menor que la fecha inicio.');
+                    return;
+                }
+
+                // Calcular fechas basadas en dateRange si está seleccionado
+                let fechaInicioCalculada = fechaInicioA;
+                let fechaFinCalculada = fechaFinA;
+                
+                    if (dateRange) {
+                        const hoy = new Date();
+                        const ayer = new Date(hoy);
+                        ayer.setDate(hoy.getDate() - 1);
+                        if (dateRange === 'radio7dias') {
+                            // Últimos 7 días hasta ayer
+                            const inicioSemana = new Date(ayer);
+                            inicioSemana.setDate(ayer.getDate() - 6); // 7 días incluyendo ayer
+                            fechaInicioCalculada = inicioSemana.toISOString().split('T')[0];
+                            fechaFinCalculada = ayer.toISOString().split('T')[0];
+                        } else if (dateRange === 'radioMes') {
+                            // Mes actual del 1 hasta ayer
+                            const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                            fechaInicioCalculada = inicioMes.toISOString().split('T')[0];
+                            fechaFinCalculada = ayer.toISOString().split('T')[0];
+                        } else if (dateRange === 'radioAno') {
+                            // Un año entero hasta ayer
+                            const inicioAno = new Date(ayer);
+                            inicioAno.setFullYear(ayer.getFullYear() - 1);
+                            inicioAno.setDate(inicioAno.getDate() + 1); // Para incluir 365 días
+                            fechaInicioCalculada = inicioAno.toISOString().split('T')[0];
+                            fechaFinCalculada = ayer.toISOString().split('T')[0];
+                        }
+                    }
+
+                console.log('Fechas calculadas:', fechaInicioCalculada, fechaFinCalculada);
+
+                // Si todas las validaciones pasan, construir el objeto de filtros
+                const filtros = {
+                    kpi: kpiSelectedValues,
+                    kpiNames: selectedKpiNames,
+                    proceso: document.getElementById('proceso-select').value,
+                    subproceso: document.getElementById('subproceso-select').value,
+                    periodGroup: periodGroup,
+                    dateRange: dateRange,
+                    promMensual: promMensual,
+                    planes: planes,
+                    periodoA: {
+                        inicio: fechaInicioCalculada,
+                        fin: fechaFinCalculada
+                    },
+                };
+
+                // Continue with chart update
+                await updateCharts(filtros)
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ocurrió un error al actualizar los gráficos');
+            } finally {
+                // Ocultar overlay de carga
+                loadingOverlay.classList.add('d-none');
+            }
+        }
+
+        // Función helper para ejecutar scripts de Plotly de manera segura
+        function executePlotlyScripts(container, chartName) {
+            const scriptTags = container.querySelectorAll('script');
+            console.log(`Scripts encontrados en ${chartName}:`, scriptTags.length);
+            
+            scriptTags.forEach((script, index) => {
+                console.log(`Ejecutando script ${index} para ${chartName}`);
+                try {
+                    // Crear un nuevo script element para asegurar ejecución
+                    const newScript = document.createElement('script');
+                    newScript.text = script.innerHTML;
+                    script.parentNode.replaceChild(newScript, script);
+                } catch (e) {
+                    console.error(`Error ejecutando script ${index} de ${chartName}:`, e);
+                    // Intentar evaluación directa como fallback
+                    try {
+                        eval(script.innerHTML);
+                    } catch (evalError) {
+                        console.error(`Error en evaluación directa:`, evalError);
+                    }
+                }
+            });
+        }
+
+        async function updateCharts(filtros) {
+            try {
+                // Verificar que Plotly esté disponible
+                if (typeof Plotly === 'undefined') {
+                    console.error('Plotly no está disponible. Verificando si se puede cargar...');
+                    // Intentar cargar Plotly si no está disponible
+                    if (!document.querySelector('script[src*="plotly"]')) {
+                        const plotlyScript = document.createElement('script');
+                        plotlyScript.src = 'https://cdn.plot.ly/plotly-latest.min.js';
+                        document.head.appendChild(plotlyScript);
+                        
+                        // Esperar a que se cargue
+                        await new Promise((resolve, reject) => {
+                            plotlyScript.onload = resolve;
+                            plotlyScript.onerror = reject;
+                        });
+                    }
+                }
+
+                // Llamar al endpoint time_series_data con POST
+                const response = await fetch('/time-series/data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(filtros)
+                });
+
+                if (!response.ok) {
+                    let errorMsg = `HTTP error! status: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.message) {
+                            errorMsg = errorData.message;
+                        }
+                    } catch (e) {
+
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                console.log('Respuesta del servidor recibida correctamente');
+
+                // Obtener la respuesta JSON con los gráficos
+                const data = await response.json();
+                console.log('Datos JSON recibidos:', data);
+                console.log('Tipo de charts:', typeof data.charts);
+                console.log('Claves de charts:', Object.keys(data.charts || {}));
+                console.log('Longitud de serie_plot:', data.charts?.serie_plot?.length);
+                console.log('Preview de serie_plot:', data.charts?.serie_plot?.substring(0, 200) + '...');
+
+                if (!data.success) {
+                    console.warn('Error del servidor:', data.error);
+                    throw new Error(data.error || 'Error en el servidor al generar gráficos');
+                }
+
+                // Obtener los contenedores de destino
+                const serieContainer = document.querySelector('#serie');
+                const histogramaContainer = document.querySelector('#histograma');
+                const boxplotContainer = document.querySelector('#boxplot');
+                const correlacionContainer = document.querySelector('#correlacion');
+
+                console.log('Contenedores destino encontrados:', {
+                    serie: !!serieContainer,
+                    histograma: !!histogramaContainer,
+                    boxplot: !!boxplotContainer,
+                    correlacion: !!correlacionContainer
+                });
+
+                // Insertar los nuevos gráficos Plotly directamente en cada contenedor
+                if (serieContainer && data.charts.serie_plot) {
+                    console.log('Insertando serie_plot en contenedor');
+                    serieContainer.innerHTML = data.charts.serie_plot;
+                    console.log('Serie insertada, contenido actual:', serieContainer.innerHTML.length, 'caracteres');
+                    
+                    // Ejecutar scripts usando la función helper
+                    executePlotlyScripts(serieContainer, 'serie');
+                } else if (serieContainer) {
+                    serieContainer.innerHTML = '<div class="alert alert-warning">No se pudo cargar el gráfico de serie de tiempo</div>';
+                }
+
+                if (histogramaContainer && data.charts.histograma_plot) {
+                    console.log('Insertando histograma_plot en contenedor');
+                    histogramaContainer.innerHTML = data.charts.histograma_plot;
+                    
+                    // Ejecutar scripts usando la función helper
+                    executePlotlyScripts(histogramaContainer, 'histograma');
+                } else if (histogramaContainer) {
+                    histogramaContainer.innerHTML = '<div class="alert alert-warning">No se pudo cargar el histograma</div>';
+                }
+
+                if (boxplotContainer && data.charts.boxplot_plot) {
+                    console.log('Insertando boxplot_plot en contenedor');
+                    boxplotContainer.innerHTML = data.charts.boxplot_plot;
+                    
+                    // Ejecutar scripts usando la función helper
+                    executePlotlyScripts(boxplotContainer, 'boxplot');
+                } else if (boxplotContainer) {
+                    boxplotContainer.innerHTML = '<div class="alert alert-warning">No se pudo cargar el boxplot</div>';
+                }
+
+                if (correlacionContainer && data.charts.correlacion_plot) {
+                    console.log('Insertando correlacion_plot en contenedor');
+                    correlacionContainer.innerHTML = data.charts.correlacion_plot;
+                    
+                    // Ejecutar scripts usando la función helper
+                    executePlotlyScripts(correlacionContainer, 'correlación');
+                } else if (correlacionContainer) {
+                    correlacionContainer.innerHTML = '<div class="alert alert-warning">No se pudo cargar el gráfico de correlación</div>';
+                }
+
+                console.log('Gráficos Plotly cargados correctamente');
+
+                // Verificar que los gráficos se hayan renderizado
+                setTimeout(() => {
+                    const plotlyDivs = document.querySelectorAll('.js-plotly-plot');
+                    console.log(`Gráficos Plotly renderizados: ${plotlyDivs.length}`);
+                    
+                    plotlyDivs.forEach((div, index) => {
+                        console.log(`Gráfico ${index}: ${div.id || 'sin-id'}, tamaño: ${div.offsetWidth}x${div.offsetHeight}`);
+                    });
+                    
+                    if (plotlyDivs.length === 0) {
+                        console.warn('No se encontraron gráficos Plotly renderizados. Verificar scripts.');
+                    }
+                }, 1000);
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                
+                // Mostrar mensaje de error en todos los contenedores
+                const containers = [
+                    document.querySelector('#serie'),
+                    document.querySelector('#histograma'),
+                    document.querySelector('#boxplot'),
+                    document.querySelector('#correlacion')
+                ];
+
+                containers.forEach(container => {
+                    if (container) {
+                        container.innerHTML = `<div class="alert alert-danger">Error cargando gráficos: ${error.message}</div>`;
+                    }
+                });
+            }
+        }
+
+        // NUEVO flujo para guardar configuración de la serie de tiempo
+        const saveConfigBtn = document.getElementById('saveTimeSeriesConfigBtn');
+        const saveConfigModal = document.getElementById('saveTimeSeriesConfigModal');
+        let saveConfigModalInstance = null;
+        if (saveConfigBtn && saveConfigModal) {
+            saveConfigModalInstance = new bootstrap.Modal(saveConfigModal);
+            saveConfigBtn.addEventListener('click', function () {
+                // Limpiar campos
+                document.getElementById('configTitle').value = '';
+                document.getElementById('configDescription').value = '';
+                saveConfigModalInstance.show();
+            });
+            // Guardar configuración al confirmar
+            document.getElementById('confirmSaveTimeSeriesConfig').addEventListener('click', async function () {
+                const title = document.getElementById('configTitle').value;
+                const description = document.getElementById('configDescription').value;
+                if (!title) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Título requerido',
+                        text: 'Por favor, ingrese un título para la configuración',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    return;
+                }
+                // Capturar toda la configuración relevante
+                const config = {
+                    kpis: $('#kpi-select').val(),
+                    kpiNames: $('#kpi-select option:selected').map(function () { return $(this).text(); }).get(),
+                    proceso: $('#proceso-select').val(),
+                    subproceso: $('#subproceso-select').val(),
+                    periodGroup: $('#period-group-select').val(),
+                    periodoA: {
+                        inicio: $('#fecha-inicio-a').val(),
+                        fin: $('#fecha-fin-a').val()
+                    },
+                    design: {
+                        diffColors: {}
+                    }
+                };
+                console.log('Configuración a guardar:', {
+                    title: title,
+                    description: description,
+                    config: config
+                });
+                try {
+                    const response = await fetch('/api/time-series/config/save', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            title: title,
+                            description: description,
+                            config: config
+                        })
+                    });
+                    if (response.ok) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Configuración guardada',
+                            text: 'La configuración fue guardada correctamente.'
+                        });
+                        saveConfigModalInstance.hide();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo guardar la configuración.'
+                        });
+                    }
+                } catch (err) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Ocurrió un error al guardar la configuración.'
+                    });
+                }
+            });
+        }
+
+        // Inicializar Select2 después de que el DOM esté listo
+        const kpiSelect = document.getElementById('kpi-select');
+        if (kpiSelect) {
+            $(kpiSelect).select2({
+                placeholder: 'Selecciona KPI',
+                templateResult: formatKPIOption,
+                templateSelection: formatKPIOption,
+                escapeMarkup: function (markup) {
+                    return markup;
+                },
+                width: '100%',
+                dropdownParent: $(kpiSelect).parent()
+            });
+        }
+    });
+
+    // Agregar la función formatKPIOption aquí
+    function formatKPIOption(kpi) {
+        if (!kpi.id) {
+            return kpi.text;
+        }
+
+        const kpiDataItem = kpiData.find(item => item.id_kpi === kpi.id);
+        if (!kpiDataItem) return kpi.text;
+
+        // Obtener el número de círculos verdes según 'certificacion_final'
+        const numCircles = kpiDataItem ? kpiDataItem.certificacion_final : 0;
+
+        // Crear el contenido del tooltip
+        const tooltipContent = kpiDataItem ?
+            `<div class='tooltip-content'>
+                    <div class='tooltip-text'>${kpiDataItem.comentario_certificacion}</div>
+                    <div class='tooltip-button'>
+
+                        <button class='btn btn-sm btn-primary more-info-btn' type='button' data-kpi-id="${kpiDataItem.id_kpi}">
+                            Más información
+                        </button>
+                    </div>
+                </div>` : '';
+
+        // Crear los círculos
+        const circles = Array.from({ length: 3 }, (_, index) => {
+            let color;
+            if (numCircles === 4) {
+                if (index < 2) {
+                    color = '#28a745'; // Verde
+                } else {
+                    color = 'red'; // Rojo
+                }
+            } else {
+                color = index < numCircles ? '#28a745' : 'gray';
+            }
+            return `<span class="certification-circle" style="background-color: ${color};"></span>`;
+        }).join('');
+
+        const $kpi = $(
+            `<span class="kpi-option">
+            <span class="kpi-text">${kpiDataItem.id_kpi_visualizacion || kpi.text}</span>
+            <span class="circles-container" 
+                  data-bs-toggle="tooltip" 
+                  data-bs-placement="top" 
+                  data-bs-custom-class="custom-tooltip"
+                  data-bs-html="true"
+                  data-bs-title="${tooltipContent.replace(/"/g, '&quot;')}">
+                ${circles}
+            </span>
+        </span>`
+        );
+
+        setTimeout(() => {
+            const container = $kpi.find('.circles-container')[0];
+            if (container) {
+                const tooltip = new bootstrap.Tooltip(container, {
+                    template: `
+                    <div class="tooltip custom-tooltip" role="tooltip">
+                        <div class="tooltip-arrow"></div>
+                        <div class="tooltip-inner"></div>
+                    </div>
+                `,
+                    html: true,
+                    sanitize: false,
+                    placement: 'top',
+                    offset: [0, 10],
+                    trigger: 'manual'
+                });
+
+                $(container).on('mouseenter', function () {
+                    tooltip.show();
+                }).on('mouseleave', function () {
+                    setTimeout(() => {
+                        if (!$('.tooltip:hover').length) {
+                            tooltip.hide();
+                        }
+                    }, 100);
+                });
+
+                $(container).on('shown.bs.tooltip', function () {
+                    $('.more-info-btn').on('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const kpiId = $(this).data('kpi-id');
+                        tooltip.hide();
+                        showKPIInfo(kpiId);
+                    });
+
+                    $('.tooltip').on('mouseleave', function () {
+                        tooltip.hide();
+                    });
+                });
+            }
+        }, 0);
+
+        return $kpi;
+    }
+
+    // Agregar la función showKPIInfo aquí
+    function showKPIInfo(kpiId) {
+        const kpi = kpiData.find(k => k.id_kpi === kpiId);
+        if (!kpi) return;
+
+        const modalContent = `
+                <div class="modal-header">
+                    <h5 class="modal-title">Información del KPI</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="kpi-info">
+                        <div class="info-section">
+                            <h6 class="info-title">Información General</h6>
+                            <p><strong>Proceso:</strong> ${kpi.proceso || 'No definido'}</p>
+                            <p><strong>Subproceso:</strong> ${kpi.sub_proceso || 'No definido'}</p>
+                            <p><strong>Dominio:</strong> ${kpi.dominio || 'No definido'}</p>
+                        </div>
+                        <div class="info-section">
+                            <h6 class="info-title">Detalles Técnicos</h6>
+                            <p><strong>Descripción:</strong> ${kpi.descripcion || 'No definido'}</p>
+                            <p><strong>Fórmula:</strong> ${kpi.formula || 'No definido'}</p>
+                            <p><strong>Unidad de Medida:</strong> ${kpi.unidad_medida || 'No definido'}</p>
+                            <p><strong>Frecuencia:</strong> ${kpi.frecuencia || 'No definido'}</p>
+                        
+                            <p><strong>Sistema Fuente:</strong> ${kpi.sistema_fuente || 'No definido'}</p>
+                            <p><strong>Tag Real:</strong> ${kpi.tag_real || 'No definido'}</p>
+                            <p><strong>Tag PS:</strong> ${kpi.tag_plan_semanal || 'No definido'}</p>
+                            <p><strong>Tag PM:</strong> ${kpi.tag_plan_mensual || 'No definido'}</p>
+                        </div>
+                        <div class="info-section">
+                            <h6 class="info-title">Estado de Certificación</h6>
+                            <p><strong>Nivel de Certificación:</strong> ${kpi.certificacion_final}/4</p>
+                            <p><strong>Comentario:</strong> ${kpi.comentario_certificacion || 'No hay comentarios'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        const modalDialog = document.querySelector('#kpiInfoModal .modal-content');
+        modalDialog.innerHTML = modalContent;
+
+        const modal = new bootstrap.Modal(document.getElementById('kpiInfoModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

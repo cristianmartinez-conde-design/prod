@@ -1,0 +1,301 @@
+{
+  "nodes": [
+    {
+      "id": "Produccion Cobre Catodos",
+      "label": "Producción Cu [t]",
+      "x": -3558.093256847702,
+      "y": 1328.5097626875133,
+      "isGray": false
+    },
+    {
+      "id": "ÁREA SECA",
+      "label": "ÁREA SECA",
+      "x": -3170,
+      "y": 36.969933522113884,
+      "isGray": true
+    },
+    {
+      "id": "LIXIVIACIÓN",
+      "label": "LIXIVIACIÓN",
+      "x": -3170,
+      "y": 895.3569904286296,
+      "isGray": true
+    },
+    {
+      "id": "EXTRACCIÓN POR SOLVENTES",
+      "label": "EXTRACCIÓN POR SOLVENTES",
+      "x": -3170,
+      "y": 1706.8987635236383,
+      "isGray": true
+    },
+    {
+      "id": "ELECTRO OBTENCIÓN",
+      "label": "ELECTRO OBTENCIÓN",
+      "x": -3170,
+      "y": 2423.5074008683155,
+      "isGray": true
+    },
+    {
+      "id": "PILA HL_1",
+      "label": "PILA HL",
+      "x": -2850,
+      "y": 162.3986200444375,
+      "isGray": true
+    },
+    {
+      "id": "PILA DL_1",
+      "label": "PILA DL",
+      "x": -2850,
+      "y": -351.0681775406866,
+      "isGray": true
+    },
+    {
+      "id": "PILA HL_2",
+      "label": "PILA HL",
+      "x": -2850,
+      "y": 778.8159723745246,
+      "isGray": true
+    },
+    {
+      "id": "PILA DL_2",
+      "label": "PILA DL",
+      "x": -2850,
+      "y": 1285.520448480355,
+      "isGray": true
+    },
+    {
+      "id": "Apilado Hl",
+      "label": "Mineral Apilado [kt]",
+      "x": -2393.5615346971153,
+      "y": -49.90658357280905,
+      "isGray": false
+    },
+    {
+      "id": "Ley Apilado Hl Cut",
+      "label": "Ley CuT Apilado [%]",
+      "x": -2393.5615346971153,
+      "y": 181.6122026399642,
+      "isGray": false
+    },
+    {
+      "id": "Apilado Dl",
+      "label": "Apilado Dl",
+      "x": -2393.5615346971153,
+      "y": -545.3921025949995,
+      "isGray": false
+    },
+    {
+      "id": "Ley Apilado Dl Cut",
+      "label": "Ley CuT Apilado [%]",
+      "x": -2393.5615346971153,
+      "y": -290.0609712817644,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Beneficiado Hl",
+      "label": "Mineral Beneficiado [kt]",
+      "x": -2393.5615346971153,
+      "y": 787.9354956869507,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Beneficiado Hl Cut",
+      "label": "Ley CuT Beneficio [%]",
+      "x": -2393.5615346971153,
+      "y": 992.2786058897258,
+      "isGray": false
+    },
+    {
+      "id": "Recuperacion Metalurgica",
+      "label": "Recuperación [%]",
+      "x": -2393.5615346971153,
+      "y": 573.787815918692,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Beneficiado Dl",
+      "label": "Mineral Beneficiado [kt]",
+      "x": -2393.5615346971153,
+      "y": 1192.5479031666302,
+      "isGray": false
+    },
+    {
+      "id": "Mineral Beneficiado Dl Cut",
+      "label": "Ley CuT Beneficio [%]",
+      "x": -2393.5615346971153,
+      "y": 1415.603284200121,
+      "isGray": false
+    },
+    {
+      "id": "Produccion Cobre Flujo Pls CMZ",
+      "label": "Cobre PLS [gpl]",
+      "x": -2850,
+      "y": 1706.8987635236383,
+      "isGray": false
+    },
+    {
+      "id": "Deposito CMZ",
+      "label": "Depósito [t]",
+      "x": -2850,
+      "y": 2423.5074008683155,
+      "isGray": false
+    },
+    {
+      "id": "Flujo Pls",
+      "label": "Flujo PLS [m3h]",
+      "x": -2393.5615346971153,
+      "y": 1860.776016146968,
+      "isGray": false
+    },
+    {
+      "id": "Eficiencia Sx",
+      "label": "Eficiencia SX [%]",
+      "x": -2393.5615346971153,
+      "y": 1611.2903020001447,
+      "isGray": false
+    },
+    {
+      "id": "Ley Apilado Hl Ascu",
+      "label": "Ley ASCu Apilado [%]",
+      "x": -1680,
+      "y": 65.34535524711742,
+      "isGray": false
+    },
+    {
+      "id": "Ley Apilado Hl Cncu",
+      "label": "Ley CNCu Apilado [%]",
+      "x": -1680,
+      "y": 264.48714130716337,
+      "isGray": false
+    },
+    {
+      "id": "Ley Apilado Hl Cus",
+      "label": "Ley CuS Apilado [%]",
+      "x": -1680,
+      "y": 444.2189875406273,
+      "isGray": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "Produccion Cobre Catodos",
+      "target": "ÁREA SECA",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Catodos",
+      "target": "LIXIVIACIÓN",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Catodos",
+      "target": "EXTRACCIÓN POR SOLVENTES",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Catodos",
+      "target": "ELECTRO OBTENCIÓN",
+      "side": "right"
+    },
+    {
+      "source": "ÁREA SECA",
+      "target": "PILA HL_1",
+      "side": "right"
+    },
+    {
+      "source": "ÁREA SECA",
+      "target": "PILA DL_1",
+      "side": "right"
+    },
+    {
+      "source": "LIXIVIACIÓN",
+      "target": "PILA HL_2",
+      "side": "right"
+    },
+    {
+      "source": "LIXIVIACIÓN",
+      "target": "PILA DL_2",
+      "side": "right"
+    },
+    {
+      "source": "EXTRACCIÓN POR SOLVENTES",
+      "target": "Produccion Cobre Flujo Pls CMZ",
+      "side": "right"
+    },
+    {
+      "source": "ELECTRO OBTENCIÓN",
+      "target": "Deposito CMZ",
+      "side": "right"
+    },
+    {
+      "source": "PILA HL_1",
+      "target": "Apilado Hl",
+      "side": "right"
+    },
+    {
+      "source": "PILA HL_1",
+      "target": "Ley Apilado Hl Cut",
+      "side": "right"
+    },
+    {
+      "source": "Ley Apilado Hl Cut",
+      "target": "Ley Apilado Hl Ascu",
+      "side": "right"
+    },
+    {
+      "source": "Ley Apilado Hl Cut",
+      "target": "Ley Apilado Hl Cncu",
+      "side": "right"
+    },
+    {
+      "source": "Ley Apilado Hl Cut",
+      "target": "Ley Apilado Hl Cus",
+      "side": "right"
+    },
+    {
+      "source": "PILA DL_1",
+      "target": "Apilado Dl",
+      "side": "right"
+    },
+    {
+      "source": "PILA DL_1",
+      "target": "Ley Apilado Dl Cut",
+      "side": "right"
+    },
+    {
+      "source": "PILA HL_2",
+      "target": "Mineral Beneficiado Hl",
+      "side": "right"
+    },
+    {
+      "source": "PILA HL_2",
+      "target": "Mineral Beneficiado Hl Cut",
+      "side": "right"
+    },
+    {
+      "source": "PILA HL_2",
+      "target": "Recuperacion Metalurgica",
+      "side": "right"
+    },
+    {
+      "source": "PILA DL_2",
+      "target": "Mineral Beneficiado Dl",
+      "side": "right"
+    },
+    {
+      "source": "PILA DL_2",
+      "target": "Mineral Beneficiado Dl Cut",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Flujo Pls CMZ",
+      "target": "Flujo Pls",
+      "side": "right"
+    },
+    {
+      "source": "Produccion Cobre Flujo Pls CMZ",
+      "target": "Eficiencia Sx",
+      "side": "right"
+    }
+  ]
+}

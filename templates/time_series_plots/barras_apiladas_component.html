@@ -1,0 +1,291 @@
+<div class="plot-content" id="content-barras-apiladas">
+    <div class="plot-placeholder">
+        <h5>Barras Apiladas</h5>
+        <p>Seleccione KPIs y haga clic en "Aplicar" para ver el gráfico de barras apiladas.</p>
+    </div>
+</div>
+
+<script>
+/**
+ * Actualiza la visibilidad de las trazas de barras y la línea de suma total
+ * en un gráfico de barras apiladas específico.
+ */
+function updateStackedBarVisibility(chartId) {
+    const gd = window.chartInstances[chartId];
+    if (!gd || !gd.data) {
+        console.warn(`No se encontró la instancia del gráfico ${chartId} para actualizar la visibilidad.`);
+        return;
+    }
+
+    const showBarsCheck = document.getElementById(`toggle-bars-${chartId}`);
+    const showLineCheck = document.getElementById(`toggle-line-${chartId}`);
+
+    if (!showBarsCheck || !showLineCheck) {
+        return;
+    }
+
+    const showBars = showBarsCheck.checked;
+    const showLine = showLineCheck.checked;
+
+    const traceIndices = [];
+    const updates = { visible: [] };
+
+    gd.data.forEach((trace, index) => {
+        traceIndices.push(index);
+        
+        // Identifica la línea de suma por la bandera _isSumLine
+        if (trace._isSumLine === true) {
+            updates.visible.push(showLine);
+        } 
+        // Identifica las barras por su tipo
+        else if (trace.type === 'bar') {
+            updates.visible.push(showBars);
+        } 
+        // Deja cualquier otra traza (si existiera) como está
+        else {
+            updates.visible.push(trace.visible !== undefined ? trace.visible : true);
+        }
+    });
+
+    if (traceIndices.length > 0) {
+        try {
+            Plotly.restyle(gd, updates, traceIndices);
+        } catch(e) {
+            console.error("Error al actualizar la visibilidad del gráfico:", e);
+        }
+    }
+}
+
+
+/**
+ * Genera un gráfico de barras apiladas (stacked bar chart) para una unidad específica.
+ * Apila los valores 'Real' (v_r) de cada KPI y añade una línea de suma total.
+ * También inyecta controles para alternar la visibilidad de las barras y la línea.
+ */
+function generateStackedBarChart(chartId, kpisForUnit, unit) {
+    const container = document.getElementById(chartId);
+    if (!container) {
+        console.error(`Container not found for chart: ${chartId}`);
+        return;
+    }
+
+    // --- Inyección de Controles ---
+    const unitContentContainer = container.closest('.unit-content');
+    if (!unitContentContainer) {
+        console.error(`No se encontró el contenedor .unit-content para ${chartId}`);
+        return;
+    }
+
+    const oldControls = unitContentContainer.querySelector('.stacked-bar-controls');
+    if (oldControls) {
+        oldControls.remove();
+    }
+
+    const controlsHtml = `
+        <div class="stacked-bar-controls d-flex justify-content-center align-items-center gap-4 mb-2" style="padding: 5px 10px; background-color: #f8f9fa; border-radius: 6px; border: 1px solid #dee2e6;">
+            <div class="form-check form-check-inline mb-0">
+                <input class="form-check-input" type="checkbox" id="toggle-bars-${chartId}" checked>
+                <label class="form-check-label small" for="toggle-bars-${chartId}">
+                    Mostrar Barras Apiladas
+                </label>
+            </div>
+            <div class="form-check form-check-inline mb-0">
+                <input class="form-check-input" type="checkbox" id="toggle-line-${chartId}" checked>
+                <label class="form-check-label small" for="toggle-line-${chartId}">
+                    Mostrar Línea de Suma Total
+                </label>
+            </div>
+        </div>
+    `;
+    
+    container.parentElement.insertAdjacentHTML('beforebegin', controlsHtml);
+    // --- Fin Inyección de Controles ---
+
+
+    if (window.chartInstances && window.chartInstances[chartId]) {
+        try {
+            if(container.layout) Plotly.purge(chartId);
+        } catch(e) { console.error("Error purging plot:", e); }
+        delete window.chartInstances[chartId];
+    }
+
+    if (!kpisForUnit || kpisForUnit.length === 0) {
+        container.innerHTML = `<div class="plot-placeholder text-warning"><p>No hay KPIs para mostrar en el gráfico de barras apiladas para la unidad ${unit}.</p></div>`;
+        const controls = unitContentContainer.querySelector('.stacked-bar-controls');
+        if (controls) controls.remove();
+        return;
+    }
+
+    const planLabels = {
+        'v_r': 'Real',
+        'v_st': 'Plan Mensual',
+        'v_ps': 'Plan Semanal',
+        'v_pa': 'Plan Anual'
+    };
+
+    let dataTraces = [];
+    let commonDates = kpisForUnit[0].fechas; 
+    let totals = new Array(commonDates.length).fill(0);
+
+    kpisForUnit.forEach((kpiData, index) => {
+        const kpiColor = window.kpiColorMap[kpiData.id_kpi] || `hsl(${index * 60}, 70%, 50%)`;
+        const kpiName = kpiData.id_kpi_visualizacion || kpiData.id_kpi;
+        
+        if (kpiData.v_r && Array.isArray(kpiData.v_r) && kpiData.v_r.length > 0) {
+            
+            const hoverText = kpiData.v_r.map((val, i) => {
+                return `<b>${kpiName} (${planLabels['v_r']})</b><br>` +
+                        `Fecha: ${commonDates[i]}<br>` +
+                        `Valor: ${val !== null ? val.toFixed(2) : 'N/A'} ${unit}<br>` +
+                        `<extra></extra>`;
+            });
+
+            dataTraces.push({
+                type: 'bar',
+                name: `${kpiName} (Real)`,
+                x: commonDates,
+                y: kpiData.v_r,
+                marker: {
+                    color: kpiColor
+                },
+                legendgroup: `${kpiData.id_kpi} - ${planLabels['v_r']}`,
+                hovertemplate: hoverText,
+                _isSumLine: false
+            });
+
+            kpiData.v_r.forEach((val, i) => {
+                if (val !== null && !isNaN(val)) {
+                    totals[i] += val;
+                }
+            });
+        }
+    });
+
+    if (dataTraces.length === 0) {
+        container.innerHTML = `<div class="plot-placeholder text-info"><p>Ninguno de los KPIs seleccionados para la unidad ${unit} tiene datos 'Real' (v_r) para apilar.</p></div>`;
+        const controls = unitContentContainer.querySelector('.stacked-bar-controls');
+        if (controls) controls.remove();
+        return;
+    }
+
+    // --- Añadir la Traza de Línea de Suma Total ---
+    const sumLineHoverText = totals.map((val, i) => {
+        return `<b>Suma Total</b><br>` +
+                `Fecha: ${commonDates[i]}<br>` +
+                `Total: ${val !== null ? val.toFixed(2) : 'N/A'} ${unit}<br>` +
+                `<extra></extra>`;
+    });
+
+    dataTraces.push({
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'Suma Total',
+        x: commonDates,
+        y: totals,
+        line: {
+            color: 'rgba(0, 0, 0, 0.9)',
+            width: 2.5,
+            dash: 'dot'
+        },
+        marker: {
+            size: 5,
+            color: 'rgba(0, 0, 0, 0.9)',
+            symbol: 'circle'
+        },
+        hovertemplate: sumLineHoverText,
+        _isSumLine: true
+    });
+    // --- Fin de Traza de Línea ---
+
+    const validTotals = totals.filter(v => v !== null && !isNaN(v));
+    const yMax = validTotals.length > 0 ? Math.max(...validTotals) : 0;
+
+    const yAxisTitle = window.customUnitTitles[unit] || unit;
+    const globalPlotTitle = window.customPlotTitles[chartId] || `Barras Apiladas (Valores Reales) por KPI`;
+
+    const layout = {
+        title: {
+            text: globalPlotTitle,
+            font: { size: 16, weight: '600' },
+            x: 0.5,
+            xanchor: 'center'
+        },
+        barmode: 'stack', 
+        
+        xaxis: {
+            title: 'Fecha',
+            type: 'date',
+            tickformat: '%Y-%m-%d',
+            automargin: true,
+            tickangle: -45,
+        },
+
+        yaxis: {
+            title: {
+                text: yAxisTitle
+            },
+            autorange: false,
+            range: [0, yMax * 1.05],
+            automargin: true
+        },
+        // LEGEND REMOVED HERE
+        hovermode: 'x unified',
+        margin: { l: 60, r: 30, t: 40, b: 60 }, // Reduced bottom margin
+        autosize: true,
+        showlegend: false // HIDE THE LEGEND
+    };
+
+    const config = {
+        responsive: true,
+        displaylogo: false,
+        modeBarButtonsToRemove: ['toImage', 'select2d', 'lasso2d', 'zoomIn2d', 'zoomOut2d', 'autoScale2d']
+    };
+
+    try {
+        Plotly.newPlot(chartId, dataTraces, layout, config).then(gd => {
+            window.chartInstances[chartId] = gd;
+            
+            // --- Añadir Event Listeners a los Controles ---
+            const toggleBars = document.getElementById(`toggle-bars-${chartId}`);
+            const toggleLine = document.getElementById(`toggle-line-${chartId}`);
+
+            if (toggleBars) {
+                toggleBars.addEventListener('change', () => updateStackedBarVisibility(chartId));
+            }
+            if (toggleLine) {
+                toggleLine.addEventListener('change', () => updateStackedBarVisibility(chartId));
+            }
+            // --- Fin de Event Listeners ---
+
+            if (typeof window.applyGlobalAppearanceSettings === 'function') {
+                window.applyGlobalAppearanceSettings(chartId);
+            } else {
+                const gridSwitch = document.getElementById('showGridSwitch');
+                const showGrid = gridSwitch ? gridSwitch.checked : true;
+                Plotly.relayout(gd, {
+                    'xaxis.showgrid': showGrid,
+                    'yaxis.showgrid': showGrid
+                });
+            }
+
+            Object.keys(window.kpiStyleOverrides || {}).forEach(lg => {
+                const override = window.kpiStyleOverrides[lg];
+                if (override) {
+                    const traceIndex = gd.data.findIndex(t => t.legendgroup === lg);
+                    if (traceIndex !== -1) {
+                        let update = {};
+                        if(override.color) update['marker.color'] = override.color;
+                        if(override.opacity) update['opacity'] = override.opacity;
+                        if (Object.keys(update).length > 0) {
+                            Plotly.restyle(gd, update, [traceIndex]);
+                        }
+                    }
+                }
+            });
+        });
+    } catch (e) {
+        console.error(`Error creating Plotly chart ${chartId}:`, e);
+        container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error al renderizar el gráfico: ${e.message}</p></div>`;
+    }
+}
+</script>

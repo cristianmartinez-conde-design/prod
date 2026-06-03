@@ -1,0 +1,106 @@
+{% macro safety_metrics(data) %}
+<div class="safety-card">
+    <div class="safety-card-header">
+        <h5 class="m-0">Métricas de Seguridad - {{ data.period }}</h5>
+    </div>
+    <div class="safety-card-body">
+        <div class="row g-3">
+            {% for metric in data.metrics %}
+            <div class="col-{{ 12 // data.metrics|length if data.metrics|length <= 4 else 3 }} text-center">
+                <div class="metric-item">
+                    <div class="metric-icon bg-{{ metric.color }}">
+                        <i class="fas fa-{{ metric.icon }}"></i>
+                    </div>
+                    <div class="metric-value">{{ metric.value }}</div>
+                    <div class="metric-name">{{ metric.name }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.safety-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.safety-card-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.metric-item {
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+}
+
+.metric-icon i {
+    color: white;
+    font-size: 1.5rem;
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.metric-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+    .safety-card {
+        padding: 1rem;
+    }
+
+    .metric-item {
+        padding: 0.5rem;
+    }
+
+    .metric-icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-icon i {
+        font-size: 1.25rem;
+    }
+
+    .metric-value {
+        font-size: 1.5rem;
+    }
+
+    .metric-name {
+        font-size: 0.7rem;
+    }
+}
+
+/* Colores específicos para cada métrica */
+.bg-danger { background-color: #dc3545; }
+.bg-warning { background-color: #ffc107; }
+.bg-success { background-color: #28a745; }
+.bg-info { background-color: #17a2b8; }
+</style>
+{% endmacro %} 

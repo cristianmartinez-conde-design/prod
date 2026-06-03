@@ -1,0 +1,197 @@
+{% from 'macros/formatting.html' import format_percentage %}
+
+{% macro card_featured(report) %}
+<div class="card card-custom p-3 card-clickable d-flex flex-column"
+     data-report-url="{% if report.open_mode == 'tab' %}{{ report.url }}{% else %}{{ url_for(report.url) }}{% endif %}"
+     data-open-mode="{{ report.open_mode|default('internal') }}"
+     style="cursor: pointer;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center gap-1">
+            <span class="card-title-info">{{ report.title }}</span>
+            <span data-bs-toggle="tooltip" title="{{ report.description }}" style="cursor:pointer;">
+                <i class="bi bi-info-circle" style="color:#8ca3b6;"></i>
+            </span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <div class="icon-bg">
+                <i class="{{ report.icon }}" style="font-size:1.4rem; color:#86c1b5;"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- KPIs/Indicators Area - Altura fija -->
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap d-none" style="min-height: 50px;">
+        {% if report.kpi_number|default(0)|int > 0 %}
+        <div class="d-flex align-items-center gap-1">
+            <span class="card-kpis">{{ report.kpi_number }}</span>
+            <span style="font-size:1rem;color:#495057;">KPIs</span>
+        </div>
+        {% endif %}
+        {% if report.indicators and report.indicators|length > 0 %}
+        <div class="d-flex flex-wrap gap-1 align-items-start">
+            {% for ind in report.indicators %}
+            <span class="badge badge-{{ ind.color }}">
+                {% if ind.percentage %}{{ format_percentage(ind.value) }}{% else %}{{ ind.value }}{% endif %} • {{ ind.name }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Espaciador pequeño -->
+    <div style="height: 10px;"></div>
+    
+    <!-- Image Container pequeño: mostrar imagen dentro del placeholder (56x56) o fallback icon -->
+    <div class="card-img-container" 
+     style="width:320px; height:80px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:8px; background-color:#f8f9fa;">
+    {% if report.url_img %}
+        <img src="{{ url_for('static', filename=report.url_img) }}"
+             alt="{{ report.title }} preview"
+             loading="lazy" decoding="async"
+             style="width:100%; height:100%; object-fit:cover; display:block; border-radius:8px;">
+    {% else %}
+        <div class="image-placeholder" 
+             style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background-color:#f1f3f5; border-radius:8px;">
+            <i class="bi bi-graph-up" style="font-size:1.8rem; color:#b0bfc7;"></i>
+        </div>
+    {% endif %}
+    </div>
+
+    <!-- Espaciador pequeño -->
+    <div style="height: 10px;"></div>
+    
+    <!-- Footer - Siempre al final -->
+    <div class="d-flex justify-content-between align-items-center mt-2">
+        {% set badge_classes = {'Diario': 'badge-daily', 'Semanal': 'badge-weekly', 'Mensual': 'badge-monthly'} %}
+        <span class="badge {{ badge_classes.get(report.periodicity, 'badge-monthly') }}">{{ report.periodicity }}</span>
+        <span class="card-updated d-none">Actualizado {{ report.update_time }}</span>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro card_simple(report) %}
+<div class="simple-card card-clickable" data-report-url="{{ url_for(report.url) }}" style="cursor: pointer;">
+    <div class="simple-card-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+            <div class="simple-card-header">{{ report.title }}
+                <span data-bs-toggle="tooltip" title="{{ report.description }}" style="cursor:pointer;">
+                    <i class="bi bi-info-circle" style="color:#8ca3b6;"></i>
+                </span>
+            </div>
+        </div>
+        <div class="simple-card-icons">
+            <button type="button" class="btn p-0 icon-bg favorite-btn" style="border:none;" 
+                    data-report-id="{{ report.name_id }}" 
+                    data-favorite="{% if report.is_favorite %}true{% else %}false{% endif %}">
+                <i class="bi {% if report.is_favorite %}bi-star-fill{% else %}bi-star{% endif %}" 
+                   style="font-size:1.15rem;color:#b58a44;"></i>
+            </button>
+            <span class="icon-bg"><i class="{{ report.icon }}" style="font-size:1.15rem;color:#86c1b5;"></i></span>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+        {% if report.kpi_number|default(0)|int > 0 %}
+        <div class="d-flex align-items-center gap-1">
+            <span class="simple-card-kpi">{{ report.kpi_number }}</span>
+            <span class="simple-card-label">KPIs</span>
+        </div>
+        {% endif %}
+        {% if report.indicators and report.indicators|length > 0 %}
+        <div class="d-flex flex-wrap gap-1 align-items-start">
+            {% for ind in report.indicators %}
+            <span class="badge badge-{{ ind.color }}">
+                {% if ind.percentage %}{{ format_percentage(ind.value) }}{% else %}{{ ind.value }}{% endif %} • {{ ind.name }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="simple-card-footer">
+        {% set badge_classes = {'Diario': 'badge-daily', 'Semanal': 'badge-weekly', 'Mensual': 'badge-monthly'} %}
+        <span class="badge {{ badge_classes.get(report.periodicity, 'badge-monthly') }}">{{ report.periodicity }}</span>
+        <span class="simple-card-updated">Actualizado {{ report.update_time }}</span>
+    </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro card_favorite(report) %}
+<div class="card card-custom p-3 card-clickable d-flex flex-column"
+     data-report-url="{% if report.open_mode == 'tab' %}{{ report.url }}{% else %}{{ url_for(report.url) }}{% endif %}"
+     data-open-mode="{{ report.open_mode|default('internal') }}"
+     style="cursor: pointer;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center gap-1">
+            <span class="card-title-info">{{ report.title }}</span>
+            <span data-bs-toggle="tooltip" title="{{ report.description }}" style="cursor:pointer;">
+                <i class="bi bi-info-circle" style="color:#8ca3b6;"></i>
+            </span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn p-0 icon-bg favorite-btn" style="background:#fff4d1; border:none;" 
+                    data-report-id="{{ report.name_id }}" 
+                    data-favorite="true">
+                <i class="bi bi-star-fill" style="font-size:1.2rem; color:#b58a44;"></i>
+            </button>
+            <span class="icon-bg" style="background:#eaf6f1;">
+                <i class="{{ report.icon }}" style="font-size:1.3rem; color:#86c1b5;"></i>
+            </span>
+        </div>
+    </div>
+    
+    <!-- KPIs/Indicators Area - Altura fija -->
+    <div class="d-flex align-items-center gap-2 mb-3 flex-wrap" style="min-height: 50px;">
+        {% if report.kpi_number|default(0)|int > 0 %}
+        <div class="d-flex align-items-center gap-1">
+            <span class="simple-card-kpi">{{ report.kpi_number }}</span>
+            <span class="simple-card-label">KPIs</span>
+        </div>
+        {% endif %}
+        {% if report.indicators and report.indicators|length > 0 %}
+        <div class="d-flex flex-wrap gap-1 align-items-start">
+            {% for ind in report.indicators %}
+            <span class="badge badge-{{ ind.color }}">
+                {% if ind.percentage %}{{ format_percentage(ind.value) }}{% else %}{{ ind.value }}{% endif %} • {{ ind.name }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Espaciador pequeño -->
+    <div style="height: 10px;"></div>
+    
+    <!-- Image Container pequeño: mostrar imagen dentro del placeholder (56x56) o fallback icon -->
+    <div class="card-img-container" style="width:56px; height:56px;">
+        {% if report.url_img %}
+            <img src="{{ url_for('static', filename=report.url_img) }}"
+                 alt="{{ report.title }} preview"
+                 width="56" height="56"
+                 loading="lazy" decoding="async"
+                 style="width:56px;height:56px;object-fit:cover;border-radius:6px;display:block;">
+        {% else %}
+            <div class="image-placeholder" style="width:56px;height:56px;display:flex;align-items:center;justify-content:center;">
+                <i class="bi bi-graph-up" style="font-size:1.5rem;color:#b0bfc7;"></i>
+            </div>
+        {% endif %}
+    </div>
+    <!-- Footer - Siempre al final -->
+    <div class="d-flex justify-content-between align-items-center mt-2">
+        {% set badge_classes = {'Diario': 'badge-daily', 'Semanal': 'badge-weekly', 'Mensual': 'badge-monthly'} %}
+        <span class="badge {{ badge_classes.get(report.periodicity, 'badge-monthly') }}">{{ report.periodicity }}</span>
+        <span class="card-updated">Actualizado {{ report.update_time }}</span>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro card_empty() %}
+<div class="category-empty-content">
+    <div class="empty-icon-bg">
+        <i class="bi bi-graph-up" style="font-size:1.7rem;color:#8ca3b6;"></i>
+    </div>
+    <div class="empty-message">No hay contenido en esta categoría</div>
+</div>
+{% endmacro %}

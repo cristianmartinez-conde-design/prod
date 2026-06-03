@@ -1,0 +1,356 @@
+{
+  "nodes": [
+    {
+      "id": "Movimiento Total Esperanza",
+      "label": "Movimiento Total Esperanza",
+      "x": 300,
+      "y": -700,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Total Llano",
+      "label": "Movimiento Total Llano",
+      "x": 300,
+      "y": -300,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Total Encuentro",
+      "label": "Movimiento Total Encuentro",
+      "x": 300,
+      "y": 0,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Total Encuentro Sulfuros",
+      "label": "Movimiento Total Encuentro Sulfuros",
+      "x": 300,
+      "y": 300,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Total Esperanza Sur",
+      "label": "Movimiento Total Esperanza Sur",
+      "x": 300,
+      "y": 700,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Total",
+      "label": "Movimiento Total",
+      "x": 0,
+      "y": 0,
+      "isGray": false
+    },
+    {
+      "id": "Alimentación a chancado",
+      "label": "Alimentación a chancado",
+      "x": 1500,
+      "y": 0,
+      "isGray": false
+    },
+    {
+      "id": "Alimentación a chancado Encuentro",
+      "label": "Alimentación a chancado Encuentro",
+      "x": 1800,
+      "y": 0,
+      "isGray": false
+    },
+    {
+      "id": "Alimentación a chancado Esperanza",
+      "label": "Alimentación a chancado Esperanza",
+      "x": 1800,
+      "y": -200,
+      "isGray": false
+    },
+    {
+      "id": "Alimentación a chancado Llano",
+      "label": "Alimentación a chancado Llano",
+      "x": 1800,
+      "y": 200,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo Encuentro",
+      "label": "Remanejo Encuentro",
+      "x": 600,
+      "y": 0,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Encuentro Sulfuros",
+      "label": "Extracción Encuentro Sulfuros",
+      "x": 600,
+      "y": 200,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Encuentro Sulfuros F01",
+      "label": "Extracción Encuentro Sulfuros F01",
+      "x": 900,
+      "y": 100,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Encuentro Sulfuros F02",
+      "label": "Extracción Encuentro Sulfuros F02",
+      "x": 900,
+      "y": 300,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo Encuentro Sulfuros",
+      "label": "Remanejo Encuentro Sulfuros",
+      "x": 600,
+      "y": 400,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Esperanza",
+      "label": "Extracción Esperanza",
+      "x": 600,
+      "y": -800,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Esperanza F07",
+      "label": "Extracción Esperanza F07",
+      "x": 900,
+      "y": -700,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Esperanza F10",
+      "label": "Extracción Esperanza F10",
+      "x": 900,
+      "y": -900,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo Esperanza",
+      "label": "Remanejo Esperanza",
+      "x": 600,
+      "y": -600,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Esperanza Sur",
+      "label": "Extracción Esperanza Sur",
+      "x": 600,
+      "y": 600,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Esperanza Sur F04",
+      "label": "Extracción Esperanza Sur F04",
+      "x": 900,
+      "y": 500,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Esperanza Sur F05",
+      "label": "Extracción Esperanza Sur F05",
+      "x": 900,
+      "y": 700,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo Esperanza Sur",
+      "label": "Remanejo Esperanza Sur",
+      "x": 600,
+      "y": 800,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Llano",
+      "label": "Extracción Llano",
+      "x": 600,
+      "y": -400,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Llano F03",
+      "label": "Extracción Llano F03",
+      "x": 900,
+      "y": -400,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo Llano",
+      "label": "Remanejo Llano",
+      "x": 600,
+      "y": -200,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Esperanza Sur F04 - Autonomía",
+      "label": "Extracción ESS F04 - Autonomía",
+      "x": 1200,
+      "y": 300,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Esperanza Sur F04 - Convencional",
+      "label": "Extracción ESS F04 - Convencional",
+      "x": 1200,
+      "y": 500,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Esperanza Sur F05 - Autonomía",
+      "label": "Extracción ESS F05 - Autonomía",
+      "x": 1200,
+      "y": 700,
+      "isGray": false
+    },
+    {
+      "id": "Extracción Esperanza Sur F05 - Convencional",
+      "label": "Extracción ESS F05 - Convencional",
+      "x": 1200,
+      "y": 900,
+      "isGray": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "Alimentación a chancado",
+      "target": "Alimentación a chancado Encuentro",
+      "side": "right"
+    },
+    {
+      "source": "Alimentación a chancado",
+      "target": "Alimentación a chancado Esperanza",
+      "side": "right"
+    },
+    {
+      "source": "Alimentación a chancado",
+      "target": "Alimentación a chancado Llano",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total",
+      "target": "Movimiento Total Encuentro",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Encuentro",
+      "target": "Remanejo Encuentro",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total",
+      "target": "Movimiento Total Encuentro Sulfuros",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Encuentro Sulfuros",
+      "target": "Extracción Encuentro Sulfuros",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Encuentro Sulfuros",
+      "target": "Movimiento Encuentro Sulfuros F01",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Encuentro Sulfuros",
+      "target": "Movimiento Encuentro Sulfuros F02",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Encuentro Sulfuros",
+      "target": "Remanejo Encuentro Sulfuros",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total",
+      "target": "Movimiento Total Esperanza",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Esperanza",
+      "target": "Extracción Esperanza",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Esperanza",
+      "target": "Movimiento Esperanza F07",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Esperanza",
+      "target": "Movimiento Esperanza F10",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Esperanza",
+      "target": "Remanejo Esperanza",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total",
+      "target": "Movimiento Total Llano",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Llano",
+      "target": "Extracción Llano",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Llano",
+      "target": "Movimiento Llano F03",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Llano",
+      "target": "Remanejo Llano",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total",
+      "target": "Movimiento Total Esperanza Sur",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Esperanza Sur",
+      "target": "Extracción Esperanza Sur",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Esperanza Sur",
+      "target": "Remanejo Esperanza Sur",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Esperanza Sur",
+      "target": "Movimiento Esperanza Sur F04",
+      "side": "right"
+    },
+    {
+      "source": "Extracción Esperanza Sur",
+      "target": "Movimiento Esperanza Sur F05",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Esperanza Sur F04",
+      "target": "Extracción Esperanza Sur F04 - Autonomía",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Esperanza Sur F04",
+      "target": "Extracción Esperanza Sur F04 - Convencional",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Esperanza Sur F05",
+      "target": "Extracción Esperanza Sur F05 - Autonomía",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Esperanza Sur F05",
+      "target": "Extracción Esperanza Sur F05 - Convencional",
+      "side": "right"
+    }
+  ]
+}

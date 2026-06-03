@@ -1,0 +1,2178 @@
+<!-- time_series_plots.html -->
+{% extends "base.html" %}
+
+{% block title %}CEN - Time Series{% endblock %}
+
+{% block content %}
+<style>
+/* Base Accordion Styles */
+.custom-accordion { border: 2px solid #498E9D; border-radius: 8px; overflow: hidden; }
+.custom-accordion .accordion-item { border: none; margin-bottom: 0; }
+.custom-accordion .accordion-item:not(:last-child) { border-bottom: 1px solid #498E9D; }
+.custom-accordion .accordion-header .accordion-button { background-color: rgb(234, 242, 244); border: none; padding: 16px 24px; color: rgb(1, 71, 83); font-weight: 600; border-radius: 0; box-shadow: none; display: flex; align-items: center; transition: all 0.3s ease; }
+.custom-accordion .accordion-header .accordion-button:not(.collapsed) { background-color: rgb(234, 242, 244); color: rgb(1, 71, 83); box-shadow: none; }
+.custom-accordion .accordion-header .accordion-button:focus { box-shadow: none; border-color: transparent; }
+.custom-accordion .accordion-header .accordion-button::after { background-image: none; content: ''; width: 20px; height: 20px; background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='rgb(0, 118, 138)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m9 18 6-6-6-6'/%3e%3c/svg%3e") no-repeat center; transition: transform 0.3s ease; }
+.custom-accordion .accordion-header .accordion-button:not(.collapsed)::after { transform: rotate(90deg); }
+.accordion-icon { width: 18px; height: 18px; margin-right: 16px; color: rgb(0, 118, 138); }
+.custom-accordion .accordion-body { background-color: white; border-top: 1px solid #498E9D; padding: 20px 24px; }
+
+/* General Controls */
+.section-divider { border: none; border-top: 1px solid #dee2e6; margin: 20px 0 15px 0; opacity: 0.6; }
+.btn-aplicar { background-color: #00768A; border-color: #00768A; color: white; font-weight: 600; padding: 8px 20px; border-radius: 6px; transition: all 0.3s ease; position: relative; }
+.btn-aplicar:hover { background-color: #005d6b; border-color: #005d6b; color: white; }
+.btn-aplicar:focus, .btn-aplicar:active { background-color: #005d6b; border-color: #005d6b; color: white; box-shadow: 0 0 0 0.2rem rgba(0, 118, 138, 0.25); }
+.btn-aplicar:disabled { background-color: #6c757d; border-color: #6c757d; color: white; cursor: not-allowed; }
+.btn-aplicar .spinner-border { width: 1rem; height: 1rem; margin-right: 0.5rem; }
+.action-buttons-container { display: flex; justify-content: flex-start; align-items: center; gap: 10px; }
+.loading-text { display: none; }
+.btn-aplicar.loading .loading-text { display: inline; }
+.btn-aplicar.loading .normal-text { display: none; }
+
+
+/* Rango Temporal */
+.rango-temporal-container { width: 100%; margin-top: 2rem; margin-bottom: 1.5rem; }
+.rango-temporal-label { color: var(--color-text); font-size: 1rem; font-weight: bold; margin-bottom: 8px; display: block; }
+.rango-temporal-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; background-color: transparent; border: none; padding: 0px; margin: 0px; width: 100%; overflow: visible; }
+.rango-temporal-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; gap: 6px; min-width: 80px; max-width: 140px; width: auto; height: 40px; padding: 8px 12px; font-size: 14px; font-weight: 500; font-family: Calibri, sans-serif; text-align: center; background-color: rgb(255, 255, 255); color: rgb(55, 65, 81); border: 1px solid rgb(229, 231, 235); border-radius: 8px; margin: 0px; box-shadow: none; outline: none; transition: background-color 0.2s, border-color 0.2s, color 0.2s; cursor: pointer; opacity: 1; box-sizing: border-box; overflow: hidden; isolation: isolate; contain: layout style; transform: none; }
+.rango-temporal-btn:hover { background-color: rgb(249, 250, 251); border-color: rgb(156, 163, 175); }
+.rango-temporal-btn.active { background-color: #00768A; color: white; border-color: #00768A; }
+.rango-temporal-btn.active:hover { background-color: #005d6b; border-color: #005d6b; }
+.rango-temporal-btn span { display: block; flex: 1 1 0%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Date Inputs */
+.date-input-container { width: 100%; margin-bottom: 1rem; }
+.date-input-label { color: var(--color-text); font-size: 1rem; font-weight: bold; margin-bottom: 8px; display: block; }
+.date-input { width: 100%; height: 40px; padding: 8px 12px; font-size: 14px; font-weight: 400; font-family: Calibri, sans-serif; color: rgb(55, 65, 81); border: 1px solid rgb(229, 231, 235); border-radius: 8px; background-color: rgb(255, 255, 255); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.date-input:focus { border-color: #00768A; box-shadow: 0 0 0 0.2rem rgba(0, 118, 138, 0.25); }
+.date-input:disabled { background-color: rgb(249, 250, 251); color: rgb(156, 163, 175); cursor: not-allowed; border-color: rgb(229, 231, 235); }
+.date-input:disabled::placeholder { color: rgb(156, 163, 175); }
+
+/* Acumulación Datos */
+.acumulacion-datos-container { width: 100%; margin-bottom: 1.5rem; }
+.acumulacion-datos-label { color: var(--color-text); font-size: 1rem; font-weight: bold; margin-bottom: 8px; display: block; }
+.acumulacion-datos-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; background-color: transparent; border: none; padding: 0px; margin: 0px; width: 100%; overflow: visible; }
+.acumulacion-datos-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; gap: 6px; min-width: 80px; max-width: 140px; width: auto; height: 40px; padding: 8px 12px; font-size: 14px; font-weight: 500; font-family: Calibri, sans-serif; text-align: center; background-color: rgb(255, 255, 255); color: rgb(55, 65, 81); border: 1px solid rgb(229, 231, 235); border-radius: 8px; margin: 0px; box-shadow: none; outline: none; transition: background-color 0.2s, border-color 0.2s, color 0.2s; cursor: pointer; opacity: 1; box-sizing: border-box; overflow: hidden; isolation: isolate; contain: layout style; transform: none; }
+.acumulacion-datos-btn:hover { background-color: rgb(249, 250, 251); border-color: rgb(156, 163, 175); }
+.acumulacion-datos-btn.active { background-color: #00768A; color: white; border: none; font-weight: 600; }
+.acumulacion-datos-btn.active:hover { background-color: #005d6b; }
+.acumulacion-datos-btn span { display: block; flex: 1 1 0%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Plot Tabs Container */
+.plot-tabs-container { display: flex; flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 0px; background-color: rgb(216, 240, 240); border: none; outline: none; box-shadow: none; padding: 0px; margin: 0px; width: 100%; overflow-x: auto; white-space: nowrap; }
+.plot-tab-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; gap: 6px; min-width: 130px; max-width: 150px; width: auto; height: 48px; padding: 12px 16px 14px; font-size: 14px; font-weight: 500; font-family: Calibri, sans-serif; text-align: center; line-height: 1.1; background-color: rgb(216, 240, 240); color: rgb(85, 85, 85); border-top: none; border-right: none; border-bottom: 1px solid rgb(163, 212, 218); border-left: none; border-radius: 0px; outline: none; box-shadow: none; transition: 0.2s ease-in-out; cursor: pointer; box-sizing: border-box; overflow: hidden; z-index: 0; outline-offset: 0px; flex-shrink: 0; }
+.plot-tab-btn.active { font-weight: 600; background-color: rgb(255, 255, 255); color: rgb(0, 118, 138); border-bottom: 3px solid rgb(0, 118, 138); border-radius: 4px 4px 0px 0px; z-index: 1; }
+.plot-tab-btn:hover:not(.active) { background-color: rgb(200, 230, 230); }
+.plot-tab-btn svg { flex-shrink: 0; width: 16px; height: 16px; }
+.plot-tab-btn.active svg { color: rgb(0, 118, 138); }
+.plot-tab-btn span { display: block; flex: 1 1 0%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.1; }
+.plot-tab-btn.active span { font-weight: 600; color: rgb(0, 118, 138); }
+
+/* Plot Content Area */
+.plot-content-area { background-color: white; border: 1px solid rgb(163, 212, 218); border-top: none; padding: 1.5rem; min-height: 650px; display: flex; flex-direction: column; overflow-x: auto; overflow-y: hidden; position: relative; scrollbar-width: thin; scrollbar-color: #00768A #f1f1f1; }
+.plot-content-area::-webkit-scrollbar { height: 8px; }
+.plot-content-area::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+.plot-content-area::-webkit-scrollbar-thumb { background: #00768A; border-radius: 4px; }
+.plot-content-area::-webkit-scrollbar-thumb:hover { background: #005d6b; }
+.plot-placeholder { text-align: center; color: #666; display: flex; align-items: center; justify-content: center; flex-direction: column; height: 100%; min-height: 400px; }
+.plot-placeholder h5 { margin-bottom: 1rem; color: #00768A; }
+.plot-content { display: none; width: 100%; height: 100%; flex-direction: column; min-width: 1000px; }
+.plot-content.active { display: flex; }
+
+/* Horizontal Unit Tabs */
+.tabs-horizontal-scroll { display: flex; overflow-x: auto; padding: 0px 20px; gap: 6px; min-height: 50px; align-items: center; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6; margin-bottom: 15px; scrollbar-width: thin; scrollbar-color: #00768A #f1f1f1; }
+.tabs-horizontal-scroll::-webkit-scrollbar { height: 6px; }
+.tabs-horizontal-scroll::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+.tabs-horizontal-scroll::-webkit-scrollbar-thumb { background: #00768A; border-radius: 3px; }
+.tabs-horizontal-scroll::-webkit-scrollbar-thumb:hover { background: #005d6b; }
+.unit-tab { flex-shrink: 0; display: flex; align-items: center; transition: all 0.2s; cursor: pointer; border-radius: 6px; padding: 8px 12px; font-size: 12px; font-weight: 500; min-width: 100px; max-width: 140px; height: 36px; border: 1px solid; }
+.unit-tab.active { background-color: rgb(0, 118, 138); color: rgb(255, 255, 255); border-color: rgb(0, 118, 138); }
+.unit-tab.inactive { background-color: rgb(255, 255, 255); color: rgb(12, 46, 51); border-color: rgb(0, 118, 138); }
+.unit-tab:hover:not(.active) { background-color: rgb(249, 250, 251); }
+.unit-tab-content { flex: 1; min-width: 0; }
+.unit-tab-header { display: flex; align-items: center; gap: 2px; }
+.unit-tab-label { display: flex; align-items: center; gap: 1px; position: relative; }
+.unit-tab-name { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unit-tab-name-input { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 80px; height: 22px; font-size: 11px; border: 1px solid #00768A; border-radius: 4px; padding: 2px 4px; display: none; }
+.unit-tab.editing .unit-tab-name { display: none; }
+.unit-tab.editing .unit-tab-name-input { display: block; }
+.unit-tab-edit { opacity: 0.6; transition: opacity 0.2s; cursor: pointer; padding: 1px; margin-left: 4px; }
+.unit-tab-edit:hover { opacity: 1; }
+.unit-tab-count { font-size: 9px; font-weight: 600; padding: 2px 5px; border-radius: 6px; min-width: 18px; text-align: center; margin-left: 6px; }
+.unit-tab.active .unit-tab-count { background-color: rgba(255, 255, 255, 0.2); color: rgb(255, 255, 255); }
+.unit-tab.inactive .unit-tab-count { background-color: rgb(224, 242, 254); color: rgb(12, 74, 110); }
+.unit-tab-eye { margin-left: auto; opacity: 0.7; }
+
+/* Unit Content & Chart Container */
+.unit-content { display: none; width: 100%; height: auto; box-sizing: border-box; }
+.unit-content.active { display: block; }
+.unit-contents-container { width: 100%; height: auto; min-height: 650px; }
+.editable-title-container { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; min-height: 38px; }
+.plot-title-text { font-size: 16px; font-weight: 600; color: #333; }
+.plot-title-input { font-size: 16px; font-weight: 600; border: 1px solid #00768A; border-radius: 4px; padding: 4px 8px; width: 60%; text-align: center; display: none; }
+.editable-title-container.editing .plot-title-text, .editable-title-container.editing .edit-plot-title-icon { display: none; }
+.editable-title-container.editing .plot-title-input { display: block; }
+.edit-plot-title-icon { cursor: pointer; color: #999; transition: color 0.2s; }
+.edit-plot-title-icon:hover { color: #00768A; }
+.chart-container { width: 100%; max-width: 1000px; height: 600px; background-color: #ffffff; border: 1px solid #dee2e6; border-radius: 8px; display: flex; align-items: stretch; justify-content: stretch; padding: 10px; box-sizing: border-box; overflow: hidden; position: relative; flex-shrink: 0; margin: 0 auto; }
+.chart-container > div { width: 100% !important; height: 100% !important; }
+.plotly-graph-div { width: 100% !important; height: 100% !important; }
+.plot-container { width: 100% !important; height: 100% !important; }
+
+/* Flex Utilities */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-3 { gap: 12px; }
+
+/* Appearance Section Styles */
+.config-card { border: 1px solid #e5e7eb; border-radius: 0.5rem; overflow: hidden; background-color: white; transition: all 0.2s ease; }
+.config-card-header { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; cursor: pointer; transition: background-color 0.2s ease; }
+.config-card-header:hover { background-color: #f9fafb; }
+.config-card-header .label { font-size: 0.875rem; font-weight: 500; color: #374151; }
+.config-card-header .chevron { transition: transform 0.2s ease; }
+.config-card-header:not(.collapsed) .chevron { transform: rotate(90deg); }
+.config-card-body { padding: 1rem; border-top: 1px solid #e5e7eb; }
+.config-card-footer { padding: 0.75rem 1rem; background-color: #f9fafb; border-top: 1px solid #e5e7eb; }
+.config-card-footer .summary-text { font-size: 0.75rem; color: #4b5563; line-height: 1.5; }
+.form-switch .form-check-input { background-color: #e5e7eb; border-color: #e5e7eb; width: 2.5rem; height: 1.5rem; }
+.form-switch .form-check-input:checked { background-color: #00768A; border-color: #00768A; }
+.form-range::-webkit-slider-thumb { background-color: #00768A; }
+.form-range::-moz-range-thumb { background-color: #00768A; }
+.form-range::-ms-thumb { background-color: #00768A; }
+
+/* Styles for Stats Toggles in Appearance */
+.stats-box { background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 10px; margin-top: 5px; }
+.stat-switch-container {
+    display: flex; /* Changed to flex */
+    flex-wrap: wrap; /* Allow wrapping */
+    gap: 8px; /* Keep gap */
+    /* Removed grid-template-columns */
+}
+.stat-switch-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+    flex-basis: calc(50% - 4px); /* Roughly 2 columns, adjust gap subtraction */
+    flex-grow: 1; /* Allow items to grow slightly */
+    min-width: 140px; /* Prevent items becoming too small */
+}
+.stat-switch-item label { font-size: 12px; font-weight: 500; color: #333; cursor: pointer; margin-right: 5px; flex-grow: 1; white-space: nowrap; }
+.stat-switch-item .form-check { margin-bottom: 0; min-height: auto; padding-left: 0; flex-shrink: 0; }
+.stat-switch-item .form-check-input { width: 2em; height: 1em; margin-left: 8px; float: none; margin-top: 0; }
+.stats-box + label, label + .stats-box { margin-bottom: 0.5rem; }
+label.small.fw-bold + .stats-box { margin-top: 0.25rem; }
+
+/* Advanced Section - Control Limits */
+@media (max-width: 1399px) { .limit-status-badge { display: none !important; } }
+.manual-period-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.kpi-accordion-btn { font-size: 14px; font-weight: 600; color: #333; }
+.kpi-accordion-btn .color-swatch { width: 1rem; height: 1rem; border-radius: 0.25rem; margin-right: 0.75rem; border: 1px solid rgba(0,0,0,0.2); }
+.error-message { grid-column: span 2; font-size: 0.75rem; margin-top: 0.25rem; }
+
+/* ADD THESE NEW STYLES */
+.combined-axis-selector-container {
+    display: none; 
+    padding: 10px 20px; 
+    background-color: #f8f9fa; 
+    border-bottom: 1px solid #dee2e6; 
+    gap: 1rem; 
+    align-items: center;
+    flex-wrap: wrap; /* Allow wrapping */
+}
+.combined-axis-selector-container label {
+    margin-bottom: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.combined-axis-selector-container select.form-select-sm {
+    max-width: 220px;
+    flex-grow: 1;
+}
+.btn-programar-outline { font-weight: 600; padding: 8px 20px; border-radius: 6px; transition: all 0.3s ease; position: relative; display: flex; align-items: center; gap: 8px; background-color: transparent; border: 1px solid #17a2b8; color: #17a2b8; }
+.btn-programar-outline:hover { background-color: #17a2b8; border-color: #17a2b8; color: white; }
+.btn-programar-outline:focus, .btn-programar-outline:active { background-color: #138496; border-color: #138496; color: white; box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25); }
+.btn-programar-outline:disabled { background-color: transparent; border-color: #6c757d; color: #6c757d; cursor: not-allowed; }
+.btn-programar-outline .custom-btn-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.btn-programar-outline .btn-text { flex-shrink: 0; }
+
+/* Card-Style Radio Group Styles */
+.axis-radio-card {
+    display: block;
+    padding: 12px;
+    background-color: white;
+    border: 1px solid #dee2e6; /* Light border */
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1.3; /* Better text spacing */
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.axis-radio-card:hover {
+    border-color: #00768A; /* Highlight border on hover */
+    box-shadow: 0 1px 3px rgba(0, 118, 138, 0.1);
+}
+
+/* Checked State Styling - Uses CSS sibling selector */
+.xaxis-spacing-radio:checked + .axis-radio-card {
+    background-color: rgb(234, 242, 244); /* Light blue background when checked */
+    border-color: #00768A; /* Stronger blue border when checked */
+    box-shadow: 0 0 0 2px rgba(0, 118, 138, 0.5); /* Inner shadow for emphasis */
+}
+
+.xaxis-spacing-radio:checked + .axis-radio-card .fw-bold {
+    color: #00768A; /* Highlight text color when checked */
+}
+
+/* Ensure the custom controls area looks clean */
+#custom-xaxis-controls.row {
+    margin-top: 0 !important; /* Adjust spacing since the cards handle their own margins */
+}
+</style>
+
+<div class="row mt-4">
+    <!-- First column - 4 spaces (Form with Custom Styled Accordion) -->
+    <div class="col-4 bg-light p-4">
+        
+        
+        <div class="accordion custom-accordion" id="timeSeriesAccordion">
+            <!-- Section 1 - Básico -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2 2 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <span style="flex: 1;">Básico</span>
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#timeSeriesAccordion">
+                    <div class="accordion-body">
+                        {% include 'time_series_plots/kpi_selector_component.html' %}
+                        
+                        <div class="rango-temporal-container">
+                            <label class="rango-temporal-label fw-bold">Rango temporal:</label>
+                            <div class="rango-temporal-buttons">
+                                <button type="button" class="rango-temporal-btn" data-range="7days" id="rangeBtn7days">
+                                    <span>Últ. 7 días</span>
+                                </button>
+                                <button type="button" class="rango-temporal-btn" data-range="current-month" id="rangeBtnCurrentMonth">
+                                    <span>Mes actual</span>
+                                </button>
+                                <button type="button" class="rango-temporal-btn" data-range="current-year" id="rangeBtnCurrentYear">
+                                    <span>Año actual</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="date-input-container">
+                            <label class="date-input-label fw-bold" for="fechaInicio">Fecha inicio:</label>
+                            <input type="date" class="date-input" id="fechaInicio">
+                        </div>
+                        
+                        <div class="date-input-container">
+                            <label class="date-input-label fw-bold" for="fechaFin">Fecha fin:</label>
+                            <input type="date" class="date-input" id="fechaFin">
+                        </div>
+                        
+                        <div class="acumulacion-datos-container">
+                            <label class="acumulacion-datos-label fw-bold">Acumulación de datos:</label>
+                            <div class="acumulacion-datos-buttons">
+                                <button type="button" class="acumulacion-datos-btn active" data-acumulacion="diario" id="acumulacionDiario">
+                                    <span>Diario</span>
+                                </button>
+                                <button type="button" class="acumulacion-datos-btn" data-acumulacion="semanal" id="acumulacionSemanal">
+                                    <span>WTD</span>
+                                </button>
+                                <button type="button" class="acumulacion-datos-btn" data-acumulacion="mensual" id="acumulacionMensual">
+                                    <span>MTD</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        
+                        
+                        <hr class="section-divider">
+                        
+                        <div class="action-buttons-container">
+                            <button type="button" class="btn btn-aplicar" id="aplicarBasico">
+                                <span class="loading-text">
+                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    Procesando...
+                                </span>
+                                <span class="normal-text">Aplicar</span>
+                            </button>
+                            <button type="button" class="btn btn-programar-outline" id="programarBtn" data-bs-toggle="modal" data-bs-target="#programarModal">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="custom-btn-icon">
+                                    <path d="M8 2v4"></path>
+                                    <path d="M16 2v4"></path>
+                                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                                    <path d="M3 10h18"></path>
+                                </svg>
+                                <span class="btn-text">Programar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2 - Apariencia -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                        </svg>
+                        <span style="flex: 1;">Apariencia</span>
+                    </button>
+                </h2>
+                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#timeSeriesAccordion">
+                    <div class="accordion-body">
+                        {% include 'time_series_plots/seccion_apariencia_component.html' %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3 - Avanzado -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings2 lucide-settings-2" aria-hidden="true">
+                            <path d="M14 17H5"></path>
+                            <path d="M19 7h-9"></path>
+                            <circle cx="17" cy="17" r="3"></circle>
+                            <circle cx="7" cy="7" r="3"></circle>
+                        </svg>
+                        <span style="flex: 1;">Avanzado</span>
+                    </button>
+                </h2>
+                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#timeSeriesAccordion">
+                    <div class="accordion-body">
+                        {% include 'time_series_plots/seccion_avanzado_component.html' %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Second column - 8 spaces (Plot Area) -->
+    <div class="col-8 p-0">
+        <!-- Plot Tabs -->
+        <div class="plot-tabs-container">
+            <button class="plot-tab-btn active" data-tab="serie-tiempo" title="Gráfico de líneas mostrando evolución temporal">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-line">
+                    <path d="M3 3v18h18"></path>
+                    <path d="m19 9-5 5-4-4-3 3"></path>
+                </svg>
+                <span>Serie de tiempo</span>
+            </button>
+            
+            <button class="plot-tab-btn" data-tab="histograma" title="Distribución de frecuencias de los valores">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column-increasing">
+                    <line x1="12" x2="12" y1="20" y2="10"></line>
+                    <line x1="18" x2="18" y1="20" y2="4"></line>
+                    <line x1="6" x2="6" y1="20" y2="16"></line>
+                </svg>
+                <span>Histograma</span>
+            </button>
+            
+            <button class="plot-tab-btn" data-tab="boxplot" title="Diagrama de caja mostrando dispersión y atípicos">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-box">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                    <path d="m3.3 7 8.7 5 8.7-5"></path>
+                    <path d="M12 22V12"></path>
+                </svg>
+                <span>Boxplot</span>
+            </button>
+            
+            <button class="plot-tab-btn" data-tab="correlacion" title="Scatter plot para análisis de correlación entre KPIs">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up">
+                    <path d="M16 7h6v6"></path>
+                    <path d="m22 7-8.5 8.5-5-5L2 17"></path>
+                </svg>
+                <span>Correlación</span>
+            </button>
+            <button class="plot-tab-btn" data-tab="barras-apiladas" title="Gráfico de barras apiladas por KPI">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bar-chart-4">
+                    <path d="M3 3v18h18"/>
+                    <path d="M13 17V9"/>
+                    <path d="M18 17V5"/>
+                    <path d="M8 17v-3"/>
+                </svg>
+                <span>Barras Apiladas</span>
+            </button>
+        </div>
+
+        <!-- Plot Content Area -->
+        <div class="plot-content-area">
+            {% include 'time_series_plots/serie_tiempo_component.html' %}
+            
+            {% include 'time_series_plots/histograma_component.html' %}
+            
+            {% include 'time_series_plots/boxplot_component.html' %}
+
+            {% include 'time_series_plots/correlacion_component.html' %}
+
+            {% include 'time_series_plots/barras_apiladas_component.html' %}
+        </div>
+    </div>
+</div>
+
+{% include 'time_series_plots/programar_modal_component.html' %}
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="{{ url_for('static', filename='js/data/kpi_data_series_time.js') }}"></script>
+<script>
+    // Asegurar que kpiData esté disponible globalmente
+   window.kpiData = window.kpiData || kpiData || [];
+    
+    let selectedTimeRange = null;
+    let isCustomDateRange = true;
+    let selectedAcumulacion = 'diario';
+    let activePlotTab = 'serie-tiempo';
+    let currentPlotData = null;
+    let chartInstances = {};
+    let customUnitTitles = {};
+    let customPlotTitles = {};
+    let kpiColorMap = {};
+    let kpiStyleOverrides = {};
+
+    window.kpiColorMap = kpiColorMap;
+    window.currentPlotData = currentPlotData;
+    window.chartInstances = chartInstances;
+    window.selectedTimeRange = selectedTimeRange;
+    window.selectedAcumulacion = selectedAcumulacion;
+    window.activePlotTab = activePlotTab;
+    window.customUnitTitles = customUnitTitles;
+    window.customPlotTitles = customPlotTitles;
+    window.kpiStyleOverrides = kpiStyleOverrides;
+
+
+    function parseJSONWithNaN(jsonString) {
+        try {
+            const cleanedJsonString = jsonString
+                .replace(/\bNaN\b/g, 'null')
+                .replace(/\bundefined\b/g, 'null')
+                .replace(/\bInfinity\b/g, 'null')
+                .replace(/\b-Infinity\b/g, 'null');
+
+            return JSON.parse(cleanedJsonString);
+        } catch (error) {
+            throw new Error('Invalid JSON response from server');
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const toastContainer = document.createElement('div');
+        toastContainer.className = 'position-fixed top-0 end-0 p-3';
+        toastContainer.style.zIndex = '1055';
+
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        `;
+
+        toastContainer.appendChild(toast);
+        document.body.appendChild(toastContainer);
+
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+
+        toast.addEventListener('hidden.bs.toast', () => {
+             if (document.body.contains(toastContainer)) {
+                 document.body.removeChild(toastContainer);
+             }
+        });
+    }
+
+    window.showToast = showToast;
+
+    function toggleLineMarkerControls(legendGroup, isBarMode) {
+        const legendGroupSanitized = legendGroup.replace(/[^a-zA-Z0-9-_]/g, '');
+
+        const controlsToToggle = [
+            `opacity-slider-${legendGroupSanitized}`,
+            `line-width-${legendGroupSanitized}`,
+            `line-style-${legendGroupSanitized}`,
+            `marker-size-${legendGroupSanitized}`,
+            `marker-symbol-${legendGroupSanitized}`
+        ];
+
+        controlsToToggle.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.disabled = isBarMode;
+                
+                const parentContainer = el.closest('.mb-3');
+                if (parentContainer) {
+                    parentContainer.style.opacity = isBarMode ? 0.5 : 1;
+                    parentContainer.style.pointerEvents = isBarMode ? 'none' : 'auto';
+                }
+            }
+        });
+    }
+
+    function applyPerTraceAppearance(legendGroup, settings) {
+        if (typeof window.applyTraceAppearanceUpdate === 'function') {
+            window.applyTraceAppearanceUpdate(legendGroup, settings);
+        }
+    }
+
+    function toggleLegendSum(legendGroup, switchIsChecked) {
+        Object.values(window.chartInstances).forEach(gd => {
+            if (!gd || !gd.data) return;
+
+            const updates = { name: [] };
+            const traceIndices = [];
+
+            const mainTrace = gd.data.find(t => t.legendgroup === legendGroup && t.showlegend);
+            const mainTraceIsVisible = mainTrace && (mainTrace.visible === true || mainTrace.visible === undefined);
+
+            gd.data.forEach((trace, index) => {
+                if (trace.legendgroup === legendGroup && trace.showlegend && trace._baseName && trace._sumaTotal !== undefined) {
+                    traceIndices.push(index);
+                    const currentNameInput = document.getElementById(`legend-name-${trace.legendgroup.replace(/[^a-zA-Z0-9-_]/g, '')}`);
+                    const baseName = (currentNameInput && currentNameInput.value) ? currentNameInput.value : trace._baseName;
+
+                    const showSum = switchIsChecked && mainTraceIsVisible;
+                    const newName = showSum
+                        ? `${baseName} (Suma: ${trace._sumaTotal})`
+                        : baseName;
+                    updates.name.push(newName);
+                }
+            });
+
+            if (traceIndices.length > 0) {
+                 try {
+                     Plotly.restyle(gd, updates, traceIndices);
+                 } catch(e) { console.error("Error restyling legend sum:", e); }
+            }
+        });
+    }
+
+    function toggleDataPointValues(legendGroup, isChecked) {
+        Object.values(window.chartInstances).forEach(gd => {
+            if (!gd || !gd.data || !gd.layout || !document.getElementById(gd.id)) {
+                return;
+            }
+             if (gd.id.includes('-all-combined')) {
+             return;
+             }
+            const traceIndices = [];
+            const updateData = {
+                mode: [],
+                text: [],
+                textposition: [],
+                textfont: []
+            };
+            const defaultTextFont = { size: 9, color: 'rgba(0,0,0,0.7)' };
+
+            gd.data.forEach((trace, index) => {
+                if (trace.legendgroup === legendGroup && trace.showlegend !== false && !trace._statName) {
+                    traceIndices.push(index);
+
+                    let currentMode = trace.mode || 'lines';
+                    let newMode;
+                    let newText = null;
+
+                    currentMode = currentMode.replace('+text', '').replace('text+', '').replace('text', '');
+                    if (currentMode === '') currentMode = 'lines';
+
+                    if (isChecked) {
+                        newMode = currentMode.includes('lines') || currentMode.includes('markers')
+                            ? currentMode + '+text'
+                            : 'text';
+                        newText = trace.y ? trace.y.map(val => (val !== null && !isNaN(val)) ? val.toFixed(1) : '') : [];
+                    } else {
+                        newMode = currentMode;
+                        newText = null;
+                    }
+
+                    updateData.mode.push(newMode);
+                    updateData.text.push(newText);
+                    updateData.textposition.push(isChecked ? 'top center' : null);
+                    updateData.textfont.push(isChecked ? defaultTextFont : null);
+                }
+            });
+
+            if (traceIndices.length > 0) {
+                try {
+                    Plotly.restyle(gd, updateData, traceIndices);
+                } catch(e) {
+                    console.error(`Error updating data point values visibility for ${legendGroup} in chart ${gd.id}:`, e);
+                }
+            }
+        });
+    }
+
+    function toggleMonthlyAverageVisibility(legendGroup, isChecked) {
+        Object.values(window.chartInstances).forEach(gd => {
+            if (!gd || !gd.data || !gd.layout || !document.getElementById(gd.id)) {
+                return;
+            }
+
+            const traceUpdates = { visible: [] };
+            const traceIndices = [];
+            const mainTrace = gd.data.find(t => t.legendgroup === legendGroup && t.showlegend !== false && !t._statName);
+            const mainTraceIsVisible = mainTrace && (mainTrace.visible === true || mainTrace.visible === undefined);
+            const shouldBeVisible = isChecked && mainTraceIsVisible;
+
+            gd.data.forEach((trace, index) => {
+                if (trace.legendgroup === legendGroup && trace._statName === 'promedio_mensual') {
+                    traceIndices.push(index);
+                    traceUpdates.visible.push(shouldBeVisible);
+                }
+            });
+
+            if (traceIndices.length > 0) {
+                try {
+                    Plotly.restyle(gd, traceUpdates, traceIndices);
+                } catch(e) {
+                    console.error(`Error updating monthly average visibility for ${legendGroup} in chart ${gd.id}:`, e);
+                }
+            }
+        });
+    }
+
+
+    function updateStatLineVisibility(legendGroup, statNameFromSwitch, switchIsChecked) {
+        Object.values(window.chartInstances).forEach(gd => {
+            if (!gd || !gd.data || !gd.layout || !Array.isArray(gd.layout.annotations)) return;
+
+            const traceUpdates = { visible: [] };
+            const traceIndices = [];
+            const annotationUpdates = gd.layout.annotations.map(ann => ({...ann}));
+
+            const mainTrace = gd.data.find(t => t.legendgroup === legendGroup && t.showlegend);
+            const mainTraceIsVisible = mainTrace && (mainTrace.visible === true || mainTrace.visible === undefined);
+
+            gd.data.forEach((trace, index) => {
+                let traceMatchesSwitch = false;
+                if (trace._statName) {
+                    if (statNameFromSwitch === 'maximo_minimo' && (trace._statName === 'maximo' || trace._statName === 'minimo')) {
+                        traceMatchesSwitch = true;
+                    } else if (statNameFromSwitch === 'desv_est' && (trace._statName === 'desv_est_upper' || trace._statName === 'desv_est_lower')) {
+                        traceMatchesSwitch = true;
+                    } else if (statNameFromSwitch === 'percentiles' && (trace._statName === 'p90' || trace._statName === 'p95')) {
+                        traceMatchesSwitch = true;
+                    } else if (trace._statName === statNameFromSwitch) {
+                        traceMatchesSwitch = true;
+                    }
+                }
+
+                if (trace.legendgroup === legendGroup && traceMatchesSwitch) {
+                    const shouldBeVisible = switchIsChecked && mainTraceIsVisible;
+
+                    traceIndices.push(index);
+                    traceUpdates.visible.push(shouldBeVisible);
+
+                    const annIndex = annotationUpdates.findIndex(ann => ann.name === trace.name);
+                    if (annIndex > -1) {
+                        annotationUpdates[annIndex].visible = shouldBeVisible;
+                    }
+                }
+            });
+
+            if (traceIndices.length > 0) {
+                 try {
+                     Plotly.restyle(gd, traceUpdates, traceIndices);
+                     Plotly.relayout(gd, { annotations: annotationUpdates });
+                 } catch(e) { console.error(`Error updating visibility for ${statNameFromSwitch}:`, e); }
+            }
+        });
+    }
+
+    function handleStatSwitchChange() {
+        const legendGroup = this.dataset.legendGroup;
+        const statName = this.dataset.statName;
+        const isChecked = this.checked;
+
+        if (statName === 'suma_total') {
+            toggleLegendSum(legendGroup, isChecked);
+        } else if (statName === 'show_values') {
+            toggleDataPointValues(legendGroup, isChecked);
+        } else if (statName === 'promedio_mensual') {
+            toggleMonthlyAverageVisibility(legendGroup, isChecked);
+        } else {
+            updateStatLineVisibility(legendGroup, statName, isChecked);
+        }
+    }
+
+
+    function updateAppearanceControls(kpiDataArray) {
+
+        const container = document.getElementById('kpi-appearance-controls-container');
+        if (!container) return;
+
+        if (!kpiDataArray || kpiDataArray.length === 0) {
+            container.innerHTML = `<p class="text-muted small">Seleccione KPIs y haga clic en "Aplicar" para ver las opciones de personalización aquí.</p>`;
+            window.kpiColorMap = {};
+            return;
+        }
+
+        const uniqueKpis = [...new Map(kpiDataArray.map(kpi => [kpi.id_kpi, kpi])).values()];
+        
+        // 'v_ps': 'Plan Semanal', 'v_pa': 'Plan Anual'
+        const planLabels = { 'v_r': 'Real', 'v_st': 'Plan Mensual' };
+        
+        const colorPalette = [
+            "#007A8E",
+            "#EDAD33",
+            "#5BC7C7",            
+            "#E22D37",
+            "#1f77b4",
+            "#ff7f0e", 
+            "#2ca02c", 
+            "#d62728", 
+            "#9467bd", 
+            "#8c564b", 
+            "#e377c2", 
+            "#7f7f7f", 
+            "#bcbd22", 
+            "#17becf"
+        ];
+
+        window.kpiColorMap = {};
+
+        let outerAccordionHTML = '<div class="accordion" id="kpiAppearanceAccordion">';
+
+        uniqueKpis.forEach((kpi, kpiIndex) => {
+            const kpiIdSanitized = String(kpi.id_kpi).replace(/[^a-zA-Z0-9-_]/g, '');
+            
+            // MODIFICAR AQUÍ TAMBIÉN: Solo incluir 'v_r' y 'v_st'
+            const plans = ['v_r', 'v_st'];
+            // Comentar o eliminar: 'v_ps', 'v_pa'
+            
+            let innerAccordionHTML = '';
+            let hasPlans = false;
+
+            const assignedColor = colorPalette[kpiIndex % colorPalette.length];
+            window.kpiColorMap[kpi.id_kpi] = assignedColor;
+
+            plans.forEach(planKey => {
+                const stats = kpi.estadisticas ? kpi.estadisticas[planKey] : null;
+
+                if (kpi[planKey] && Array.isArray(kpi[planKey])) {
+                    hasPlans = true;
+                    const planLabel = planLabels[planKey];
+                    const legendGroup = `${kpi.id_kpi} - ${planLabel}`;
+                    const legendGroupSanitized = legendGroup.replace(/[^a-zA-Z0-9-_]/g, '');
+                    const defaultColor = assignedColor;
+
+                    const defaultDash = (planKey === 'v_st') ? 'dash' : 'solid';
+                    const defaultSymbol = (planKey === 'v_r') ? 'none' : (planKey === 'v_st') ? 'square' : 'circle';
+                    
+                    let statsHTML = '';
+                    let statSwitchesHTML = '';
+
+                    if (stats) {
+                        const statItems = [
+                            { name: 'promedio', label: 'Promedio', value: stats.promedio },
+                            { name: 'mediana', label: 'Mediana', value: stats.mediana },
+                            { name: 'suma_total', label: 'Suma Total', value: stats.suma_total },
+                            { name: 'maximo_minimo', label: 'Máx/Mín', value: stats.maximo },
+                            { name: 'desv_est', label: 'Desv. Est.', value: stats.desv_est },
+                            { name: 'percentiles', label: 'Percentiles', value: stats.p90 }
+                        ];
+
+                        statItems.forEach(item => {
+                            if (item.value !== null && item.value !== undefined && !isNaN(item.value)) {
+                                statSwitchesHTML += `
+                                    <div class="stat-switch-item">
+                                        <label for="stat-${item.name}-${legendGroupSanitized}"><span>${item.label}</span></label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input stat-switch" type="checkbox" role="switch"
+                                                id="stat-${item.name}-${legendGroupSanitized}"
+                                                data-legend-group="${legendGroup}"
+                                                data-stat-name="${item.name}">
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        });
+
+                        if (stats.promedio_mensual && stats.promedio_mensual.valores && stats.promedio_mensual.valores.length > 0) {
+                            statSwitchesHTML += `
+                                <div class="stat-switch-item">
+                                    <label for="stat-promedio_mensual-${legendGroupSanitized}"><span>Promedio Mensual</span></label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input stat-switch" type="checkbox" role="switch"
+                                            id="stat-promedio_mensual-${legendGroupSanitized}"
+                                            data-legend-group="${legendGroup}"
+                                            data-stat-name="promedio_mensual">
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    statSwitchesHTML += `
+                        <div class="stat-switch-item">
+                            <label for="stat-show_values-${legendGroupSanitized}"><span>Mostrar Valores</span></label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input stat-switch" type="checkbox" role="switch"
+                                        id="stat-show_values-${legendGroupSanitized}"
+                                        data-legend-group="${legendGroup}"
+                                        data-stat-name="show_values">
+                            </div>
+                        </div>
+                    `;
+
+
+                    if (statSwitchesHTML) {
+                        let labelText = stats ? 'Análisis Estadístico / Opciones' : 'Opciones';
+                        statsHTML = `
+                            <div class="mt-3">
+                                <label class="form-label small fw-bold">${labelText}</label>
+                                <div class="stats-box">
+                                    <div class="stat-switch-container">
+                                        ${statSwitchesHTML}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    innerAccordionHTML += `
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingPlan-${legendGroupSanitized}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePlan-${legendGroupSanitized}" aria-expanded="false" aria-controls="collapsePlan-${legendGroupSanitized}" style="font-size: 0.8rem; padding: 0.75rem 1rem;">
+                                    ${planLabel}
+                                </button>
+                            </h2>
+                            <div id="collapsePlan-${legendGroupSanitized}" class="accordion-collapse collapse" aria-labelledby="headingPlan-${legendGroupSanitized}" data-bs-parent="#nestedAccordion-${kpiIdSanitized}">
+                                <div class="accordion-body">
+                                    <div class="mb-3">
+                                        <label for="legend-name-${legendGroupSanitized}" class="form-label small">Nombre en Leyenda</label>
+                                        <input type="text" class="form-control form-control-sm" id="legend-name-${legendGroupSanitized}"
+                                            value="${legendGroup}"
+                                            oninput="applyPerTraceAppearance('${legendGroup}', { name: this.value })">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="color-picker-${legendGroupSanitized}" class="form-label small">Color</label>
+                                        <input type="color" class="form-control form-control-color" id="color-picker-${legendGroupSanitized}"
+                                            value="${defaultColor}" title="Choose color"
+                                            oninput="applyPerTraceAppearance('${legendGroup}', { color: this.value })">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="opacity-slider-${legendGroupSanitized}" class="form-label small">Transparencia</label>
+                                        <input type="range" class="form-range" min="0" max="1" step="0.1" id="opacity-slider-${legendGroupSanitized}"
+                                            value="1"
+                                            oninput="applyPerTraceAppearance('${legendGroup}', { opacity: this.value })">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="line-style-${legendGroupSanitized}" class="form-label small">Estilo de Línea</label>
+                                        <select class="form-select form-select-sm" id="line-style-${legendGroupSanitized}"
+                                            onchange="applyPerTraceAppearance('${legendGroup}', { 'line.dash': this.value })">
+                                            <option value="solid" ${defaultDash === 'solid' ? 'selected' : ''}>Sólida</option>
+                                            <option value="dash" ${defaultDash === 'dash' ? 'selected' : ''}>Guiones</option>
+                                            <option value="dot" ${defaultDash === 'dot' ? 'selected' : ''}>Puntos</option>
+                                            <option value="dashdot" ${defaultDash === 'dashdot' ? 'selected' : ''}>Guion-Punto</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="line-width-${legendGroupSanitized}" class="form-label small">Grosor de Línea</label>
+                                        <input type="range" class="form-range" min="1" max="10" step="0.5" id="line-width-${legendGroupSanitized}"
+                                            value="3"
+                                            oninput="applyPerTraceAppearance('${legendGroup}', { 'line.width': this.value })">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="marker-symbol-${legendGroupSanitized}" class="form-label small">Símbolo de Marcador</label>
+                                        <select class="form-select form-select-sm" id="marker-symbol-${legendGroupSanitized}"
+                                            onchange="
+                                                const isNone = this.value === 'none';
+                                                const sizeSlider = document.getElementById('marker-size-${legendGroupSanitized}');
+                                                if (sizeSlider) { sizeSlider.disabled = isNone; }
+                                                applyPerTraceAppearance('${legendGroup}', { 'marker.symbol': this.value });
+                                            ">
+                                            <option value="none" ${defaultSymbol === 'none' ? 'selected' : ''}>Ninguno</option>
+                                            <option value="circle" ${defaultSymbol === 'circle' ? 'selected' : ''}>Círculo</option>
+                                            <option value="square" ${defaultSymbol === 'square' ? 'selected' : ''}>Cuadrado</option>
+                                            <option value="diamond" ${defaultSymbol === 'diamond' ? 'selected' : ''}>Diamante</option>
+                                            <option value="cross" ${defaultSymbol === 'cross' ? 'selected' : ''}>Cruz</option>
+                                            <option value="x" ${defaultSymbol === 'x' ? 'selected' : ''}>X</option>
+                                            <option value="star" ${defaultSymbol === 'star' ? 'selected' : ''}>Estrella</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="marker-size-${legendGroupSanitized}" class="form-label small">Tamaño de Marcador</label>
+                                        <input type="range" class="form-range" min="2" max="20" step="1" id="marker-size-${legendGroupSanitized}"
+                                            value="7"
+                                            oninput="applyPerTraceAppearance('${legendGroup}', { 'marker.size': this.value })"
+                                            ${defaultSymbol === 'none' ? 'disabled' : ''}>
+                                    </div>
+
+
+                                    <div class="mb-3 d-flex justify-content-between align-items-center">
+                                        <label for="bar-switch-${legendGroupSanitized}" class="form-label small mb-0">Usar Barras</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" role="switch"
+                                                id="bar-switch-${legendGroupSanitized}"
+                                                data-legend-group="${legendGroup}"
+                                                onchange="var opacityVal = document.getElementById('opacity-slider-${legendGroupSanitized}').value; var currentColor = document.getElementById('color-picker-${legendGroupSanitized}').value; var settings = { type: this.checked ? 'bar' : 'scatter', opacity: this.checked ? 1 : opacityVal, color: currentColor }; applyPerTraceAppearance('${legendGroup}', settings); toggleLineMarkerControls('${legendGroup}', this.checked);">
+                                        </div>
+                                    </div>
+                                    ${statsHTML}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            if (hasPlans) {
+                outerAccordionHTML += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingKpi-${kpiIdSanitized}">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseKpi-${kpiIdSanitized}" aria-expanded="false" aria-controls="collapseKpi-${kpiIdSanitized}">
+                                ${kpi.id_kpi}
+                            </button>
+                        </h2>
+                        <div id="collapseKpi-${kpiIdSanitized}" class="accordion-collapse collapse" aria-labelledby="headingKpi-${kpiIdSanitized}" data-bs-parent="#kpiAppearanceAccordion">
+                            <div class="accordion-body" style="padding: 0.5rem; background-color: #f8f9fa;">
+                                <div class="accordion" id="nestedAccordion-${kpiIdSanitized}">
+                                    ${innerAccordionHTML}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+        outerAccordionHTML += '</div>';
+        container.innerHTML = outerAccordionHTML;
+
+        document.querySelectorAll('.stat-switch').forEach(toggle => {
+            toggle.removeEventListener('change', handleStatSwitchChange);
+            toggle.addEventListener('change', handleStatSwitchChange);
+        });
+
+        const newCollapses = container.querySelectorAll('.collapse');
+        newCollapses.forEach(collapseEl => {
+            if (!bootstrap.Collapse.getInstance(collapseEl)) {
+                new bootstrap.Collapse(collapseEl, { toggle: false });
+            }
+        });
+
+        Object.keys(window.kpiStyleOverrides || {}).forEach(lg => {
+            const override = window.kpiStyleOverrides[lg];
+            if (override && override.type === 'bar') {
+                const switchId = `bar-switch-${lg.replace(/[^a-zA-Z0-9-_]/g, '')}`;
+                const barSwitch = document.getElementById(switchId);
+                if (barSwitch) {
+                    barSwitch.checked = true;
+                    toggleLineMarkerControls(lg, true);
+                }
+            }
+        });
+    }
+
+    function groupKpisByUnit(kpiDataArray) {
+        const unitGroups = {};
+
+        if (!Array.isArray(kpiDataArray)) {
+            return unitGroups;
+        }
+
+        kpiDataArray.forEach(kpiData => {
+            const unit = kpiData.unidad || 'Sin unidad';
+
+            if (!unitGroups[unit]) {
+                unitGroups[unit] = [];
+            }
+
+            unitGroups[unit].push(kpiData);
+        });
+
+        return unitGroups;
+    }
+
+    window.groupKpisByUnit = groupKpisByUnit;
+
+    function createUnitSelectionHeader() {
+        return `
+            <div class="flex items-center justify-between" style="padding: 12px 24px; border-bottom: 1px solid rgb(241, 245, 249);">
+                <div class="flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column" aria-hidden="true" style="color: rgb(0, 118, 138);">
+                        <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+                        <path d="M18 17V9"></path>
+                        <path d="M13 17V5"></path>
+                        <path d="M8 17v-3"></path>
+                    </svg>
+                    <h3 style="color: rgb(12, 46, 51); font-size: 16px; font-weight: 600; margin: 0px;">Selección de Magnitudes Físicas</h3>
+                    <span style="background-color: rgb(224, 242, 254); color: rgb(12, 74, 110); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; border: 1px solid rgb(186, 230, 253);">FILTRO POR UNIDAD</span>
+                </div>
+            </div>
+        `;
+    }
+
+    function createUnitTabs(unitGroups, plotType, plotData) {
+        let tabsHTML = '';
+        const units = Object.keys(unitGroups);
+        let firstUnitTabActive = false;
+
+        if (units.length === 0 && (!plotData || plotData.length === 0)) return '';
+
+        tabsHTML += units.map((unit, index) => {
+            const kpiCount = unitGroups[unit].length;
+            const isActive = index === 0 ? 'active' : 'inactive';
+            if (index === 0) {
+                firstUnitTabActive = true;
+            }
+            const unitId = String(unit).replace(/[^a-zA-Z0-9-_]/g, '_');
+            const currentTitle = customUnitTitles[unit] || unit;
+
+            return `
+                <div class="unit-tab ${isActive}" data-unit="${unit}" data-unit-id="${unitId}">
+                    <div class="unit-tab-content">
+                        <div class="unit-tab-header">
+                            <div class="unit-tab-label">
+                                <span class="unit-tab-name" title="${currentTitle}">${currentTitle}</span>
+                                <input type="text" class="unit-tab-name-input" value="${currentTitle}" />
+                                <div class="unit-tab-edit" title="Editar nombre del eje Y">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pen">
+                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span class="unit-tab-count">${kpiCount}</span>
+                        </div>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye unit-tab-eye">
+                        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </div>
+            `;
+        }).join('');
+
+        if (plotType === 'serie-tiempo' && plotData && plotData.length > 0) {
+            const kpiCount = plotData.length;
+            const combinedTabIsActive = !firstUnitTabActive ? 'active' : 'inactive';
+            tabsHTML += `
+                <div class="unit-tab ${combinedTabIsActive}" data-unit="all-combined" data-unit-id="all-combined">
+                    <div class="unit-tab-content">
+                        <div class="unit-tab-header">
+                            <div class="unit-tab-label">
+                                <span class="unit-tab-name" title="Gráfico Combinado" style="max-width: none; overflow: visible; text-overflow: clip; white-space: normal;">Gráfico Combinado</span>
+                            </div>
+                            <span class="unit-tab-count">${kpiCount}</span>
+                        </div>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers unit-tab-eye">
+                        <path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path>
+                    </svg>
+                </div>
+            `;
+             if (combinedTabIsActive === 'active') {
+                 firstUnitTabActive = true;
+             }
+        }
+
+        return tabsHTML;
+    }
+
+    function createUnitContent(unitGroups, plotType, plotData) {
+        let contentHTML = '';
+        const units = Object.keys(unitGroups);
+        let combinedTabActive = false;
+
+        if (plotType === 'serie-tiempo' && plotData && plotData.length > 0) {
+            combinedTabActive = true;
+            const chartId = `chart-${plotType}-all-combined`;
+            contentHTML += `
+                <div class="unit-content active" data-unit-content="all-combined">
+                    <div id="combined-axis-selector-container-${chartId}" class="combined-axis-selector-container">
+                    </div>
+                    <div class="chart-container">
+                        <div id="${chartId}" style="width: 100%; height: 100%;"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        contentHTML += units.map((unit, index) => {
+            const isActive = !combinedTabActive && index === 0 ? 'active' : '';
+            const unitId = String(unit).replace(/[^a-zA-Z0-9-_]/g, '_');
+            const chartId = `chart-${plotType}-${unitId}`;
+
+            return `
+                <div class="unit-content ${isActive}" data-unit-content="${unit}">
+                    <div class="chart-container">
+                        <div id="${chartId}" style="width: 100%; height: 100%;"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        return contentHTML;
+    }
+
+    function switchUnitTab(contentArea, selectedUnit, plotType) {
+        const unitTabs = contentArea.querySelectorAll('.unit-tab');
+        unitTabs.forEach(tab => {
+            const tabUnit = tab.getAttribute('data-unit');
+            if (tabUnit === selectedUnit) {
+                tab.classList.remove('inactive');
+                tab.classList.add('active');
+            } else {
+                tab.classList.remove('active');
+                tab.classList.add('inactive');
+            }
+        });
+
+        const unitContents = contentArea.querySelectorAll('.unit-content');
+        let targetContent = null;
+        unitContents.forEach(content => {
+            const contentUnit = content.getAttribute('data-unit-content');
+            if (contentUnit === selectedUnit) {
+                content.classList.add('active');
+                targetContent = content;
+            } else {
+                content.classList.remove('active');
+            }
+        });
+
+        const unitId = String(selectedUnit).replace(/[^a-zA-Z0-9-_]/g, '_');
+        const chartId = `chart-${plotType}-${unitId}`;
+
+        if (!targetContent || targetContent.offsetParent === null) {
+            return;
+        }
+
+        const container = document.getElementById(chartId);
+
+        if (container && container.offsetParent !== null) {
+            if (window.chartInstances && window.chartInstances[chartId]) {
+                 try {
+                     setTimeout(() => {
+                         const currentGd = document.getElementById(chartId);
+                         if(currentGd && currentGd.layout) {
+                             Plotly.Plots.resize(chartId);
+                         } else {
+                            console.warn(`Plotly graph ${chartId} not fully initialized or div gone before resize.`);
+                         }
+                     }, 0);
+                 } catch (error) {
+                     console.error(`Error resizing chart ${chartId}:`, error);
+                 }
+            } else {
+                 setTimeout(() => {
+                     generatePlotlyChart(chartId, selectedUnit, plotType);
+                 }, 0);
+            }
+        } else {
+            console.error(`Container ${chartId} not found or not visible in DOM for chart generation/resize.`);
+        }
+    }
+
+
+    function enterEditMode(tab) {
+        tab.classList.add('editing');
+        const input = tab.querySelector('.unit-tab-name-input');
+        input.focus();
+        input.select();
+    }
+
+    function exitEditMode(tab, save) {
+        tab.classList.remove('editing');
+        const unit = tab.dataset.unit;
+        const nameSpan = tab.querySelector('.unit-tab-name');
+        const input = tab.querySelector('.unit-tab-name-input');
+        const plotType = tab.closest('.plot-content').id.replace('content-', '');
+        const unitId = String(unit).replace(/[^a-zA-Z0-9-_]/g, '_');
+        const chartId = `chart-${plotType}-${unitId}`;
+
+        if (save) {
+            const newTitle = input.value.trim();
+            if (newTitle) {
+                customUnitTitles[unit] = newTitle;
+                nameSpan.textContent = newTitle;
+                nameSpan.title = newTitle;
+
+                if (window.chartInstances && window.chartInstances[chartId]) {
+                     try {
+                         Plotly.relayout(chartId, { 'yaxis.title.text': newTitle });
+                     } catch(e) { console.error("Error updating y-axis title:", e); }
+                }
+            } else {
+                 input.value = nameSpan.textContent;
+            }
+        } else {
+            input.value = nameSpan.textContent;
+        }
+    }
+
+    function renderPlotsWithUnits(plotData) {
+        if (!plotData || !Array.isArray(plotData)) {
+            return;
+        }
+
+        const plotDataWithIndex = plotData.map((kpi, index) => ({ ...kpi, globalIndex: index }));
+
+        const plotContentAreas = document.querySelectorAll('.plot-content');
+
+        plotContentAreas.forEach(contentArea => {
+            const plotType = contentArea.id.replace('content-', '');
+
+            if (plotType === 'correlacion') {
+                if (!plotDataWithIndex || plotDataWithIndex.length < 2) {
+                    contentArea.innerHTML = `<div class="plot-placeholder">
+                        <h5>Análisis de Correlación</h5>
+                        <p class="text-warning">Se requieren al menos 2 KPIs para un análisis de correlación.</p>
+                        <p class="text-muted small">Seleccione más KPIs y haga clic en "Aplicar".</p>
+                    </div>`;
+                } else {
+                    const chartId = 'chart-correlacion-main';
+                    contentArea.innerHTML = `
+                        <div class="unit-contents-container" style="min-height: 650px; padding-top: 1rem;">
+                            <div class="chart-container" style="margin-top: 0; padding: 20px;">
+                                <div id="${chartId}" style="width: 100%; height: 100%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                const unitGroups = groupKpisByUnit(plotDataWithIndex);
+
+                if (Object.keys(unitGroups).length === 0 && (!plotData || plotData.length === 0)) {
+                    let title = "";
+                    if(contentArea.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                    else if(contentArea.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                    else if(contentArea.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                    else if(contentArea.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                    else if(contentArea.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                    contentArea.innerHTML = `<div class="plot-placeholder">${title}<p>No hay datos para mostrar agrupados por unidad.</p></div>`;
+                    return;
+                };
+
+                const headerHTML = createUnitSelectionHeader();
+                const unitTabsHTML = createUnitTabs(unitGroups, plotType, plotDataWithIndex);
+                const unitContentHTML = createUnitContent(unitGroups, plotType, plotDataWithIndex);
+
+                contentArea.innerHTML = `
+                    ${headerHTML}
+                    <div class="tabs-horizontal-scroll">
+                        ${unitTabsHTML}
+                    </div>
+                    <div class="unit-contents-container">
+                        ${unitContentHTML}
+                    </div>
+                `;
+
+                const unitTabs = contentArea.querySelectorAll('.unit-tab');
+                unitTabs.forEach(tab => {
+                    tab.addEventListener('click', function(e) {
+                        if (e.target.closest('.unit-tab-edit') || this.classList.contains('editing')) {
+                            return;
+                        }
+                        const selectedUnit = this.getAttribute('data-unit');
+                        const currentPlotType = this.closest('.plot-content').id.replace('content-', '');
+                        switchUnitTab(contentArea, selectedUnit, currentPlotType);
+                    });
+
+                    const editIcon = tab.querySelector('.unit-tab-edit');
+                    const nameInput = tab.querySelector('.unit-tab-name-input');
+
+                    if(editIcon && nameInput) {
+                        editIcon.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            enterEditMode(tab);
+                        });
+
+                        nameInput.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                exitEditMode(tab, true);
+                            } else if (e.key === 'Escape') {
+                                exitEditMode(tab, false);
+                            }
+                        });
+
+                        nameInput.addEventListener('blur', () => {
+                            if (tab.classList.contains('editing')) {
+                                exitEditMode(tab, true);
+                            }
+                        });
+                    }
+                });
+            }
+
+            if(contentArea.classList.contains('active')) {
+                if (plotType === 'correlacion') {
+                    if (plotDataWithIndex && plotDataWithIndex.length >= 2) {
+                        setTimeout(() => {
+                            if (document.getElementById('content-correlacion').classList.contains('active')) {
+                                generatePlotlyChart('chart-correlacion-main', 'all', 'correlacion');
+                            }
+                        }, 50);
+                    }
+                } else {
+                    const activeTab = contentArea.querySelector('.unit-tab.active');
+                    if (activeTab) {
+                        const firstUnit = activeTab.getAttribute('data-unit');
+                        setTimeout(() => {
+                            switchUnitTab(contentArea, firstUnit, plotType);
+                        }, 50);
+                    } else if (Object.keys(groupKpisByUnit(plotData)).length > 0 || (plotType === 'serie-tiempo' && plotData.length > 0)) {
+                        let title = "";
+                        if(contentArea.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                        else if(contentArea.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                        else if(contentArea.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                        else if(contentArea.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                        else if(contentArea.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                        contentArea.innerHTML = `<div class="plot-placeholder">${title}<p>Error al renderizar pestañas de unidad.</p></div>`;
+                    } else {
+                        let title = "";
+                        if(contentArea.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                        else if(contentArea.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                        else if(contentArea.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                        else if(contentArea.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                        else if(contentArea.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                        contentArea.innerHTML = `<div class="plot-placeholder">${title}<p>No hay unidades aplicables para este tipo de gráfico.</p></div>`;
+                    }
+                }
+            }
+        });
+    }
+
+    function renderTitleControls(kpiDataArray) {
+        const titlesContainer = document.getElementById('titles-unit-list');
+        if (!titlesContainer) return;
+        if (!kpiDataArray || kpiDataArray.length === 0) {
+            titlesContainer.innerHTML = `<p class="text-muted small">Seleccione KPIs y haga clic en "Aplicar" para configurar los títulos.</p>`;
+            return;
+        }
+
+        const unitGroups = window.groupKpisByUnit ? window.groupKpisByUnit(kpiDataArray) : {};
+        let titlesHtml = '';
+
+        Object.keys(unitGroups).forEach(unit => {
+            const sanitizedUnitId = unit.replace(/[^a-zA-Z0-9]/g, '_');
+            
+            const chartId = `chart-serie-tiempo-${sanitizedUnitId}`;
+            const kpiNames = unitGroups[unit].map(kpi => kpi.id_kpi);
+            let kpiTitlePart;
+            if (kpiNames.length === 1) { kpiTitlePart = kpiNames[0]; }
+            else if (kpiNames.length === 2) { kpiTitlePart = kpiNames.join(' y '); }
+            else if (kpiNames.length > 2) { const othersCount = kpiNames.length - 2; kpiTitlePart = `${kpiNames[0]}, ${kpiNames[1]} y ${othersCount} más`; }
+            else { kpiTitlePart = "KPIs seleccionados"; }
+
+            const defaultPlotTitle = `${kpiTitlePart} – Periodo (${window.currentPlotData[0]?.fechas?.[0] || 'N/A'} a ${window.currentPlotData[0]?.fechas?.[window.currentPlotData[0]?.fechas?.length - 1] || 'N/A'})`;
+            const currentPlotTitle = window.customPlotTitles?.[chartId] || defaultPlotTitle;
+            const currentUnitTitle = window.customUnitTitles?.[unit] || unit;
+
+            titlesHtml += `
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading-title-${sanitizedUnitId}">
+                        <button class="accordion-button collapsed kpi-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-title-${sanitizedUnitId}" aria-expanded="false" aria-controls="collapse-title-${sanitizedUnitId}">
+                            ${unit}
+                        </button>
+                    </h2>
+                    <div id="collapse-title-${sanitizedUnitId}" class="accordion-collapse collapse" aria-labelledby="heading-title-${sanitizedUnitId}" data-bs-parent="#titles-unit-list">
+                        <div class="accordion-body">
+                            <div class="mb-3">
+                                <label for="title-plot-${sanitizedUnitId}" class="form-label small">Título del Gráfico</label>
+                                <input type="text" class="form-control form-control-sm title-input" id="title-plot-${sanitizedUnitId}" value="${window.customPlotTitles?.[chartId] || ''}" placeholder="${currentPlotTitle}" data-unit="${unit}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="title-yaxis-${sanitizedUnitId}" class="form-label small">Título Eje Y</label>
+                                <input type="text" class="form-control form-control-sm title-input" id="title-yaxis-${sanitizedUnitId}" value="${window.customUnitTitles?.[unit] || ''}" placeholder="${currentUnitTitle}" data-unit="${unit}">
+                            </div>
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-primary btn-sm w-100 title-apply-btn" data-unit="${unit}" data-sanitized-unit-id="${sanitizedUnitId}">Aplicar Títulos</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        
+        const combinedChartId = 'chart-serie-tiempo-all-combined';
+        const defaultCombinedPlotTitle = window.customPlotTitles?.[combinedChartId] || 'Gráfico Combinado – KPIs seleccionados';
+        const primaryUnitElement = document.getElementById(`primary-axis-select-${combinedChartId}`);
+        const primaryUnit = primaryUnitElement?.value || (Object.keys(unitGroups)[0] || 'Eje Primario');
+        const secondaryUnitElement = document.getElementById(`secondary-axis-select-${combinedChartId}`);
+        const secondaryUnit = secondaryUnitElement?.value;
+        const defaultCombinedY1Title = window.customUnitTitles?.[primaryUnit] || primaryUnit;
+        const defaultCombinedY2Title = (secondaryUnit && window.customUnitTitles?.[secondaryUnit]) || secondaryUnit || 'Eje Secundario';
+
+        titlesHtml += `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading-title-all-combined">
+                    <button class="accordion-button collapsed kpi-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-title-all-combined" aria-expanded="false" aria-controls="collapse-title-all-combined">
+                        Gráfico Combinado
+                    </button>
+                </h2>
+                <div id="collapse-title-all-combined" class="accordion-collapse collapse" aria-labelledby="heading-title-all-combined" data-bs-parent="#titles-unit-list">
+                    <div class="accordion-body">
+                        <div class="mb-3">
+                            <label for="title-plot-all-combined" class="form-label small">Título del Gráfico</label>
+                            <input type="text" class="form-control form-control-sm title-input" id="title-plot-all-combined" value="${window.customPlotTitles?.[combinedChartId] || ''}" placeholder="${defaultCombinedPlotTitle}" data-unit="all-combined">
+                        </div>
+                        <div class="mb-3">
+                            <label for="title-yaxis-primary-all-combined" class="form-label small">Título Eje Y Primario</label>
+                            <input type="text" class="form-control form-control-sm title-input" id="title-yaxis-primary-all-combined" value="${primaryUnit in window.customUnitTitles ? window.customUnitTitles[primaryUnit] : ''}" placeholder="${defaultCombinedY1Title}" data-unit="all-combined">
+                        </div>
+                        <div class="mb-3">
+                            <label for="title-yaxis-secondary-all-combined" class="form-label small">Título Eje Y Secundario</label>
+                            <input type="text" class="form-control form-control-sm title-input" id="title-yaxis-secondary-all-combined" value="${secondaryUnit in window.customUnitTitles ? window.customUnitTitles[secondaryUnit] : ''}" placeholder="${defaultCombinedY2Title}" data-unit="all-combined">
+                        </div>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-primary btn-sm w-100 title-apply-btn" data-unit="all-combined" data-sanitized-unit-id="all-combined" data-is-combined="true">Aplicar Títulos</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+        titlesContainer.innerHTML = titlesHtml;
+
+        document.querySelectorAll('#titles-unit-list .title-apply-btn').forEach(button => {
+            const clonedButton = button.cloneNode(true);
+            button.replaceWith(clonedButton);
+            clonedButton.addEventListener('click', function() {
+                if (typeof window.applyTitleUpdates === 'function') {
+                    window.applyTitleUpdates(this.dataset.unit, this.dataset.sanitizedUnitId, this.dataset.isCombined === 'true');
+                }
+            });
+        });
+        document.querySelectorAll('#titles-unit-list .title-input').forEach(input => {
+            const clonedInput = input.cloneNode(true);
+            input.replaceWith(clonedInput);
+            clonedInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const unit = this.dataset.unit;
+                    const sanitizedUnitId = this.id.includes('all-combined') ? 'all-combined' : unit.replace(/[^a-zA-Z0-9]/g, '_');
+                    const isCombined = (unit === 'all-combined');
+                    if (typeof window.applyTitleUpdates === 'function') {
+                        window.applyTitleUpdates(unit, sanitizedUnitId, isCombined);
+                    }
+                }
+            });
+        });
+        
+        document.querySelectorAll('#titles-unit-list .collapse').forEach(collapseEl => {
+             if (!bootstrap.Collapse.getInstance(collapseEl)) {
+                 new bootstrap.Collapse(collapseEl, { toggle: false });
+             }
+        });
+    }
+
+
+    function generatePlotlyChart(chartId, unit, plotType) {
+        if (plotType === 'correlacion') {
+            if (typeof generateCorrelationChart === 'function') {
+                const allKpis = window.currentPlotData || [];
+                generateCorrelationChart(chartId, allKpis, 'all');
+            } else {
+                const container = document.getElementById(chartId);
+                if(container) container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error: Función de correlación no encontrada.</p></div>`;
+            }
+            return;
+        }
+
+        if (unit === 'all-combined' && plotType === 'serie-tiempo') {
+            if (typeof window.generateCombinedTimeSeriesChart === 'function') {
+                const kpisForCombined = window.currentPlotData || [];
+                window.generateCombinedTimeSeriesChart(chartId, kpisForCombined);
+            } else {
+                const container = document.getElementById(chartId);
+                if(container) container.innerHTML = `<div class="plot-placeholder text-danger"><p>Error: Función de gráfico combinado no encontrada.</p></div>`;
+            }
+            return;
+        }
+
+        if (!currentPlotData || !Array.isArray(currentPlotData)) {
+            showToast('No hay datos disponibles para generar el gráfico', 'warning');
+            return;
+        }
+
+        const plotDataWithIndex = currentPlotData.map((kpi, index) => ({ ...kpi, globalIndex: index }));
+        const unitGroups = groupKpisByUnit(plotDataWithIndex);
+        const kpisForUnit = unitGroups[unit];
+
+        if (!kpisForUnit || kpisForUnit.length === 0) {
+            showToast(`No se encontraron KPIs para la unidad: ${unit}`, 'warning');
+            const container = document.getElementById(chartId);
+            if(container) container.innerHTML = `<div class="plot-placeholder text-warning"><p>No se encontraron KPIs para la unidad: ${unit}</p></div>`;
+            return;
+        }
+
+        if (chartInstances[chartId]) {
+            try {
+                const gd = document.getElementById(chartId);
+                if(gd && gd.layout) {
+                    Plotly.purge(chartId);
+                }
+            } catch(e) { console.error("Error purging plot before regeneration:", e); }
+            delete chartInstances[chartId];
+        }
+
+        switch (plotType) {
+            case 'serie-tiempo':
+                if (typeof generateTimeSeriesChart === 'function') {
+                    generateTimeSeriesChart(chartId, kpisForUnit, unit);
+                } else { console.error('generateTimeSeriesChart function not found'); }
+                break;
+            case 'histograma':
+                if (typeof generateHistogramChart === 'function') {
+                    generateHistogramChart(chartId, kpisForUnit, unit);
+                } else { console.error('generateHistogramChart function not found'); }
+                break;
+            case 'boxplot':
+                if (typeof generateBoxplotChart === 'function') {
+                    generateBoxplotChart(chartId, kpisForUnit, unit);
+                } else { console.error('generateBoxplotChart function not found'); }
+                break;
+            case 'correlacion':
+                if (typeof generateCorrelationChart === 'function') {
+                    generateCorrelationChart(chartId, kpisForUnit, unit);
+                } else { console.error('generateCorrelationChart function not found'); }
+                break;
+            case 'barras-apiladas':
+                if (typeof generateStackedBarChart === 'function') {
+                    generateStackedBarChart(chartId, kpisForUnit, unit);
+                } else { console.error('generateStackedBarChart function not found'); }
+                break;
+            default:
+                showToast(`Tipo de gráfico no reconocido: ${plotType}`, 'danger');
+                const container = document.getElementById(chartId);
+                if(container) container.innerHTML = `<div class="plot-placeholder text-danger"><p>Tipo de gráfico no reconocido: ${plotType}</p></div>`;
+        }
+    }
+
+    function validateKpiData(kpis) {
+        const errors = [];
+        if (!kpis || kpis.length === 0) {
+            errors.push('Debe seleccionar al menos un KPI');
+        }
+        return errors;
+    }
+
+    function getFullKpiData(kpiId) {
+        if (typeof window.kpiData === 'undefined' || !Array.isArray(window.kpiData)) {
+            return null;
+        }
+        return window.kpiData.find(kpi => kpi.id_kpi === kpiId);
+    }
+
+
+    function getTimeRangeLabel(rangeValue) {
+        const labels = {
+            '7days': 'Últ. 7 días',
+            'current-month': 'Mes actual',
+            'current-year': 'Año actual'
+        };
+        return labels[rangeValue] || rangeValue;
+    }
+
+    function getAcumulacionLabel(acumulacionValue) {
+        const labels = {
+            'diario': 'Diario',
+            'semanal': 'Semanal',
+            'mensual': 'Mensual'
+        };
+        return labels[acumulacionValue] || acumulacionValue;
+    }
+
+    function formatDate(date) {
+        if (!(date instanceof Date) || isNaN(date)) return '';
+        return date.toISOString().split('T')[0];
+    }
+
+
+    function calculateDateRange(rangeType) {
+        const today = new Date();
+        const ahora = new Date();
+        const hora = ahora.getHours();
+        today.setHours(0, 0, 0, 0);
+
+        let fechaInicio = new Date(today);
+        let fechaFin = new Date(today);
+
+        switch (rangeType) {
+            case '7days':
+                if (hora < 12) {
+                    fechaInicio.setDate(today.getDate() - 8);
+                } else {
+                    fechaInicio.setDate(today.getDate() - 7);
+                }
+                break;
+            case 'current-month':
+                fechaInicio = new Date(today.getFullYear(), today.getMonth(), 1);
+                break;
+            case 'current-year':
+                fechaInicio = new Date(today.getFullYear(), 0, 1);
+                break;
+            default:
+                return null;
+        }
+
+        if (fechaInicio > fechaFin) {
+             fechaInicio = new Date(fechaFin);
+        }
+
+        return {
+            fechaInicio: formatDate(fechaInicio),
+            fechaFin: formatDate(fechaFin)
+        };
+    }
+
+
+    function toggleDateInputs(disable) {
+        const fechaInicio = document.getElementById('fechaInicio');
+        const fechaFin = document.getElementById('fechaFin');
+
+        if (fechaInicio && fechaFin) {
+            if (disable) {
+                fechaInicio.disabled = true;
+                fechaFin.disabled = true;
+            } else {
+                fechaInicio.disabled = false;
+                fechaFin.disabled = false;
+            }
+        } else {
+            console.error("Fecha inicio or Fecha fin element not found");
+        }
+    }
+
+
+    function deactivateTimeRangeButtons() {
+        const rangeButtons = document.querySelectorAll('.rango-temporal-btn');
+        rangeButtons.forEach(btn => btn.classList.remove('active'));
+    }
+
+    function switchPlotTab(tabId) {
+        const tabButtons = document.querySelectorAll('.plot-tab-btn');
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+
+        const contentAreas = document.querySelectorAll('.plot-content');
+        contentAreas.forEach(content => content.classList.remove('active'));
+
+        const activeTabButton = document.querySelector(`[data-tab="${tabId}"]`);
+        const activeContent = document.getElementById(`content-${tabId}`);
+
+        if (activeTabButton && activeContent) {
+            activeTabButton.classList.add('active');
+            activeContent.classList.add('active');
+            activePlotTab = tabId;
+            window.activePlotTab = activePlotTab;
+
+            if (currentPlotData) {
+                if (tabId === 'correlacion') {
+                    if (currentPlotData && currentPlotData.length >= 2) {
+                        setTimeout(() => {
+                            if (activeContent.classList.contains('active')) {
+                                generatePlotlyChart('chart-correlacion-main', 'all', 'correlacion');
+                            }
+                        }, 50);
+                    } else {
+                        activeContent.innerHTML = `<div class="plot-placeholder">
+                            <h5>Análisis de Correlación</h5>
+                            <p class="text-warning">Se requieren al menos 2 KPIs para un análisis de correlación.</p>
+                            <p class="text-muted small">Seleccione más KPIs y haga clic en "Aplicar".</p>
+                        </div>`;
+                    }
+                } else {
+                    const activeUnitTab = activeContent.querySelector('.unit-tab.active');
+                    const targetUnitTab = activeUnitTab || activeContent.querySelector('.unit-tab');
+
+                    if (targetUnitTab) {
+                        const targetUnit = targetUnitTab.getAttribute('data-unit');
+                        setTimeout(() => {
+                            if (activeContent.classList.contains('active')) {
+                                switchUnitTab(activeContent, targetUnit, tabId);
+                            }
+                        }, 50);
+                    } else if (Object.keys(groupKpisByUnit(plotData)).length > 0 || (tabId === 'serie-tiempo' && plotData.length > 0)) {
+                        let title = "";
+                        if(activeContent.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                        else if(activeContent.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                        else if(activeContent.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                        else if(activeContent.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                        else if(activeContent.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                        activeContent.innerHTML = `<div class="plot-placeholder">${title}<p>Error al renderizar pestañas de unidad.</p></div>`;
+                    } else {
+                        let title = "";
+                        if(activeContent.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                        else if(activeContent.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                        else if(activeContent.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                        else if(activeContent.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                        else if(activeContent.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                        activeContent.innerHTML = `<div class="plot-placeholder">${title}<p>No hay unidades aplicables para este tipo de gráfico.</p></div>`;
+                    }
+                }
+            } else {
+                const placeholder = activeContent.querySelector('.plot-placeholder');
+                if(!placeholder) {
+                    let title = "";
+                    if(activeContent.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                    else if(activeContent.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                    else if(activeContent.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                    else if(activeContent.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                    else if(activeContent.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                    activeContent.innerHTML = `<div class="plot-placeholder">${title}<p>Seleccione KPIs y haga clic en "Aplicar".</p></div>`;
+                }
+            }
+        } else {
+            console.error(`Could not find tab button or content for tabId: ${tabId}`);
+        }
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+        function configurarFechaMaxima() {
+            const ahora = new Date();
+            const hora = ahora.getHours();
+            let fechaMaxima = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+            
+            if (hora < 12) {
+                fechaMaxima.setDate(fechaMaxima.getDate() - 2);
+            } else {
+                fechaMaxima.setDate(fechaMaxima.getDate() - 1);
+            }
+            
+            const año = fechaMaxima.getFullYear();
+            const mes = String(fechaMaxima.getMonth() + 1).padStart(2, '0');
+            const dia = String(fechaMaxima.getDate()).padStart(2, '0');
+            const fechaStr = `${año}-${mes}-${dia}`;
+            
+            const fechaInicioInput = document.getElementById('fechaInicio');
+            const fechaFinInput = document.getElementById('fechaFin');
+            
+            if (fechaInicioInput) {
+                fechaInicioInput.max = fechaStr;
+                if (!fechaInicioInput.value) {
+                    fechaInicioInput.value = fechaStr;
+                }
+            }
+            
+            if (fechaFinInput) {
+                fechaFinInput.max = fechaStr;
+                if (!fechaFinInput.value) {
+                    fechaFinInput.value = fechaStr;
+                }
+            }
+            
+            console.log('Fecha máxima configurada:', fechaStr, '(Hora actual:', hora + ')');
+        }
+        
+        function validarFecha(input) {
+            if (input.value > input.max) {
+                alert('Fecha no permitida. Máximo: ' + input.max);
+                input.value = input.max;
+            }
+            
+            const fechaInicioInput = document.getElementById('fechaInicio');
+            const fechaFinInput = document.getElementById('fechaFin');
+            
+            if (fechaInicioInput && fechaFinInput && fechaInicioInput.value && fechaFinInput.value) {
+                if (new Date(fechaInicioInput.value) > new Date(fechaFinInput.value)) {
+                    alert('La fecha de inicio debe ser anterior o igual a la fecha de fin');
+                    if (input.id === 'fechaInicio') {
+                        fechaInicioInput.value = fechaFinInput.value;
+                    } else {
+                        fechaFinInput.value = fechaInicioInput.value;
+                    }
+                }
+            }
+        }
+        
+        const fechaInicioEl = document.getElementById('fechaInicio');
+        const fechaFinEl = document.getElementById('fechaFin');
+        
+        if (fechaInicioEl) {
+            fechaInicioEl.addEventListener('change', function() {
+                validarFecha(this);
+            });
+        }
+        
+        if (fechaFinEl) {
+            fechaFinEl.addEventListener('change', function() {
+                validarFecha(this);
+            });
+        }
+        
+        setTimeout(configurarFechaMaxima, 100);
+        
+        const showGridSwitch = document.getElementById('showGridSwitch');
+        const legendPositionSelect = document.getElementById('legendPositionSelect');
+        const xAxisRotationSlider = document.getElementById('xAxisRotationSlider');
+        const xAxisRotationLabel = document.getElementById('xAxisRotationLabel');
+        const summaryText = document.getElementById('visualization-summary');
+
+        function updateGlobalAppearanceSummary() {
+            if (!summaryText || !showGridSwitch || !legendPositionSelect || !xAxisRotationSlider || !xAxisRotationLabel) {
+                 return;
+             }
+            const gridStatus = showGridSwitch.checked ? 'Sí' : 'No';
+            const legendPos = legendPositionSelect.options[legendPositionSelect.selectedIndex].text;
+            const rotationValue = xAxisRotationSlider.value;
+            xAxisRotationLabel.textContent = `Rotación de etiquetas X: ${rotationValue}°`;
+            summaryText.textContent = `Cuadrícula: ${gridStatus} | Leyenda: ${legendPos} | Rotación: ${rotationValue}°`;
+        }
+
+
+        if (showGridSwitch) showGridSwitch.addEventListener('input', updateGlobalAppearanceSummary);
+        if (legendPositionSelect) legendPositionSelect.addEventListener('input', updateGlobalAppearanceSummary);
+        if (xAxisRotationSlider) xAxisRotationSlider.addEventListener('input', updateGlobalAppearanceSummary);
+
+        const aplicarButton = document.getElementById('aplicarBasico');
+        const fechaInicio = document.getElementById('fechaInicio');
+        const fechaFin = document.getElementById('fechaFin');
+
+        if (!aplicarButton) console.error("Aplicar button not found");
+        if (!fechaInicio) console.error("Fecha inicio input not found");
+        if (!fechaFin) console.error("Fecha fin input not found");
+
+
+        document.querySelectorAll('.accordion-button').forEach(button => {
+             const targetSelector = button.dataset.bsTarget;
+             if (targetSelector) {
+                 const target = document.querySelector(targetSelector);
+                 if (target && !bootstrap.Collapse.getInstance(target)) {
+                     new bootstrap.Collapse(target, { toggle: false });
+                 }
+             }
+        });
+
+
+        document.addEventListener('show.bs.collapse', function (event) {
+            event.stopPropagation();
+        });
+
+
+        const plotTabButtons = document.querySelectorAll('.plot-tab-btn');
+        plotTabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                switchPlotTab(tabId);
+            });
+        });
+
+        const rangeButtons = document.querySelectorAll('.rango-temporal-btn');
+        rangeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const isCurrentlyActive = this.classList.contains('active');
+
+                if (isCurrentlyActive) {
+                    this.classList.remove('active');
+                    selectedTimeRange = null;
+                    window.selectedTimeRange = null;
+                    isCustomDateRange = true;
+                    toggleDateInputs(false);
+                    if(fechaInicio) fechaInicio.value = '';
+                    if(fechaFin) fechaFin.value = '';
+                } else {
+                    rangeButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedTimeRange = this.getAttribute('data-range');
+                    window.selectedTimeRange = selectedTimeRange;
+                    isCustomDateRange = false;
+                    toggleDateInputs(true);
+                    if(fechaInicio) fechaInicio.value = '';
+                    if(fechaFin) fechaFin.value = '';
+                }
+            });
+        });
+
+
+        if (fechaInicio) {
+            fechaInicio.addEventListener('input', function() {
+                if (this.value) {
+                    deactivateTimeRangeButtons();
+                    toggleDateInputs(false);
+                    isCustomDateRange = true;
+                    selectedTimeRange = 'custom';
+                    window.selectedTimeRange = 'custom';
+                }
+            });
+        }
+
+        if (fechaFin) {
+            fechaFin.addEventListener('input', function() {
+                 if (this.value) {
+                     deactivateTimeRangeButtons();
+                     toggleDateInputs(false);
+                     isCustomDateRange = true;
+                     selectedTimeRange = 'custom';
+                     window.selectedTimeRange = 'custom';
+                 }
+            });
+        }
+
+        const acumulacionButtons = document.querySelectorAll('.acumulacion-datos-btn');
+        acumulacionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                acumulacionButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                selectedAcumulacion = this.getAttribute('data-acumulacion');
+                window.selectedAcumulacion = selectedAcumulacion;
+            });
+        });
+
+        if (aplicarButton) {
+            aplicarButton.addEventListener('click', async function() {
+                try {
+                    if (typeof window.getKpiSelectorState !== 'function') {
+                        showToast('Error: KPI Selector no está inicializado correctamente', 'danger');
+                        return;
+                    }
+
+                    const kpiSelectorData = window.getKpiSelectorState();
+
+                    const selectedKpisWithData = kpiSelectorData.selectedKpis.map(selectedKpi => {
+                        const fullKpiData = getFullKpiData(selectedKpi.id);
+
+                        if (!fullKpiData) {
+                            return {
+                                id_kpi: selectedKpi.id,
+                                id_kpi_visualizacion: selectedKpi.name,
+                                unidad_de_medida: 'N/A'
+                            };
+                        }
+
+                        return {
+                            id_kpi: fullKpiData.id_kpi,
+                            id_kpi_visualizacion: fullKpiData.id_kpi_visualizacion,
+                            unidad_de_medida: fullKpiData.unidad_de_medida || 'N/A'
+                        };
+                    });
+
+
+                    let timeRangeData;
+
+                    const fechaInicioValue = fechaInicio ? fechaInicio.value : null;
+                    const fechaFinValue = fechaFin ? fechaFin.value : null;
+
+                    if (isCustomDateRange) {
+                        if (!fechaInicioValue || !fechaFinValue) {
+                            showToast('Por favor, complete ambas fechas (inicio y fin) para el rango personalizado o seleccione un rango predefinido', 'warning');
+                            return;
+                        }
+
+                        if (new Date(fechaInicioValue) > new Date(fechaFinValue)) {
+                            showToast('La fecha de inicio debe ser anterior o igual a la fecha de fin', 'warning');
+                            return;
+                        }
+
+                        timeRangeData = {
+                            value: 'custom',
+                            label: 'Rango personalizado',
+                            fechaInicio: fechaInicioValue,
+                            fechaFin: fechaFinValue
+                        };
+                    } else {
+                        if (!selectedTimeRange) {
+                            showToast('Por favor, seleccione un rango temporal predefinido o complete las fechas personalizadas', 'warning');
+                            return;
+                        }
+
+                        const calculatedDates = calculateDateRange(selectedTimeRange);
+                        if (!calculatedDates) {
+                            showToast('Error al calcular las fechas del rango seleccionado', 'danger');
+                            return;
+                        }
+
+                        timeRangeData = {
+                            value: selectedTimeRange,
+                            label: getTimeRangeLabel(selectedTimeRange),
+                            fechaInicio: calculatedDates.fechaInicio,
+                            fechaFin: calculatedDates.fechaFin
+                        };
+                    }
+
+                    const requestData = {
+                        timestamp: new Date().toISOString(),
+                        selectedKpis: selectedKpisWithData,
+                        timeRange: timeRangeData,
+                        acumulacion: {
+                            value: selectedAcumulacion,
+                            label: getAcumulacionLabel(selectedAcumulacion)
+                        }
+                    };
+
+                    const validationErrors = validateKpiData(selectedKpisWithData);
+                    if (validationErrors.length > 0) {
+                        showToast(`Errores de validación:<br>• ${validationErrors.join('<br>• ')}`, 'warning');
+                        return;
+                    }
+
+                    aplicarButton.disabled = true;
+                    aplicarButton.classList.add('loading');
+
+                    const plotContentAreas = document.querySelectorAll('.plot-content');
+                    plotContentAreas.forEach(area => {
+                        const chartDivs = area.querySelectorAll('.chart-container > div[id^="chart-"]');
+                        chartDivs.forEach(div => {
+                            if (window.chartInstances && window.chartInstances[div.id]) {
+                                try {
+                                    if(div.layout) Plotly.purge(div.id);
+                                } catch(e) {}
+                                delete window.chartInstances[div.id];
+                            }
+                        });
+                        const placeholder = area.querySelector('.plot-placeholder');
+                        if (placeholder) {
+                             area.innerHTML = placeholder.outerHTML;
+                             const pElement = area.querySelector('.plot-placeholder p');
+                             if (pElement) pElement.textContent = 'Cargando datos...';
+
+                        } else {
+                             let defaultPlaceholder = '<div class="plot-placeholder"><p>Cargando datos...</p></div>';
+                             if(area.id === 'content-serie-tiempo') defaultPlaceholder = '<div class="plot-placeholder"><h5>Serie de Tiempo</h5><p>Cargando datos...</p></div>';
+                             else if(area.id === 'content-histograma') defaultPlaceholder = '<div class="plot-placeholder"><h5>Histograma</h5><p>Cargando datos...</p></div>';
+                             else if(area.id === 'content-boxplot') defaultPlaceholder = '<div class="plot-placeholder"><h5>Boxplot</h5><p>Cargando datos...</p></div>';
+                             else if(area.id === 'content-correlacion') defaultPlaceholder = '<div class="plot-placeholder"><h5>Correlación</h5><p>Cargando datos...</p></div>';
+                             else if(area.id === 'content-barras-apiladas') defaultPlaceholder = '<div class="plot-placeholder"><h5>Barras Apiladas</h5><p>Cargando datos...</p></div>';
+                             area.innerHTML = defaultPlaceholder;
+                        }
+                    });
+                    chartInstances = {};
+                    window.chartInstances = chartInstances;
+                    kpiStyleOverrides = {};
+                    window.kpiStyleOverrides = kpiStyleOverrides;
+
+
+                    const response = await fetch('/analysis/time-series-plots/data', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+
+                    if (!response.ok) {
+                        let errorBody = 'Error desconocido del servidor.';
+                        try {
+                            errorBody = await response.text();
+                        } catch(e) {}
+                        throw new Error(`HTTP error! status: ${response.status}. ${errorBody}`);
+                    }
+
+                    const responseText = await response.text();
+                    const responseData = parseJSONWithNaN(responseText);
+
+                    if (responseData && responseData.status === "success" && responseData.data && responseData.data.length > 0) {
+                        currentPlotData = responseData.data;
+                        window.currentPlotData = currentPlotData;
+                        customUnitTitles = {};
+                        window.customUnitTitles = customUnitTitles;
+                        customPlotTitles = {};
+                        window.customPlotTitles = customPlotTitles;
+
+                        renderPlotsWithUnits(currentPlotData);
+                        updateAppearanceControls(currentPlotData);
+                        
+                        renderTitleControls(currentPlotData);
+                        
+                        if (typeof window.updateAdvancedControls === 'function') {
+                            updateAdvancedControls(currentPlotData);
+                        }
+                        showToast('Gráficos generados exitosamente', 'success');
+
+                    } else if (responseData && responseData.status === "success" && (!responseData.data || responseData.data.length === 0)) {
+                         currentPlotData = [];
+                         window.currentPlotData = currentPlotData;
+                         showToast('No se encontraron datos para los criterios seleccionados.', 'info');
+                         plotContentAreas.forEach(area => {
+                             let msg = "No se encontraron datos para mostrar.";
+                             let title = "";
+                             if(area.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                             else if(area.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                             else if(area.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                             else if(area.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                             else if(area.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+                             area.innerHTML = `<div class="plot-placeholder">${title}<p>${msg}</p></div>`;
+                         });
+                         updateAppearanceControls([]);
+                         if (typeof window.updateAdvancedControls === 'function') {
+                             updateAdvancedControls([]);
+                         }
+
+
+                    } else if (responseData && responseData.status === "error") {
+                        throw new Error(responseData.error || 'Error desconocido del backend');
+
+                    } else {
+                        throw new Error('Formato de respuesta inesperado del backend');
+                    }
+
+                } catch (error) {
+                    console.error("Error fetching or processing plot data:", error);
+                    let errorMessage = error.message;
+                    if (errorMessage.includes('Failed to fetch')) {
+                        errorMessage = 'No se pudo conectar con el servidor. Verifique la conexión.';
+                    } else if (errorMessage.includes('JSON')) {
+                        errorMessage = 'Error al procesar la respuesta del servidor.';
+                    } else if (errorMessage.startsWith('HTTP error!')) {
+
+                    } else {
+                        errorMessage = 'Ocurrió un error inesperado.';
+                    }
+
+
+                    showToast(`Error al obtener datos: ${errorMessage}`, 'danger');
+
+                    const plotContents = document.querySelectorAll('.plot-content');
+                    plotContents.forEach(content => {
+                        let title = "";
+                        if(content.id === 'content-serie-tiempo') title = '<h5>Serie de Tiempo</h5>';
+                        else if(content.id === 'content-histograma') title = '<h5>Histograma</h5>';
+                        else if(content.id === 'content-boxplot') title = '<h5>Boxplot</h5>';
+                        else if(content.id === 'content-correlacion') title = '<h5>Correlación</h5>';
+                        else if(content.id === 'content-barras-apiladas') title = '<h5>Barras Apiladas</h5>';
+
+                        let placeholderHTML = `
+                             <div class="plot-placeholder">
+                                 ${title}
+                                 <h5 class="text-danger mt-3">Error al generar gráfico</h5>
+                                 <p class="text-muted">${errorMessage}</p>
+                                 <button class="btn btn-outline-primary btn-sm mt-2" onclick="document.getElementById('aplicarBasico').click()">
+                                     Intentar de nuevo
+                                 </button>
+                             </div>`;
+                        content.innerHTML = placeholderHTML;
+                    });
+
+                } finally {
+                    aplicarButton.disabled = false;
+                    aplicarButton.classList.remove('loading');
+                }
+            });
+        }
+
+        updateGlobalAppearanceSummary();
+          const styleSummaryUpdater = document.getElementById('chart-style-summary')?.closest('.config-card')?.querySelector('script');
+          if (typeof updateStyleSummary === 'function') {
+              updateStyleSummary();
+          } else if (styleSummaryUpdater) {
+          }
+
+          switchPlotTab(activePlotTab);
+
+    });
+</script>
+{% endblock %}

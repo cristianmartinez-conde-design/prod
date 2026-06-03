@@ -1,0 +1,222 @@
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form id="filterTicketsForm" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Tipo</label>
+                <select class="form-select" name="tipo">
+                    <option value="">Todos</option>
+                    <option value="usabilidad">Usabilidad</option>
+                    <option value="datos">Datos</option>
+                    <option value="otro">Otros</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Estado</label>
+                <select class="form-select" name="estado">
+                    <option value="">Todos</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="resuelto">Resuelto</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetTicketFilters()">
+                    <i class="fas fa-undo"></i> Limpiar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de Tickets -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Tickets</h5>
+        <div>
+            <button class="btn btn-success me-2" onclick="exportTicketsToExcel()">
+                <i class="fas fa-file-excel"></i> Exportar
+            </button>
+            <button class="btn btn-primary" onclick="refreshTicketsTable()">
+                <i class="fas fa-sync-alt"></i> Actualizar
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;" class="text-start">Fecha</th>
+                        <th style="width: 15%;" class="text-start">Usuario</th>
+                        <th style="width: 15%;" class="text-start">Tipo</th>
+                        <th style="width: 15%;" class="text-start">KPI</th>
+                        <th style="width: 25%;" class="text-start">Descripción</th>
+                        <th style="width: 15%;" class="text-start">Estado</th>
+                        <th style="width: 100px;" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td class="text-start text-nowrap">{{ ticket.fecha_creacion }}</td>
+                        <td class="text-start text-nowrap">{{ ticket.usuario }}</td>
+                        <td class="text-start">
+                            {% if ticket.tipo == 'usabilidad' %}
+                                <span class="badge bg-secondary">Usabilidad</span>
+                            {% elif ticket.tipo == 'datos' %}
+                                <span class="badge bg-secondary">Datos</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Otros</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-start text-nowrap">{{ ticket.kpi or '-' }}</td>
+                        <td class="text-start">{{ ticket.descripcion }}</td>
+                        <td class="text-start">
+                            {% if ticket.resuelto %}
+                                <span class="badge bg-success">Resuelto</span>
+                            {% else %}
+                                <span class="badge bg-danger">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                {% if not ticket.resuelto %}
+                                <button class="btn btn-sm btn-outline-success" onclick="resolveTicket('{{ ticket.id }}')" title="Marcar como resuelto">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                {% endif %}
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteTicket('{{ ticket.id }}')" title="Eliminar ticket">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para la tabla */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    white-space: nowrap;
+    vertical-align: middle;
+    padding: 0.75rem;
+    font-weight: 600;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.75rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Ajustes para los badges */
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5em 0.8em;
+    white-space: nowrap;
+}
+
+/* Ajustes para los botones de acción */
+.btn-group .btn {
+    padding: 0.25rem 0.5rem;
+    margin: 0 2px;
+}
+
+.btn-group .btn i {
+    font-size: 0.875rem;
+}
+
+/* Efectos hover para los botones */
+.btn-outline-success:hover {
+    color: #fff;
+    background-color: #198754;
+}
+
+.btn-outline-danger:hover {
+    color: #fff;
+    background-color: #dc3545;
+}
+
+/* Ajustes para el texto */
+.text-nowrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+/* Ajustes para el responsive */
+@media (max-width: 768px) {
+    .table-responsive {
+        border: 0;
+    }
+    
+    .text-nowrap {
+        max-width: 150px;
+    }
+}
+</style>
+
+<script>
+function resolveTicket(ticketId) {
+    if (confirm('¿Estás seguro de que deseas marcar este ticket como resuelto?')) {
+        fetch(`/admin/tickets/${ticketId}/resolve`, {
+            method: 'POST'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Error al resolver el ticket');
+            location.reload();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al resolver el ticket');
+        });
+    }
+}
+
+function deleteTicket(ticketId) {
+    if (confirm('¿Estás seguro de que deseas eliminar este ticket?')) {
+        fetch(`/admin/tickets/${ticketId}`, {
+            method: 'DELETE'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Error al eliminar el ticket');
+            location.reload();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al eliminar el ticket');
+        });
+    }
+}
+
+function resetTicketFilters() {
+    document.getElementById('filterTicketsForm').reset();
+    // Aquí puedes agregar la lógica para recargar la tabla con los filtros reseteados
+}
+
+function refreshTicketsTable() {
+    location.reload();
+}
+
+function exportTicketsToExcel() {
+    // Implementar la lógica de exportación a Excel
+    alert('Función de exportación a Excel en desarrollo');
+}
+</script> 

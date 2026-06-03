@@ -1,0 +1,493 @@
+{
+  "nodes": [
+    {
+      "id": "Puerto Cu Fino Filtrado Pagable",
+      "label": "CuF Filtrado Pagable [t]",
+      "x": 0,
+      "y": 1380,
+      "isGray": false
+    },
+    {
+      "id": "Transportado Stc",
+      "label": "Transportado STC [t]",
+      "x": 0,
+      "y": 1035,
+      "isGray": false
+    },
+    {
+      "id": "Planta Concentradora Cu Fino Producido",
+      "label": "CuF Producido [t]",
+      "x": 337.5,
+      "y": 1380,
+      "isGray": false
+    },
+    {
+      "id": "Planta Concentradora Tratamiento",
+      "label": "Tratamiento [kt]",
+      "x": 697.5798697135947,
+      "y": 531.8572117279472,
+      "isGray": false
+    },
+    {
+      "id": "Planta Concentradora Recuperacion Cu",
+      "label": "Recuperación Cu [%]",
+      "x": 703.8520557451486,
+      "y": 1380,
+      "isGray": false
+    },
+    {
+      "id": "Planta Concentradora Ley Cu",
+      "label": "Ley Cu [%]",
+      "x": 690.5954489016586,
+      "y": 2129.293508370803,
+      "isGray": false
+    },
+    {
+      "id": "Rendimiento",
+      "label": "Rendimiento [tph]",
+      "x": 998.1848350707005,
+      "y": -339.8990021657443,
+      "isGray": false
+    },
+    {
+      "id": "Coeficiente De Marcha",
+      "label": "Coeficiente de Marcha [%]",
+      "x": 990.8303303861294,
+      "y": 974.2240653301504,
+      "isGray": false
+    },
+    {
+      "id": "F80",
+      "label": "F80 [in]",
+      "x": 1284.691284462036,
+      "y": -541.1055566786748,
+      "isGray": false
+    },
+    {
+      "id": "Potencias Sag",
+      "label": "Potencias Sag",
+      "x": 1290.6923692806267,
+      "y": 277.5719316728864,
+      "isGray": true
+    },
+    {
+      "id": "Stockpile Planta",
+      "label": "Stockpile planta [kt]",
+      "x": 1574.4772591886763,
+      "y": -626.5765040586396,
+      "isGray": false
+    },
+    {
+      "id": "Rendimiento Correa",
+      "label": "Rendimiento Correa STMG [tph]",
+      "x": 1573.8524630436098,
+      "y": -447.95752092934873,
+      "isGray": false
+    },
+    {
+      "id": "Disponibilidad Fisica Correa",
+      "label": "Disponibilidad Física STMG [%]",
+      "x": 1298.912311647844,
+      "y": 632.2680456477761,
+      "isGray": false
+    },
+    {
+      "id": "Uebd Correa",
+      "label": "UEBD STMG [%]",
+      "x": 1305.1844976793975,
+      "y": 809.6632832529818,
+      "isGray": false
+    },
+    {
+      "id": "Disponibilidad Equipo",
+      "label": "Disponibilidad Equipo",
+      "x": 1302.331386160189,
+      "y": 992.5446141377307,
+      "isGray": false
+    },
+    {
+      "id": "Molienda 1",
+      "label": "Molienda 1",
+      "x": 1305.1844976793973,
+      "y": 1185.2707385120113,
+      "isGray": false
+    },
+    {
+      "id": "Molienda 2",
+      "label": "Molienda 2",
+      "x": 1310.8907207178147,
+      "y": 1378.1379597139894,
+      "isGray": false
+    },
+    {
+      "id": "Disponibilidad Molino",
+      "label": "Disponibilidad Molino",
+      "x": 1308.037609198606,
+      "y": 1548.180288762299,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F9se Ch",
+      "label": "Mineral a Chancado [kt]",
+      "x": 1296.1990361130313,
+      "y": 1787.3926390007964,
+      "isGray": false
+    },
+    {
+      "id": "Mlp Enviado Chancado Cu F9se",
+      "label": "Ley Cu F9SE [%]",
+      "x": 1530.679811033482,
+      "y": 1782.849719273856,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F10n Ch",
+      "label": "Mineral a Chancado [kt]",
+      "x": 1294.5461415575394,
+      "y": 1965.1044258790223,
+      "isGray": false
+    },
+    {
+      "id": "Mlp Enviado Chancado Cu F10n",
+      "label": "Ley Cu [%]",
+      "x": 1530.0550148884156,
+      "y": 1961.9338416690948,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F11w Ch",
+      "label": "Mineral a Chancado [kt]",
+      "x": 1297.4772338865507,
+      "y": 2147.37643907454,
+      "isGray": false
+    },
+    {
+      "id": "Mlp Enviado Chancado Cu Fase F11w",
+      "label": "Ley Cu [%]",
+      "x": 1527.7325617707818,
+      "y": 2146.4198674970594,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F12n Ch",
+      "label": "Mineral a Chancado F12N [kt]",
+      "x": 1296.7345394307836,
+      "y": 2327.3802193950187,
+      "isGray": false
+    },
+    {
+      "id": "Mlp Enviado Chancado Cu Fase F12n",
+      "label": "Ley Cu [%]",
+      "x": 1530.1329956982179,
+      "y": 2325.980428051275,
+      "isGray": false
+    },
+    {
+      "id": "Ley Concentrado Cu",
+      "label": "Ley Concentrado Cu [%]",
+      "x": 337.5,
+      "y": 1571.958660830081,
+      "isGray": false
+    },
+    {
+      "id": "Concentrado Producido",
+      "label": "Concentrado Producido [t]",
+      "x": 337.5,
+      "y": 1175.5324647572968,
+      "isGray": false
+    },
+    {
+      "id": "Fase 9",
+      "label": "Fase 9",
+      "x": 1061.930389392144,
+      "y": 1790.6299051274916,
+      "isGray": true
+    },
+    {
+      "id": "Fase 10",
+      "label": "Fase 10",
+      "x": 1066.9575960429024,
+      "y": 1969.7682477653218,
+      "isGray": true
+    },
+    {
+      "id": "Fase 11",
+      "label": "Fase 11",
+      "x": 1064.8520238956387,
+      "y": 2149.204456031984,
+      "isGray": true
+    },
+    {
+      "id": "Fase 12",
+      "label": "Fase 12",
+      "x": 1062.972790544262,
+      "y": 2324.7116881032744,
+      "isGray": true
+    },
+    {
+      "id": "Stock",
+      "label": "Stock",
+      "x": 1062.7464517483747,
+      "y": 2506.964698672094,
+      "isGray": true
+    },
+    {
+      "id": "Sag 1",
+      "label": "Sag 1",
+      "x": 1607.4107848864546,
+      "y": 14.711369018698432,
+      "isGray": false
+    },
+    {
+      "id": "Sag 2",
+      "label": "Sag 2",
+      "x": 1609.063679441945,
+      "y": 205.2674491205545,
+      "isGray": false
+    },
+    {
+      "id": "Sag 3",
+      "label": "Sag 3",
+      "x": 1612.6643303330984,
+      "y": 392.2228783312582,
+      "isGray": false
+    },
+    {
+      "id": "Sag 4",
+      "label": "Sag 4",
+      "x": 1613.8645472968167,
+      "y": 579.2468305262463,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Stock",
+      "label": "Extracción Stocks [kt]",
+      "x": 1298.5734442403952,
+      "y": 2508.908683383916,
+      "isGray": false
+    },
+    {
+      "id": "Mlp Enviado Chancado Cu Stoc",
+      "label": "Ley Cu Stocks [%]",
+      "x": 1533.3943133052703,
+      "y": 2509.587699771576,
+      "isGray": false
+    },
+    {
+      "id": "Axb",
+      "label": "AxB",
+      "x": 1277.5585056640145,
+      "y": -236.9669862275592,
+      "isGray": false
+    },
+    {
+      "id": "Dureza",
+      "label": "Dureza [%]",
+      "x": 1284.691284462036,
+      "y": -44.09976502558088,
+      "isGray": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "Puerto Cu Fino Filtrado Pagable",
+      "target": "Transportado Stc",
+      "side": "auto"
+    },
+    {
+      "source": "Puerto Cu Fino Filtrado Pagable",
+      "target": "Planta Concentradora Cu Fino Producido",
+      "side": "auto"
+    },
+    {
+      "source": "Planta Concentradora Cu Fino Producido",
+      "target": "Planta Concentradora Tratamiento",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Cu Fino Producido",
+      "target": "Planta Concentradora Recuperacion Cu",
+      "side": "auto"
+    },
+    {
+      "source": "Planta Concentradora Cu Fino Producido",
+      "target": "Planta Concentradora Ley Cu",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Cu Fino Producido",
+      "target": "Ley Concentrado Cu",
+      "side": "auto"
+    },
+    {
+      "source": "Planta Concentradora Cu Fino Producido",
+      "target": "Concentrado Producido",
+      "side": "auto"
+    },
+    {
+      "source": "Planta Concentradora Tratamiento",
+      "target": "Rendimiento",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Tratamiento",
+      "target": "Coeficiente De Marcha",
+      "side": "right"
+    },
+    {
+      "source": "Rendimiento",
+      "target": "F80",
+      "side": "right"
+    },
+    {
+      "source": "Rendimiento",
+      "target": "Axb",
+      "side": "right"
+    },
+    {
+      "source": "Rendimiento",
+      "target": "Dureza",
+      "side": "right"
+    },
+    {
+      "source": "Rendimiento",
+      "target": "Potencias Sag",
+      "side": "right"
+    },
+    {
+      "source": "F80",
+      "target": "Stockpile Planta",
+      "side": "right"
+    },
+    {
+      "source": "F80",
+      "target": "Rendimiento Correa",
+      "side": "right"
+    },
+    {
+      "source": "Coeficiente De Marcha",
+      "target": "Disponibilidad Fisica Correa",
+      "side": "right"
+    },
+    {
+      "source": "Coeficiente De Marcha",
+      "target": "Uebd Correa",
+      "side": "right"
+    },
+    {
+      "source": "Coeficiente De Marcha",
+      "target": "Disponibilidad Equipo",
+      "side": "right"
+    },
+    {
+      "source": "Coeficiente De Marcha",
+      "target": "Molienda 1",
+      "side": "right"
+    },
+    {
+      "source": "Coeficiente De Marcha",
+      "target": "Molienda 2",
+      "side": "right"
+    },
+    {
+      "source": "Coeficiente De Marcha",
+      "target": "Disponibilidad Molino",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Ley Cu",
+      "target": "Fase 9",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Ley Cu",
+      "target": "Fase 10",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Ley Cu",
+      "target": "Fase 11",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Ley Cu",
+      "target": "Fase 12",
+      "side": "right"
+    },
+    {
+      "source": "Planta Concentradora Ley Cu",
+      "target": "Stock",
+      "side": "right"
+    },
+    {
+      "source": "Fase 9",
+      "target": "Extraccion Mina F9se Ch",
+      "side": "right"
+    },
+    {
+      "source": "Fase 9",
+      "target": "Mlp Enviado Chancado Cu F9se",
+      "side": "right"
+    },
+    {
+      "source": "Fase 10",
+      "target": "Extraccion Mina F10n Ch",
+      "side": "right"
+    },
+    {
+      "source": "Fase 10",
+      "target": "Mlp Enviado Chancado Cu F10n",
+      "side": "right"
+    },
+    {
+      "source": "Fase 11",
+      "target": "Extraccion Mina F11w Ch",
+      "side": "right"
+    },
+    {
+      "source": "Fase 11",
+      "target": "Mlp Enviado Chancado Cu Fase F11w",
+      "side": "right"
+    },
+    {
+      "source": "Fase 12",
+      "target": "Extraccion Mina F12n Ch",
+      "side": "right"
+    },
+    {
+      "source": "Fase 12",
+      "target": "Mlp Enviado Chancado Cu Fase F12n",
+      "side": "right"
+    },
+    {
+      "source": "Potencias Sag",
+      "target": "Sag 1",
+      "side": "right"
+    },
+    {
+      "source": "Potencias Sag",
+      "target": "Sag 2",
+      "side": "right"
+    },
+    {
+      "source": "Potencias Sag",
+      "target": "Sag 3",
+      "side": "right"
+    },
+    {
+      "source": "Potencias Sag",
+      "target": "Sag 4",
+      "side": "right"
+    },
+    {
+      "source": "Stock",
+      "target": "Extraccion Stock",
+      "side": "right"
+    },
+    {
+      "source": "Stock",
+      "target": "Mlp Enviado Chancado Cu Stoc",
+      "side": "right"
+    }
+  ]
+}

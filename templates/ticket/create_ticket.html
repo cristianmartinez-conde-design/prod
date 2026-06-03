@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Reportar Incidencia{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Columna del formulario -->
+        <div class="col-lg-4 pe-lg-3">
+            <div class="card shadow-sm h-100" style="border-radius: 8px; border: 1px solid #e0e0e0;">
+                <div class="card-header bg-white py-3" style="border-radius: 8px 8px 0 0; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                    <h5 class="mb-0 fw-bold" style="color: var(--color-primary);">
+                        <i class="fas fa-ticket-alt me-2"></i>Reportar Incidencia
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Complete los campos para reportar una incidencia.</p>
+
+                    <form id="form-incidencia">
+                        <div class="mb-3">
+                            <label for="tipo-incidencia" class="form-label fw-bold">Tipo de Incidencia</label>
+                            <select id="tipo-incidencia" class="form-select" required>
+                                <option value="" selected disabled>Seleccione un tipo</option>
+                                <option value="usabilidad">Usabilidad</option>
+                                <option value="datos">Datos</option>
+                                <option value="otro">Otros</option>
+                            </select>
+                        </div>
+
+                        <div id="kpi-dropdown-container" class="mb-3" style="display: none;">
+                            <label for="kpi-dropdown" class="form-label fw-bold">Seleccionar KPI</label>
+                            <select id="kpi-dropdown" class="form-select">
+                                <option value="" selected disabled>Seleccione un KPI</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descripcion-incidencia" class="form-label fw-bold">Descripción</label>
+                            <textarea id="descripcion-incidencia" class="form-control" rows="5" placeholder="Describa la incidencia con el mayor detalle posible..." required></textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary" style="background-color: var(--color-primary); border: none;">
+                                <i class="fas fa-paper-plane me-2"></i>Enviar Reporte
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Columna de la tabla de tickets -->
+        <div class="col-lg-8">
+            <div id="ticket-container">
+                {% include 'ticket/user_tickets.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block main_class %}p-0{% endblock %}
+
+{% block styles %}
+<style>
+    /* Eliminar espacios entre el header y el contenido */
+    main {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    .wrapper {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    /* Estilos específicos para la página de tickets */
+    .form-control:focus, .form-select:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 0.25rem rgba(2, 74, 116, 0.25);
+    }
+    
+    .form-control, .form-select {
+        border-radius: 6px;
+        padding: 8px 10px;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+    
+    .form-control:hover, .form-select:hover {
+        border-color: #b0b0b0;
+    }
+    
+    .btn-primary {
+        border-radius: 6px;
+        padding: 8px 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Corregir el problema del sidebar */
+    
+    #sidebar .nav-link:hover {
+        color: var(--color-primary) !important;
+    }
+    
+    
+    /* Ajustes para la integración con la tabla de tickets */
+    #ticket-container .container-fluid {
+        padding: 0;
+    }
+    
+    #ticket-container .py-4 {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    
+    /* Ajustes para los filtros y tabla */
+    #ticket-container .card {
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    #ticket-container .card-header {
+        background-color: white;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 0.75rem 1rem;
+    }
+    
+    /* Ajustes responsive */
+    @media (max-width: 992px) {
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/data/kpi_data.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const userDataElement = document.getElementById('user-data');
+        const username = userDataElement ? userDataElement.dataset.username : null;
+
+        const formIncidencia = document.getElementById('form-incidencia');
+        const tipoIncidencia = document.getElementById('tipo-incidencia');
+        const descripcionIncidencia = document.getElementById('descripcion-incidencia');
+        const kpiDropdownContainer = document.getElementById('kpi-dropdown-container');
+        const kpiDropdown = document.getElementById('kpi-dropdown');
+
+        // Mejorar la animación del dropdown de KPI
+        tipoIncidencia.addEventListener('change', function () {
+            if (tipoIncidencia.value === 'datos') {
+                kpiDropdown.innerHTML = '<option value="" selected disabled>Seleccione un KPI</option>';
+
+                kpiData.forEach(kpi => {
+                    const option = document.createElement('option');
+                    option.value = kpi.id_kpi_visualizacion;
+                    option.textContent = kpi.id_kpi_visualizacion;
+                    kpiDropdown.appendChild(option);
+                });
+
+                kpiDropdownContainer.style.display = 'block';
+                kpiDropdown.required = true;
+                
+                // Animación suave
+                kpiDropdownContainer.style.opacity = '0';
+                kpiDropdownContainer.style.maxHeight = '0';
+                setTimeout(() => {
+                    kpiDropdownContainer.style.transition = 'all 0.3s ease';
+                    kpiDropdownContainer.style.opacity = '1';
+                    kpiDropdownContainer.style.maxHeight = '100px';
+                }, 10);
+            } else {
+                // Animación de cierre
+                kpiDropdownContainer.style.opacity = '0';
+                kpiDropdownContainer.style.maxHeight = '0';
+                
+                setTimeout(() => {
+                    kpiDropdownContainer.style.display = 'none';
+                    kpiDropdown.required = false;
+                    kpiDropdown.innerHTML = '';
+                }, 300);
+            }
+        });
+
+        formIncidencia.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const tipo = tipoIncidencia.value;
+            const descripcion = descripcionIncidencia.value;
+            const kpiSeleccionado = kpiDropdown.value;
+
+            if (!tipo) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campo requerido',
+                    text: 'Seleccione un tipo de incidencia.',
+                    confirmButtonColor: 'var(--color-primary)'
+                });
+                return;
+            }
+
+            if (tipo === 'datos' && !kpiSeleccionado) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campo requerido',
+                    text: 'Seleccione un KPI si el tipo de incidencia es "Datos".',
+                    confirmButtonColor: 'var(--color-primary)'
+                });
+                return;
+            }
+
+            if (!descripcion.trim()) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Campo requerido',
+                    text: 'Escriba una descripción de la incidencia.',
+                    confirmButtonColor: 'var(--color-primary)'
+                });
+                return;
+            }
+
+            const ticketData = {
+                tipo,
+                descripcion,
+                kpi: tipo === 'datos' ? kpiSeleccionado : null
+            };
+
+            // Mostrar indicador de carga
+            const submitBtn = formIncidencia.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Enviando...';
+
+            try {
+                const response = await fetch('/create_ticket/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrf-token]')?.content
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(ticketData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Error al crear el ticket');
+                }
+
+                const result = await response.json();
+                console.log('Ticket creado:', result);
+
+                // Limpiar formulario
+                tipoIncidencia.value = '';
+                descripcionIncidencia.value = '';
+                kpiDropdownContainer.style.display = 'none';
+                kpiDropdown.innerHTML = '';
+
+                // Mostrar mensaje de éxito
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Éxito!',
+                    text: 'La incidencia ha sido reportada correctamente.',
+                    confirmButtonColor: 'var(--color-primary)'
+                }).then(() => {
+                    // Actualizar la tabla de tickets después de crear uno nuevo
+                    if (typeof refreshTicketsTable === 'function') {
+                        refreshTicketsTable();
+                    } else {
+                        // Si la función no está disponible, recargar la página
+                        window.location.reload();
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error:', error);
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: error.message || 'Error al reportar la incidencia. Por favor, intente nuevamente.',
+                    confirmButtonColor: 'var(--color-primary)'
+                });
+            } finally {
+                // Restaurar botón
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        });
+    });
+</script>
+{% endblock %}

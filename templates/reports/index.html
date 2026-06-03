@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}VPST - Reportes Automáticos{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/reports.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="reports-header">
+        <h1 class="reports-title">Reportes Automáticos</h1>
+        <button class="btn btn-primary" data-toggle="modal" data-target="#generateReportModal">
+            <i class="fas fa-plus-circle me-2"></i>Generar Reporte
+        </button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Reportes Recientes</h5>
+        </div>
+        <div class="card-body p-0">
+            <div id="reportsTableContainer">
+                <table id="reportsTable" class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Período</th>
+                            <th>Fecha de Creación</th>
+                            <th class="text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <tr>
+                            <td colspan="4" class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Cargando...</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Estado vacío -->
+            <div id="emptyState" class="empty-state d-none">
+                <div class="empty-state-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h3 class="empty-state-title">No hay reportes disponibles</h3>
+                <p class="empty-state-description">Genera un nuevo reporte para comenzar</p>
+                <button class="btn btn-primary" data-toggle="modal" data-target="#generateReportModal">
+                    <i class="fas fa-plus-circle me-2"></i>Generar Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para generar reporte -->
+<div class="modal fade report-modal" id="generateReportModal" tabindex="-1" aria-labelledby="generateReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="generateReportModalLabel">Generar Reporte Automático</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="generateReportForm">
+                    <div class="form-group">
+                        <label for="daysToInclude">Días a incluir en el reporte</label>
+                        <select class="form-control" id="daysToInclude" name="daysToInclude">
+                            <option value="7" selected>Última semana</option>
+                            <option value="14">Últimos 14 días</option>
+                            <option value="30">Último mes</option>
+                        </select>
+                    </div>
+                </form>
+                <div id="generateReportError" class="alert alert-danger mt-3 d-none" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="generateReportBtn" class="btn btn-primary">
+                    Generar Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const reportsTableBody = document.getElementById('reportsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const generateReportForm = document.getElementById('generateReportForm');
+    const generateReportBtn = document.getElementById('generateReportBtn');
+    const generateReportError = document.getElementById('generateReportError');
+    const generateReportModal = $('#generateReportModal');
+    
+    // Cargar reportes al cargar la página
+    loadReports();
+    
+    // Event listeners
+    generateReportBtn.addEventListener('click', generateReport);
+    
+    async function loadReports() {
+        try {
+            const response = await fetch('/api/reports/latest?limit=20');
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                if (data.data.length > 0) {
+                    renderReportsTable(data.data);
+                    emptyState.classList.add('d-none');
+                    document.getElementById('reportsTableContainer').classList.remove('d-none');
+                } else {
+                    emptyState.classList.remove('d-none');
+                    document.getElementById('reportsTableContainer').classList.add('d-none');
+                }
+            } else {
+                throw new Error(data.message || 'Error al cargar reportes');
+            }
+        } catch (error) {
+            console.error('Error cargando reportes:', error);
+            reportsTableBody.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center text-danger py-4">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Error al cargar los reportes: ${error.message || 'Error desconocido'}
+                </td>
+            </tr>
+            `;
+        }
+    }
+    
+    function renderReportsTable(reports) {
+        let tableHTML = '';
+        
+        reports.forEach(report => {
+            // Formatear fechas
+            const createdDate = formatDate(report.created_at);
+            let periodText = '';
+            
+            if (report.report_data && report.report_data.date_range) {
+                const start = formatDate(report.report_data.date_range.start);
+                const end = formatDate(report.report_data.date_range.end);
+                periodText = `${start} - ${end}`;
+            } else {
+                periodText = '-';
+            }
+            
+            tableHTML += `
+            <tr>
+                <td>${report.title}</td>
+                <td>${periodText}</td>
+                <td>${createdDate}</td>
+                <td class="text-right">
+                    <div class="table-actions">
+                        <a href="/reports/view/${report.id}" class="btn btn-sm btn-info" title="Ver reporte">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="/slides/present/report/${report.id}" class="btn btn-sm btn-success" title="Presentar">
+                            <i class="fas fa-play"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            `;
+        });
+        
+        reportsTableBody.innerHTML = tableHTML;
+    }
+    
+    async function generateReport() {
+        try {
+            // Mostrar estado de carga
+            generateReportBtn.disabled = true;
+            generateReportBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Generando...';
+            generateReportError.classList.add('d-none');
+            
+            // Obtener datos del formulario
+            const daysToInclude = document.getElementById('daysToInclude').value;
+            
+            // Hacer la petición
+            const response = await fetch('/api/reports/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    days_to_include: parseInt(daysToInclude)
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                // Cerrar modal
+                generateReportModal.modal('hide');
+                
+                // Recargar tabla de reportes
+                loadReports();
+                
+                // Redirigir a la vista del reporte
+                window.location.href = `/reports/view/${data.data.id}`;
+            } else {
+                throw new Error(data.message || 'Error al generar reporte');
+            }
+        } catch (error) {
+            console.error('Error generando reporte:', error);
+            
+            // Mostrar error
+            generateReportError.textContent = error.message || 'Error desconocido';
+            generateReportError.classList.remove('d-none');
+        } finally {
+            // Restaurar botón
+            generateReportBtn.disabled = false;
+            generateReportBtn.innerHTML = 'Generar Reporte';
+        }
+    }
+    
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+        
+        const date = new Date(dateString);
+        return date.toLocaleDateString();
+    }
+});
+</script>
+{% endblock %} 

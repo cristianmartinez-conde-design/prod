@@ -1,0 +1,34 @@
+{% macro report_card(title, description, kpi_number, status_percentage, status_text, status_type, update_time, url="#", buttons=None) %}
+<div class="report-card">
+    <div class="report-header">
+        <h3>{{ title }}</h3>
+        <p>{{ description }}</p>
+    </div>
+
+    {% if buttons %}
+    <!-- Buttons Section -->
+    <div class="button-group">
+        {% for button in buttons %}
+        <a class="btn btn-primary" href="{{ button.url }}" target="{{ button.target if button.target is defined else '_blank' }}">{{ button.title }}</a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Default Content -->
+    <div class="report-content">
+        <div class="kpi">
+            <span class="kpi-number">{{ kpi_number }}</span>
+            <span class="kpi-label">Total KPI</span>
+        </div>
+        <div class="status-badge {{ status_type }}">
+            {{ status_percentage }}%<br>
+            {{ status_text }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="report-footer">
+        <span class="status">Actualizado</span>
+        <span class="time">{{ update_time }}</span>
+    </div>
+</div>
+{% endmacro %}

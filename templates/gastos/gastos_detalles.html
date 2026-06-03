@@ -1,0 +1,965 @@
+{% extends "base.html" %}
+
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/more_actions.css') }}">
+<style>
+
+    
+.tabla-container {
+  max-height: 700px;
+  overflow-y: auto;
+  /* border: 1px solid #ccc; */
+  position: relative;
+  margin-top: 10px;
+}
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: separate;   /* 👈 importante: permite bordes entre celdas */
+  border-spacing: 0;           /* sin espacio extra entre celdas */
+}
+
+.tabla-datos th, 
+.tabla-datos td {
+  padding: 8px 12px;
+  border: 1px solid #fff;      /* 👈 bordes blancos entre las celdas */
+  border-bottom: 1px solid #ededed; /* línea gris clara entre filas */
+  text-align: left;
+  color: #333;
+}
+
+/* 🔒 Header fijo */
+.tabla-datos thead th {
+  position: sticky;
+  top: 0;
+  background-color: #005d70;   /* gris suave para distinguir el encabezado */
+  z-index: 2;
+  border: 1px solid #fff;      /* mantiene los bordes blancos */
+  box-shadow: 0 2px 2px white;
+  color: white;
+
+}
+
+.tabla-datos tr:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* color tenue */
+  transition: background-color 0.2s ease;
+}
+
+/* Scrollbar opcional */
+.tabla-container::-webkit-scrollbar {
+  width: 8px;
+}
+.tabla-container::-webkit-scrollbar-thumb {
+  background: #b5b5b561;
+  border-radius: 4px;
+}
+
+/* A */
+
+.table th {
+    background-color: #005d70;
+    color: white;    
+    /* border-color: #ffffff;
+    border-style: solid;
+    border-width: 2px; */
+}
+
+
+.scroll-table {
+    max-width: 100%;
+    max-height: 800px;
+    overflow: auto;
+    background-color: white;
+}
+
+/* Fila superior del header (ej. "Mensual", "Anual") */
+.scroll-table thead tr:first-child th {
+    position: sticky;
+    top: 0;
+    background-color: #005d70;
+    z-index: 3; /* más alto para quedar sobre la fila inferior */
+    box-shadow: 0 2px 0 0 white; /* simula el espacio */
+
+}
+
+/* Fila inferior del header (ej. "Real", "Presupuesto") */
+.scroll-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: 35px; /* ajusta según la altura de la primera fila */
+    background-color: #005d70;
+    z-index: 2;
+}
+
+/* Pequeña sombra para separar encabezados del cuerpo */
+.scroll-table thead th {
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Contenedor principal */
+.main-container {
+    background-color: #f8f9fa;
+    padding: 20px;
+}
+
+/* Filas superiores (gráficos) */
+.top-row {
+    margin-bottom: 20px;
+}
+
+/* Contenedor con fondo blanco y sombra */
+.content-box {
+    padding: 15px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Placeholder para gráficos */
+.grafico-placeholder {
+    height: 300px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+/* Ajuste para filas inferiores */
+.bottom-row {
+    margin-top: 20px;
+}
+
+/* Encabezados centrados */
+.table thead th {
+    text-align: center;
+    vertical-align: middle;
+    border-color: #ffffff;
+    border-style: solid;
+    border-width: 2px;
+}
+
+.gt-tarjeta-superior {
+    flex: 0 0 auto;
+    width: 35%;
+}
+
+.gt-tarjeta-placeholder {
+    height: 100px;
+    /* background-color: #eee; */
+    border-radius: 6px;
+}
+
+.gt-tarjeta-texto {
+    text-size-adjust: 12px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+
+.gt-tarjeta-contenido {
+    text-size-adjust: 12px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+.kpi-carousel-slide {
+    min-width: 25%; /* 4 tarjetas por vista (100% / 4) */
+    max-width: 25%;
+    padding: 0 0.5rem; /* Espaciado entre tarjetas */
+    box-sizing: border-box;
+}
+
+.gt-badge-mtd {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #2e7d32;
+
+}
+
+
+.gt-kpi-value {
+    display: flex;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    align-items: center;
+}
+
+.gt-kpi-target, .gt-kpi-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: gray;
+}
+
+.gt-metrics-container {
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.gt-kpi-title {
+    width: 200px;
+    flex: 1;
+    color: #000000;
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: none;
+    line-height: 1.3;
+}
+
+ /* prueba para el boton expandible */
+.btn-toggle {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: 12px;
+  padding: 0;
+  width: 20px;
+  text-align: center;
+}
+
+.btn-toggle::before {
+    content: none !important; 
+}
+
+.btn{
+    margin: 10px;
+}
+
+.nivel-2 td {
+  background-color: #f9f9f9;
+}
+
+.gt-menu-botones-selector{
+    display: flex;
+    justify-content: end;
+}
+
+.gt-vis-gastos{
+    margin-right: 0px;
+    margin-left: 0px;
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+.box-selecciones{
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: baseline;
+}
+.gt-titulo-tablas{
+    color: #000000;
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: none;
+    line-height: 1.3;
+    margin-left: 10px;
+}
+
+.gt-filtros-detalles{
+
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    margin-top: 10px;
+
+}
+
+
+
+/* Contenedor de la Cápsula */
+.gt-toggle-capsula {
+    display: flex; /* Asegura que los botones estén uno al lado del otro */
+    border: 1px solid #005d70; /* Borde de la cápsula (usamos el azul principal de Bootstrap) */
+    border-radius: 8px; /* Borde muy redondeado (estilo cápsula) */
+    overflow: hidden; /* Esto es crucial para que el borde se vea limpio */
+    margin-bottom: 10px;
+}
+
+/* Estilo Base de los Botones */
+.gt-btn-capsula {
+    /* Reseteamos estilos de botón por defecto */
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    flex-grow: 1; /* Hace que ambos botones ocupen el mismo espacio */
+    transition: all 0.3s ease; /* Transición suave para el cambio de color */
+    
+    /* Estado Desactivado: Fondo Blanco, Letras Azules */
+    background-color: white;
+    color: #005d70; /* Color azul de texto */
+    font-weight: bold; 
+}
+
+/* Estilo del Botón ACTIVADO */
+.gt-btn-capsula.active {
+    /* Estado Activado: Fondo Azul, Letras Blancas */
+    background-color: #005d70; /* Color azul de fondo */
+    color: white; /* Color blanco de texto */
+}
+
+/* Evitar que el botón activo muestre un borde de enfoque feo */
+.gt-btn-capsula:focus {
+    box-shadow: none;
+}
+
+
+/* Estilo para el Botón/Enlace de Redirección Individual */
+.gt-btn-capsula-redirect {
+    /* Base de Apariencia */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none; /* Quita el subrayado del enlace */
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease; 
+
+    /* Forma de Cápsula y Borde */
+    border: 1px solid #005d70; /* Borde del mismo color que el fondo */
+    border-radius: 8px; /* Borde muy redondeado */
+    padding: 8px 20px; /* Tamaño */
+    
+    /* Colores (Estado Activo Consistente) */
+    background-color: #005d70; /* Fondo Azul */
+    color: white; /* Texto Blanco */
+}
+
+/* Efecto Hover para darle vida */
+.gt-btn-capsula-redirect:hover {
+    background-color: #005d70c5; /* Un azul ligeramente más oscuro */
+    border-color: #005d70c5;
+    color: white;
+}
+
+.gt-btn-capsula-redirect-detalle {
+
+    border: 1px solid #A6A6A6; /* Borde del mismo color que el fondo */
+    background-color: #A6A6A6; /* Fondo Azul */
+}
+
+/* Efecto Hover para darle vida */
+.gt-btn-capsula-redirect-detalle:hover {
+    background-color: #a6a6a6d4; /* Un azul ligeramente más oscuro */
+    border-color: #a6a6a6d4;
+    color: white;
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid main-container">
+
+    <div class="gt-menu-botones-selector box-selecciones">
+        <div class="gt-toggle-capsula" style="margin-bottom: 10px;"> 
+            <button id="btnTabla1" class="gt-btn-capsula active">
+                Real vs Presupuesto
+            </button>
+            <button id="btnTabla2" class="gt-btn-capsula">
+                Real vs Outlook 6+6
+            </button>
+        </div>
+
+        <a href="/gastos" class="gt-btn-capsula-redirect" style="margin-left: 10px;">
+            Resumen de Gastos
+        </a>
+
+
+    </div>
+    
+    <div class="gt-filtros-detalles">
+
+        <select id="filtroGerencia" class="form-select" style="width: 200px;">
+            <option value="">Todas las Gerencias</option>
+            {% for g in lista_gerencias_detalle %}
+            <option value="{{ g }}">{{ g }}</option>
+            {% endfor %}
+        </select>
+
+        <select id="filtroItemRelevante" class="form-select" style="width: 200px; margin-left: 20px;">
+            <option value="">Todos los Ítems Relevantes</option>
+            {% for i in lista_itemrelevante_detalle %}
+            <option value="{{ i }}">{{ i }}</option>
+            {% endfor %}
+        </select>
+
+
+        <select id="filtroOrigen" class="form-select" style="width: 200px; margin-left: 20px;">
+            <option value="">Todos los Tipo Gasto</option>
+            {% for o in lista_origen %}
+            <option value="{{ o }}">{{ o }}</option>
+            {% endfor %}
+        </select>
+
+        <select id="filtroAnio" class="form-select" style="width: 200px; margin-left: 20px;">
+            <option value="">Todos los Años</option>
+            {% for a in lista_anio %}
+            <option value="{{ a }}">{{ a }}</option>
+            {% endfor %}
+        </select>
+
+        <select id="filtroMes" class="form-select" style="width: 200px; margin-left: 20px;">
+            <option value="">Todos los Meses</option>
+            {% for me in lista_mes %}
+            <option value="{{ me }}">{{ me }}</option>
+            {% endfor %}
+        </select>
+
+    </div>
+
+
+    <!-- Tabla de ppto -->
+    <!-- TABLA CON LOS DATOS INTERNOS -->
+    <div id="tablas-ppto" style="display: block;">
+        <div class="row bottom-row">
+            <div class="col-12">
+                <div class="scroll-table content-box">
+                    <span class="gt-titulo-tablas">Detalles Gastos (Real vs Presupuesto)</span>
+                    <div class="tabla-container">
+                    <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <table class="tabla-datos">
+                            <thead>
+                                <tr>
+                                    {% for grupo in grupos_columnas_detalles_ppto %}
+                                        <th colspan="{{ grupo.subcolumnas|length }}" class="text-center">
+                                            {{ grupo.titulo }}
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    {% for grupo in grupos_columnas_detalles_ppto %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <th>{{ subcol.etiqueta }}</th>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in datos_rvp_detalles_ppto %}
+                                <tr>
+                                    {% for grupo in grupos_columnas_detalles_ppto %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td>{{ fila[subcol.nombre] }}</td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                <td><strong>Total</strong></td>
+                                <td colspan="6"></td>
+
+                                <!-- Totales MENSUAL -->
+                                <td id="total-real-mensual"><strong>-</strong></td>
+                                <td id="total-presupuesto-mensual"><strong>-</strong></td>
+                                <td id="total-dif-mensual"><strong>-</strong></td>
+                                <td id="total-difporc-mensual"><strong>-</strong></td>
+
+                                <!-- Totales ANUAL -->
+                                <td id="total-real-anual"><strong>-</strong></td>
+                                <td id="total-presupuesto-anual"><strong>-</strong></td>
+                                <td id="total-dif-anual"><strong>-</strong></td>
+                                <td id="total-difporc-anual"><strong>-</strong></td>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- Tabla de O6+6 -->
+    <!-- TABLA CON LOS DATOS INTERNOS -->
+    <div id="tablas-o66" style="display: none;">
+        <div class="row bottom-row">
+            <div class="col-12">
+                <div class="scroll-table content-box">
+                    <span class="gt-titulo-tablas">Detalles Gastos (Real vs Outlook 6+6)</span>
+                    <div class="tabla-container">
+
+                    <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <table class="tabla-datos">
+                            <thead>
+                                <tr>
+                                    {% for grupo in grupos_columnas_detalles_o66 %}
+                                        <th colspan="{{ grupo.subcolumnas|length }}" class="text-center">
+                                            {{ grupo.titulo }}
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    {% for grupo in grupos_columnas_detalles_o66 %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <th>{{ subcol.etiqueta }}</th>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in datos_rvp_detalles_o66 %}
+                                <tr>
+                                    {% for grupo in grupos_columnas_detalles_o66 %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td>{{ fila[subcol.nombre] }}</td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                <td><strong>Total</strong></td>
+                                <td colspan="6"></td>
+
+                                <!-- Totales MENSUAL -->
+                                <td id="total-real-mensual"><strong>-</strong></td>
+                                <td id="total-presupuesto-mensual"><strong>-</strong></td>
+                                <td id="total-dif-mensual"><strong>-</strong></td>
+                                <td id="total-difporc-mensual"><strong>-</strong></td>
+
+                                <!-- Totales ANUAL -->
+                                <td id="total-real-anual"><strong>-</strong></td>
+                                <td id="total-presupuesto-anual"><strong>-</strong></td>
+                                <td id="total-dif-anual"><strong>-</strong></td>
+                                <td id="total-difporc-anual"><strong>-</strong></td>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+</div>
+
+{% endblock %}
+
+
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+
+<!-- Inicio de los botones -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const btnTabla1 = document.getElementById("btnTabla1");
+    const btnTabla2 = document.getElementById("btnTabla2");
+
+    const tablas_ppto = document.getElementById("tablas-ppto");
+    const tablas_o66 = document.getElementById("tablas-o66");
+
+    const botones = [btnTabla1, btnTabla2];
+
+    function mostrarGrupo(indexActivo) {
+        // Mostrar u ocultar las secciones según el botón activo
+        if (indexActivo === 0) {
+            tablas_ppto.style.display = "block";
+            tablas_o66.style.display = "none";
+        } else {
+            tablas_ppto.style.display = "none";
+            tablas_o66.style.display = "block";
+        }
+
+        setTimeout(() => {
+            document.querySelectorAll(".js-plotly-plot").forEach(grafico => {
+                Plotly.Plots.resize(grafico);
+            });
+        }, 200); // Espera breve para asegurar que el DOM actualizó los estilos
+
+
+        // Actualizar estilos de botones
+        botones.forEach((boton, i) => {
+            if (i === indexActivo) {
+                // El botón activo obtiene la clase 'active' (Fondo Azul, Letras Blancas)
+                boton.classList.add("active");
+                
+                // NOTA: ELIMINAMOS las clases btn-primary/btn-secondary de aquí
+                // porque el estilo ahora es manejado por .btn-capsula.active y .btn-capsula
+            } else {
+                // El botón inactivo pierde la clase 'active' (Fondo Blanco, Letras Azules)
+                boton.classList.remove("active");
+            }
+        });
+    }
+
+    // Asignar eventos
+    botones.forEach((boton, index) => {
+        boton.addEventListener("click", () => mostrarGrupo(index));
+    });
+
+    // Mostrar el primer grupo por defecto
+    mostrarGrupo(0);
+});
+</script>
+<!-- Fin de los botones -->
+
+
+<!-- Inicio separador de miles -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Índices de columnas que se deben excluir del formateo
+  const columnasExcluidas = [3]; // ← cambia estos índices según necesites
+
+  // Selecciona todas las filas de todas las tablas con la clase 'tabla-datos'
+  const filas = document.querySelectorAll(".tabla-datos tr");
+
+  filas.forEach(tr => {
+    const celdas = tr.querySelectorAll("td");
+
+    celdas.forEach((td, indice) => {
+      // Saltar columnas excluidas
+      if (columnasExcluidas.includes(indice)) return;
+
+      // Si hay un <strong>, usamos ese elemento, si no, el <td> mismo
+      const elemento = td.querySelector("strong") || td;
+      let texto = elemento.textContent.trim();
+
+      // Si es un número válido, lo formateamos con separador de miles
+      if (!isNaN(texto) && texto !== "" && texto !== "-") {
+        let numero = Number(texto);
+        elemento.textContent = numero.toLocaleString("es-CL");
+      }
+    });
+  });
+});
+</script>
+
+
+
+<!-- Fin separador de miles -->
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const filtroGerencia = document.getElementById("filtroGerencia");
+  const filtroItem = document.getElementById("filtroItemRelevante");
+  const filtroOrigen = document.getElementById("filtroOrigen");
+  const filtroAnio = document.getElementById("filtroAnio");
+  const filtroMes = document.getElementById("filtroMes");
+
+  const tablas = document.querySelectorAll(".tabla-datos");
+
+  // 🔹 Establecer el año actual como valor por defecto del filtro de año
+  const anioActual = new Date().getFullYear().toString();
+  if (filtroAnio) {
+    filtroAnio.value = anioActual;
+  }
+
+  function normalizarTexto(txt) {
+    return txt ? txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
+  }
+
+  function filtrarTablas() {
+    const gerenciaSeleccionada = normalizarTexto(filtroGerencia.value);
+    const itemSeleccionado = normalizarTexto(filtroItem.value);
+    const origenSeleccionado = normalizarTexto(filtroOrigen.value);
+    const anioSeleccionado = normalizarTexto(filtroAnio.value);
+    const mesSeleccionado = normalizarTexto(filtroMes.value);
+
+    console.log("=== FILTROS ACTIVOS ===");
+    console.log({ gerenciaSeleccionada, itemSeleccionado, origenSeleccionado, anioSeleccionado, mesSeleccionado });
+
+
+    tablas.forEach(tabla => {
+      const filas = tabla.querySelectorAll("tbody tr");
+
+      const headers = Array.from(tabla.querySelectorAll("thead tr:last-child th"));
+      const colGerencia = headers.findIndex(th => normalizarTexto(th.textContent) === "gerencia");
+      const colItem = headers.findIndex(th => normalizarTexto(th.textContent) === "item relevante");
+      const colOrigen = headers.findIndex(th => normalizarTexto(th.textContent) === "origen");
+      const colAnio = headers.findIndex(th => normalizarTexto(th.textContent) === "ano");
+      const colMes = headers.findIndex(th => normalizarTexto(th.textContent) === "mes");
+
+        console.log("=== headers ACTIVOS ===");
+        console.log({ colGerencia, colItem, colOrigen, colAnio, colMes });
+
+
+      filas.forEach(fila => {
+        const celdas = fila.querySelectorAll("td");
+        const textoGerencia = colGerencia >= 0 ? normalizarTexto(celdas[colGerencia].textContent) : "";
+        const textoItem = colItem >= 0 ? normalizarTexto(celdas[colItem].textContent) : "";
+        const textoOrigen = colOrigen >= 0 ? normalizarTexto(celdas[colOrigen].textContent) : "";
+        const textoAnio = colAnio >= 0 ? normalizarTexto(celdas[colAnio].textContent) : "";
+        const textoMes = colMes >= 0 ? normalizarTexto(celdas[colMes].textContent) : "";
+
+        const coincideGerencia = !gerenciaSeleccionada || textoGerencia === gerenciaSeleccionada;
+        const coincideItem = !itemSeleccionado || textoItem === itemSeleccionado;
+        const coincideOrigen = !origenSeleccionado || textoOrigen === origenSeleccionado;
+        const coincideAnio = !anioSeleccionado || textoAnio === anioSeleccionado;
+        const coincideMes = !mesSeleccionado || textoMes === mesSeleccionado;
+
+        fila.style.display = (coincideGerencia && coincideItem && coincideOrigen && coincideAnio && coincideMes)
+          ? ""
+          : "none";
+      });
+    });
+  }
+
+  // 🔹 Asignar eventos a todos los filtros
+  [filtroGerencia, filtroItem, filtroOrigen, filtroAnio, filtroMes].forEach(filtro => {
+    if (filtro) filtro.addEventListener("change", filtrarTablas);
+  });
+
+  // 🔹 Ejecutar el filtrado inicial (para aplicar el año por defecto)
+  filtrarTablas();
+});
+</script>
+
+
+<!-- Inicio Semáforo -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const tablas = document.querySelectorAll(".tabla-datos");
+
+  tablas.forEach(tabla => {
+    const headers = Array.from(tabla.querySelectorAll("thead tr:last-child th"));
+
+    // 🔹 Encuentra TODAS las columnas que contienen "Diferencia Porcentual"
+    const colsDif = headers
+      .map((th, i) => ({ i, texto: th.textContent.trim().toLowerCase() }))
+      .filter(obj => obj.texto.includes("diferencia porcentual"))
+      .map(obj => obj.i);
+
+    if (colsDif.length === 0) return;
+
+    // 🔹 Aplica el semáforo en cada fila y cada columna encontrada
+    tabla.querySelectorAll("tbody tr").forEach(fila => {
+      const celdas = fila.querySelectorAll("td");
+
+      colsDif.forEach(idx => {
+        const celda = celdas[idx];
+        if (!celda) return;
+
+        const texto = celda.textContent.replace("%", "").replace(",", ".").trim();
+        const valor = parseFloat(texto);
+
+        if (!isNaN(valor)) {
+          if (valor <= 0) {
+            celda.style.color = "green"; // 🟢 texto verde
+            // celda.style.backgroundColor = "#c8f7c5"; // Fondo verde claro (opcional)
+          } else {
+            celda.style.color = "red";   // 🔴 texto rojo
+            // celda.style.backgroundColor = "#f7c5c5"; // Fondo rojo claro (opcional)
+          }
+        }
+      });
+    });
+  });
+});
+</script>
+
+<!-- Fin Semáforo -->
+
+
+<!-- Inicio Total Dinámico -->
+
+<script>
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. ITERAR sobre TODAS las tablas con la clase 'tabla-datos'
+    const tablas = document.querySelectorAll(".tabla-datos"); 
+    
+    if (tablas.length === 0) return; // Salir si no hay tablas
+
+    // 2. Definir los filtros una sola vez
+    const filtros = document.querySelectorAll("#filtroGerencia, #filtroItemRelevante, #filtroOrigen, #filtroAnio, #filtroMes");
+    
+    // Referencia al filtro de mes
+    const filtroMes = document.getElementById("filtroMes"); 
+
+    // Itera sobre cada tabla encontrada
+    tablas.forEach(tabla => {
+        const tfoot = tabla.querySelector("tfoot");
+        // Verifica si la tabla tiene un tfoot con IDs para los totales. Si no, ignórala.
+        if (!tfoot || !tabla.querySelector("#total-real-mensual")) return; 
+
+        // Función para encontrar los índices de columna para esta tabla específica (SIN CAMBIOS)
+        function obtenerIndicesDeColumnas(tabla) {
+            const headers = Array.from(tabla.querySelectorAll("thead tr:last-child th"));
+            let indices = {};
+            let realCount = 0;
+            let presCount = 0;
+            
+            headers.forEach((th, index) => {
+                const texto = th.textContent.toLowerCase().trim();
+                
+                if (texto.includes('real')) {
+                    realCount++;
+                    if (realCount === 1) {
+                        indices.realMensual = index;
+                    } else if (realCount === 2) {
+                        indices.realAnual = index;
+                    }
+                } else if (texto.includes('ppto.') || texto.includes('o6+6')) {
+                    presCount++;
+                    if (presCount === 1) {
+                        indices.presupuestoMensual = index;
+                    } else if (presCount === 2) {
+                        indices.presupuestoAnual = index;
+                    }
+                }
+            });
+            return indices;
+        }
+
+
+        // Función que realiza los cálculos y actualiza el footer
+        function actualizarFooter() {
+            const indices = obtenerIndicesDeColumnas(tabla);
+
+            let totalRealMensual = 0;
+            let totalPresupuestoMensual = 0;
+            let totalRealAnual = 0;
+            let totalPresupuestoAnual = 0;
+
+            // Lógica para determinar si se debe mostrar el total anual (YTD)
+            // ----------------------------------------------------------------
+            const mesSeleccionado = filtroMes ? filtroMes.value : "";
+            // Asume que "Todos los Meses" o un valor vacío significa no sumar YTD
+            const mostrarAnual = mesSeleccionado && mesSeleccionado !== "Todos los Meses" && mesSeleccionado !== "";
+            // ----------------------------------------------------------------
+
+            // 3. Iterar solo sobre las filas visibles (SIN CAMBIOS)
+            tabla.querySelectorAll("tbody tr").forEach(fila => {
+                // IGNORES FILAS OCULTAS (FILTRADAS)
+                if (fila.style.display === "none") return; 
+
+                const celdas = fila.querySelectorAll("td");
+
+                // Función de extracción de valor (SIN CAMBIOS)
+                const getNumericValue = (index) => {
+                    if (index === undefined || index < 0) return 0;
+                    const celda = celdas[index];
+                    if (!celda) return 0;
+                    // Limpiar: remover puntos (separador de miles), reemplazar coma (separador decimal) por punto
+                    const valor = parseFloat(celda.textContent.replace(/\./g, "").replace(",", ".").trim());
+                    return isNaN(valor) ? 0 : valor;
+                };
+
+                // Suma Mensual SIEMPRE
+                totalRealMensual += getNumericValue(indices.realMensual);
+                totalPresupuestoMensual += getNumericValue(indices.presupuestoMensual);
+                
+                // Suma Anual SOLO si se seleccionó un mes específico
+                if (mostrarAnual) {
+                    totalRealAnual += getNumericValue(indices.realAnual);
+                    totalPresupuestoAnual += getNumericValue(indices.presupuestoAnual);
+                }
+            });
+
+
+            // 4. Cálculos de Diferencia (SIN CAMBIOS)
+            const difMensual = totalRealMensual - totalPresupuestoMensual;
+            const difPorcMensual = totalPresupuestoMensual !== 0
+                ? (difMensual / totalPresupuestoMensual) * 100
+                : 0;
+
+            let difAnual = 0;
+            let difPorcAnual = 0;
+            
+            // Calculamos diferencias anuales SOLO si el modo anual está activado
+            if (mostrarAnual) {
+                difAnual = totalRealAnual - totalPresupuestoAnual;
+                difPorcAnual = totalPresupuestoAnual !== 0
+                    ? (difAnual / totalPresupuestoAnual) * 100
+                    : 0;
+            }
+
+
+            // 5. Actualización de celdas del footer (tfoot)
+
+            // Función de formato (SIN CAMBIOS)
+            const formatNumber = (num, decimals = 0) => {
+                if (decimals === 0) {
+                    return num.toLocaleString('es-CL', { maximumFractionDigits: 0 });
+                } else {
+                    // toFixed usa punto como decimal, por eso lo reemplazamos por coma
+                    return num.toFixed(decimals).replace('.', ','); 
+                }
+            };
+            
+            // Función para actualizar y aplicar color
+            const updateAndColor = (id, value, isPercent = false, diffValue = 0) => {
+                const cell = tabla.querySelector(`#${id}`);
+                if (!cell) return;
+                
+                if (isPercent) {
+                    cell.innerHTML = `<strong>${formatNumber(value, 1)}%</strong>`;
+                    // Aplicar semáforo
+                    cell.style.color = diffValue <= 0 ? "green" : "red";
+                } else {
+                    cell.innerHTML = `<strong>${formatNumber(value)}</strong>`;
+                }
+                
+                // Asegurar que el color se aplique correctamente al texto (negro por defecto si no es porcentaje)
+                if (!isPercent) {
+                    cell.style.color = "black"; 
+                }
+            };
+            
+            // Función para insertar el guion
+            const updateToHyphen = (id) => {
+                const cell = tabla.querySelector(`#${id}`);
+                if (cell) {
+                    cell.innerHTML = `<strong>-</strong>`;
+                    cell.style.color = "black"; // Restaura el color si estaba en rojo/verde
+                }
+            };
+
+
+            // 🟦 MENSUAL (SIEMPRE SE ACTUALIZA)
+            updateAndColor("total-real-mensual", totalRealMensual);
+            updateAndColor("total-presupuesto-mensual", totalPresupuestoMensual);
+            updateAndColor("total-dif-mensual", difMensual);
+            updateAndColor("total-difporc-mensual", difPorcMensual, true, difMensual);
+
+            // 🟧 ANUAL (ACTUALIZACIÓN CONDICIONAL)
+            if (mostrarAnual) {
+                updateAndColor("total-real-anual", totalRealAnual);
+                updateAndColor("total-presupuesto-anual", totalPresupuestoAnual);
+                updateAndColor("total-dif-anual", difAnual);
+                updateAndColor("total-difporc-anual", difPorcAnual, true, difAnual);
+            } else {
+                updateToHyphen("total-real-anual");
+                updateToHyphen("total-presupuesto-anual");
+                updateToHyphen("total-dif-anual");
+                updateToHyphen("total-difporc-anual");
+            }
+        }
+
+        // Ejecutar al cargar la página para esta tabla (SIN CAMBIOS)
+        actualizarFooter();
+
+        // 7. Vuelve a calcular los totales cada vez que un filtro cambie (SIN CAMBIOS)
+        filtros.forEach(f => f?.addEventListener("change", actualizarFooter));
+    });
+});
+
+
+</script>
+
+
+
+<!-- Fin Total Dinámico -->
+
+
+{% endblock %}

@@ -1,0 +1,263 @@
+{# weekly_rp/waterfall_prod.html #}
+<div class="col-12">
+  <div class="card shadow-sm h-100">
+    
+    <div class="card-header" style="border: none !important; background-color: white !important;">
+      <h5 style="font-size: 1.25rem; font-weight: 600; color: #212529; margin: 0;">{{ wf_title | default('Waterfall') }}</h5>
+      <p style="font-size: 0.9rem; color: #6c757d; margin: 0; margin-top: 0.25rem;">{{ wf_subtitle | default('') }}</p>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3 align-items-stretch">   
+            <div class="col-12 col-xxl-6">
+                <div class="d-flex justify-content-center align-items-center">
+                    <span class="fw-semibold">MTD vs BUDGET</span>
+                    <span id="{{ (wf_component_id or 'wf-total-produccion-amsa') }}-mtd-status" class="text-muted small"></span>
+                </div>
+                <div class="d-flex justify-content-center align-items-center" style="position: relative; height: clamp(280px, 50vh, 380px);">
+                    <canvas id="{{ (wf_component_id or 'wf-total-produccion-amsa') }}-canvas-mtd"></canvas>
+                </div>
+            </div>
+            
+            <div class="col-12 col-xxl-6">
+                <div class="d-flex justify-content-center align-items-center">
+                    <span class="fw-semibold">YTD vs BUDGET</span>
+                    <span id="{{ (wf_component_id or 'wf-total-produccion-amsa') }}-ytd-status" class="text-muted small"></span>
+                </div>
+                <div class="d-flex justify-content-center align-items-center" style="position: relative; height: clamp(280px, 50vh, 380px); width: auto;">
+                    <canvas id="{{ (wf_component_id or 'wf-total-produccion-amsa') }}-canvas-ytd"></canvas>
+                </div>
+            </div>   
+        </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const KPI_ID = {{ (wf_kpi_id or 'TOTAL_PRODUCCION_AMSA')|tojson }};
+  const COMP_ID = {{ (wf_component_id or 'wf-total-produccion-amsa')|tojson }};
+  const payload = {{ waterfalls_payload|tojson }};
+  const KPI_UNIT = {{ (wf_unit or 'kt')|tojson }};
+
+  console.log('🚀 [WF-DIAG] Iniciando waterfall_prod:', { KPI_ID, COMP_ID, KPI_UNIT });
+  console.log('📦 [WF-DIAG] Payload recibido:', payload);
+
+  function pick(period){
+    const items = (payload && payload.items) ? payload.items : [];
+    const found = items.find(it => it.kpi_id === KPI_ID && it.period === period);
+    console.log(`🔍 [WF-DIAG] Buscando ${period}:`, found ? 'ENCONTRADO' : 'NO ENCONTRADO');
+    return found;
+  }
+
+  function drawOne(period, elId, statusId, unit) {
+    console.log(`🎨 [WF-DIAG] Intentando dibujar ${period} en:`, elId);
+    
+    const wf = pick(period);
+    const el = document.getElementById(elId);
+    const status = document.getElementById(statusId);
+
+    console.log(`📋 [WF-DIAG] Elemento canvas:`, el);
+    console.log(`📊 [WF-DIAG] Datos waterfall:`, wf);
+
+    if (!el) {
+      console.error('❌ [WF-DIAG] Canvas no encontrado:', elId);
+      return;
+    }
+
+    if (!wf) {
+      console.warn('⚠️ [WF-DIAG] Sin datos para:', period);
+      if (status) status.textContent = 'Sin datos';
+      return;
+    }
+
+    // Verificar que renderWaterfallChart existe
+    if (typeof window.renderWaterfallChart !== 'function') {
+      console.error('❌ [WF-DIAG] renderWaterfallChart NO está disponible');
+      if (status) status.textContent = 'Error: función no disponible';
+      return;
+    }
+
+    console.log('✅ [WF-DIAG] Todo listo, llamando renderWaterfallChart...');
+
+    // Copiamos labels y ajustamos el primero según periodo
+    const labels = [...(wf.labels || [])];
+    
+    // MODIFICADO: Se aplica el cambio de 'PM' a 'BG' para MTD y YTD
+    if ((period === 'mtd' || period === 'ytd') && labels.length && (labels[0] === 'PM' || labels[0] === 'pm')) {
+        console.log(`[WF-DIAG] Renombrando label[0] de 'PM' a 'BG' para el periodo ${period}`);
+        labels[0] = 'BG';
+    }
+
+    console.log(`📈 [WF-DIAG] Labels:`, labels);
+    console.log(`📈 [WF-DIAG] Values:`, wf.values);
+    console.log(`🎨 [WF-DIAG] Colors:`, wf.colors);
+
+    try {
+      window.renderWaterfallChart(el, labels, wf.values, wf.colors, unit);
+      console.log('✅ [WF-DIAG] renderWaterfallChart ejecutado exitosamente');
+      
+      if (status) status.textContent = '';
+    } catch (error) {
+      console.error('❌ [WF-DIAG] Error en renderWaterfallChart:', error);
+      if (status) status.textContent = 'Error al renderizar';
+    }
+  }
+
+  function drawBoth(tries = 0) {
+    console.log(`⏳ [WF-DIAG] drawBoth intento ${tries + 1}`);
+    
+    const ready = typeof window.renderWaterfallChart === 'function' && !!window.Chart && !!window.ChartDataLabels;
+    
+    console.log(`🔧 [WF-DIAG] Dependencias:`, {
+      renderWaterfallChart: typeof window.renderWaterfallChart,
+      Chart: !!window.Chart,
+      ChartDataLabels: !!window.ChartDataLabels,
+      ready: ready
+    });
+
+    if (!ready) {
+      if (tries >= 20) {
+        console.error('❌ [WF-DIAG] Timeout: dependencias no cargadas después de 20 intentos');
+        return;
+      }
+      console.log(`🔄 [WF-DIAG] Esperando dependencias, reintento en 100ms...`);
+      return setTimeout(() => drawBoth(tries + 1), 100);
+    }
+
+    console.log('✅ [WF-DIAG] Todas las dependencias cargadas, dibujando gráficos...');
+    drawOne('mtd', `${COMP_ID}-canvas-mtd`, `${COMP_ID}-mtd-status`, KPI_UNIT);
+    drawOne('ytd', `${COMP_ID}-canvas-ytd`, `${COMP_ID}-ytd-status`, KPI_UNIT);
+  }
+
+  // Verificar si waterfall_renderer.js se cargó correctamente
+  console.log('📦 [WF-DIAG] Script waterfall_renderer.js cargado:', 
+    typeof window.renderWaterfallChart !== 'undefined');
+
+  window.addEventListener('load', function() {
+    console.log('🏁 [WF-DIAG] Página completamente cargada, iniciando drawBoth...');
+    drawBoth();
+  });
+
+  // También intentar después de un tiempo por si hay problemas de timing
+  setTimeout(() => {
+    if (typeof window.renderWaterfallChart === 'undefined') {
+      console.error('❌ [WF-DIAG] waterfall_renderer.js aún no disponible después de timeout');
+    }
+  }, 2000);
+})();
+</script>
+<script>
+(function() {
+  const KPI_ID = {{ (wf_kpi_id or 'TOTAL_PRODUCCION_AMSA')|tojson }};
+  const COMP_ID = {{ (wf_component_id or 'wf-total-produccion-amsa')|tojson }};
+  const payload = {{ waterfalls_payload|tojson }};
+  const KPI_UNIT = {{ (wf_unit or 'kt')|tojson }};
+
+  console.log('🚀 [WF-DIAG] Iniciando waterfall_prod:', { KPI_ID, COMP_ID, KPI_UNIT });
+  console.log('📦 [WF-DIAG] Payload recibido:', payload);
+
+  function pick(period){
+    const items = (payload && payload.items) ? payload.items : [];
+    const found = items.find(it => it.kpi_id === KPI_ID && it.period === period);
+    console.log(`🔍 [WF-DIAG] Buscando ${period}:`, found ? 'ENCONTRADO' : 'NO ENCONTRADO');
+    return found;
+  }
+
+  function drawOne(period, elId, statusId, unit) {
+    console.log(`🎨 [WF-DIAG] Intentando dibujar ${period} en:`, elId);
+    
+    const wf = pick(period);
+    const el = document.getElementById(elId);
+    const status = document.getElementById(statusId);
+
+    console.log(`📋 [WF-DIAG] Elemento canvas:`, el);
+    console.log(`📊 [WF-DIAG] Datos waterfall:`, wf);
+
+    if (!el) {
+      console.error('❌ [WF-DIAG] Canvas no encontrado:', elId);
+      return;
+    }
+
+    if (!wf) {
+      console.warn('⚠️ [WF-DIAG] Sin datos para:', period);
+      if (status) status.textContent = 'Sin datos';
+      return;
+    }
+
+    // Verificar que renderWaterfallChart existe
+    if (typeof window.renderWaterfallChart !== 'function') {
+      console.error('❌ [WF-DIAG] renderWaterfallChart NO está disponible');
+      if (status) status.textContent = 'Error: función no disponible';
+      return;
+    }
+
+    console.log('✅ [WF-DIAG] Todo listo, llamando renderWaterfallChart...');
+
+    // Copiamos labels y ajustamos el primero según periodo
+    const labels = [...(wf.labels || [])];
+    
+    // MODIFICADO: Se aplica el cambio de 'PM' a 'BG' para MTD y YTD
+    if ((period === 'mtd' || period === 'ytd') && labels.length && (labels[0] === 'PM' || labels[0] === 'pm')) {
+        console.log(`[WF-DIAG] Renombrando label[0] de 'PM' a 'BG' para el periodo ${period}`);
+        labels[0] = 'BG';
+    }
+
+    console.log(`📈 [WF-DIAG] Labels:`, labels);
+    console.log(`📈 [WF-DIAG] Values:`, wf.values);
+    console.log(`🎨 [WF-DIAG] Colors:`, wf.colors);
+
+    try {
+      window.renderWaterfallChart(el, labels, wf.values, wf.colors, unit);
+      console.log('✅ [WF-DIAG] renderWaterfallChart ejecutado exitosamente');
+      
+      if (status) status.textContent = '';
+    } catch (error) {
+      console.error('❌ [WF-DIAG] Error en renderWaterfallChart:', error);
+      if (status) status.textContent = 'Error al renderizar';
+    }
+  }
+
+  function drawBoth(tries = 0) {
+    console.log(`⏳ [WF-DIAG] drawBoth intento ${tries + 1}`);
+    
+    const ready = typeof window.renderWaterfallChart === 'function' && !!window.Chart && !!window.ChartDataLabels;
+    
+    console.log(`🔧 [WF-DIAG] Dependencias:`, {
+      renderWaterfallChart: typeof window.renderWaterfallChart,
+      Chart: !!window.Chart,
+      ChartDataLabels: !!window.ChartDataLabels,
+      ready: ready
+    });
+
+    if (!ready) {
+      if (tries >= 20) {
+        console.error('❌ [WF-DIAG] Timeout: dependencias no cargadas después de 20 intentos');
+        return;
+      }
+      console.log(`🔄 [WF-DIAG] Esperando dependencias, reintento en 100ms...`);
+      return setTimeout(() => drawBoth(tries + 1), 100);
+    }
+
+    console.log('✅ [WF-DIAG] Todas las dependencias cargadas, dibujando gráficos...');
+    drawOne('mtd', `${COMP_ID}-canvas-mtd`, `${COMP_ID}-mtd-status`, KPI_UNIT);
+    drawOne('ytd', `${COMP_ID}-canvas-ytd`, `${COMP_ID}-ytd-status`, KPI_UNIT);
+  }
+
+  // Verificar si waterfall_renderer.js se cargó correctamente
+  console.log('📦 [WF-DIAG] Script waterfall_renderer.js cargado:', 
+    typeof window.renderWaterfallChart !== 'undefined');
+
+  window.addEventListener('load', function() {
+    console.log('🏁 [WF-DIAG] Página completamente cargada, iniciando drawBoth...');
+    drawBoth();
+  });
+
+  // También intentar después de un tiempo por si hay problemas de timing
+  setTimeout(() => {
+    if (typeof window.renderWaterfallChart === 'undefined') {
+      console.error('❌ [WF-DIAG] waterfall_renderer.js aún no disponible después de timeout');
+    }
+  }, 2000);
+})();
+</script>

@@ -1,0 +1,33 @@
+{% macro chart(config, height='300px') %}
+<div class="chart-container">
+    <div class="chart-header d-flex justify-content-between align-items-center mb-3">
+        <h5 class="m-0">{{ config.title }}</h5>
+    </div>
+    <div style="height: {{ height }};">
+        <canvas id="chart_{{ config.title|replace(' ', '_')|lower }}"></canvas>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('chart_{{ config.title|replace(' ', '_')|lower }}');
+    new Chart(ctx, {
+        type: '{{ config.type.value }}',
+        data: {
+            labels: {{ config.labels|tojson }},
+            datasets: {{ config.datasets|tojson }}
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endmacro %} 

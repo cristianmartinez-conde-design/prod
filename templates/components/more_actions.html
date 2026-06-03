@@ -1,0 +1,336 @@
+{% if has_perm(Permission.HOME_MENU_OPCIONES.value) %}
+<div class="dropdown more-actions">
+  <button
+    class="more-actions-btn dropdown-toggle"
+    type="button"
+    id="moreActionsMenu"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+    aria-label="Mis Acciones"
+    title="Mis Acciones"
+  >
+    <span class="more-actions-icon">⋮</span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end" id="moreActionsMenuDropdown" aria-labelledby="moreActionsMenu">
+    <!-- Opciones se generan dinámicamente -->
+  </ul>
+</div>
+{% endif %}
+
+<!-- Modal Editar Planes Tabla -->
+<div class="modal fade" id="editPlansModal" tabindex="-1" aria-labelledby="editPlansModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content p-3">
+      <h5 class="modal-title mb-3 text-center" id="editPlansModalLabel">Editar Planes Tabla</h5>
+      
+      <div class="plans-list">
+        <div class="plan-item col-toggle" data-col="F3+9">
+          Forecast 3+9 <i class="fa-solid fa-eye eye-icon visible" title="Ver F3+9"></i>
+        </div>
+        <div class="plan-item col-toggle" data-col="O6+6">
+          Outlook 6+6 <i class="fa-solid fa-eye eye-icon visible" title="Ver O6+6"></i>
+        </div>
+      </div>
+
+      <div class="text-center mt-3">
+        <button class="btn btn-primary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.plans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.plan-item i {
+  margin-left: 0;
+}
+
+.plan-item span {
+  margin-right: 0.5rem;
+}
+
+.eye-icon {
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: rgba(0,118,138,1);
+}
+.eye-icon.hidden {
+  color: #6c757d;
+}
+body.exporting-pdf .table th { position: static !important; }
+body.exporting-pdf .table-container { box-shadow: none !important; background: #fff; }
+</style>
+
+<script>
+/* Configuración de opciones por contexto */
+const moreActionsConfig = {
+  dashboard: [
+    // { label: "⚙️ Configurar mi tablero", onClick: () => alert("Abrir configuración tablero") },
+    // { label: "🔄 Restablecer tarjetas", onClick: () => alert("Restablecer tarjetas") },
+    { 
+      label: "📈 Editar Tabla", 
+      attributes: { 'data-bs-toggle': 'modal', 'data-bs-target': '#editPlansModal' } 
+    },
+    // {
+    //   label: "🖨️ Exportar PDF",
+    //   onClick: exportPDF // llamamos a la función que definimos abajo
+    // },
+    {
+      label: "⚙️ Configurar mi tablero",
+      attributes: { 'data-bs-toggle': 'modal', 'data-bs-target': '#userDashboardConfigModal' }
+    }
+  ],
+  reports: [
+    { label: "📊 Descargar reporte" },
+    { label: "✏️ Editar reporte" }
+  ]
+};
+
+/* Función para renderizar menú dinámico */
+function renderMoreActions(menuId, context) {
+	const menu = document.getElementById(menuId);
+	if (!menu) return;  // ← evita errores si no existe el menú
+	const options = moreActionsConfig[context] || [];
+	menu.innerHTML = '';
+  
+	options.forEach(opt => {
+	  const li = document.createElement('li');
+	  const a = document.createElement('a');
+	  a.className = 'dropdown-item';
+	  a.textContent = opt.label;
+  
+	  if (opt.onClick) a.addEventListener('click', opt.onClick);
+	  if (opt.attributes) {
+		Object.keys(opt.attributes).forEach(attr => a.setAttribute(attr, opt.attributes[attr]));
+	  }
+  
+	  li.appendChild(a);
+	  menu.appendChild(li);
+	});
+  }
+// --- helpers de estabilidad de render ---
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function waitOnce(target, eventName, timeout = 2000) {
+  return new Promise(resolve => {
+    const t = setTimeout(() => resolve('timeout'), timeout);
+    const h = () => { clearTimeout(t); resolve('event'); };
+    target.addEventListener(eventName, h, { once: true });
+  });
+}
+
+async function waitForFonts() {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch {}
+  }
+}
+
+async function waitForImagesIn(el) {
+  const imgs = Array.from(el.querySelectorAll('img'));
+  if (!imgs.length) return;
+  await Promise.all(
+    imgs.filter(i => !i.complete).map(i => new Promise(res => {
+      i.onload = i.onerror = () => res();
+    }))
+  );
+}
+
+async function nextFrames(n = 2) {
+  while (n-- > 0) {
+    await new Promise(r => requestAnimationFrame(() => r()));
+  }
+}
+
+/**
+ * Espera a que la vista "resumen" esté hidratada:
+ * - que showCIA('AMSA') haya corrido (scopeChanged)
+ * - que fuentes e imágenes estén listas
+ * - un par de animation frames para que se asienten los tamaños
+ */
+async function waitForSummaryReady(container = document) {
+  // si recién cambiamos de scope, espera señal
+  await Promise.race([waitOnce(document, 'scopeChanged', 1200), sleep(400)]);
+  await waitForFonts();
+  await waitForImagesIn(container);
+  await nextFrames(2);
+}
+// ============ NUEVA EXPORTACIÓN A PDF (5 HOJAS) ============
+// ====== Exportar y subir PDF (5 hojas) ======
+// Requiere: jsPDF y html2canvas cargados en la página.
+
+async function exportPDF() {
+  const { jsPDF } = window.jspdf || {};
+  if (!jsPDF || !window.html2canvas) {
+    alert('Faltan dependencias: jsPDF y/o html2canvas.');
+    return;
+  }
+
+  const container = document.querySelector('.table-container');
+  if (!container) {
+    alert('No se encontró el contenedor de la tabla.');
+    return;
+  }
+
+  // Congelar estilos durante la exportación (opcional)
+  document.body.classList.add('exporting-pdf');
+
+  // Helpers ----------
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  async function waitForReady() {
+    // Si data_table ya marcó "ready", espera un frame
+    if (document.documentElement.dataset.dashboardReady === '1') {
+      await new Promise(res => requestAnimationFrame(() => res()));
+      await sleep(50);
+      return;
+    }
+    // Fallback: espera a un scopeChanged o timeout corto
+    await new Promise(res => {
+      const done = () => { document.removeEventListener('scopeChanged', done); res(); };
+      document.addEventListener('scopeChanged', done, { once: true });
+      setTimeout(done, 600);
+    });
+    await new Promise(res => requestAnimationFrame(() => res()));
+  }
+
+  function expandMainGroups() {
+    document.querySelectorAll('.expandable-header.collapsed').forEach(h => h.click());
+  }
+  function expandAllSubHeaders() {
+    document.querySelectorAll('.sub-header-category.expandable.collapsed').forEach(h => h.click());
+  }
+  function expandAllParents() {
+    document.querySelectorAll('.expandable-parent').forEach(span => {
+      if (!span.classList.contains('expanded')) span.click();
+    });
+  }
+  function collapseAllParents() {
+    document.querySelectorAll('.expandable-parent.expanded').forEach(span => span.click());
+  }
+  function openTotalAMSAIfExists() {
+    document.querySelectorAll('.sub-header-category.expandable').forEach(h => {
+      if (h.textContent.includes('TOTAL: AMSA') && h.classList.contains('collapsed')) h.click();
+    });
+  }
+  async function gotoScope(scope) {
+    const btn = document.getElementById(`btn${scope}`);
+    if (btn) btn.click();
+    await waitForReady();
+  }
+
+  // Renderiza el DOM actual a canvas y lo añade como nueva página al mismo PDF
+  async function addCurrentViewAsPage(pdfRef) {
+    const canvas = await html2canvas(container, {
+      scale: 2,
+      useCORS: true,
+      scrollY: -window.scrollY
+    });
+
+    const pageW = canvas.width;
+    const pageH = canvas.height;
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+    if (!pdfRef.instance) {
+      // 1ª página: creamos el PDF con tamaño exacto en px para “alto variable”
+      pdfRef.instance = new jsPDF({
+        unit: 'px',
+        format: [pageW, pageH],
+        orientation: (pageW >= pageH ? 'l' : 'p')
+      });
+    } else {
+      pdfRef.instance.addPage([pageW, pageH], (pageW >= pageH ? 'l' : 'p'));
+    }
+    pdfRef.instance.addImage(imgData, 'JPEG', 0, 0, pageW, pageH, undefined, 'FAST');
+  }
+
+  const pdfRef = { instance: null };
+
+  try {
+    // --- Página 1: AMSA RESUMEN (todo colapsado) ---
+    await gotoScope('AMSA');
+    expandMainGroups();        // Producción / Extracción visibles
+    openTotalAMSAIfExists();   // Subheader TOTAL: AMSA abierto si existe
+    collapseAllParents();      // Hijos/nietos colapsados
+    await addCurrentViewAsPage(pdfRef);
+
+    // --- Páginas siguientes: scopes EXPANDIDOS (5 hojas en total) ---
+    // MLP
+    await gotoScope('MLP');
+    expandMainGroups();
+    expandAllSubHeaders();
+    expandAllParents();
+    await addCurrentViewAsPage(pdfRef);
+
+    // CEN
+    await gotoScope('CEN');
+    expandMainGroups();
+    expandAllSubHeaders();
+    expandAllParents();
+    await addCurrentViewAsPage(pdfRef);
+
+    // ANT
+    await gotoScope('ANT');
+    expandMainGroups();
+    expandAllSubHeaders();
+    expandAllParents();
+    await addCurrentViewAsPage(pdfRef);
+
+    // CMZ
+    await gotoScope('CMZ');
+    expandMainGroups();
+    expandAllSubHeaders();
+    expandAllParents();
+    await addCurrentViewAsPage(pdfRef);
+
+    // === En lugar de guardar local, subimos al backend ===
+    const blob = pdfRef.instance.output('blob');
+
+    // Usa el date_key del template si existe; si no, hoy
+    const dateKey =
+      (typeof PAGE_DATE_KEY !== 'undefined' && PAGE_DATE_KEY) ?
+        PAGE_DATE_KEY :
+        new Date().toISOString().slice(0, 19);
+
+    // Nota: como es un PDF “global”, puedes pasar scope='AMSA' o 'ALL'
+    await uploadPDFToBackend(blob, 'AMSA', dateKey);
+
+    alert('PDF generado y subido con éxito.');
+    // Si además quieres descargar local:
+    // pdfRef.instance.save('Resumen_Operacional.pdf');
+
+  } catch (err) {
+    console.error('Error al generar o subir el PDF:', err);
+    alert('Error al generar o subir el PDF.');
+  } finally {
+    document.body.classList.remove('exporting-pdf');
+  }
+}
+
+// --- Helper: subir el blob al backend ---
+async function uploadPDFToBackend(pdfBlob, scope, dateKey) {
+  const form = new FormData();
+  form.append('file', pdfBlob, 'Resumen_Operacional.pdf');
+  form.append('scope', scope);
+  form.append('date_key', dateKey);
+
+  const res = await fetch('/api/pdf-exports', { method: 'POST', body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || 'Upload failed');
+  }
+  return data; // { ok: true, blob_url, blob_path }
+}
+
+</script>

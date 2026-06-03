@@ -1,0 +1,1288 @@
+{% extends "base.html" %}
+
+{% block title %}VPST - Tablas Dinámicas{% endblock %}
+
+{% block content %}
+<style>
+    .dynamic-kpi-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    .dynamic-kpi-table .table-header-custom {
+        background-color: #21728F;
+        color: #fff;
+        font-weight: bold;
+    }
+    .dynamic-kpi-table .table-header-custom th {
+        border: 1px solid #000;
+        padding: 0.75rem;
+        background-color: #21728F;
+        color: #fff;
+        font-weight: bold;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .dynamic-kpi-table .table-header-custom th:first-child {
+        text-align: right;
+        min-width: 150px;
+    }
+    .dynamic-kpi-table .table-header-custom th:nth-child(2) {
+        min-width: 100px;
+        text-align: center;
+    }
+    .dynamic-kpi-table .table-body-custom {
+        color: #21728F;
+        font-weight: bold;
+        border: none !important;
+    }
+    .dynamic-kpi-table .table-body-custom td {
+        background-color: white !important;
+        border: 1px solid #000;
+        text-align: center !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .dynamic-kpi-table .table-body-custom tr td:first-child {
+        text-align: left;
+    }
+    .dynamic-kpi-table .table-body-custom tr:first-child td {
+        border-top: 1px solid #000;
+    }
+    .dynamic-kpi-table .table-body-custom tr.kpi-first-row td {
+        background-color: #F2F7F8 !important;
+    }
+    .dynamic-kpi-table .table-body-custom tr:hover td {
+        background-color: #D9D9D9 !important;
+    }
+    .dynamic-kpi-table .kpi-cell {
+        vertical-align: middle;
+        text-align: center;
+    }
+    #kpiTableContainer .dynamic-kpi-table.transposed-style thead th,
+    #kpiTableContainer .dynamic-kpi-table.transposed-style thead td {
+        border: 1px solid #000 !important;
+        background-color: #21728F !important;
+        color: #fff !important;
+        font-weight: bold !important;
+        text-align: center !important;
+    }
+    #kpiTableContainer .dynamic-kpi-table.transposed-style thead th.kpi-cell {
+        text-align: right !important;
+    }
+    #kpiTableContainer .dynamic-kpi-table.transposed-style tbody td {
+        background-color: white !important;
+        color: #21728F;
+        font-weight: bold !important;
+        text-align: center !important;
+    }
+    #kpiTableContainer .dynamic-kpi-table.transposed-style tbody td.kpi-cell {
+        text-align: right !important;
+    }
+    #kpiTableContainer .dynamic-kpi-table.transposed-style tbody tr:hover td {
+        background-color: #D9D9D9 !important;
+    }
+    #kpiTableContainer .dynamic-kpi-table.transposed-style th.kpi-cell:not(:first-child) {
+        text-align: center !important;
+    }
+    .text-success {
+        color: #198754;
+        font-weight: normal;
+        margin-left: 5px;
+    }
+    .text-danger {
+        color: #dc3545;
+        font-weight: normal;
+        margin-left: 5px;
+    }
+    .cell-success {
+        color: #198754 !important;
+    }
+    .cell-danger {
+        color: #dc3545 !important;
+    }
+    .btn-group .btn-custom-outline {
+        border: 1px solid #007589;
+        color: #007589;
+        background-color: white;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-group .btn-custom-outline:hover,
+    .btn-group .btn-custom-outline.active {
+        background-color: #007589 !important;
+        border-color: #005f6b !important;
+        color: white !important;
+    }
+    .btn-group .btn-custom-outline.active + .btn-custom-outline.active {
+        border-left: 1px solid white !important;
+    }
+    .btn-group .btn-custom-outline:focus {
+        box-shadow: none !important;
+    }
+    .btn-group .btn-custom-outline.active:not(:first-child) {
+        border-left: 1px solid #007589 !important;
+    }
+    .table-scroll-container {
+        overflow-x: auto;
+        position: relative;
+    }
+    .kpi-error-message {
+        background-color: #E68B7A;
+        border: 1px solid #dc3545;
+        color: #fff;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: bold;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+    }
+    #spinner-overlay {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.8);
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        border: 0.25em solid currentColor;
+        border-right-color: transparent;
+        animation: spinner-border 0.75s linear infinite;
+    }
+    @keyframes spinner-border {
+        to { transform: rotate(360deg); }
+    }
+    .action-buttons-row .btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.9rem;
+    }
+    .btn-action-outline {
+        background-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s ease-in-out;
+        padding: 0.375rem 0.75rem;
+    }
+    .btn-programar-outline {
+        color: #00768A;
+        border: 1px solid #00768A;
+    }
+    .btn-programar-outline:hover,
+    .btn-programar-outline:active {
+        background-color: #00768A;
+        color: white;
+    }
+    .btn-image-outline {
+        color: #00768A; 
+        border: 1px solid #00768A;
+    }
+    .btn-image-outline:hover, 
+    .btn-image-outline:active {
+        background-color: #00768A;
+        color: white;
+    }
+    .btn-excel-outline {
+        color: #198754;
+        border: 1px solid #198754;
+    }
+    .btn-excel-outline:hover,
+    .btn-excel-outline:active {
+        background-color: #198754;
+        color: white;
+    }
+    .btn-text {
+        white-space: nowrap;
+    }
+
+    /* Date Inputs */
+    .date-input-container { width: 100%; margin-bottom: 1rem; }
+    .date-input-label { color: var(--color-text); font-size: 1rem; font-weight: bold; margin-bottom: 8px; display: block; }
+    .date-input { width: 100%; height: 40px; padding: 8px 12px; font-size: 14px; font-weight: 400; font-family: Calibri, sans-serif; color: rgb(55, 65, 81); border: 1px solid rgb(229, 231, 235); border-radius: 8px; background-color: rgb(255, 255, 255); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .date-input:focus { border-color: #00768A; box-shadow: 0 0 0 0.2rem rgba(0, 118, 138, 0.25); }
+    .date-input:disabled { background-color: rgb(249, 250, 251); color: rgb(156, 163, 175); cursor: not-allowed; border-color: rgb(229, 231, 235); }
+    .date-input:disabled::placeholder { color: rgb(156, 163, 175); }
+
+</style>
+
+<div class="container-fluid mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="p-3 border rounded shadow-sm">
+                {% include "/dynamic_table/kpi_selector_tables.html" %}
+
+                <div class="mt-3">
+
+
+                    <!-- Fecha Desde -->
+                    <div class="space-y-2">
+                        <label class="form-label fw-bold">Fecha Desde</label>
+                        <input type="date" id="fechaInicioTD" 
+                            class="date-input">
+                    </div>
+                </div>
+
+                <div class="mt-3">
+
+                    <!-- Fecha Hasta -->
+                    <div class="space-y-2">
+                        <label class="form-label fw-bold">Fecha Hasta</label>
+                        <input type="date" id="fechaFinTD" class="date-input" 
+                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Búsqueda limitada a 6 meses.">
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label fw-bold">Nivel de Agregación:</label>
+                    <div class="btn-group w-100" role="group" aria-label="Nivel de Agregación" id="aggregation-group">
+                        <button type="button" class="btn btn-custom-outline" data-value="semanal" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Acumulación de los valores diarios del indicador desde el primer día de la semana hasta la fecha actual. La semana se considera de lunes a domingo.">WTD</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="siete_dias" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Acumulación de valores diarios del indicador desde 7 días en el pasado hasta la fecha actual.">L7D</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="mensual" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Acumulación de los valores diarios del indicador desde el primer día del mes hasta la fecha actual.">MTD</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="anual" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Acumulación de los valores diarios del indicador desde el primer día del año hasta la fecha actual.">YTD</button>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label fw-bold">Plan a Comparar:</label>
+                    <div class="btn-group w-100" role="group" aria-label="Tipo de Plan" id="plan-group">
+                        <button type="button" class="btn btn-custom-outline" data-value="v_ps">Plan Semanal</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="v_st">Plan Mensual</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="v_pa">Budget</button>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <label class="form-label fw-bold">Trasponer Tabla:</label>
+                    <div class="btn-group w-100" role="group" id="transpose-group">
+                        <button type="button" class="btn btn-custom-outline" data-value="transpose">Trasponer</button>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label fw-bold">Opciones de Visualización:</label>
+                    <div class="btn-group w-100 options" role="group" aria-label="Opciones de Visualización" id="options-group">
+                        <button type="button" class="btn btn-custom-outline" data-value="hide_daily">Ocultar Valores Diarios</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="hide_net_diff">Ocultar Diferencias Netas</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="hide_perc_diff">Ocultar Diferencias Porcentuales</button>
+                        <button type="button" class="btn btn-custom-outline" data-value="hide_resumen_metricas">Ocultar Métricas de Resumen</button>
+                    </div>
+                </div>
+
+                <div class="mt-3" style="display: flex;flex-direction: row;align-items: center;margin-right: 2rem;flex-wrap: nowrap;justify-content: space-between; padding-top: 0.2rem; padding-bottom: 0.2rem;">
+                    <label class="form-label fw-bold">Ajustar Decimales:</label>
+                    <div style="display: flex; ;flex-direction: row;align-items: center;">
+
+                        <label class="form-label fw-bold" style="margin-right: 0.5rem;">#</label>
+                        <input type="number" id="sel-num-decimales" value="0" min="0" max="2" 
+                            class="w-20 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" style="margin-right: 2rem;">
+                        <label class="form-label fw-bold" style="margin-right: 0.5rem;">%</label>
+                        <input type="number" id="sel-perc-decimales" value="0" min="0" max="2" 
+                            class="w-20 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+
+                    </div>
+                </div>
+
+                <div class="d-grid mt-3">
+                    <button class="btn btn-primary" id="apply-button">Aplicar</button>
+                </div>
+
+                <div class="d-flex gap-2 mt-3 action-buttons-row">
+                    <button class="btn btn-image-outline btn-action-outline" id="save-image-button" disabled title="Guardar Imagen">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                        </svg>
+                        <span class="btn-text ms-1">Guardar Imagen</span>
+                    </button>
+                    <button class="btn btn-excel-outline btn-action-outline" id="download-excel-button" disabled title="Descargar Excel">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+                        </svg>
+                        <span class="btn-text ms-1">Descargar Excel</span>
+                    </button>
+                    <button type="button" class="btn btn-programar-outline btn-action-outline" id="programarBtn" data-bs-toggle="modal" data-bs-target="#programarModal" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path>
+                        </svg>
+                        <span class="btn-text ms-1">Programar</span>
+                    </button>
+                    <!-- <span title="Deshabilitado temporalmente" style="display: inline-block; cursor: not-allowed;">
+                        <button type="button" 
+                                class="btn btn-programar-outline btn-action-outline" 
+                                style="pointer-events: none; width: 10rem;" 
+                                disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path>
+                            </svg>
+                            <span class="btn-text ms-1">Programar</span>
+                        </button>
+                    </span> -->
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div id="spinner-overlay">
+                <div class="spinner-border text-info" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+            <div id="kpiTableContainer" class="table-responsive table-scroll-container">
+            </div>
+            <div id="kpi-messages-container" class="mt-3"></div>
+        </div>
+    </div>
+</div>
+
+{% include "/dynamic_table/programar_modal_component.html" %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/dom-to-image@2.6.0/dist/dom-to-image.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+    const elInicio = document.getElementById('fechaInicioTD');
+    const elFin = document.getElementById('fechaFinTD');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Utilidad para formatear fecha a YYYY-MM-DD local
+    const toISO = (date) => {
+        const z = date.getTimezoneOffset() * 60 * 1000;
+        const local = new Date(date - z);
+        return local.toISOString().split('T')[0];
+    };
+
+    function updateStatus(text, colorClass) {
+        statusMsg.innerText = text;
+        statusMsg.className = `text-sm font-medium ${colorClass}`;
+    }
+
+    function handleDateLogic() {
+        const valInicio = elInicio.value;
+        if (!valInicio) return;
+
+        // Usamos T00:00:00 para evitar problemas de desfase horario al crear el objeto Date
+        const startDate = new Date(valInicio + 'T00:00:00');
+        
+        // Límite Mínimo: No puede ser menor al inicio
+        elFin.min = valInicio;
+
+        // Límite Máximo: 2 meses después
+        const maxLimit = new Date(startDate);
+        maxLimit.setMonth(maxLimit.getMonth() + 6);
+        const maxLimitStr = toISO(maxLimit);
+        elFin.max = maxLimitStr;
+
+        // Validación de coherencia
+        if (elFin.value) {
+            const currentFin = new Date(elFin.value + 'T00:00:00');
+            
+            if (currentFin < startDate || currentFin > maxLimit) {
+                // CAMBIO AQUÍ: En lugar de elFin.value = "", asignamos el máximo posible
+                elFin.value = maxLimitStr; 
+                updateStatus("Fecha ajustada al límite máximo (5 meses)", "text-amber-500");
+            } else {
+                updateStatus("Rango válido", "text-green-500");
+            }
+        } else {
+            // Si estaba vacío por alguna razón, también podemos sugerir el máximo o pedir selección
+            updateStatus("Elija la fecha de término", "text-blue-500");
+        }
+    }
+
+    // Inicialización de fechas por defecto
+    window.onload = () => {
+        const hoy = new Date();
+        
+        // Ayer (Fecha Fin)
+        const ayer = new Date(hoy);
+        ayer.setDate(hoy.getDate() - 1);
+        
+        // Hace 8 días (Fecha Inicio)
+        const haceOcho = new Date(hoy);
+        haceOcho.setDate(hoy.getDate() - 8);
+
+        // Asignar valores iniciales
+        elInicio.value = toISO(haceOcho);
+        elFin.value = toISO(ayer);
+
+        // Ejecutar lógica inicial para establecer los .min y .max
+        handleDateLogic();
+    };
+
+    // Listeners
+    elInicio.addEventListener('change', handleDateLogic);
+    elFin.addEventListener('change', handleDateLogic);
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+        const applyButton = document.getElementById('apply-button');
+        const selectedKpisDiv = document.getElementById('selectedKpis');
+        const tableContainer = document.getElementById('kpiTableContainer');
+        const aggregationGroup = document.getElementById('aggregation-group');
+        const planGroup = document.getElementById('plan-group');
+        const optionsGroup = document.getElementById('options-group');
+        const transposeGroup = document.getElementById('transpose-group');
+        const saveImageButton = document.getElementById('save-image-button');
+        const downloadExcelButton = document.getElementById('download-excel-button');
+        const programarBtn = document.getElementById('programarBtn');
+        const messagesContainer = document.getElementById('kpi-messages-container');
+        const spinnerOverlay = document.getElementById('spinner-overlay');
+        const modalConfigBtn = document.getElementById('configurarProgramacionBtn');
+        const elInicio = document.getElementById('fechaInicioTD');
+        const elFin = document.getElementById('fechaFinTD');
+        const inputSelNumDecimales = document.getElementById('sel-num-decimales');
+        const inputSelPercDecimales = document.getElementById('sel-perc-decimales');
+
+
+        spinnerOverlay.style.display = 'none';
+
+        // --- NEW: Helper function for Toasts (Replaces alerts) ---
+        const showGlobalToast = (message, type = 'danger') => {
+            // Try to use the modal's exposed function first
+            if (window.ProgramarModal && window.ProgramarModal.showToast) {
+                window.ProgramarModal.showToast(message, type === 'success' ? 'success' : 'error');
+            } else {
+                // Fallback: Manually grab the toast elements included via programar_modal_component.html
+                const toastEl = document.getElementById('programarToast');
+                const toastBody = document.getElementById('programarToastBody');
+                if (toastEl && toastBody) {
+                    toastEl.classList.remove('bg-success', 'bg-danger');
+                    toastEl.classList.add(type === 'success' ? 'bg-success' : 'bg-danger');
+                    toastBody.textContent = message;
+                    const toast = new bootstrap.Toast(toastEl);
+                    toast.show();
+                } else {
+                    // Final fallback
+                    alert(message); 
+                }
+            }
+        };
+
+        let currentTableData = null;
+        let selectedPlans = [];
+        let selectedAggregations = [];
+        let isTransposed = false;
+        let hideDaily = false;
+        let hideNetDiff = false;
+        let hidePercDiff = false;
+
+        const normalizeCriterio = (criterio) => {
+            if (!criterio) return 'directo';
+            const norm = String(criterio).toLowerCase();
+            return norm === 'inverso' ? 'inverso' : 'directo';
+        };
+
+        const getDiffColorKey = (value, criterio) => {
+            if (value === null || value === undefined || isNaN(value)) return null;
+            const norm = normalizeCriterio(criterio);
+            if (value > 0) return norm === 'inverso' ? 'danger' : 'success';
+            if (value < 0) return norm === 'inverso' ? 'success' : 'danger';
+            return null;
+        };
+
+        const addCellColorClass = (cell, colorKey) => {
+            if (colorKey === 'success') {
+                cell.classList.add('cell-success');
+            } else if (colorKey === 'danger') {
+                cell.classList.add('cell-danger');
+            }
+        };
+
+        const getTextColorClass = (colorKey) => {
+            if (colorKey === 'success') return 'text-success';
+            if (colorKey === 'danger') return 'text-danger';
+            return '';
+        };
+        
+        const updateOptionsState = () => {
+            selectedPlans = Array.from(planGroup.querySelectorAll('.btn.active')).map(btn => btn.getAttribute('data-value'));
+            if (!selectedPlans.includes('v_r')) {
+                selectedPlans.unshift('v_r');
+            }
+            selectedAggregations = Array.from(aggregationGroup.querySelectorAll('.btn.active')).map(btn => btn.getAttribute('data-value'));
+            isTransposed = transposeGroup.querySelector('[data-value="transpose"]').classList.contains('active');
+            hideDaily = optionsGroup.querySelector('[data-value="hide_daily"]').classList.contains('active');
+            hideNetDiff = optionsGroup.querySelector('[data-value="hide_net_diff"]').classList.contains('active');
+            hidePercDiff = optionsGroup.querySelector('[data-value="hide_perc_diff"]').classList.contains('active');
+            hideResumMetr = optionsGroup.querySelector('[data-value="hide_resumen_metricas"]').classList.contains('active');
+        };
+
+        const displayTemporaryMessage = (message, isError = true) => {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isError ? 'kpi-error-message' : 'kpi-success-message';
+            messageDiv.textContent = message;
+            messagesContainer.appendChild(messageDiv);
+            setTimeout(() => { messageDiv.remove(); }, 5000);
+        };
+
+        const setupButtonToggles = (group) => {
+            if (group) {
+                group.querySelectorAll('.btn').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const tooltipInstance = bootstrap.Tooltip.getInstance(button);
+                        if (tooltipInstance) tooltipInstance.hide();
+                        button.classList.toggle('active');
+                        if (group === optionsGroup || group === transposeGroup) {
+                            if (currentTableData) {
+                                updateOptionsState();
+                                if (isTransposed) renderTransposedTable(currentTableData, selectedPlans, selectedAggregations, hideDaily, hideNetDiff, hidePercDiff, hideResumMetr, inputSelNumDecimales, inputSelPercDecimales);
+                                else renderTable(currentTableData, selectedPlans, selectedAggregations, hideDaily, hideNetDiff, hidePercDiff, hideResumMetr, inputSelNumDecimales, inputSelPercDecimales);
+                            }
+                        }
+                    });
+                });
+            }
+        };
+
+        setupButtonToggles(aggregationGroup);
+        setupButtonToggles(planGroup);
+        setupButtonToggles(optionsGroup);
+        setupButtonToggles(transposeGroup);
+
+        const renderTable = (data, selectedPlans, selectedAggregations, hideDaily, hideNetDiff, hidePercDiff, hideResumMetr, inputSelNumDecimales, inputSelPercDecimales) => {
+            const selNumDecimales = inputSelNumDecimales.value
+            const selPercDecimales = inputSelPercDecimales.value
+
+            tableContainer.innerHTML = '';
+            messagesContainer.innerHTML = '';
+            spinnerOverlay.style.display = 'none';
+
+            if (!data || data.length === 0) {
+                tableContainer.innerHTML = '<p class="text-muted">No data found for the selected KPIs.</p>';
+                saveImageButton.disabled = true;
+                downloadExcelButton.disabled = true;
+                programarBtn.disabled = true;
+                return;
+            }
+
+            const planDisplayNames = { 
+                'v_r': 'Real', 
+                'v_ps': 'Semanal', 
+                'v_st': 'Mensual', 
+                'v_pa': 'Anual', 
+                'diff_ps_r': 'Diferencia Semanal', 
+                'diff_st_r': 'Diferencia Mensual', 
+                'diff_pa_r': 'Diferencia Anual' 
+            };
+
+            const aggregationDisplayNames = { 
+                'semanal': 'WTD', 
+                'siete_dias': 'L7D', 
+                'mensual': 'MTD', 
+                'anual': 'YTD' 
+            };
+
+            const table = document.createElement('table');
+            table.className = 'table dynamic-kpi-table';
+            
+            const thead = table.createTHead();
+            thead.className = 'table-header-custom';
+            const headerRow = thead.insertRow();
+
+            // Columnas Fijas
+            const kpiHeader = document.createElement('th');
+            kpiHeader.textContent = 'KPI';
+            headerRow.appendChild(kpiHeader);
+
+            const planHeader = document.createElement('th');
+            planHeader.textContent = 'Planes';
+            headerRow.appendChild(planHeader);
+
+
+
+            // Columnas de Agregación (WTD, MTD, etc)
+            selectedAggregations.forEach(agg => {
+                const aggHeader = document.createElement('th');
+                aggHeader.textContent = aggregationDisplayNames[agg];
+                headerRow.appendChild(aggHeader);
+            });
+
+
+
+            // --- NUEVAS COLUMNAS DE CÁLCULO ---
+
+            if(!hideResumMetr) {
+
+            const totalHeader = document.createElement('th');
+            totalHeader.textContent = 'Total';
+            headerRow.appendChild(totalHeader);
+
+            const avgHeader = document.createElement('th');
+            avgHeader.textContent = 'Promedio';
+            headerRow.appendChild(avgHeader);
+
+            }
+            // ----------------------------------
+
+            // Columnas de Fechas Diarias
+            if (!hideDaily && data[0] && data[0].fechas) {
+                data[0].fechas.forEach(date => {
+                    const dateHeader = document.createElement('th');
+                    dateHeader.textContent = date;
+                    headerRow.appendChild(dateHeader);
+                });
+            }
+
+
+
+            const tbody = document.createElement('tbody');
+            tbody.className = 'table-body-custom';
+
+            let validKpiFound = false;
+            const pdMap = { 'v_ps': 'pd_ps_r', 'v_st': 'pd_st_r', 'v_pa': 'pd_pa_r' };
+            const diffPdMap = { 'diff_ps_r': 'pd_ps_r', 'diff_st_r': 'pd_st_r', 'diff_pa_r': 'pd_pa_r' };
+
+            const foundKpis = data.filter(kpiData => !kpiData.not_found_message);
+            const missingKpis = data.filter(kpiData => kpiData.not_found_message);
+
+            if (foundKpis.length > 0) validKpiFound = true;
+            missingKpis.forEach(kpiData => { displayTemporaryMessage(kpiData.not_found_message); });
+
+            foundKpis.forEach(kpiData => {
+                const kpiDisplayName = kpiData.id_kpi_visualizacion;
+                const kpiUnit = kpiData.unidad_de_medida;
+                const criterio = kpiData.criterio_cumplimiento;
+
+                const plansToRender = [];
+                if (selectedPlans.includes('v_r')) plansToRender.push('v_r');
+                if (selectedPlans.includes('v_ps')) {
+                    plansToRender.push('v_ps');
+                    if (kpiData['diff_ps_r'] && !hideNetDiff) plansToRender.push('diff_ps_r');
+                }
+                if (selectedPlans.includes('v_st')) {
+                    plansToRender.push('v_st');
+                    if (kpiData['diff_st_r'] && !hideNetDiff) plansToRender.push('diff_st_r');
+                }
+                if (selectedPlans.includes('v_pa')) {
+                    plansToRender.push('v_pa');
+                    if (kpiData['diff_pa_r'] && !hideNetDiff) plansToRender.push('diff_pa_r');
+                }
+                const numRows = plansToRender.length;
+
+                plansToRender.forEach((plan, index) => {
+                    if (kpiData[plan]) {
+                        const planRow = tbody.insertRow();
+                        if (index === 0) planRow.classList.add('kpi-first-row');
+
+                        // Celda de nombre del KPI (Merge vertical)
+                        if (index === 0) {
+                            const kpiCell = planRow.insertCell();
+                            kpiCell.rowSpan = numRows;
+                            kpiCell.className = 'kpi-cell';
+                            let unitText = (kpiUnit && kpiUnit !== "null" && kpiUnit !== "N/A") ? `[${kpiUnit}]` : '';
+                            kpiCell.innerHTML = `<span>${kpiDisplayName}</span><span class="kpi-cell-unit">${unitText}</span>`;
+                        }
+                        // Celda del Plan
+                        const planCell = planRow.insertCell();
+                        planCell.textContent = planDisplayNames[plan] || plan.toUpperCase();
+
+
+                        // Celdas de Agregación (WTD, MTD, etc)
+                        selectedAggregations.forEach(agg => {
+                            const aggValues = kpiData[plan][agg];
+                            const aggCell = planRow.insertCell();
+                            if (aggValues && aggValues.length > 0) {
+                                const value = aggValues[aggValues.length - 1];
+                                const dvalue = parseFloat(value)
+                                if (!isNaN(dvalue)) {
+                                    // Si es válido, aplicamos los decimales configurados
+                                    aggCell.textContent = dvalue.toFixed(selNumDecimales);
+                                } else {
+                                    // Si es NaN, "N/A" o cualquier valor no numérico, ponemos un guion
+                                    aggCell.textContent = "-";
+                                }
+
+                                // aggCell.textContent = dvalue.toFixed(selNumDecimales);
+                                
+                                // Lógica de coloreado para agregaciones
+                                // const diffKey = diffPdMap[plan]; 
+                                // if (diffKey && kpiData[diffKey] && kpiData[diffKey][agg] && kpiData[diffKey][agg].length > 0) {
+                                //     const diffValue = parseFloat(kpiData[diffKey][agg][kpiData[diffKey][agg].length - 1]);
+                                //     addCellColorClass(aggCell, getDiffColorKey(diffValue, criterio));
+                                // }
+                            } else {
+                                aggCell.textContent = '-';
+                            }
+                        });
+
+
+                        // Lógica de valores diarios y acumuladores para Suma/Promedio
+                        let rowSum = 0;
+                        let rowCount = 0;
+
+                        const dailyValues = kpiData[plan]['diario'];
+
+                        if (dailyValues) {
+                            dailyValues.forEach((value, dayIndex) => {
+                                // const dataCell = planRow.insertCell();
+                                // dataCell.textContent = value;
+
+                                // Acumular para cálculos finales (solo si es numérico)
+                                const numVal = parseFloat(value);
+                                if (!isNaN(numVal)) {
+                                    rowSum += numVal;
+                                    rowCount++;
+                                }
+                            });
+                        }
+
+                        if (!hideResumMetr) {
+
+                            // --- INSERTAR CELDAS DE SUMA Y PROMEDIO AL FINAL DE LA FILA ---
+                                // Total
+                                let valorTotalBruto = rowCount > 0 ? parseFloat(rowSum) : 0;
+                                let totalProcesado = parseFloat(valorTotalBruto.toFixed(selNumDecimales));
+                                
+                                const totalCell = planRow.insertCell();
+                                totalCell.className = 'fw-bold';
+                                totalCell.textContent = rowCount > 0 
+                                    ? totalProcesado.toLocaleString(undefined, {
+                                        minimumFractionDigits: selNumDecimales, 
+                                        maximumFractionDigits: selNumDecimales
+                                    }) 
+                                    : '-';
+
+                                // Promedio
+                                let valorPromedioBruto = rowCount > 0 ? (rowSum / rowCount) : 0;
+                                let promedioProcesado = parseFloat(valorPromedioBruto.toFixed(selNumDecimales));
+
+                                const avgCell = planRow.insertCell();
+                                avgCell.className = 'fw-bold';
+                                avgCell.textContent = rowCount > 0 
+                                    ? promedioProcesado.toLocaleString(undefined, {
+                                        minimumFractionDigits: selNumDecimales, 
+                                        maximumFractionDigits: selNumDecimales
+                                    }) 
+                                    : '-';
+                        }
+
+                        if (!hideDaily) {
+
+                            // const dailyValues = kpiData[plan]['diario'];
+                            if (dailyValues) {
+                                dailyValues.forEach((value, dayIndex) => {
+                                    const dataCell = planRow.insertCell();
+                                    
+                                    // Intentamos convertir a número
+                                    const dvalue = parseFloat(value);
+                                    
+                                    // Validación: ¿Es un número válido?
+                                    if (!isNaN(dvalue)) {
+                                        // Si es válido, aplicamos los decimales configurados
+                                        dataCell.textContent = dvalue.toFixed(selNumDecimales);
+                                    } else {
+                                        // Si es NaN, "N/A" o cualquier valor no numérico, ponemos un guion
+                                        dataCell.textContent = "-";
+                                    }
+
+                                    // Lógica de Coloreado y Porcentajes
+                                    const diffKey = diffPdMap[plan];
+                                    
+                                    if (diffKey && kpiData[diffKey] && kpiData[diffKey]['diario'] && kpiData[diffKey]['diario'][dayIndex]) {
+                                        const rawDiff = parseFloat(kpiData[diffKey]['diario'][dayIndex]);
+                                        
+                                        if (!isNaN(rawDiff)) {
+                                            const diffValue = rawDiff.toFixed(selPercDecimales);
+                                            // Aquí podrías descomentar la lógica de color si la necesitas
+                                            // addCellColorClass(dataCell, getDiffColorKey(diffValue, criterio));
+                                        }
+                                        
+                                    } else if (['v_ps', 'v_st', 'v_pa'].includes(plan)) {
+                                        const pdKey = pdMap[plan];
+                                        
+                                        if (pdKey && kpiData[pdKey] && kpiData[pdKey]['diario'] && kpiData[pdKey]['diario'][dayIndex]) {
+                                            const rawDiffPd = parseFloat(kpiData[pdKey]['diario'][dayIndex]);
+                                            
+                                            // Validamos que el porcentaje sea un número y que el valor principal no sea "N/A"
+                                            if (!isNaN(rawDiffPd) && !isNaN(dvalue) && rawDiffPd !== 0) {
+                                                const diffValueFormatted = rawDiffPd.toFixed(selPercDecimales);
+                                                
+                                                const diffSpan = document.createElement('span');
+                                                diffSpan.textContent = ` (${diffValueFormatted}%)`;
+                                                
+                                                // Opcional: Aplicar clase de color si es necesario
+                                                // diffSpan.className = getTextColorClass(getDiffColorKey(diffValueFormatted, criterio));
+                                                
+                                                dataCell.appendChild(diffSpan);
+                                                
+                                                if (hidePercDiff) {
+                                                    diffSpan.style.display = 'none';
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+                            }
+                        }
+
+
+
+                    }
+                });
+            });
+
+            if (validKpiFound) {
+                table.appendChild(tbody);
+                tableContainer.appendChild(table);
+            }
+
+            // Control de estados de botones
+            const hasData = validKpiFound;
+            saveImageButton.disabled = !hasData;
+            downloadExcelButton.disabled = !hasData;
+            programarBtn.disabled = !hasData;
+        };
+
+        const renderTransposedTable = (data, selectedPlans, selectedAggregations, hideDaily, hideNetDiff, hidePercDiff, hideResumMetr, inputSelNumDecimales, inputSelPercDecimales) => {
+            const selNumDecimales = inputSelNumDecimales.value
+            const selPercDecimales = inputSelPercDecimales.value
+
+            tableContainer.innerHTML = '';
+            messagesContainer.innerHTML = '';
+            spinnerOverlay.style.display = 'none';
+            if (!data || data.length === 0) {
+                tableContainer.innerHTML = '<p class="text-muted">No data found for the selected KPIs.</p>';
+                saveImageButton.disabled = true;
+                downloadExcelButton.disabled = true;
+                programarBtn.disabled = true;
+                return;
+            }
+            const planDisplayNames = { 'v_r': 'Real', 'v_ps': 'Semanal', 'v_st': 'Mensual', 'v_pa': 'Anual', 'diff_ps_r': 'Diferencia Semanal', 'diff_st_r': 'Diferencia Mensual', 'diff_pa_r': 'Diferencia Anual' };
+            const aggregationDisplayNames = { 'semanal': 'WTD', 'siete_dias': 'L7D', 'mensual': 'MTD', 'anual': 'YTD' };
+            let kpisToRender = data.filter(kpiData => !kpiData.not_found_message);
+            let missingKpis = data.filter(kpiData => kpiData.not_found_message);
+            missingKpis.forEach(kpiData => { displayTemporaryMessage(kpiData.not_found_message); });
+            const firstValidKpi = kpisToRender.length > 0 ? kpisToRender[0] : null;
+            const allPlans = [];
+            if (selectedPlans.includes('v_r')) allPlans.push('v_r');
+            if (selectedPlans.includes('v_ps')) {
+                allPlans.push('v_ps');
+                if (firstValidKpi && firstValidKpi['diff_ps_r'] && !hideNetDiff) allPlans.push('diff_ps_r');
+            }
+            if (selectedPlans.includes('v_st')) {
+                allPlans.push('v_st');
+                if (firstValidKpi && firstValidKpi['diff_st_r'] && !hideNetDiff) allPlans.push('diff_st_r');
+            }
+            if (selectedPlans.includes('v_pa')) {
+                allPlans.push('v_pa');
+                if (firstValidKpi && firstValidKpi['diff_pa_r'] && !hideNetDiff) allPlans.push('diff_pa_r');
+            }
+            const table = document.createElement('table');
+            table.className = 'table dynamic-kpi-table transposed-style';
+            const thead = table.createTHead();
+            thead.className = 'table-header-custom';
+            const tbody = document.createElement('tbody');
+            tbody.className = 'table-body-custom';
+            const kpiHeaderRow = thead.insertRow();
+            const emptyCell = kpiHeaderRow.insertCell();
+            emptyCell.textContent = '';
+            emptyCell.classList.add('kpi-cell');
+            let validKpiFound = false;
+            let firstKpiDates = null;
+            if (kpisToRender.length > 0) {
+                validKpiFound = true;
+                firstKpiDates = kpisToRender[0].fechas;
+            }
+            kpisToRender.forEach(kpiData => {
+                const kpiCell = kpiHeaderRow.insertCell();
+                const kpiDisplayName = kpiData.id_kpi_visualizacion;
+                const kpiUnit = kpiData.unidad_de_medida; 
+                kpiCell.className = 'kpi-cell';
+                kpiCell.colSpan = allPlans.length;
+                kpiCell.setAttribute('colspan', kpiCell.colSpan);
+                let unitText = '';
+                if (kpiUnit && kpiUnit !== "null" && kpiUnit !== "N/A") unitText = `[${kpiUnit}]`;
+                kpiCell.innerHTML = `<span>${kpiDisplayName}</span><span class="kpi-cell-unit">${unitText}</span>`;
+            });
+            const planHeaderRow = thead.insertRow();
+            const planTitleCell = planHeaderRow.insertCell();
+            planTitleCell.textContent = 'Planes';
+            planTitleCell.classList.add('kpi-cell');
+            
+            kpisToRender.forEach(kpiData => {
+                allPlans.forEach(plan => {
+                    const planHeader = planHeaderRow.insertCell();
+                    planHeader.textContent = planDisplayNames[plan] || plan.toUpperCase();
+                });
+            });
+            let allDateAndAggs = [];
+            if (!hideDaily && firstKpiDates) allDateAndAggs = [...firstKpiDates];
+            selectedAggregations.forEach(agg => { allDateAndAggs.push(aggregationDisplayNames[agg]); });
+
+            if (!hideResumMetr) {
+                allDateAndAggs.push('Promedio');
+                allDateAndAggs.push('Total');
+            }
+
+            const pdMap = { 'v_ps': 'pd_ps_r', 'v_st': 'pd_st_r', 'v_pa': 'pd_pa_r' };
+            const diffPdMap = { 'diff_ps_r': 'pd_ps_r', 'diff_st_r': 'pd_st_r', 'diff_pa_r': 'pd_pa_r' };
+            allDateAndAggs.forEach((header, rowIndex) => {
+                const dataRow = tbody.insertRow();
+                const rowHeader = dataRow.insertCell();
+                rowHeader.textContent = header;
+                rowHeader.classList.add('kpi-cell');
+                rowHeader.style.textAlign = 'right';
+                kpisToRender.forEach(kpiData => {
+                    const criterio = kpiData.criterio_cumplimiento;
+                    allPlans.forEach(plan => {
+                        const cell = dataRow.insertCell();
+                        let value = '-';
+                        let planPercDiffValue = null;
+                        let diffRowPercValue = null;
+                        const diffKey = diffPdMap[plan];
+                        const isSummary = (header === 'Promedio' || header === 'Total');
+                        const isDate = firstKpiDates ? firstKpiDates.includes(header) : false;
+                        const isAgg = Object.values(aggregationDisplayNames).includes(header);
+                        let sourceKey = null;
+
+                        if (isSummary) {
+                            // CÁLCULO DE RESUMEN: Promedio o Total sobre el array 'diario'
+                            const dailyValues = kpiData[plan]?.['diario'] || [];
+                            const numericValues = dailyValues
+                                .map(v => parseFloat(v))
+                                .filter(v => !isNaN(v));
+
+                            if (numericValues.length > 0) {
+                                if (header === 'Promedio') {
+                                    const avg = (numericValues.reduce((a, b) => a + b, 0) / numericValues.length).toFixed(selNumDecimales);
+                                    value = avg.toLocaleString(undefined, { minimumFractionDigits: selNumDecimales, maximumFractionDigits: selNumDecimales });
+                                } else if (header === 'Total') {
+                                    const total = (numericValues.reduce((a, b) => a + b, 0)).toFixed(selNumDecimales);
+                                    value = total.toLocaleString();
+                                }
+                            }
+                        
+                        }else if (isDate) {
+                            sourceKey = 'diario';
+                            const valueIndex = firstKpiDates.indexOf(header);
+                            // value = (kpiData[plan]?.[sourceKey]?.[valueIndex]) || '-';
+                            let rawValue = kpiData[plan]?.[sourceKey]?.[valueIndex];
+                            let numericValue = parseFloat(rawValue);
+                            let displayValue;
+
+                            if (!isNaN(numericValue)) {
+
+                                value = numericValue.toFixed(selNumDecimales);
+                            } else {
+
+                                value = '-';
+                            }
+
+                            if (diffKey) {
+                                diffRowPercValue = (parseFloat(kpiData[diffKey]?.[sourceKey]?.[valueIndex])); 
+                                // diffRowPercValue = diffRowPercValue.toFixed(selPercDecimales); 
+                            } else if (['v_ps', 'v_st', 'v_pa'].includes(plan)) {
+                                const pdKey = pdMap[plan];
+                                planPercDiffValue = (parseFloat(kpiData[pdKey]?.[sourceKey]?.[valueIndex]));
+                                // planPercDiffValue = planPercDiffValue.toFixed(selPercDecimales); 
+                            }
+                        } else if (isAgg) {
+                            sourceKey = Object.keys(aggregationDisplayNames).find(key => aggregationDisplayNames[key] === header);
+                            if (kpiData[plan] && kpiData[plan][sourceKey]) {
+                                let rawValue = kpiData[plan][sourceKey][kpiData[plan][sourceKey].length - 1];
+                                let numericValue = parseFloat(rawValue);
+                                if (!isNaN(numericValue)) {
+
+                                    value = numericValue.toFixed(selNumDecimales);
+                                } else {
+
+                                    value = '-';
+                                }
+                            } else {
+                                value = '-';
+                            }
+                            if (diffKey) {
+                                if (kpiData[diffKey] && kpiData[diffKey][sourceKey]) {
+                                    diffRowPercValue = parseFloat(kpiData[diffKey][sourceKey][kpiData[diffKey][sourceKey].length - 1]);
+                                    // diffRowPercValue = diffRowPercValue.toFixed(selPercDecimales); 
+                                }
+                            } else if (['v_ps', 'v_st', 'v_pa'].includes(plan)) {
+                                const pdKey = pdMap[plan];
+                                if (kpiData[pdKey] && kpiData[pdKey][sourceKey]) {
+                                    planPercDiffValue = parseFloat(kpiData[pdKey][sourceKey][kpiData[pdKey][sourceKey].length - 1]);
+                                    // planPercDiffValue = planPercDiffValue.toFixed(selPercDecimales); 
+                                }
+                            }
+                        }
+                        cell.textContent = value;
+                        // if (diffRowPercValue !== null && !isNaN(diffRowPercValue)) {
+                        //     const colorKey = getDiffColorKey(diffRowPercValue, criterio);
+                        //     addCellColorClass(cell, colorKey);
+                        // }
+                        if (planPercDiffValue !== null && !isNaN(planPercDiffValue) && planPercDiffValue !== 0) {
+                            // const colorClass = getTextColorClass(getDiffColorKey(planPercDiffValue, criterio));
+                            const diffSpan = document.createElement('span');
+                            // diffSpan.className = colorClass;
+                            diffSpan.textContent = ` (${planPercDiffValue.toFixed(selPercDecimales)}%)`;
+                            // diffSpan.textContent = ` (${planPercDiffValue}%)`;
+                            cell.appendChild(diffSpan);
+                            cell.setAttribute('data-perc-diff', 'true');
+                            if (hidePercDiff) diffSpan.style.display = 'none';
+                        }
+                    });
+                });
+            });
+            if (validKpiFound) {
+                table.appendChild(tbody);
+                tableContainer.appendChild(table);
+            }
+            saveImageButton.disabled = !validKpiFound;
+            downloadExcelButton.disabled = !validKpiFound;
+            programarBtn.disabled = !validKpiFound;
+        };
+        
+        applyButton.addEventListener('click', () => {
+            const selectedKpis = Array.from(selectedKpisDiv.querySelectorAll('.kpi-compact-card')).map(card => {
+                const kpiId = card.getAttribute('data-kpi-id');
+                const kpiVisual = card.querySelector('.title-kpi').textContent;
+                const kpiUnidad = card.getAttribute('data-unidad-de-medida');
+                const elInicio = document.getElementById('fechaInicioTD');
+                const elFin = document.getElementById('fechaFinTD');
+                const inputSelNumDecimales = document.getElementById('sel-num-decimales');
+                const inputSelPercDecimales = document.getElementById('sel-perc-decimales');
+
+
+                
+
+                return { id_kpi: kpiId, id_kpi_visualizacion: kpiVisual, unidad_de_medida: kpiUnidad };
+            }).filter(kpi => kpi != null);
+            updateOptionsState();
+            if (selectedKpis.length > 0 && selectedAggregations.length > 0 && selectedPlans.length > 0) {
+                tableContainer.innerHTML = '';
+                messagesContainer.innerHTML = '';
+                spinnerOverlay.style.display = 'flex';
+                saveImageButton.disabled = true;
+                downloadExcelButton.disabled = true;
+                programarBtn.disabled = true;
+                fetch('/dynamic-table/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ selected_kpis: selectedKpis, selected_aggregations: selectedAggregations, selected_plans: selectedPlans, start_date: elInicio.value, end_date: elFin.value })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response.json();
+                })
+                .then(response_data => {
+                    currentTableData = response_data;
+
+                    if (isTransposed) renderTransposedTable(currentTableData, selectedPlans, selectedAggregations, hideDaily, hideNetDiff, hidePercDiff, hideResumMetr, inputSelNumDecimales, inputSelPercDecimales);
+                    else renderTable(currentTableData, selectedPlans, selectedAggregations, hideDaily, hideNetDiff, hidePercDiff, hideResumMetr, inputSelNumDecimales, inputSelPercDecimales);
+                    spinnerOverlay.style.display = 'none';
+                })
+                .catch((error) => {
+                    spinnerOverlay.style.display = 'none';
+                    tableContainer.innerHTML = `<p class="text-danger">Failed to load data: ${error.message}</p>`;
+                    saveImageButton.disabled = true;
+                    downloadExcelButton.disabled = true;
+                    programarBtn.disabled = true;
+                });
+            } else {
+                showGlobalToast('Please select at least one KPI, one Aggregation Level, and one Plan Type.', 'danger');
+                saveImageButton.disabled = true;
+                downloadExcelButton.disabled = true;
+                programarBtn.disabled = true;
+            }
+        });
+
+        saveImageButton.addEventListener('click', () => {
+            const tableToCapture = document.getElementById('kpiTableContainer');
+            domtoimage.toPng(tableToCapture, { style: { overflow: 'visible' } })
+            .then(function (dataUrl) {
+                const link = document.createElement('a');
+                link.download = 'tabla-dinamica.png';
+                link.href = dataUrl;
+                link.click();
+            })
+            .catch(function (error) {
+                console.error('oops, something went wrong!', error);
+                showGlobalToast('Failed to save image.', 'danger');
+            });
+        });
+
+        downloadExcelButton.addEventListener('click', () => {
+            const table = tableContainer.querySelector('table');
+            if (!table) {
+                showGlobalToast('No table data to export.', 'danger');
+                return;
+            }
+            updateOptionsState();
+            const tableData = { headers: [], body: [], isTransposed: isTransposed };
+            const headerRows = table.querySelectorAll('thead tr');
+            headerRows.forEach(row => {
+                const rowData = [];
+                for (const cell of row.cells) {
+                    let cellValue = cell.textContent.trim();
+                    if (isTransposed && cell.classList.contains('kpi-cell') && cell.firstElementChild) {
+                        cellValue = cell.querySelector('span:first-child').textContent.trim();
+                        const unitValue = cell.querySelector('.kpi-cell-unit').textContent.trim();
+                        if (unitValue) cellValue += ` ${unitValue}`;
+                    } else if (!isTransposed && cell.classList.contains('kpi-cell') && cell.firstElementChild) {
+                        cellValue = cell.querySelector('span:first-child').textContent.trim();
+                        const unitValue = cell.querySelector('.kpi-cell-unit').textContent.trim();
+                        if (unitValue) cellValue += ` ${unitValue}`;
+                    }
+                    rowData.push({ value: cellValue, rowspan: cell.rowSpan || 1, colspan: cell.colSpan || 1 });
+                }
+                tableData.headers.push(rowData);
+            });
+            const bodyRows = table.querySelectorAll('tbody tr');
+            bodyRows.forEach(row => {
+                const rowData = [];
+                for (const cell of row.cells) {
+                    let cellValue = cell.textContent.trim();
+                    const percDiffSpan = cell.querySelector('span.text-success, span.text-danger');
+                    let cellColor = null;
+                    if (cell.classList.contains('cell-success')) cellColor = 'green';
+                    else if (cell.classList.contains('cell-danger')) cellColor = 'red';
+                    if (!isTransposed && cell.classList.contains('kpi-cell') && cell.firstElementChild) {
+                        cellValue = cell.querySelector('span:first-child').textContent.trim();
+                        const unitValue = cell.querySelector('.kpi-cell-unit').textContent.trim();
+                        if (unitValue) cellValue += ` ${unitValue}`;
+                    } else if (percDiffSpan) {
+                        const mainValueNode = cell.childNodes[0];
+                        if (mainValueNode && mainValueNode.nodeType === Node.TEXT_NODE) {
+                            const mainValue = mainValueNode.nodeValue.trim();
+                            const percValue = percDiffSpan.textContent.trim();
+                            cellValue = `${mainValue} ${percValue}`;
+                        }
+                    }
+                    rowData.push({ value: cellValue, rowspan: cell.rowSpan || 1, colspan: cell.colSpan || 1, color: cellColor });
+                }
+                tableData.body.push(rowData);
+            });
+            fetch('/dynamic-table/download-excel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(tableData)
+            })
+            .then(response => {
+                if (!response.ok) return response.json().then(err => { throw new Error(err.message) });
+                return response.blob();
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = 'tabla_dinamica.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                displayTemporaryMessage(`Download failed: ${error.message}`, true);
+            });
+        });
+
+        if (modalConfigBtn) {
+            const newBtn = modalConfigBtn.cloneNode(true);
+            modalConfigBtn.parentNode.replaceChild(newBtn, modalConfigBtn);
+            newBtn.addEventListener('click', async function() {
+                const modalForm = window.ProgramarModal.validateForm();
+                if (!modalForm.isValid) return;
+                const basicData = window.ProgramarModal.getFormData();
+                const selectedKpisDiv = document.getElementById('selectedKpis');
+                const kpis = Array.from(selectedKpisDiv.querySelectorAll('.kpi-compact-card')).map(card => {
+                    return { 
+                        id_kpi: card.getAttribute('data-kpi-id'), 
+                        id_kpi_visualizacion: card.querySelector('.title-kpi').textContent, 
+                        unidad_de_medida: card.getAttribute('data-unidad-de-medida')
+                    };
+                }).filter(kpi => kpi != null);
+                timeRangeData = {
+                    // value: selectedTimeRange,
+                    // label: getTimeRangeLabel(selectedTimeRange),
+                    value: 'custom',
+                    label: 'Rango personalizado',
+                    fechaInicio: elInicio.value,
+                    fechaFin: elFin.value
+                };
+
+                
+                const today = new Date();
+                const todayAtMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+                const [startY, startM, startD] = timeRangeData.fechaInicio.split('-').map(Number);
+                const startDate = new Date(startY, startM - 1, startD);
+
+                const [endY, endM, endD] = timeRangeData.fechaFin.split('-').map(Number);
+                const endDate = new Date(endY, endM - 1, endD);
+
+                const msPerDay = 1000 * 60 * 60 * 24;
+
+                const dias_pasado = Math.round((todayAtMidnight.getTime() - startDate.getTime()) / msPerDay);
+                const dias_futuro = Math.round((endDate.getTime() - todayAtMidnight.getTime()) / msPerDay);
+
+
+
+                const payload = {
+                    ...basicData,
+                    type: 'dynamic_table',
+                    configuration_payload: {
+                        selected_kpis: kpis,
+                        selected_plans: selectedPlans,
+                        selected_aggregations: selectedAggregations,
+                        timeRange: timeRangeData,
+                        // start_date: elInicio.value,
+                        // end_date: elFin.value,
+                        dias_pasado: dias_pasado,
+                        dias_futuro: dias_futuro,
+                        options: { isTransposed: isTransposed, hideDaily: hideDaily, hideNetDiff: hideNetDiff, hidePercDiff: hidePercDiff, hideResumMetr: hideResumMetr }
+                    }
+                };
+                const originalText = newBtn.innerHTML;
+                newBtn.disabled = true;
+                newBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando...';
+                try {
+                    const response = await fetch('/dynamic-table/schedule', { 
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if(response.ok) {
+                        showGlobalToast("Programación guardada exitosamente.", "success");
+                        window.ProgramarModal.hide();
+                        document.getElementById('programarForm').reset();
+                        document.getElementById('tipoActualizacionDiario').click();
+                    } else {
+                        throw new Error("Error al guardar");
+                    }
+                } catch(e) {
+                    console.error(e);
+                    showGlobalToast("Error al programar: " + e.message, "danger");
+                } finally {
+                    newBtn.disabled = false;
+                    newBtn.innerHTML = originalText;
+                }
+            });
+        }
+    });
+</script>
+
+
+
+{% endblock %}

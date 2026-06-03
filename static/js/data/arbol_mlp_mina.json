@@ -1,0 +1,577 @@
+{
+  "nodes": [
+    {
+      "id": "Movimiento Mina MLP",
+      "label": "Movimiento Mina [kt]",
+      "x": -150.00564091046746,
+      "y": 2126.400412536899,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina",
+      "label": "Extracción Mina [kt]",
+      "x": -20.08228224781505,
+      "y": 1703.6904663802231,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo MLP",
+      "label": "Remanejo [kt]",
+      "x": -301.08911512862505,
+      "y": 1703.6904663802231,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Palas Hidraulicas",
+      "label": "Movimiento Total [kt]",
+      "x": -1329.5865992491483,
+      "y": 1663.1571213610653,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Palas Electricas",
+      "label": "Movimiento Total [kt]",
+      "x": -1332,
+      "y": 2820.95104435176,
+      "isGray": false
+    },
+    {
+      "id": "Disponibilidad Fisica Caex",
+      "label": "Disponibilidad Física [%]",
+      "x": 1133,
+      "y": 2119.048979192849,
+      "isGray": false
+    },
+    {
+      "id": "Rendimiento Caex",
+      "label": "Rendimiento Caex",
+      "x": 1133,
+      "y": 1626.673643483643,
+      "isGray": false
+    },
+    {
+      "id": "Uebd Caex",
+      "label": "UEBD [%]",
+      "x": 1133,
+      "y": 2843.476940401049,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F9se",
+      "label": "Extraccion F9SE [kt]",
+      "x": 280,
+      "y": 1420.1558631475425,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F10n",
+      "label": "Extracción F10N [kt]",
+      "x": 280,
+      "y": 1601.4456179708293,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F11w",
+      "label": "Extracción F11W [kt]",
+      "x": 280,
+      "y": 1774.5724242505712,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Mina F12",
+      "label": "Extracción F12 [kt]",
+      "x": 280,
+      "y": 1948.7693049210309,
+      "isGray": false
+    },
+    {
+      "id": "Rendimiento Palas Hidraulicas",
+      "label": "Rendimiento [tph]",
+      "x": -1645,
+      "y": 1436.648432707837,
+      "isGray": false
+    },
+    {
+      "id": "Uebd Palas Hidraulicas",
+      "label": "UEBD [%]",
+      "x": -1645,
+      "y": 2003.2020598990985,
+      "isGray": false
+    },
+    {
+      "id": "Disponibilidad Fisica Palas Hidraulicas",
+      "label": "Disponibilidad Físca [%]",
+      "x": -1645,
+      "y": 1663.9932239713091,
+      "isGray": false
+    },
+    {
+      "id": "Rendimiento Palas Electricas",
+      "label": "Rendimiento [tph]",
+      "x": -1645,
+      "y": 2591.705902960943,
+      "isGray": false
+    },
+    {
+      "id": "Uebd Palas Electricas",
+      "label": "UEBD [%]",
+      "x": -1645,
+      "y": 3084.252470915017,
+      "isGray": false
+    },
+    {
+      "id": "Disponibilidad Fisica Palas",
+      "label": "Disponibilidad Física [%]",
+      "x": -1645,
+      "y": 2823.6686924303826,
+      "isGray": false
+    },
+    {
+      "id": "Factor De Carga MLP",
+      "label": "Factor de Carga [kt]",
+      "x": 1432,
+      "y": 1733.2620790841133,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Ciclo Caex",
+      "label": "Tiempo de Ciclo [min]",
+      "x": 1432,
+      "y": 1442.878284190782,
+      "isGray": false
+    },
+    {
+      "id": "Demora Prog Caex",
+      "label": "Demora Programada [h]",
+      "x": 1432,
+      "y": 3196.6161128559947,
+      "isGray": false
+    },
+    {
+      "id": "Demora Nprog Caex",
+      "label": "Demora No Programada [h]",
+      "x": 1432,
+      "y": 2470.4458915598075,
+      "isGray": false
+    },
+    {
+      "id": "Perdida Operacional Caex",
+      "label": "Pérdida Operacional [h]",
+      "x": 1432,
+      "y": 2702.1005232639154,
+      "isGray": false
+    },
+    {
+      "id": "Reserva Caex",
+      "label": "Reserva [h]",
+      "x": 1432,
+      "y": 2981.5635303691392,
+      "isGray": false
+    },
+    {
+      "id": "Toneladas Pase Palas Hidraulicas",
+      "label": "Toneladas por Pase [t]",
+      "x": -2007,
+      "y": 1253.5985446579634,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Carga Palas Hidraulicas",
+      "label": "Tiempo de Carga [min]",
+      "x": -2007,
+      "y": 1431.1815301112185,
+      "isGray": false
+    },
+    {
+      "id": "N Pases Palas Hidraulicas",
+      "label": "N° Pases",
+      "x": -2007,
+      "y": 1604.4747928782258,
+      "isGray": false
+    },
+    {
+      "id": "Demoras Total Palas Hidraulicas",
+      "label": "Demoras Total [h]",
+      "x": -2007,
+      "y": 2169.349848965399,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Perdida Operacional Palas Hidraulicas",
+      "label": "Pérdida Operacional [h]",
+      "x": -2007,
+      "y": 1838.0694293752522,
+      "isGray": false
+    },
+    {
+      "id": "Reserva Palas Hidraulicas",
+      "label": "Reserva [h]",
+      "x": -2007,
+      "y": 2002.2728952980221,
+      "isGray": false
+    },
+    {
+      "id": "Toneladas Pase Palas Electricas",
+      "label": "Toneladas por Pase [t]",
+      "x": -2007,
+      "y": 2592.5972704751493,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Carga Palas Electricas",
+      "label": "Tiempo de Carga [min]",
+      "x": -2007,
+      "y": 2772.886320153228,
+      "isGray": false
+    },
+    {
+      "id": "N Pases Palas Electricas",
+      "label": "N° Pases",
+      "x": -2007,
+      "y": 2410.583865513499,
+      "isGray": false
+    },
+    {
+      "id": "Demoras Total Palas Electricas",
+      "label": "Demoras Total [h]",
+      "x": -2007,
+      "y": 3002.2557338991114,
+      "isGray": false
+    },
+    {
+      "id": "Reserva Palas Electricas",
+      "label": "Reserva [h]",
+      "x": -2007,
+      "y": 3193.117977450714,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Variable Total",
+      "label": "Tiempo Variable [min]",
+      "x": 1770,
+      "y": 1566.813017050336,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Fijo Total",
+      "label": "Tiempo Fijo [min]",
+      "x": 1770,
+      "y": 1164.7336575365496,
+      "isGray": false
+    },
+    {
+      "id": "Cola Chanc Caex",
+      "label": "Cola en Chancado [h]",
+      "x": 1770,
+      "y": 2626.758874564799,
+      "isGray": false
+    },
+    {
+      "id": "Cola Pala Caex",
+      "label": "Cola Espera Pala [h]",
+      "x": 1770,
+      "y": 2808.0458278952374,
+      "isGray": false
+    },
+    {
+      "id": "Distancia Media",
+      "label": "Distancia Media [km]",
+      "x": 2137,
+      "y": 1742.2780213331218,
+      "isGray": false
+    },
+    {
+      "id": "Velocidad Caex",
+      "label": "Velocidad [kmh]",
+      "x": 2137,
+      "y": 1513.0815083236084,
+      "isGray": false
+    },
+    {
+      "id": "Distancia Vacio",
+      "label": "Distancia Vacío [km]",
+      "x": 2479,
+      "y": 1828.3597770973624,
+      "isGray": false
+    },
+    {
+      "id": "Distancia Cargado",
+      "label": "Distancia Cargado [km]",
+      "x": 2479,
+      "y": 1639.8123548963108,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Descarga Total",
+      "label": "Tiempo Descarga [min]",
+      "x": 2137,
+      "y": 982.8578289099142,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Carga Total",
+      "label": "Tiempo de Carga [min]",
+      "x": 2137,
+      "y": 1158.1509800856372,
+      "isGray": false
+    },
+    {
+      "id": "Tiempo Aculatamiento Total",
+      "label": "Tiempo de Aculatamiento [min]",
+      "x": 2137,
+      "y": 1337.4148681869835,
+      "isGray": false
+    },
+    {
+      "id": "Caex",
+      "label": "Caex",
+      "x": 780.1671753799573,
+      "y": 2122.1114301044704,
+      "isGray": true
+    },
+    {
+      "id": "Palas",
+      "label": "Palas",
+      "x": -902.6559812281783,
+      "y": 2122.1114301044713,
+      "isGray": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "Movimiento Mina MLP",
+      "target": "Caex",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Mina MLP",
+      "target": "Palas",
+      "side": "left"
+    },
+    {
+      "source": "Movimiento Mina MLP",
+      "target": "Extraccion Mina",
+      "side": "auto"
+    },
+    {
+      "source": "Movimiento Mina MLP",
+      "target": "Remanejo",
+      "side": "auto"
+    },
+    {
+      "source": "Palas",
+      "target": "Movimiento Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Palas",
+      "target": "Movimiento Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Caex",
+      "target": "Disponibilidad Fisica Caex",
+      "side": "right"
+    },
+    {
+      "source": "Caex",
+      "target": "Rendimiento Caex",
+      "side": "right"
+    },
+    {
+      "source": "Caex",
+      "target": "Uebd Caex",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Palas Hidraulicas",
+      "target": "Rendimiento Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Movimiento Palas Hidraulicas",
+      "target": "Uebd Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Movimiento Palas Hidraulicas",
+      "target": "Disponibilidad Fisica Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Palas Hidraulicas",
+      "target": "Toneladas Pase Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Palas Hidraulicas",
+      "target": "Tiempo Carga Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Palas Hidraulicas",
+      "target": "N Pases Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Uebd Palas Hidraulicas",
+      "target": "Demoras Total Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Uebd Palas Hidraulicas",
+      "target": "Tiempo Perdida Operacional Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Uebd Palas Hidraulicas",
+      "target": "Reserva Palas Hidraulicas",
+      "side": "left"
+    },
+    {
+      "source": "Movimiento Palas Electricas",
+      "target": "Rendimiento Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Movimiento Palas Electricas",
+      "target": "Uebd Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Movimiento Palas Electricas",
+      "target": "Disponibilidad Fisica Palas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Palas Electricas",
+      "target": "Toneladas Pase Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Palas Electricas",
+      "target": "Tiempo Carga Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Palas Electricas",
+      "target": "N Pases Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Uebd Palas Electricas",
+      "target": "Demoras Total Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Uebd Palas Electricas",
+      "target": "Reserva Palas Electricas",
+      "side": "left"
+    },
+    {
+      "source": "Rendimiento Caex",
+      "target": "Factor De Carga MLP",
+      "side": "right"
+    },
+    {
+      "source": "Rendimiento Caex",
+      "target": "Tiempo Ciclo Caex",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Ciclo Caex",
+      "target": "Tiempo Variable Total",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Ciclo Caex",
+      "target": "Tiempo Fijo Total",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Variable Total",
+      "target": "Distancia Media",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Variable Total",
+      "target": "Velocidad Caex",
+      "side": "right"
+    },
+    {
+      "source": "Distancia Media",
+      "target": "Distancia Vacio",
+      "side": "right"
+    },
+    {
+      "source": "Distancia Media",
+      "target": "Distancia Cargado",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Fijo Total",
+      "target": "Tiempo Descarga Total",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Fijo Total",
+      "target": "Tiempo Carga Total",
+      "side": "right"
+    },
+    {
+      "source": "Tiempo Fijo Total",
+      "target": "Tiempo Aculatamiento Total",
+      "side": "right"
+    },
+    {
+      "source": "Uebd Caex",
+      "target": "Demora Prog Caex",
+      "side": "right"
+    },
+    {
+      "source": "Uebd Caex",
+      "target": "Demora Nprog Caex",
+      "side": "right"
+    },
+    {
+      "source": "Uebd Caex",
+      "target": "Perdida Operacional Caex",
+      "side": "right"
+    },
+    {
+      "source": "Uebd Caex",
+      "target": "Reserva Caex",
+      "side": "right"
+    },
+    {
+      "source": "Perdida Operacional Caex",
+      "target": "Cola Chanc Caex",
+      "side": "right"
+    },
+    {
+      "source": "Perdida Operacional Caex",
+      "target": "Cola Pala Caex",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Mina",
+      "target": "Extraccion Mina F9se",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Mina",
+      "target": "Extraccion Mina F10n",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Mina",
+      "target": "Extraccion Mina F11w",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Mina",
+      "target": "Extraccion Mina F12",
+      "side": "right"
+    }
+  ]
+}

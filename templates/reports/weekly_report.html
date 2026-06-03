@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% from "macros/formatting.html" import format_number %}
+{% block content %}
+<div class="container-fluid dashboard-container use-amsa-bg">
+  <!-- Existing header -->
+  <div class="row bg-light py-2 mb-3">
+      <div class="col-12 col-md-12 text-center">
+          <h1 class="text-secondary h3 mb-1">REPORTE SEMANAL</h1>
+          <p class="text-muted mb-0 small">{{table_group_headers[3]}}</p>
+      </div>
+  </div>
+
+  <!-- Updated Table Section with Dynamic Data -->
+  <div class="card shadow-sm mb-3">
+      <div class="card-body p-0">
+          <div class="table-responsive">
+              <table class="table table-sm table-hover border-light mb-0">
+                  <thead class="bg-light">
+                      <tr>
+                          <th colspan="3"></th>
+                          <th colspan="3" class="text-center">
+                              <h6 class="text-secondary mb-0">{{table_group_headers[0]}}</h6>
+                          </th>
+                          <th colspan="4" class="text-center">
+                              <h6 class="text-secondary mb-0">{{table_group_headers[1]}}</h6>
+
+                          </th>
+                          <th colspan="3" class="text-center">
+                              <h6 class="text-secondary mb-0">{{table_group_headers[2]}}</h6>
+                          </th>
+                      </tr>
+                      <tr>
+                          <th></th>
+                          <th>Indicador</th>
+                          <th>Unidad</th>
+                          <th>Real</th>
+                          <th>Mensual</th>
+                          <th>Var</th>
+                          <th>Real</th>
+                          <th>Mensual</th>
+                          <th>Ppto</th>
+                          <th>Var vs. PM</th>
+                          <th>Var vs. Ppto</th>
+                          <th>Real</th>
+                          <th>Ppto</th>
+                          <th>Var</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      <!-- Mina Section -->
+                      <tr>
+                          <td class="bg-secondary text-white" style="width: 10px;" rowspan="5">
+                              <div class="vertical-text">Mina</div>
+                          </td>
+                      </tr>
+                      {% for item in table_data[:4] %}
+                          <tr>
+                              <td>{{ item.indicador }}</td>
+                              <td>{{ item.unidad }}</td>
+                              <td>{{ format_number(item.fwtd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.fwtd_mensual, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.indicador == 'Make Up Agua Fresca' %}
+                                              {% if item.fwtd_var > 0.03 %}bg-danger
+                                              {% elif item.fwtd_var >= -0.03 and item.fwtd_var <= 0.03 %}bg-warning
+                                              {% else %}bg-success{% endif %}
+                                          {% else %}
+                                              {% if item.fwtd_var > 0.03 %}bg-success
+                                              {% elif item.fwtd_var >= -0.03 and item.fwtd_var <= 0.03 %}bg-warning
+                                              {% else %}bg-danger{% endif %}
+                                          {% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.fwtd_var * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td>{{ format_number(item.mtd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.mtd_mensual, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.mtd_ppto, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.mtd_var_pm >= 0 %}bg-success
+                                          {% elif item.mtd_var_pm >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.mtd_var_pm * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.mtd_var_ppto >= 0 %}bg-success
+                                          {% elif item.mtd_var_ppto >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.mtd_var_ppto * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td>{{ format_number(item.ytd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.ytd_ppto, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.ytd_var >= 0 %}bg-success
+                                          {% elif item.ytd_var >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.ytd_var * 100) }}</span>
+                                  </div>
+                              </td>
+                          </tr>
+                      {% endfor %}
+
+                      <!-- Concentradora Section -->
+                      <tr>
+                          <td class="bg-secondary text-white" style="width: 10px;" rowspan="12">
+                              <div class="vertical-text">Concentradora</div>
+                          </td>
+                      </tr>
+                      {% for item in table_data[4:15] %}
+                          <tr>
+                              <td>{{ item.indicador }}</td>
+                              <td>{{ item.unidad }}</td>
+                              <td>{{ format_number(item.fwtd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.fwtd_mensual, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.indicador == 'Make Up Agua Fresca' %}
+                                              {% if item.fwtd_var > 0.03 %}bg-danger
+                                              {% elif item.fwtd_var >= -0.03 and item.fwtd_var <= 0.03 %}bg-warning
+                                              {% else %}bg-success{% endif %}
+                                          {% else %}
+                                              {% if item.fwtd_var > 0.03 %}bg-success
+                                              {% elif item.fwtd_var >= -0.03 and item.fwtd_var <= 0.03 %}bg-warning
+                                              {% else %}bg-danger{% endif %}
+                                          {% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.fwtd_var * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td>{{ format_number(item.mtd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.mtd_mensual, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.mtd_ppto, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.mtd_var_pm >= 0 %}bg-success
+                                          {% elif item.mtd_var_pm >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.mtd_var_pm * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.mtd_var_ppto >= 0 %}bg-success
+                                          {% elif item.mtd_var_ppto >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.mtd_var_ppto * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td>{{ format_number(item.ytd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.ytd_ppto, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.ytd_var >= 0 %}bg-success
+                                          {% elif item.ytd_var >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.ytd_var * 100) }}</span>
+                                  </div>
+                              </td>
+                          </tr>
+                      {% endfor %}
+
+                      <!-- TFT Section -->
+                      <tr>
+                          <td class="bg-secondary text-white" style="width: 10px;" rowspan="4">
+                              <div class="vertical-text">TFT</div>
+                          </td>
+                      </tr>
+                      {% for item in table_data[15:] %}
+                          <tr>
+                              <td>{{ item.indicador }}</td>
+                              <td>{{ item.unidad }}</td>
+                              <td>{{ format_number(item.fwtd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.fwtd_mensual, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.fwtd_var >= 0 %}bg-success
+                                          {% elif item.fwtd_var >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.fwtd_var * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td>{{ format_number(item.mtd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.mtd_mensual, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.mtd_ppto, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.mtd_var_pm >= 0 %}bg-success
+                                          {% elif item.mtd_var_pm >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.mtd_var_pm * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.mtd_var_ppto >= 0 %}bg-success
+                                          {% elif item.mtd_var_ppto >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.mtd_var_ppto * 100) }}</span>
+                                  </div>
+                              </td>
+                              <td>{{ format_number(item.ytd_real, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td>{{ format_number(item.ytd_ppto, {'decimals': 2, 'thousands_separator': true}) }}</td>
+                              <td class="var-cell">
+                                  <div class="var-wrapper">
+                                      <span class="dot 
+                                          {% if item.ytd_var >= 0 %}bg-success
+                                          {% elif item.ytd_var >= -0.03 %}bg-warning
+                                          {% else %}bg-danger{% endif %}">
+                                      </span>
+                                      <span class="var-value">{{ "%.2f%%"|format(item.ytd_var * 100) }}</span>
+                                  </div>
+                              </td>
+                          </tr>
+                      {% endfor %}
+                  </tbody>
+              </table>
+          </div>
+      </div>
+  </div>
+</div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/weekly_report.css') }}">
+{% endblock %}

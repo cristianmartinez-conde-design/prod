@@ -1,0 +1,48 @@
+{# app\templates\weekly_rp\total_kpi_cards.html #}
+{% from "components/kpi_card.html" import kpi_card with context %}
+
+{# 
+   Este componente espera que una variable llamada 'total_kpis'
+   sea pasada desde el controlador/ruta que renderiza proyections.html.
+   
+   total_kpis = {
+       "kpi_data": { "data": [ ...lista de 5 configs de card... ] },
+       "error": "..." | None
+   }
+#}
+
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <h5 class="mb-3">Indicadores Totales</h5>
+        
+        {% if total_kpis.error %}
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                Error cargando indicadores totales: {{ total_kpis.error }}
+            </div>
+        {% elif not total_kpis.kpi_data.data %}
+            <div class="alert alert-info">
+                No hay datos de indicadores totales disponibles.
+            </div>
+        {% else %}
+            {# === MODIFICADO: Se usa row-cols-lg-5 para 5 columnas en desktop === #}
+            {# g-3 (gutter) se mantiene #}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-5 g-3">
+                {% for kpi in total_kpis.kpi_data.data %}
+                    {# === MODIFICADO: Se usa 'col' simple, row-cols se encarga del tamaño === #}
+                    <div class="col">
+                        <div class="metrics-container h-100">
+                            {% if kpi.title and kpi.value is not none %}
+                                {{ kpi_card(kpi) }}
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    Datos incompletos para la card {{ kpi.cia }}.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,85 @@
+{
+  "nodes": [
+    {
+      "id": "Extraccion Total Tonelaje",
+      "label": "Extracción Total [kt]",
+      "x": -915.5694374764922,
+      "y": 1317.490123352264,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Fase 4",
+      "label": "Extracción Fase 4 [kt]",
+      "x": -572,
+      "y": 1030.6118357180073,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Fase 5",
+      "label": "Extracción Fase 5 [kt]",
+      "x": -572,
+      "y": 1224.938702554323,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Fase 6",
+      "label": "Extracción Fase 6 [kt]",
+      "x": -572,
+      "y": 1408.254446216481,
+      "isGray": false
+    },
+    {
+      "id": "Extraccion Fase 7",
+      "label": "Extracción Fase 7 [kt]",
+      "x": -572,
+      "y": 1607.8787797419495,
+      "isGray": false
+    },
+    {
+      "id": "Movimiento Total Tonelaje",
+      "label": "Movimiento Total [kt]",
+      "x": -1192.611827543726,
+      "y": 1662.2240862433987,
+      "isGray": false
+    },
+    {
+      "id": "Remanejo Tonelaje",
+      "label": "Remanejo [kt]",
+      "x": -915.5694374764922,
+      "y": 1844.7054127423048,
+      "isGray": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "Movimiento Total Tonelaje",
+      "target": "Extraccion Total Tonelaje",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Total Tonelaje",
+      "target": "Extraccion Fase 4",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Total Tonelaje",
+      "target": "Extraccion Fase 5",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Total Tonelaje",
+      "target": "Extraccion Fase 6",
+      "side": "right"
+    },
+    {
+      "source": "Extraccion Total Tonelaje",
+      "target": "Extraccion Fase 7",
+      "side": "right"
+    },
+    {
+      "source": "Movimiento Total Tonelaje",
+      "target": "Remanejo Tonelaje",
+      "side": "right"
+    }
+  ]
+}

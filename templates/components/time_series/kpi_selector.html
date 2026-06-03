@@ -1,0 +1,379 @@
+{% macro kpi_selector(config) %}
+<!-- Modal de Información de KPI -->
+<div class="modal fade" id="kpiInfoModal" tabindex="-1" aria-labelledby="kpiInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <!-- El contenido del modal se llenará dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<div class="config-card h-100">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#kpis-tab" type="button">
+                KPIs
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#calculos-tab" type="button">
+                Cálculos
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#graficos-tab" type="button">
+                Gráficos
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#diseno-tab" type="button">
+                Diseño
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content p-3">
+        <!-- Tab KPIs -->
+        <div class="tab-pane fade show active" id="kpis-tab">
+            <div class="mb-3">
+                <label class="form-label">Proceso</label>
+                <select class="form-select" id="proceso-select">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Sub Proceso</label>
+                <select class="form-select" id="subproceso-select">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <h6>KPI Seleccionado</h6>
+                <select multiple="multiple" id="kpi-select" style="width: 100%;">
+                </select>
+                <div id="selected-kpi-tags" class="mt-2"></div>
+            </div>
+            <div class="mb-4">
+                <div class="row g-2">
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label">Fecha Inicio</label>
+                        <input type="date" class="form-control" id="fecha-inicio-a">
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label">Fecha Fin</label>
+                        <input type="date" class="form-control" id="fecha-fin-a">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Agregación de datos</label>
+                        <select class="form-select" id="period-group-select">
+                            <option value="diario">Diario</option>
+                            <option value="semanal">Semanal</option>
+                            <option value="mensual">Mensual</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 border-top">
+                <div class="d-grid">
+                    <button class="btn btn-primary" id="aplicar-filtros">
+                        <i class="fas fa-check me-2"></i>Aplicar
+                    </button>
+                    <br>
+                    <button class="btn btn-primary" id="saveTimeSeriesBtn">
+                        <i class="fas fa-check me-2"></i>Guardar Serie
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Cálculos -->
+        <div class="tab-pane fade" id="calculos-tab">
+            <div class="mb-3">
+                <label class="form-label">Tipo de Cálculo</label>
+                <select class="form-select" id="calculo-select">
+                    <option value="none">Ninguno</option>
+                    <option value="diff">Diferencia: Actual vs Plan</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Periodo Diferencia</label>
+                <select class="form-select" id="periodo-select" disabled>
+                    <option value="St">Semanal</option>
+                    <option value="Ps">Mensual</option>
+                </select>
+            </div>
+
+            <!-- Add color pickers for diff values -->
+            <div id="diff-colors-container" class="mb-3 d-none">
+                <label class="form-label">Colores para Diferencias (Gráfico de Barras)</label>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label small">Valores Positivos</label>
+                        <input type="color" class="form-control form-control-color w-100" id="diff-positive-color"
+                            value="#28a745">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Valores Negativos</label>
+                        <input type="color" class="form-control form-control-color w-100" id="diff-negative-color"
+                            value="#dc3545">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Gráficos -->
+        <div class="tab-pane fade" id="graficos-tab">
+            <div class="mb-3">
+                <label class="form-label">KPI a Estilizar</label>
+                <select class="form-select" id="kpi-to-style-select">
+                    <!-- Options will be populated dynamically -->
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tipo de gráfico</label>
+                <select class="form-select" id="chart-type-select">
+                    <option value="line">Line</option>
+                    <option value="bar">Bar</option>
+                </select>
+            </div>
+            <!-- Add this container for plan chart type selectors -->
+            <div id="plan-chart-types">
+                <!-- Plan chart type selectors will be added here dynamically -->
+            </div>
+        </div>
+
+        <!-- Tab Diseño -->
+        <div class="tab-pane fade" id="diseno-tab">
+            <div class="mb-3">
+                <label class="form-label">Cuadrícula</label>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="show-grid-checkbox" checked>
+                    <label class="form-check-label" for="show-grid-checkbox">
+                        Mostrar Cuadrícula
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Posición de Leyenda</label>
+                <select class="form-select" id="legend-position-select">
+                    <option value="top">Superior</option>
+                    <option value="bottom">Inferior</option>
+                    <option value="left">Izquierda</option>
+                    <option value="right">Derecha</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tamaño de Puntos</label>
+                <input type="range" class="form-range" id="point-size-range" min="1" max="10" value="3" step="0.5">
+                <div class="small text-muted text-center" id="point-size-value">3px</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Grosor de Líneas</label>
+                <input type="range" class="form-range" id="line-width-range" min="0.5" max="5" value="2" step="0.5">
+                <div class="small text-muted text-center" id="line-width-value">2px</div>
+            </div>
+
+            <!-- New design options -->
+            <div class="mb-3">
+                <label class="form-label">Estilo de Fuente</label>
+                <select class="form-select" id="font-family-select">
+                    <option value="'Helvetica Neue', Arial">Helvetica</option>
+                    <option value="Arial">Arial</option>
+                    <option value="'Times New Roman'">Times New Roman</option>
+                    <option value="'Courier New'">Courier New</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tamaño de Fuente</label>
+                <input type="range" class="form-range" id="font-size-range" min="8" max="16" value="12" step="1">
+                <div class="small text-muted text-center" id="font-size-value">12px</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Rotación de Etiquetas X</label>
+                <input type="range" class="form-range" id="x-rotation-range" min="0" max="90" value="0" step="15">
+                <div class="small text-muted text-center" id="x-rotation-value">0°</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Animaciones</label>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="enable-animations-checkbox" checked>
+                    <label class="form-check-label" for="enable-animations-checkbox">
+                        Habilitar Animaciones
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Estilo de Tooltip</label>
+                <select class="form-select" id="tooltip-style-select">
+                    <option value="light">Claro</option>
+                    <option value="dark">Oscuro</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aplicar button at the bottom -->
+
+</div>
+
+<style>
+    /* Estilos para el selector de KPI */
+    .kpi-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding-right: 8px;
+    }
+
+    .circles-container {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        margin-left: 12px;
+        padding: 2px;
+        cursor: pointer;
+    }
+
+    .certification-circle {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-left: 2px;
+        transition: transform 0.2s ease;
+    }
+
+    .circles-container:hover .certification-circle {
+        transform: scale(1.2);
+    }
+
+    /* Estilos del tooltip */
+    .tooltip.custom-tooltip {
+        opacity: 1;
+        pointer-events: auto !important;
+        position: absolute;
+        width: 300px !important;
+    }
+
+    .tooltip.custom-tooltip .tooltip-inner {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+        width: 300px;
+        max-width: 300px;
+        min-width: 300px;
+        text-align: left;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: #1a202c;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Estilos del modal */
+    .modal-dialog {
+        max-width: 600px;
+    }
+
+    .modal-dialog-centered {
+        display: flex;
+        align-items: center;
+        min-height: calc(100% - 1rem);
+    }
+
+    @media (min-width: 576px) {
+        .modal-dialog-centered {
+            min-height: calc(100% - 3.5rem);
+        }
+    }
+
+    .kpi-info {
+        padding: 1rem;
+    }
+
+    .info-section {
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background-color: #f8fafc;
+        border-radius: 0.5rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-title {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+    }
+
+    .info-section p {
+        margin-bottom: 0.5rem;
+        line-height: 1.5;
+    }
+
+    .info-section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section strong {
+        color: #4a5568;
+    }
+
+    /* Reset and override Select2 styles */
+    #kpi-select+.select2-container {
+        width: 100% !important;
+    }
+
+    #kpi-select+.select2-container .select2-selection {
+        min-height: 35px !important;
+        height: auto;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+    }
+
+    #kpi-select+.select2-container .select2-selection__choice {
+        background: #f0f0f0 !important;
+        border: 1px solid #ddd !important;
+        border-radius: 3px !important;
+        padding: 2px 6px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+
+    #kpi-select+.select2-container .select2-selection__choice__remove {
+        border: none !important;
+        background: none !important;
+        padding: 0 3px !important;
+        margin-right: 3px !important;
+        color: #666 !important;
+        font-size: 12px !important;
+    }
+
+    #kpi-select+.select2-container .select2-selection__choice__remove:hover {
+        color: #333 !important;
+        background: none !important;
+    }
+
+    .select2-dropdown {
+        border-color: #ced4da !important;
+    }
+
+    .select2-results__option {
+        padding: 4px 8px !important;
+        font-size: 13px !important;
+    }
+</style>
+{% endmacro %}

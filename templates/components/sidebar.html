@@ -1,0 +1,233 @@
+{% from "components/icons.html" import 
+    home_icon,
+    user_circle_icon,
+    report_incident_icon,
+    logout_icon,
+    reportes_compania,
+    mis_analisis,
+    mi_storage,
+    espacio_de_trabajo,
+    descarga_de_datos,
+    data_streaming,
+    panel_administracion,
+    time_series_icon,
+    value_trees_icon,
+    control_charts_icon,
+    pivot_table_icon,
+    mine_to_port_icon,
+    home_v2,
+    reportes,
+    centro_datos,
+    analisis,
+    dashboard_tiempo_real,
+    panel_administracion_v2,
+    soporte,
+    cerrar_sesion_v2,
+    colapsable,
+    brand_logo,
+    collapse_arrow,
+    catalog,
+	cohete
+%}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+
+<div id="sidebar" class="d-flex flex-column flex-shrink-0 p-3 bg-sidebar">
+    <ul class="nav nav-pills flex-column mb-auto">
+        <!-- Dashboard / Home -->
+        {% if has_perm(Permission.VER_HOME) %}
+        <li class="nav-item sidebar-icon-container">
+            <a class="nav-link {{ 'active' if request.endpoint == 'views.home' }}" 
+               href="{{ url_for('views.home') }}">
+                {{ home_v2("bi me-2", color="#ECA928") }}
+                <span class="fw-bold">Home</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <!-- Reportes (expansible con submenú) -->
+        {% if has_perm(Permission.VER_REPORTES) or has_perm(Permission.VER_CARGA_DATOS_SECCION) %}
+        <li class="nav-item sidebar-icon-container has-submenu">
+            <a class="nav-link d-flex align-items-center" href="#reportesmenu" data-bs-toggle="collapse">
+                {{ reportes("bi me-2", color="#ECA928") }}
+                <span class="fw-bold">Reportes</span>
+            </a>
+            <ul class="collapse btn-toggle-nav list-unstyled fw-normal pb-1" id="reportesmenu">
+                {% if has_perm(Permission.VER_REPORTES) %}
+                <li class="nav-item sidebar-icon-container">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'reports.index' }}" 
+                       href="{{ url_for('reports.index') }}">
+                        <span>Reportes compañía</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if has_perm(Permission.VER_CARGA_DATOS_SECCION) and has_perm(Permission.CARGAR_DATOS) %}
+                <li class="nav-item sidebar-icon-container">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'upload.index' }}" 
+                       href="{{ url_for('upload.index') }}">
+                        <span>Carga de Datos</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </li>
+        {% endif %}
+
+        <!-- DESCARGA DE DATOS - Con su propio permiso de sección -->
+        {% if has_perm(Permission.VER_DESCARGA_DATOS_SECCION) %}
+            {% if has_perm(Permission.DESCARGAR_DATOS) %}
+            <li class="nav-item sidebar-icon-container">
+                <a class="nav-link {{ 'active' if request.endpoint == 'download.index' }}" 
+                href="{{ url_for('download.index') }}">
+                    {{ centro_datos("bi me-2", color="#ECA928") }}
+                    <span class="fw-bold">Descarga de Datos</span>
+                </a>
+            </li>
+            {% endif %}
+        {% endif %}       
+
+        <!-- Patrones y Tendencias (submenu) -->
+        {% if has_perm(Permission.VER_ARBOLES) or has_perm(Permission.VER_PROYECCIONES) or has_perm(Permission.VER_ANALISIS) %}
+        <li class="nav-item sidebar-icon-container has-submenu">
+            <a class="nav-link d-flex align-items-center" href="#analisismenu" data-bs-toggle="collapse">
+                {{ dashboard_tiempo_real("bi me-2", color="#ECA928") }}
+                <span class="fw-bold">Análisis</span>
+            </a>
+            <ul class="collapse btn-toggle-nav list-unstyled fw-normal pb-1" id="analisismenu">
+                <!-- <li class="nav-item sidebar-icon-container">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'views.time_series' }}" 
+                       href="{{ url_for('views.time_series') }}">
+                        <span>Series de Tiempo</span>
+                    </a>
+                </li> -->
+
+                {% if has_perm(Permission.VER_ARBOLES) %}
+                <li class="nav-item sidebar-icon-container">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'views.value_trees' }}" 
+                       href="{{ url_for('views.value_trees') }}">
+                        <span>Árboles de Valor</span>
+                    </a>
+                </li>
+                {% endif %}
+                 
+                {% if has_perm(Permission.VER_PROYECCIONES) %}
+                <li class="nav-item sidebar-icon-container" hidden>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'weeklyrp.proyecciones' }}" 
+                       href="{{ url_for('weeklyrp.proyecciones') }}">
+                        <span>Proyecciones</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                </li>
+
+				{% if has_perm(Permission.VER_SERIES_DE_TIEMPO) %}
+                <li class="nav-item sidebar-icon-container">
+                    <a href="{{ url_for('time_series_plots.time_series_plots_index') }}" class="link-light rounded d-flex align-items-center justify-content-between">
+                        <span>Series de Tiempo</span>
+                        <span class="d-flex align-items-center ms-auto">
+                        </span>
+                    </a>
+                </li>
+				{% endif %}
+
+                {% if has_perm(Permission.VER_SERIES_DE_TIEMPO) %}
+                <li class="nav-item sidebar-icon-container">
+                    <a href="{{ url_for('dynamic_table.dynamic_table_index') }}" class="link-light rounded d-flex align-items-center justify-content-between">
+                        <span>Tablas Dinámicas</span>
+                        <span class="d-flex align-items-center ms-auto">
+                        </span>
+                    </a>
+                </li>
+				{% endif %}
+
+				{% if has_perm(Permission.VER_SERIES_RESULTADOS) %}
+				<li class="nav-item sidebar-icon-container">
+					<a href="{{url_for('results.results_index')}}" class="link-light rounded" tabindex="-1"> Resultados                
+					  <span class="d-flex align-items-center ms-auto">
+					  </span>
+					</a>
+				</li>
+				{% endif %}
+
+                <!-- <li class="nav-item sidebar-icon-container">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'views.control_charts' }}" 
+                       href="{{ url_for('views.control_charts') }}">
+                        <span>Cartas de Control</span>
+                    </a>
+                </li> -->
+            </ul>
+        </li>
+        {% endif %}
+
+        <!-- Catalogo -->
+        {% if has_perm(Permission.VER_CATALOGO) %}
+        <li class="nav-item sidebar-icon-container">
+            <a class="nav-link {{ 'active' if request.endpoint == 'views.data_catalog' }}" 
+               href="{{ url_for('views.data_catalog') }}">
+               {{ catalog("bi me-2", color="#ECA928") }}
+               <span class="fw-bold">Catálogo de datos</span>
+            </a>
+        </li>
+        {% endif %}
+        
+
+
+
+        
+        <!-- COMENTADO TEST -->
+<!--             <li class="nav-item sidebar-icon-container">
+                <a class="nav-link {% if request.endpoint == 'true_data.index' %}active{% endif %}"
+                    href="{{ url_for('true_data.index') }}">
+                   {{ data_streaming("sidebar-icon icon-bg-gray", color="#EAEAEA") }}
+                    <span>Data Streaming</span>
+                </a>
+            </li> -->
+
+
+
+
+
+        <!-- Panel Admin -->
+        {% if has_perm(Permission.GESTIONAR_USUARIOS) or has_perm(Permission.GESTIONAR_ROLES) or has_perm(Permission.GESTIONAR_CONFIGURACION) or current_user.role == 'admin' %}
+        <li class="nav-item sidebar-icon-container">
+            <a class="nav-link {{ 'active' if request.endpoint.startswith('admin.') }}"
+               href="{{ url_for('admin.admin_panel') }}">
+                {{ panel_administracion_v2("bi me-2", color="#ECA928") }}
+                <span class="fw-bold">Panel Administración</span>
+            </a>
+        </li>
+        {% endif %}
+
+		<!-- Reportar Incidencia -->
+		{% if has_perm(Permission.VER_DASHBOARD) or has_perm(Permission.VER_HOME) or has_perm(Permission.VER_ANALISIS) %}
+		<li class="nav-item sidebar-icon-container">
+			<a class="nav-link {% if request.endpoint == 'create_ticket.index' %}active{% endif %}" 
+				href="{{ url_for('create_ticket.index') }}">
+				{{ soporte("bi me-2", color="#ECA928") }}
+				<span class="fw-bold">Soporte</span>
+			</a>
+		</li>
+		{% endif %}
+    </ul>
+
+
+    <!-- Bottom items -->
+    <!-- <ul class="nav flex-column mt-auto bottom-nav">
+        <li class="nav-item sidebar-icon-container">
+            <a class="nav-link text-danger" href="{{ url_for('views.welcome') }}">
+               {{ cerrar_sesion_v2("bi me-2", color="#ECA928") }}
+                <span class="fw-bold">Cerrar sesión</span>
+            </a>
+        </li>
+        <li class="nav-item sidebar-icon-container">
+            <div class="nav-link">
+                {{ user_circle_icon("sidebar-icon") }}
+                <span style="display: block; max-width: 150px; word-wrap: break-word; overflow-wrap: break-word; white-space: normal; line-height: 1.2;">{{ current_user.name }}</span>
+            </div>
+        </li>
+    </ul> -->
+</div>
+</nav>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">

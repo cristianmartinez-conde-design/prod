@@ -1,0 +1,217 @@
+.config-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.chart-wrapper {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    height: 400px;
+    position: relative;
+}
+
+/* Add specific styles for distribution and boxplot charts */
+#distribution-content .chart-wrapper,
+#boxplot-content .chart-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    aspect-ratio: 1.2 / 1;
+    height: auto;
+    min-height: 300px;
+    max-height: 600px;
+}
+
+@media (max-width: 768px) {
+    #distribution-content .chart-wrapper,
+    #boxplot-content .chart-wrapper {
+        aspect-ratio: auto;
+        height: 400px;
+        max-width: 100%;
+    }
+}
+
+.chart-title {
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+#line-visibility-controls {
+    padding: 1rem 0;
+}
+
+#line-visibility-controls hr:last-child {
+    display: none;
+}
+
+.form-check-label {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+/* Estilos para Select2 */
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+    background-color: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    min-height: 38px;
+    padding: 0.375rem 0.75rem;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    padding: 2px 8px;
+    margin: 2px 4px 2px 0;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    margin-right: 5px;
+    color: #6c757d;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #0074B9;
+    color: white;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    padding: 0.375rem 0.75rem;
+}
+
+.select2-dropdown {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Estilos para los círculos de certificación */
+.certification-circle {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-left: 2px;
+    transition: transform 0.2s ease;
+}
+
+.circles-container {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    margin-left: 12px;
+    padding: 2px;
+    cursor: pointer;
+}
+
+.circles-container:hover .certification-circle {
+    transform: scale(1.2);
+}
+
+/* Estilos para el tooltip */
+.tooltip.custom-tooltip {
+    opacity: 1;
+    pointer-events: auto !important;
+}
+
+.tooltip.custom-tooltip .tooltip-inner {
+    background: white;
+    color: #1a202c;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    max-width: 300px;
+    text-align: left;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+}
+
+.tooltip-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tooltip-text {
+    color: #4a5568;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.tooltip-button {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Estilos para el modal */
+.modal-dialog {
+    max-width: 600px;
+}
+
+.kpi-info {
+    padding: 1rem;
+}
+
+.info-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background-color: #f8fafc;
+    border-radius: 0.5rem;
+}
+
+.info-title {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+}
+
+.info-section p {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+    color: #4a5568;
+}
+
+/* Estilos para las opciones del KPI */
+.kpi-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 6px 8px;
+}
+
+.kpi-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

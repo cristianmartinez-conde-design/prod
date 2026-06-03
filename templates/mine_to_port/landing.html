@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% from "components/icons.html" import 
+    mine_to_port_icon,
+    value_trees_icon
+%}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mine_to_port/landing.css') }}">
+{% endblock %}
+
+{% block title %}GIO - Mine to Port - Diario{% endblock %}
+
+{% block styles %}
+<style>
+    .mine-to-port-landing {
+        padding: 2rem 0;
+    }
+
+    .landing-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .landing-title {
+        font-size: 2.5rem;
+        color: #006064;
+        margin-bottom: 1rem;
+    }
+
+    .landing-subtitle {
+        font-size: 1.2rem;
+        color: #666;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        padding: 0 1rem;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        text-align: center;
+        transition: transform 0.3s ease;
+        cursor: pointer;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        color: #006064;
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        color: #006064;
+        margin-bottom: 1rem;
+    }
+
+    .feature-description {
+        color: #666;
+        margin-bottom: 1.5rem;
+        min-height: 70px;
+    }
+
+    .feature-link {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        background: #006064;
+        color: white;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: background 0.3s ease;
+        width: 150px;
+    }
+
+    .feature-link:hover {
+        background: #004d4d;
+        color: white;
+        text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+        .landing-title {
+            font-size: 2rem;
+        }
+        
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mine-to-port-landing">
+    <div class="landing-header">
+        <h1 class="landing-title">Mine to Port - Diario</h1>
+        <p class="landing-subtitle">
+            Visualiza y analiza los indicadores clave del proceso minero desde la mina hasta el puerto
+        </p>
+    </div>
+
+    <div class="features-grid">
+        <!-- Tablero -->
+        <div class="feature-card" onclick="window.location.href='{{ url_for('mine_to_port.dashboard') }}'">
+            <div class="feature-icon">
+                {{ mine_to_port_icon("feature-icon") }}
+            </div>
+            <h2 class="feature-title">Tablero de Indicadores</h2>
+            <p class="feature-description">
+                Monitorea el cumplimiento diario de los KPIs operacionales y su desviación frente al plan semanal.
+            </p>
+            <a href="{{ url_for('mine_to_port.dashboard') }}" class="feature-link">
+                Ver Tablero
+            </a>
+        </div>
+
+        <!-- Árbol -->
+        <div class="feature-card" onclick="window.location.href='{{ url_for('mine_to_port.tree') }}'">
+            <div class="feature-icon">
+                <i class="fas fa-project-diagram" style="font-size: 80px; color: #006064;"></i>
+            </div>
+            <h2 class="feature-title">Proceso Integrado - Plan Diario</h2>
+            <p class="feature-description">
+                Monitorea el cumplimiento diario de los KPIs operacionales y su desviación frente al plan semanal.
+            </p>
+            <a href="{{ url_for('mine_to_port.tree') }}" class="feature-link">
+                Ver Plan
+            </a>
+        </div>
+
+        <!-- Programa Diario -->
+        <div class="feature-card" onclick="window.location.href='{{ url_for('mine_to_port.daily_program') }}'">
+            <div class="feature-icon">
+                <i class="fas fa-calendar-alt" style="font-size: 80px; color: #006064;"></i>
+            </div>
+            <h2 class="feature-title">Programa Diario - Envío de Mineral</h2>
+            <p class="feature-description">
+                Monitorea el cumplimiento diario de los KPIs operacionales y su desviación frente al plan semanal.
+            </p>
+            <a href="{{ url_for('mine_to_port.daily_program') }}" class="feature-link">
+                Ver Programa
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

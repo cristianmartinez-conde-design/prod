@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% from "components/reports_cards.html" import card_featured, card_simple, card_favorite, card_empty %}
+
+{% block title %}CEN - Reportes de Producción{% endblock %}
+
+{% block content %}
+<style>
+#main-content { display: none; }
+#loader { display: flex; align-items: center; justify-content: center; height: 100vh; }
+</style>
+<div id="loader">
+    <div class="spinner-border" role="status"></div>
+</div>
+<div id="main-content">
+    <div class="reports-container">
+        <div class="operational-header-section">
+            <div class="operational-breadcrumb">
+                Análisis &nbsp; <span style="color:#b0bfc7;">&#8250;</span> &nbsp;
+                <a href="#">Reportes</a>
+            </div>
+            <div class="operational-title">Reportes operacionales</div>
+            <div class="operational-subtitle">
+                Accede a los reportes operacionales y métricas de rendimiento
+            </div>
+        </div>
+
+        <div class="favorites-container">
+            <div class="favorites-header">
+                <div class="icon-bg">
+                    <i class="bi bi-star-fill" style="font-size:1.25rem; color:#b58a44;"></i>
+                </div>
+                <div>
+                    <div class="favorites-title">Favoritos</div>
+                    <div class="favorites-subtitle" id="favorites-counter">{{ favorites_count }} reportes guardados</div>
+                </div>
+                <button class="favorites-toggle-btn" type="button" data-bs-toggle="collapse" data-bs-target="#favoritesContent" aria-expanded="true" aria-controls="favoritesContent">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </div>
+            <div id="favoritesContent" class="collapse show favorites-cards-area">
+                {% if reports_favorite and reports_favorite|length > 0 %}
+                <div class="card-list" id="favorites-list">
+                    {% for report in reports_favorite %}
+                        {{ card_favorite(report) }}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div id="empty-favorites-message">
+                    {{ card_empty() }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="featured-container">
+            <div class="featured-header mb-3">
+                <div class="icon-bg">
+                    <i class="bi bi-star" style="font-size:1.3rem; color:#16887a;"></i>
+                </div>
+                <div>
+                    <div class="featured-title">Destacados</div>
+                    <div class="featured-subtitle">Reportes principales con acceso prioritario</div>
+                </div>
+                <div class="featured-actions ms-auto d-flex align-items-center gap-2">
+                    <span class="featured-dot"></span>
+                    <span style="color:#16887a; font-weight:500;">Siempre visibles</span>
+                    <span data-bs-toggle="tooltip" title="Estos reportes no se ocultan" style="cursor:pointer;">
+                        <i class="bi bi-info-circle" style="color:#b0bfc7;"></i>
+                    </span>
+                </div>
+            </div>
+            <div class="card-list">
+                {% for report in reports_featured %}
+                    {{ card_featured(report) }}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="explore-section">
+            <div class="explore-header">Explorar reportes</div>
+            <div class="explore-subheader">Busca y filtra entre todas las categorías disponibles</div>
+            <div class="explore-filters mb-4">
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar por nombre...">
+                <div class="filter-dropdown-container">
+                    <label for="periodicity-filter" class="filter-label">Filtrar por temporalidad</label>
+                    <select id="periodicity-filter" class="form-select">
+                        <option value="">Todas</option>
+                        <option value="Diario">Diario</option>
+                        <option value="Semanal">Semanal</option>
+                        <option value="Mensual">Mensual</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loop de grupos dinámicos -->
+            {% for grupo in grupos_con_reportes %}
+            <div class="category-collapse-container">
+                <div class="category-collapse-header" data-bs-toggle="collapse" data-bs-target="#category{{ grupo.key }}" aria-expanded="true" aria-controls="category{{ grupo.key }}">
+                    <div class="category-icon-bg">
+                        <i class="{{ grupo.icono }}" style="font-size:1.45rem; color:{{ grupo.color }};"></i>
+                    </div>
+                    <div>
+                        <div class="category-title">{{ grupo.titulo }}</div>
+                        <div class="category-subtitle">{{ grupo.reportes|length }} disponibles</div>
+                    </div>
+                    <button class="category-collapse-btn" type="button">
+                        <i class="bi bi-chevron-right chevron-icon"></i>
+                    </button>
+                </div>
+                <div id="category{{ grupo.key }}" class="collapse show">
+                    <div class="additional-table-container">
+                        <table class="additional-table">
+                            <thead>
+                                <tr>
+                                    <th>Reporte</th>
+                                    <th>Descripción</th>
+                                    <th>Hora de Actualización (aprox.)</th>
+                                    <th>Periodicidad</th>
+                                    <th>Favorito</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in grupo.reportes %}
+                                <tr>
+                                    <td>
+                                        {% if report.open_mode == 'tab' or report.open_mode == 'external' %}
+                                            <a href="{{ report.url }}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+                                                <strong>{{ report.title }}</strong>
+                                                <i class="bi bi-box-arrow-up-right" style="font-size:0.95em;vertical-align:middle;"></i>
+                                            </a>
+                                        {% else %}
+                                            <a href="{{ url_for(report.url) }}" style="text-decoration: none; color: inherit;">
+                                                <strong>{{ report.title }}</strong>
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ report.description }}</td>
+                                    <td>{{ report.updated_text }}</td>
+                                    <td>
+                                        {% if report.periodicity == 'Diario' %}
+                                            <span class="badge badge-daily">{{ report.periodicity }}</span>
+                                        {% elif report.periodicity == '1h' %}
+                                            <span class="badge badge-weekly">{{ report.periodicity }}</span>
+                                        {% elif report.periodicity == '3h' %}
+                                            <span class="badge badge-weekly">{{ report.periodicity }}</span>
+                                        {% elif report.periodicity == '1m' %}
+                                            <span class="badge badge-monthly">{{ report.periodicity }}</span>
+                                        {% elif report.periodicity == 'Semanal' %}
+                                            <span class="badge badge-weekly2">{{ report.periodicity }}</span>
+                                        {% else %}
+                                            <span class="badge badge-daily">{{ report.periodicity }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-link p-0 favorite-btn" 
+                                                data-report-id="{{ report.name_id }}"
+                                                data-favorite="{% if report.is_favorite %}true{% else %}false{% endif %}">
+                                            <i class="bi {% if report.is_favorite %}bi-star-fill favorite-active{% else %}bi-star favorite-inactive{% endif %}"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+    document.getElementById('loader').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+
+    try {
+        const loadMs = Math.round(performance.now());
+        const loadSec = (loadMs / 1000).toFixed(2);
+        console.log(`PAGE LOAD TIME: ${loadMs} ms (${loadSec} s) — path: ${location.pathname}`);
+
+        const payload = { path: location.pathname, loadTimeMs: loadMs, ts: new Date().toISOString() };
+        if (navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            navigator.sendBeacon('/api/log_page_load_time', blob);
+        } else {
+            fetch('/api/log_page_load_time', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                keepalive: true
+            }).catch(()=>{});
+        }
+    } catch (err) {
+        console.warn('Page load timing log failed:', err);
+    }
+});
+
+document.querySelectorAll('.card-list .card-custom').forEach(function(card) {
+    var url = card.getAttribute('data-report-url');
+    var openMode = card.getAttribute('data-open-mode') || 'internal';
+    if (url) {
+        card.addEventListener('click', function(e) {
+            if (e.target.tagName.toLowerCase() === 'a') return;
+            if (openMode === 'tab' || openMode === 'external') {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(url, '_blank');
+            } else {
+                window.location.href = url;
+            }
+        });
+    }
+});
+
+// Búsqueda en tabla
+const searchInput = document.getElementById('search-input');
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        var filtro = this.value.toLowerCase();
+        document.querySelectorAll('.additional-table tbody tr').forEach(function(row) {
+            var title = row.querySelector('td:nth-child(1)').textContent.toLowerCase();
+            var desc = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            if (title.includes(filtro) || desc.includes(filtro)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+}
+
+// Filtro por periodicidad
+const periodicityFilter = document.getElementById('periodicity-filter');
+if (periodicityFilter) {
+    periodicityFilter.addEventListener('change', function() {
+        var selectedPeriodicity = this.value;
+        document.querySelectorAll('.additional-table tbody tr').forEach(function(row) {
+            var periodicityCell = row.querySelector('td:nth-child(4)');
+            if (!periodicityCell) return;
+            var periodicityValue = periodicityCell.textContent.trim();
+            if (selectedPeriodicity === '' || periodicityValue === selectedPeriodicity) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+}
+</script>
+
+<script>
+/* instrumentation de recursos / fetch / XHR para detectar llamadas lentas */
+(function() {
+    const MAX_REPORT = 15;
+    const fetchLogs = [];
+    const xhrLogs = [];
+
+    if (window.fetch) {
+        const _fetch = window.fetch.bind(window);
+        window.fetch = function(...args) {
+            const url = args[0];
+            const start = performance.now();
+            return _fetch(...args).then(res => {
+                fetchLogs.push({
+                    type: 'fetch',
+                    url: String(url),
+                    duration: Math.round(performance.now() - start),
+                    status: res && res.status ? res.status : null
+                });
+                return res;
+            }).catch(err => {
+                fetchLogs.push({
+                    type: 'fetch',
+                    url: String(url),
+                    duration: Math.round(performance.now() - start),
+                    error: String(err)
+                });
+                throw err;
+            });
+        };
+    }
+
+    (function() {
+        const origOpen = XMLHttpRequest.prototype.open;
+        const origSend = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+            this._monitor_method = method;
+            this._monitor_url = url;
+            return origOpen.call(this, method, url, ...rest);
+        };
+        XMLHttpRequest.prototype.send = function(body) {
+            const xhr = this;
+            const start = performance.now();
+            function onEnd(evt) {
+                const duration = Math.round(performance.now() - start);
+                xhrLogs.push({
+                    type: 'xhr',
+                    method: xhr._monitor_method,
+                    url: xhr._monitor_url,
+                    duration,
+                    status: xhr.status || null,
+                    event: evt.type
+                });
+                cleanup();
+            }
+            function cleanup() {
+                xhr.removeEventListener('load', onEnd);
+                xhr.removeEventListener('error', onEnd);
+                xhr.removeEventListener('abort', onEnd);
+            }
+            xhr.addEventListener('load', onEnd);
+            xhr.addEventListener('error', onEnd);
+            xhr.addEventListener('abort', onEnd);
+            return origSend.call(this, body);
+        };
+    })();
+
+    function getResourceTimings() {
+        try {
+            return performance.getEntriesByType('resource').map(e => ({
+                type: e.initiatorType || 'resource',
+                name: e.name,
+                duration: Math.round(e.duration),
+                start: Math.round(e.startTime),
+                transferSize: e.transferSize || 0
+            }));
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function reportSlowResources() {
+        const resources = getResourceTimings();
+        const other = []
+            .concat(fetchLogs.map(f => ({ type: f.type, name: f.url, duration: f.duration, meta: f })))
+            .concat(xhrLogs.map(x => ({ type: x.type, name: x.url, duration: x.duration, meta: x })));
+
+        const combined = resources
+            .map(r => ({ type: r.type, name: r.name, duration: r.duration, meta: r }))
+            .concat(other);
+
+        const byName = {};
+        combined.forEach(item => {
+            const key = item.name;
+            if (!byName[key] || (item.duration > byName[key].duration)) byName[key] = item;
+        });
+        const list = Object.values(byName).sort((a, b) => b.duration - a.duration).slice(0, MAX_REPORT);
+
+        console.groupCollapsed(`TOP ${list.length} recursos/llamadas más lentas (ms)`);
+        list.forEach(it => console.log(`${it.duration} ms — [${it.type}] ${it.name}`, it.meta || ''));
+        console.groupEnd();
+
+        try {
+            const payload = {
+                path: location.pathname,
+                pageLoadMs: Math.round(performance.now()),
+                resources: list.map(i => ({ type: i.type, name: i.name, duration: i.duration, meta: i.meta })),
+                ts: new Date().toISOString()
+            };
+            if (navigator.sendBeacon) {
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                navigator.sendBeacon('/api/log_page_load_time', blob);
+            } else {
+                fetch('/api/log_page_load_time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(()=>{});
+            }
+        } catch (err) {
+            console.warn('No se pudo enviar timings al servidor', err);
+        }
+    }
+
+    window.addEventListener('load', function() {
+        setTimeout(reportSlowResources, 1000);
+        setTimeout(reportSlowResources, 4000);
+    });
+})();
+</script>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block scripts %}
+    <script id="reports-data" type="application/json">{{ reports_data_json|safe }}</script>
+    <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}

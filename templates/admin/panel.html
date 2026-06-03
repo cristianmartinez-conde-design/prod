@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block main_class %}no-bg-image{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2>Panel de Administración</h2>
+    
+    <!-- Tabs de navegación -->
+    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="users-tab" data-bs-toggle="tab" 
+                    data-bs-target="#users" type="button" role="tab">
+                Usuarios
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="roles-tab" data-bs-toggle="tab" 
+                    data-bs-target="#roles" type="button" role="tab">
+                Roles
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tickets-tab" data-bs-toggle="tab" 
+                    data-bs-target="#tickets" type="button" role="tab">
+                Tickets
+            </button>
+        </li>
+    </ul>
+
+    <!-- Contenido de los tabs -->
+    <div class="tab-content" id="adminTabsContent">
+        <div class="tab-pane fade show active" id="users" role="tabpanel">
+            {% include 'admin/users_panel.html' %}
+        </div>
+        <div class="tab-pane fade" id="roles" role="tabpanel">
+            {% include 'admin/roles_panel.html' %}
+        </div>
+        <div class="tab-pane fade" id="tickets" role="tabpanel">
+            {% include 'admin/tickets_panel.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

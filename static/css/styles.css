@@ -1,0 +1,1074 @@
+/* Variables globales */
+:root {
+    --sidebar-width: 250px;
+    --sidebar-width-collapsed: 70px;
+    --header-height: 60px;
+    --primary-color: #4f46e5;
+    --secondary-color: #475569;
+    --transition-speed: 0.3s;
+}
+
+/* Layout principal */
+html {
+    font-size: 0.80em; 
+}
+body {
+    min-height: 100vh;
+    background-color: #f8fafc;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.wrapper {
+    display: flex;
+    flex: 1;
+    margin-top: var(--header-height);
+}
+
+/* Header */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    padding: 0 1rem;
+    background: white !important;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    z-index: 1030;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    color: var(--primary-color) !important;
+    padding: 0.5rem 1rem;
+}
+
+/* Sidebar */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: white !important;
+    transition: width var(--transition-speed) ease;
+    border-right: 1px solid rgba(0,0,0,0.1);
+    flex-shrink: 0;
+    position: sticky;
+    top: var(--header-height);
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar.collapsed {
+    width: var(--sidebar-width-collapsed);
+}
+
+.sidebar.collapsed .nav-link span,
+.sidebar.collapsed .sidebar-header span {
+    display: none;
+}
+
+.sidebar-header {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: var(--secondary-color);
+    transition: all var(--transition-speed) ease;
+    white-space: nowrap;
+}
+
+.nav-link i {
+    min-width: 20px;
+    margin-right: 10px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+/* Add a single vertical line to the sidebar */
+.sidebar .position-sticky::before {
+    content: '';
+    position: absolute;
+    left: 40px; /* Adjust this value to position the line */
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #e5e7eb;
+    height: 100%; /* Ensure it extends full height */
+    z-index: 0; /* Place it behind content */
+}
+
+.nav-link:hover {
+    background-color: #f8fafc;
+    color: var(--primary-color);
+}
+
+.nav-link.active {
+    background-color: #eef2ff;
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+/* Submenu */
+.submenu {
+    padding-left: 1rem;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transition-speed) ease;
+    background: white;
+}
+
+.submenu.show {
+    max-height: 500px;
+}
+
+.has-submenu > .nav-link {
+    position: relative;
+    cursor: pointer;
+}
+
+.has-submenu > .nav-link::after {
+    content: '\f107';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    margin-left: auto;
+    transition: transform var(--transition-speed) ease;
+}
+
+.has-submenu.active > .nav-link::after {
+    transform: rotate(-180deg);
+}
+
+.submenu .nav-link {
+    padding-left: 2.5rem;
+    font-size: 0.9rem;
+}
+
+/* Ajustes para móvil */
+@media (max-width: 768px) {
+    .submenu {
+        padding-left: 0;
+        background: rgba(0, 0, 0, 0.02);
+    }
+    
+    .submenu .nav-link {
+        padding-left: 3rem;
+    }
+}
+
+/* Estilos específicos para submenu cuando sidebar está colapsado */
+.sidebar.collapsed .submenu {
+    position: absolute;
+    left: var(--sidebar-width-collapsed);
+    top: 0;
+    background: white;
+    width: 200px;
+    padding: 0.5rem;
+    box-shadow: 4px 4px 10px rgba(0,0,0,0.1);
+    border-radius: 0 4px 4px 0;
+    z-index: 1020;
+    max-height: none;
+    display: none;
+}
+
+.sidebar.collapsed .submenu.show {
+    display: block;
+}
+
+.sidebar.collapsed .has-submenu:hover .submenu {
+    display: block;
+    max-height: none;
+}
+
+/* Ajustes para los items del submenu */
+.submenu .nav-link {
+    padding-left: 2.5rem;
+}
+
+.sidebar.collapsed .submenu .nav-link {
+    padding-left: 1rem;
+}
+
+/* Indicador de submenu */
+.has-submenu > .nav-link::after {
+    content: '\f107';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    margin-left: auto;
+    transition: transform var(--transition-speed) ease;
+}
+
+.has-submenu > .nav-link.active::after {
+    transform: rotate(-180deg);
+}
+
+.sidebar.collapsed .has-submenu > .nav-link::after {
+    display: none;
+}
+
+/* Contenido principal */
+main {
+    flex: 1;
+    padding: 0.8rem;
+    min-width: 0;
+    transition: margin-left var(--transition-speed) ease;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+}
+
+/* Toggle button */
+.sidebar-toggle {
+    position: fixed;
+    bottom: calc(60px + 20px);
+    left: calc(var(--sidebar-width) - 30px);
+    width: 40px;
+    height: 40px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: left var(--transition-speed) ease;
+    z-index: 1021;
+}
+
+.sidebar-toggle.collapsed {
+    left: calc(var(--sidebar-width-collapsed) - 30px);
+}
+
+/* Ajustes para las KPI cards y métricas de seguridad */
+.metrics-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.metrics-container .kpi-card,
+.metrics-container .safety-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem;
+}
+
+.kpi-card .card-body,
+.safety-card .safety-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Ajustes para el contenedor de métricas de seguridad */
+.safety-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.safety-card-header {
+    margin-bottom: 1.5rem;
+}
+
+.safety-card-header h5 {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.metric-item {
+    padding: 1.25rem;
+    text-align: center;
+}
+
+.metric-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 1rem;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.metric-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--secondary-color);
+}
+
+/* Ajustes para el contenedor principal de métricas */
+.row.g-4 {
+    margin: -0.5rem -1rem;
+}
+
+.row.g-4 > [class*="col-"] {
+    padding: 0.5rem 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -250px;
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
+        z-index: 1030;
+        transition: left 0.3s ease;
+        background-color: white !important;
+        width: 250px !important;
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .sidebar.collapsed .nav-link span,
+    .sidebar.collapsed .sidebar-header span {
+        display: block !important;
+    }
+
+    .sidebar.collapsed .nav-link {
+        padding: 0.75rem 1rem !important;
+    }
+
+    .sidebar.collapsed .nav-link i {
+        min-width: 20px;
+        margin-right: 10px !important;
+    }
+
+    .sidebar.show {
+        left: 0;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: var(--header-height);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1025;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+
+    main {
+        padding: 0.5rem;
+    }
+
+    .sidebar-toggle {
+        display: none;
+    }
+
+    .table-responsive {
+        margin: 0 -0.5rem;
+    }
+    
+    .table {
+        font-size: 0.8rem;
+    }
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .kpi-card .card-value {
+        font-size: 1.75rem;
+    }
+    
+    .metric-icon {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .metric-value {
+        font-size: 1.75rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .metrics-container {
+        margin-bottom: 1.5rem;
+    }
+    
+    .kpi-card,
+    .safety-card {
+        padding: 1.25rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .kpi-card .card-value {
+        font-size: 1.5rem;
+    }
+    
+    .metric-value {
+        font-size: 1.5rem;
+    }
+    
+    .metric-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* Footer */
+footer {
+    background: #1a1a1a;
+    color: white;
+    padding: 1rem 0;
+    width: 100%;
+    height: 60px;
+    margin-top: auto;
+    z-index: 1030;
+}
+
+.minpadding {
+    padding: 2px !important;
+    margin: 2px !important;
+}
+.nopadding {
+    padding: 0px !important;
+    margin: 0px !important;
+ }
+
+/* Estilos para el configurador de columnas */
+.column-config {
+    padding: 1rem;
+}
+
+.column-config h3 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.column-grid {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.column-config-item {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.column-config-item.hidden {
+    opacity: 0.6;
+}
+
+.column-config-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.drag-handle {
+    cursor: grab;
+    color: #999;
+    padding: 0.25rem;
+}
+
+.drag-handle:hover {
+    color: #666;
+}
+
+.column-title {
+    flex: 1;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.visibility-btn {
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    color: #999;
+    transition: color 0.3s ease;
+}
+
+.visibility-btn:hover {
+    color: #666;
+}
+
+.visibility-btn.visible {
+    color: #2196f3;
+}
+
+.visibility-btn.visible:hover {
+    color: #1976d2;
+}
+
+/* Estilos para el estado de arrastre */
+.sortable-ghost {
+    opacity: 0.5;
+    background: #f5f5f5;
+}
+
+.sortable-drag {
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Ajustes para el acordeón */
+.accordion-button {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: #f8f9fa;
+    color: #2196f3;
+}
+
+.accordion-button:focus {
+    box-shadow: none;
+    border-color: rgba(33, 150, 243, 0.1);
+}
+
+.accordion-body {
+    padding: 0;
+    background: #f8f9fa;
+}
+
+/* Estilos para los gráficos de tendencia */
+.trend-chart {
+    width: 100%;
+    height: 100px;
+    min-width: 150px;
+    margin: 0;
+    padding: 0;
+}
+
+.sort-icon {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    transition: color 0.2s ease;
+}
+
+.sorting-asc .sort-icon,
+.sorting-desc .sort-icon {
+    color: #2196f3;
+}
+
+/* Estilos para la animación de ordenamiento */
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(33, 150, 243, 0.05);
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 0.5rem;
+}
+
+.table th {
+    padding: 0.75rem 0.5rem;
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+}
+
+/* Ajustes para las celdas con gráficos */
+.table td:has(.trend-chart) {
+    padding: 0.25rem;
+    width: 200px;
+}
+
+/* Estilos para valores numéricos */
+.table td:not(:has(.trend-chart)) {
+    text-align: right;
+    width: 100px;
+}
+
+.table td:first-child {
+    text-align: left;
+}
+
+/* Estilos para el ordenamiento de la tabla */
+.table th {
+    cursor: pointer;
+    position: relative;
+    padding-right: 1.5rem;
+    user-select: none;
+}
+
+.table th:hover {
+    background-color: #f0f0f0;
+}
+
+.table th.sorting-asc,
+.table th.sorting-desc {
+    background-color: #e9ecef;
+    color: #2196f3;
+}
+
+.sort-icon {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    transition: color 0.2s ease;
+}
+
+.sorting-asc .sort-icon,
+.sorting-desc .sort-icon {
+    color: #2196f3;
+}
+
+/* Estilos para la animación de ordenamiento */
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(33, 150, 243, 0.05);
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.spinner-container {
+    text-align: center;
+}
+
+.spinner-text {
+    margin-top: 1rem;
+    color: #4f46e5;
+    font-weight: 500;
+}
+
+
+/* Estilos para el contenedor de visualización */
+.visualization-container {
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+    min-height: 400px;
+}
+
+/* Grid de componentes */
+.components-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+}
+
+/* Componentes individuales */
+.component-item {
+    background: white;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    cursor: move;
+}
+
+.component-item:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Estilo durante el arrastre */
+.component-item.sortable-ghost {
+    opacity: 0.4;
+}
+
+.component-item.sortable-drag {
+    opacity: 0.9;
+    transform: scale(1.02);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Manija de arrastre */
+.handle {
+    cursor: move;
+    color: #6b7280;
+}
+
+.handle:hover {
+    color: #4b5563;
+}
+
+/* Controles de componentes */
+.component-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    padding: 0.25rem 0.5rem;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    transition: color 0.2s ease;
+}
+
+.btn-icon:hover {
+    color: #4b5563;
+}
+
+/* Toolbar de visualización */
+.visualization-toolbar {
+    padding: 1rem;
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    margin-bottom: 1rem;
+}
+
+/* Modal de añadir componente */
+.list-group-item {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.list-group-item:hover {
+    background-color: #f3f4f6;
+}
+
+/* Animaciones */
+.component-item .card-body {
+    transition: all 0.3s ease;
+}
+
+/* Estilos para el estado minimizado */
+.component-item .card-body.d-none {
+    padding: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .components-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .visualization-toolbar {
+        padding: 0.5rem;
+    }
+    
+    .btn-group {
+        width: 100%;
+        display: flex;
+    }
+    
+    .btn-group .btn {
+        flex: 1;
+    }
+}
+
+/* Estilos para el lienzo y componentes */
+.visualization-area {
+    background: #f8fafc;
+    min-height: calc(100vh - 200px);
+    border-radius: 8px;
+    padding: 1rem;
+    position: relative;
+}
+
+/* Panel de componentes */
+.components-panel {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.components-toolbar {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.components-list {
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+}
+
+/* Items de componentes */
+.component-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    cursor: grab;
+    transition: all 0.2s ease;
+}
+
+.component-item:hover {
+    background: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.component-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.component-preview i {
+    font-size: 1.25rem;
+    color: #6b7280;
+}
+
+/* Grid y widgets */
+.grid-stack {
+    background: transparent;
+}
+
+.grid-stack-item {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.grid-stack-item-content {
+    padding: 0;
+    overflow: hidden;
+}
+
+/* Contenedor de componentes */
+.component-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.component-header {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+}
+
+.component-title {
+    font-weight: 500;
+    color: #374151;
+    outline: none;
+}
+
+.component-title:focus {
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.component-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.component-body {
+    flex: 1;
+    padding: 1rem;
+    overflow: auto;
+}
+
+/* Estilos para el estado de arrastre */
+.grid-stack-item.ui-draggable-dragging {
+    opacity: 0.8;
+    transform: scale(1.02);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.grid-stack-item.ui-resizable-resizing {
+    opacity: 0.8;
+    z-index: 100;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .visualization-area {
+        min-height: calc(100vh - 300px);
+    }
+
+    .components-panel {
+        margin-bottom: 1rem;
+    }
+
+    .components-list {
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+/* Animaciones */
+.component-item {
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Estilos para el modo de edición */
+.editing .component-container {
+    border: 2px dashed var(--primary-color);
+}
+
+.editing .component-header {
+    background: #eef2ff;
+}
+
+/* Tooltips y ayudas visuales */
+.component-item[draggable="true"]::after {
+    content: '⋮⋮';
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 1.2rem;
+    letter-spacing: -1px;
+}
+
+/* Class to remove background image */
+.no-bg-image {
+    background: none !important;
+}
+
+/* Estilos para los selectores de KPI con certificación */
+.select2-container--default .select2-results__option {
+    padding: 6px 12px;
+}
+
+.select2-container--default .select2-selection--single {
+    height: 38px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+}
+
+.certification-circle {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-left: 2px;
+    transition: transform 0.2s ease;
+}
+
+.certification-circles:hover .certification-circle {
+    transform: scale(1.2);
+}
+
+/* Asegurar que el dropdown de Select2 esté por encima de otros elementos */
+.select2-dropdown {
+    z-index: 9999;
+}
+
+/* Mejorar la apariencia del selector */
+.select2-container--default .select2-selection--single {
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 36px;
+}
+
+/* Estilos para el tooltip */
+.tooltip-inner {
+    max-width: 300px;
+    padding: 8px 12px;
+    background-color: white;
+    color: #333;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    text-align: left;
+}
+
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: white;
+}
+
+/* Estilos para botones con color #f8921d */
+.btn-primary {
+    background-color: #f8921d !important;
+    border-color: #f8921d !important;
+    color: white !important;
+}
+
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+    background-color: #e07c0c !important;
+    border-color: #e07c0c !important;
+    color: white !important;
+}
+
+.btn-outline-primary {
+    color: #f8921d !important;
+    border-color: #f8921d !important;
+}
+
+.btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+    background-color: #f8921d !important;
+    color: white !important;
+}

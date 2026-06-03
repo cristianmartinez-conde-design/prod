@@ -1,0 +1,1228 @@
+{% extends "base.html" %}
+{% from "components/kpi_card.html" import kpi_card %}
+{% from "components/data_table.html" import data_table with context %}
+{% from "components/safety_metrics.html" import safety_metrics %}
+{% from "components/breadcrumb.html" import breadcrumb %}
+{% block title %}CEN - Dashboard{% endblock %}
+{% include "components/user_dashboard_config_modal.html" %}
+{% block styles %}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preload" as="style" href="{{ url_for('static', filename='css/more_actions.css', v='1.0.0') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/more_actions.css', v='1.0.0') }}">
+
+
+<style>
+
+/* Estilo del título */
+.dashboard-main-title {
+    font-size: 1.5rem; /* 24px */
+    font-weight: 600;
+    color: #495057; /* Color base (negro/oscuro) */
+    margin-bottom: 1rem;
+    padding-top: 0.5rem;
+}
+
+.dashboard-main-title .title-blue-part {
+    color: #007A94; /* El azul de la plataforma */
+}
+/* Estilo para la etiqueta de período (MTD/YTD) */
+.kpi-period-badge {
+    font-size: 0.65em;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 12px;
+    margin: 4px 0; /* Margen arriba y abajo para separarla del título y del porcentaje */
+    display: inline-block; /* Asegura que se comporte como un bloque en línea */
+}
+.badge-mtd {
+    background-color: rgba(76, 175, 80, 0.2); /* Verde suave */
+    color: #2e7d32;
+}
+.badge-ytd {
+    background-color: rgba(25, 118, 210, 0.2); /* Azul suave */
+    color: #1565c0;
+}
+
+/* Aseguramos que el contenedor del gráfico miniatura sea relativo para el posicionamiento absoluto del modal */
+.kpi-waterfall-mini-header {
+    position: relative;
+    display: inline-block;
+    width: 100px; /* Ajusta según el tamaño deseado de la miniatura */
+    height: 40px; /* Ajusta según el tamaño deseado de la miniatura */
+}
+
+/* Estilo para el canvas del gráfico miniatura */
+.kpi-waterfall-mini-header canvas {
+    width: 100% !important;
+    height: 100% !important;
+    cursor: pointer;
+}
+
+/* Estilos para el modal global de gráfico agrandado (actualizado para gráficos) */
+#kpiChartModal{
+    display:none;
+    position:fixed;
+    top:55%;
+    left:50%;
+    transform:translate(-50%, -50%);   /* centrado real */
+    z-index:9999;
+    background:#fff;
+    padding:0;
+    max-width:100vw;                /* no limitar a 150vw */
+    max-height:100vh;
+    overflow:visible;
+    border:none;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+
+	border-top: 5px solid #00798D; /* revisar - probablemente quitar */
+    border-radius: 4px;
+  }
+
+#kpiChartModal::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: -1;
+}
+
+/* Estilo para el contenedor del gráfico dentro del modal */
+#kpiModalChartContainer{
+    width:56vw;                  /* ANCHO predominante */
+    height:22vh;                 /* BAJO → look apaisado */
+    max-width:840;
+    min-height:182;
+    background:#fff;
+  }
+  /* Ajuste responsive en pantallas angostas */
+@media (max-width: 992px){
+  #kpiModalChartContainer{
+    width:67;
+    height:32;                /* un poco más alto para mobile */
+    max-width:none;
+  }
+}
+
+/* Estilos para el nuevo contenedor del header del modal */
+.kpi-modal-header {
+    padding: 1.25rem 1.5rem; /* Espaciado interno */
+    border-bottom: 1px solid #dee2e6; /* Línea divisoria */
+	background-color: #fff !important;
+}
+
+#kpiModalTitle {
+    font-size: 1.25rem; /* Tamaño de "Cu Fino Producido AMSA (t)" */
+    font-weight: 600;
+    color: #212529;
+    margin: 0;
+	background-color: #fff !important;
+}
+
+#kpiModalSubtitle {
+    font-size: 0.9rem; /* Tamaño de "Producción AMSA al 27 octubre..." */
+    color: #6c757d;
+    margin: 0;
+    margin-top: 0.25rem;
+	background-color: #fff !important;
+}
+
+/* Estilos para el carrusel */
+.kpi-carousel-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.kpi-carousel-wrapper {
+    display: flex;
+    will-change: transform;
+    transform: translate3d(0,0,0);            /* 👈 fuerza composición */
+    transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kpi-carousel-wrapper { transition: none !important; }
+}
+
+.kpi-carousel-slide {
+    /* 4 tarjetas visibles por vista */
+    flex: 0 0 25%;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+}
+
+.carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.2);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.carousel-nav-btn:hover {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.carousel-nav-btn.prev {
+    left: 10px;
+}
+
+.carousel-nav-btn.next {
+    right: 10px;
+}
+
+/* Estilos existentes (mantenidos) */
+.row {
+    position: relative;
+    z-index: 1;
+}
+.greeting {
+    font-weight: 300;
+    margin-right: 0.5rem;
+    opacity: 0.9;
+}
+.username {
+    font-weight: 600;
+    color: #ffffff;
+}
+.dashboard-subtitle {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.85);
+}
+.error-container {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.error-message {
+    color: #dc3545;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 1rem;
+    background-color: rgba(220, 53, 69, 0.1);
+    border-radius: 8px;
+    width: 100%;
+}
+.kpi-thumbnail-container {
+    position: relative;
+    display: inline-block;
+    margin-top: 10px;
+}
+.kpi-thumbnail {
+    width: 60px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: transform 0.2s;
+    z-index: 5;
+    position: relative;
+}
+.kpi-thumbnail:hover {
+    transform: scale(1.05);
+}
+/* Modal global para imagen agrandada */
+#kpiImageModal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    background: white;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+}
+#kpiImageModal img {
+    max-width: 100%;
+    max-height: 80vh;
+}
+#kpiImageModal::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    z-index: -1;
+}
+.error-message i {
+    font-size: 1.1rem;
+}
+@media (max-width: 768px) {
+    .kpi-carousel-slide { flex: 0 0 50%; }
+    .dashboard-header {
+        margin: -0.5rem -0.5rem 1rem -0.5rem;
+        padding: 1rem;
+    }
+}
+.last-update {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+    color: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+}
+.last-update::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #4CAF50;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid dashboard-content">
+    <div class="d-flex justify-content-between align-items-center">
+    {{ breadcrumb(breadcrumb_items or ["Home"]) }}
+    {% include "components/more_actions.html" %}
+    </div>
+
+	<h2 class="dashboard-main-title">
+        Visualización General 
+        <span class="title-blue-part">
+            Producción y Extracción CEN al {{ data_date_str | default('Fecha no disponible') }}
+        </span>
+    </h2>
+    <div class="row g-4">
+        <div class="col-lg-12">
+            {% if kpis.error %}
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="error-container">
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                {{ kpis.error }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                {% if has_perm(Permission.HOME_PLAY_PAUSE.value) %}
+                <div class="d-flex justify-content-end align-items-center mb-2" id="kpiTourControls">
+                  <button id="kpiTourPlay" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-play me-1"></i> Play
+                  </button>
+                  <button id="kpiTourPause" class="btn btn-sm btn-outline-secondary ms-2" disabled>
+                    <i class="fas fa-pause me-1"></i> Pause
+                  </button>
+                </div>
+                {% endif %}
+                {% set scope = 'CEN' %}
+				<div class="kpi-carousel-scope" id="carousel-{{ scope }}" style="display: block;"> {# <--- Hacemos visible 'ANT' por defecto #}
+					<h5 class="mb-3">{{ scope }}</h5>
+					<div class="kpi-carousel-container">
+						<button class="carousel-nav-btn prev" onclick="moveCarousel('{{ scope }}', -1)">&#10094;</button>
+						<div class="kpi-carousel-wrapper" id="wrapper-{{ scope }}">
+							{% set ns = namespace(index=0) %}
+							{% for kpi in kpis.kpi_data.data if kpi.cia == scope %}
+								<div class="kpi-carousel-slide">
+									<div class="metrics-container">
+										{% if kpi.title and kpi.value is not none %}
+											{{ kpi_card(kpi) }}
+										{% else %}
+											<div class="alert alert-warning">
+												Datos incompletos para la card.
+											</div>
+										{% endif %}
+									</div>
+								</div>
+								{% set ns.index = ns.index + 1 %}
+							{% endfor %}
+							{% if ns.index == 0 %}
+								<div class="kpi-carousel-slide">
+									<div class="alert alert-info text-center">
+										No hay KPIs configurados para {{ scope }}.
+									</div>
+								</div>
+							{% endif %}
+						</div>
+						<button class="carousel-nav-btn next" onclick="moveCarousel('{{ scope }}', 1)">&#10095;</button>
+					</div>
+				</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            {% if table_data.error %}
+                <div class="error-container">
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        {{ table_data.error }}
+                    </div>
+                </div>
+            {% else %}
+            {{ data_table(table_data, readonly=(video_wall|default(false))) }}
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="kpiImageModal">
+        <img id="kpiModalImage" src="" alt="Imagen agrandada">
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.KPI_LAZY = false;                      // pon false si quieres el comportamiento inmediato
+window.__KPI_CHART_QUEUE__ = window.__KPI_CHART_QUEUE__ || [];
+
+// Estado del carrusel: guarda el índice actual para cada scope
+const carouselState = {
+    'AMSA': 0,
+    'MLP': 0,
+    'CEN': 0,
+    'ANT': 0,
+    'CMZ': 0
+};
+
+(function(){
+  const PERF_DEBUG = {{ (perf_debug|default(True))|tojson }};
+  if (!PERF_DEBUG || !('performance' in window)) return;
+//   console.log('[PERF][WEB] /home start');
+  performance.mark('home:dom-script-start');
+
+  if ('PerformanceObserver' in window) {
+    try {
+      const po = new PerformanceObserver(list => {
+        for (const e of list.getEntries()) {
+        //   console.warn('[PERF][WEB] long-task', {duration: e.duration.toFixed(1)+'ms', name: e.name});
+        }
+      });
+      po.observe({entryTypes:['longtask']});
+    } catch(_) {}
+  }
+
+  window.addEventListener('load', () => {
+    performance.mark('home:load');
+    performance.measure('home:dom→load','home:dom-script-start','home:load');
+    const m = performance.getEntriesByName('home:dom→load')[0];
+    // if (m) console.log('[PERF][WEB] home:dom→load', m.duration.toFixed(1), 'ms');
+
+    const top = performance.getEntriesByType('resource').sort((a,b)=>b.duration-a.duration).slice(0,20);
+    // top.forEach(r => console.log(`[PERF][WEB] res ${r.initiatorType} ${r.name} | ${r.duration.toFixed(1)} ms | ${(r.transferSize/1024).toFixed(1)} KB`));
+  });
+})();
+
+
+function moveCarousel(scope, direction) {
+    const wrapper = document.getElementById(`wrapper-${scope}`);
+    if (!wrapper) {
+      console.warn('[KPI-Carousel] wrapper no encontrado para', scope);
+    return;
+    }
+  
+    const slides = wrapper.querySelectorAll('.kpi-carousel-slide');
+    const slidesPerView = window.matchMedia('(max-width: 768px)').matches ? 2 : 4;
+    const totalSlides   = slides.length;
+    const lastIndex     = Math.max(0, totalSlides - slidesPerView);
+  
+    if (totalSlides <= slidesPerView) {
+      console.debug(`[KPI-Carousel] ${scope}: sin scroll (total=${totalSlides})`);
+      return;
+    }
+  
+    let newIndex = (carouselState[scope] ?? 0) + direction;
+    if (newIndex < 0) newIndex = lastIndex;
+    if (newIndex > lastIndex) newIndex = 0;
+    carouselState[scope] = newIndex;
+  
+    // 👉 mover exactamente hasta el inicio de la card objetivo (paso “una card”)
+    const targetSlide = slides[newIndex];
+    const offsetPx = targetSlide.offsetLeft; // relativo al wrapper
+    wrapper.style.transform = `translate3d(-${offsetPx}px,0,0)`;
+  
+    // if (window.TOUR_DEBUG) {
+    //   console.log(`[KPI-Carousel] scope=${scope} idx=${newIndex}/${lastIndex} → offsetPx=${offsetPx}`);
+    // }
+}
+  
+(function () {
+    const SCOPES = ['AMSA', 'MLP', 'CEN', 'ANT', 'CMZ'];
+  
+    function snap(scope) {
+      const wrapper = document.getElementById(`wrapper-${scope}`);
+      if (!wrapper) return;
+      const slides = wrapper.querySelectorAll('.kpi-carousel-slide');
+      const slidesPerView = window.matchMedia('(max-width: 768px)').matches ? 2 : 4;
+      const totalSlides   = slides.length;
+      const lastIndex     = Math.max(0, totalSlides - slidesPerView);
+  
+      let idx = Math.min(carouselState[scope] ?? 0, lastIndex);
+      carouselState[scope] = idx;
+  
+      const targetSlide = slides[idx];
+      const offsetPx = targetSlide ? targetSlide.offsetLeft : 0;
+      wrapper.style.transform = `translate3d(-${offsetPx}px,0,0)`;
+    }
+  
+    let resizeT;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(() => SCOPES.forEach(snap), 120);
+    });
+})();
+
+// Helper to show/hide KPI cards by CIA (ahora muestra/oculta carruseles)
+document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('moreActionsMenuDropdown');
+    if (el) {
+        renderMoreActions(el.id, 'dashboard');
+    }
+  
+    function filterKpiCarousel(scope) {
+      // Ocultar todos
+      document.querySelectorAll('.kpi-carousel-scope').forEach(c => c.style.display = 'none');
+      // Mostrar el seleccionado
+      const target = document.getElementById(`carousel-${scope}`);
+      if (target) target.style.display = 'block';
+  
+      // Emitir señal para cualquier listener (export, etc.)
+      try {
+        document.dispatchEvent(new Event('scopeChanged'));
+      } catch (e) {
+        console.warn('No se pudo despachar scopeChanged', e);
+      }
+    }
+  
+    // Por defecto AMSA
+    filterKpiCarousel('CEN');
+    // if (document.getElementById('btnAMSA')) {
+    //   document.getElementById('btnAMSA').classList.add('btn-primary');
+    //   document.getElementById('btnAMSA').classList.remove('btn-secondary');
+    // }
+  
+    // const SCOPES = ['AMSA', 'MLP', 'CEN', 'ANT', 'CMZ'];
+    // SCOPES.forEach(function(scope) {
+    //   const btn = document.getElementById('btn' + scope);
+    //   if (!btn) return;
+    //   btn.addEventListener('click', function() {
+    //     filterKpiCarousel(scope);
+    //     // estilos botones
+    //     SCOPES.forEach(function(other) {
+    //       const b = document.getElementById('btn' + other);
+    //       if (!b) return;
+    //       if (other === scope) { b.classList.add('btn-primary'); b.classList.remove('btn-secondary'); }
+    //       else { b.classList.remove('btn-primary'); b.classList.add('btn-secondary'); }
+    //     });
+    //     // reset carrusel del scope nuevo
+    //     carouselState[scope] = 0;
+    //     const wrapper = document.getElementById(`wrapper-${scope}`);
+    //     if (wrapper) wrapper.style.transform = 'translate3d(0,0,0)';
+    //   });
+    // });
+});
+
+// Prevenir cualquier llamada fetch que pueda causar errores
+// Guardrail de export con whitelist + bloqueo granular
+(function () {
+  // 1) Guarda referencia al fetch real
+  const ORIGINAL_FETCH = window.fetch.bind(window);
+  window.__ORIGINAL_FETCH__ = ORIGINAL_FETCH;
+
+  // 2) Whitelist: endpoints que SÍ están permitidos aunque contengan "export"
+  const EXPORT_WHITELIST = [
+    '/api/pdf-exports',      // ← nuestro upload de PDFs
+    // añade aquí otros que deban pasar
+  ];
+
+  // 3) Lista de patrones que SÍ quieres bloquear (ajústado depende de la app)
+  const BLOCK_PATTERNS = [
+    '/export-xlsx',
+    '/export/csv',
+    '/analysis/export',
+    '/api/analysis/export',
+    '/api/tables/export',
+    '/export' // debe ir al final por ser genérico
+  ];
+
+  function shouldBlock(urlLike) {
+    const url = (typeof urlLike === 'string') ? urlLike : (urlLike?.url || '');
+    if (!url) return false;
+    // Permite si está en whitelist
+    if (EXPORT_WHITELIST.some(w => url.includes(w))) return false;
+    // Bloquea si coincide con alguno de los patrones
+    return BLOCK_PATTERNS.some(p => url.includes(p));
+  }
+
+  // 4) Wrapper de fetch: bloquea solo lo no permitido
+  window.fetch = function (...args) {
+    const url = args[0];
+    if (shouldBlock(url)) {
+      console.warn('⚠️ Solicitud bloqueada a endpoint de exportación home:', (typeof url === 'string' ? url : url?.url));
+      return Promise.reject(new Error('Solicitud bloqueada preventivamente'));
+    }
+    return ORIGINAL_FETCH.apply(this, args);
+  };
+
+  // 5) Guard de clicks: SOLO bloquea elementos marcados explícitamente
+  function preventExportClick(event) {
+    console.warn('⚠️ Export bloqueado por política (data-block-export="true").');
+    event.preventDefault();
+    event.stopPropagation();
+    return false;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // Quitamos el antiguo selector agresivo por id*="export"
+    // y usamos un atributo explícito:
+    document.querySelectorAll('[data-block-export="true"]').forEach(btn => {
+      btn.addEventListener('click', preventExportClick);
+    });
+  });
+})();
+
+// // Modal de imagen al hacer hover
+// document.addEventListener('DOMContentLoaded', function() {
+//     const modal = document.getElementById('kpiImageModal');
+//     const modalImg = document.getElementById('kpiModalImage');
+//     let timeoutId = null;
+
+// 	// Evento para mostrar el modal al hacer hover sobre la CARD
+// 	document.addEventListener('mouseover', function(e) {
+// 		const card = e.target.closest('.kpi-card');
+		
+// 		// ✅ CAMBIO: Buscamos los datos directamente en la card, no en un canvas hijo
+// 		if (card && card.dataset.chartData) {
+			
+// 			// Encontramos datos, mostramos el modal
+// 			clearTimeout(timeoutId);
+			
+// 			// Pasamos la 'card' a la función. showChartModal solo
+// 			// necesita un elemento que tenga .dataset.chartData
+// 			showChartModal(card); 
+// 		}
+// 	});
+
+//     document.addEventListener('mouseout', function(e) {
+//         if (e.target.classList.contains('kpi-thumbnail') || e.target.closest('#kpiImageModal')) {
+//             clearTimeout(timeoutId);
+//             timeoutId = setTimeout(() => {
+//                 modal.style.display = 'none';
+//             }, 300);
+//         }
+//     });
+
+//     modal.addEventListener('mouseover', function() {
+//         clearTimeout(timeoutId);
+//     });
+
+//     modal.addEventListener('mouseout', function(e) {
+//         if (!e.relatedTarget || !e.relatedTarget.closest('.kpi-thumbnail')) {
+//             timeoutId = setTimeout(() => {
+//                 modal.style.display = 'none';
+//             }, 100);
+//         }
+//     });
+// });
+
+// Modal de gráfico al hacer CLICK
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.createElement('div');
+        modal.id = 'kpiChartModal';
+        modal.innerHTML = `
+            <div class="kpi-modal-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 id="kpiModalTitle"></h5>
+                    <p id="kpiModalSubtitle"></p>
+                </div>
+                <button type="button" class="close-modal btn-close" aria-label="Cerrar"></button>
+            </div>
+            <div id="kpiModalChartContainer">
+                <canvas id="kpiModalChart"></canvas>
+            </div>
+            `;
+        document.body.appendChild(modal);
+
+        const modalContainer = document.getElementById('kpiModalChartContainer');
+        const modalCanvas = document.getElementById('kpiModalChart');
+        let isModalVisible = false;
+
+        // Función para mostrar el modal con el gráfico agrandado
+        function showChartModal(elementWithData) {
+            const modal = document.getElementById('kpiChartModal');
+            
+            // 1. Leer los datos del encabezado desde el dataset
+            const kpiTitle = elementWithData.dataset.kpiTitle || 'Gráfico';
+            const kpiSubtitle = elementWithData.dataset.kpiSubtitle || 'Datos no disponibles';
+            const kpiUnit = elementWithData.dataset.kpiUnit || 'kt';
+
+            // 2. Poblar el HTML del modal
+            const titleEl = document.getElementById('kpiModalTitle');
+            const subtitleEl = document.getElementById('kpiModalSubtitle');
+            
+            if (titleEl) titleEl.textContent = kpiTitle;
+            if (subtitleEl) subtitleEl.textContent = kpiSubtitle;
+
+            // 3. Leer los datos desde el elemento
+            const rawData = JSON.parse(elementWithData.dataset.chartData);
+
+            if (!rawData || !rawData.labels || !rawData.values) {
+                console.error('❌ Datos del gráfico inválidos:', rawData);
+                return;
+            }
+            
+            // Configurar el modal
+            const vw = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+            let targetW = Math.min(vw * 0.80, 1200);
+            let targetH = Math.max(260, Math.round(targetW / 2.6));
+
+            if (vw < 992) {
+                targetW = vw * 0.95;
+                targetH = Math.max(260, Math.round(targetW / 2.1));
+            }
+            modalContainer.style.width  = `${targetW}px`;
+            modalContainer.style.height = `${targetH}px`;
+
+            // Mostrar modal
+            modal.style.display = 'block';
+            isModalVisible = true;
+            
+            // Procesar datos para waterfall chart
+            const labels = rawData.labels;
+            const originalValues = rawData.values;
+            const originalColors = rawData.colors;
+            
+            const PM_INDEX = 0;
+            const REAL_INDEX = labels.length - 1;
+            const floatingData = [];
+            let runningTotal = 0;
+
+            for (let i = 0; i < labels.length; i++) {
+                const value = originalValues[i];
+                
+                if (i === PM_INDEX) {
+                    floatingData.push([0, value]);
+                    runningTotal = value;
+                } else if (i === REAL_INDEX) {
+                    floatingData.push([0, value]);
+                } else { 
+                    const base = runningTotal;
+                    const top = runningTotal + value;
+                    floatingData.push([base, top]);
+                    runningTotal = top;
+                }
+            }
+
+            const correctedColors = originalValues.map((val, idx) => {
+                if (idx === PM_INDEX) {
+                    return '#00798D';
+                } else if (idx === REAL_INDEX) {
+                    return '#FFC000';
+                } else {
+                    return val >= 0 ? '#2e7d32' : '#F44336';
+                }
+            });
+
+            // Renderizar el gráfico
+            renderWaterfallChart(labels, floatingData, correctedColors, kpiUnit);
+        }
+
+        // Función para renderizar el gráfico waterfall
+        function renderWaterfallChart(labels, floatingData, colors, unit = 'kt') {
+            const modalCanvas = document.getElementById('kpiModalChart');
+
+            // Limpiar gráfico anterior si existe
+            if (window.modalChartInstance) {
+                window.modalChartInstance.destroy();
+                window.modalChartInstance = null;
+            }
+
+            const ctx = modalCanvas.getContext('2d');
+            
+            // Asegurarse de que Chart y ChartDataLabels estén disponibles
+            if (!window.Chart) {
+                console.error('Chart.js no está disponible');
+                return;
+            }
+            
+            if (!window.__CDL_REGISTERED__ && window.ChartDataLabels) {
+                try { 
+                    Chart.register(ChartDataLabels); 
+                    window.__CDL_REGISTERED__ = true; 
+                } catch(_) {
+                    console.warn('No se pudo registrar ChartDataLabels');
+                }
+            }
+
+            window.modalChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: floatingData,
+                        backgroundColor: colors,
+                        borderColor: 'rgba(0,0,0,0.1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            top: 110,
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                label: function(context) {
+                                    const [base, top] = context.parsed.y;
+                                    const diff = top - base;
+                                    const absDiff = Math.abs(diff);
+                                    const formatted = absDiff.toLocaleString('es-CL', {
+                                        minimumFractionDigits: 0,
+                                        maximumFractionDigits: 0
+                                    });
+                                    return `${context.label}: ${diff < 0 ? '-' : ''}${formatted}`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            anchor: function(context) {
+                                const [base, top] = context.dataset.data[context.dataIndex];
+                                const diff = top - base;
+                                return diff >= 0 ? 'end' : 'start';
+                            },
+                            align: function(context) {
+                                const [base, top] = context.dataset.data[context.dataIndex];
+                                const diff = top - base;
+                                return diff >= 0 ? 'top' : 'bottom';
+                            },
+                            formatter: function(value) {
+                                const [base, top] = value;
+                                const diff = top - base;
+                                const absValue = Math.abs(diff);
+                                const formatted = absValue.toLocaleString('es-CL', {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0
+                                });
+                                return diff < 0 ? `-${formatted}` : formatted;
+                            },
+                            color: function(context) {
+                                const index = context.dataIndex;
+                                const [base, top] = context.dataset.data[context.dataIndex];
+                                const diff = top - base;
+                                
+                                // El índice REAL ahora es dinámico
+                                const REAL_INDEX = context.chart.data.labels.length - 1;
+                                
+                                // Si es PM (índice 0) o REAL (último índice)
+                                if (index === 0 || index === REAL_INDEX) { 
+                                    return '#000';
+                                }
+                                
+                                return diff >= 0 ? '#2e7d32' : '#F44336';
+                            },
+                            font: {size: 20, weight: 'lighter' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            suggestedMax: function(context) {
+                                const data = context.chart.data.datasets[0].data;
+                                const allValues = data.flatMap(d => [d[0], d[1]]);
+                                const maxVal = Math.max(...allValues);
+                                const minVal = Math.min(...allValues);
+                                const range = maxVal - minVal;
+                                return maxVal + (range * 0.1);
+                            },
+                            suggestedMin: function(context) {
+                                const data = context.chart.data.datasets[0].data;
+                                const allValues = data.flatMap(d => [d[0], d[1]]);
+                                const minVal = Math.min(...allValues);
+                                const range = Math.max(...allValues) - minVal;
+                                return minVal - (range * 0.1);
+                            },
+                            grid: { 
+                                display: true, 
+                                drawBorder: false, 
+                                color: function(context) {
+                                    if (context.tick.value === 0) {
+                                        return '#ced4da';
+                                    }
+                                    return 'transparent';
+                                }
+                            },
+                            border: { display: false },
+                            ticks: {
+                                display: false
+                            }
+                        },
+                        x: {
+                            grid: { 
+                                display: false, 
+                                drawBorder: true, 
+                                color: '#ced4da'
+                            },
+                            border: { 
+                                display: false,
+                            },
+                            ticks: {
+                                display: true,
+                                padding: 5,
+                                font: function(context) {
+                                    const label = context.tick.label;
+                                    if (label === 'PM' || label === 'REAL') {
+                                        return {
+                                            size: 14,
+                                            weight: 'bold'
+                                        };
+                                    }
+                                    return {
+                                        size: 14,
+                                        weight: 'normal'
+                                    };
+                                }
+                            }
+                        }
+                    },
+                    animation: { duration: 300 }
+                },
+                plugins: [
+                    ChartDataLabels,
+                    {
+                        id: 'customAnnotation',
+                        beforeDraw: function(chart, args, options) {
+                            const { ctx } = chart;
+                            const datasetMeta = chart.getDatasetMeta(0);
+                            const data = datasetMeta.data;
+                            const values = chart.data.datasets[0].data;
+
+                            ctx.save();
+                            ctx.strokeStyle = '#666';
+                            ctx.lineWidth = 1;
+                            ctx.setLineDash([4, 4]);
+
+                            // Dibujar líneas conectoras
+                            for (let i = 0; i < data.length - 1; i++) {
+                                const currentBar = data[i];
+                                const nextBar = data[i + 1];
+
+                                const currentBarRightEdge = currentBar.x + currentBar.width / 2;
+                                const nextBarLeftEdge = nextBar.x - nextBar.width / 2;
+                                
+                                const currentTopY = chart.scales.y.getPixelForValue(values[i][1]);
+                                
+                                let nextConnectorY;
+
+                                if (i === data.length - 2) {
+                                    nextConnectorY = chart.scales.y.getPixelForValue(values[i+1][1]);
+                                } else {
+                                    nextConnectorY = chart.scales.y.getPixelForValue(values[i+1][0]);
+                                }
+
+                                ctx.beginPath();
+                                ctx.moveTo(currentBarRightEdge, currentTopY);
+                                ctx.lineTo(nextBarLeftEdge, nextConnectorY);
+                                ctx.stroke();
+                            }
+
+                            ctx.setLineDash([]);
+                            
+                            // Anotación superior (53 kt)
+                            const pmBar = data[0];
+                            const realBar = data[data.length - 1];
+                            const pmValue = values[0][1];
+                            const realValue = values[values.length - 1][1];
+
+                            const diff = realValue - pmValue;
+                            const percentDiff = pmValue !== 0 ? ((realValue / pmValue) * 100) - 100 : 0;
+
+                            const formattedDiff = Math.abs(diff).toLocaleString('es-CL', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                            });
+                            const formattedPercent = Math.abs(percentDiff).toFixed(1);
+
+                            const chartYAxis = chart.scales.y;
+                            const yOffset = (chartYAxis.max - chartYAxis.min) * 0.15;
+                            const lineY = chartYAxis.getPixelForValue(chartYAxis.max + yOffset);
+
+                            const xStart = pmBar.x;
+                            const xEnd = realBar.x;
+
+                            ctx.strokeStyle = '#000';
+                            ctx.lineWidth = 1;
+                            ctx.setLineDash([]);
+
+                            const gap = 60;
+                            const midX = (xStart + xEnd) / 2;
+
+                            ctx.beginPath();
+                            ctx.moveTo(xStart, lineY);
+                            ctx.lineTo(midX - gap, lineY);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(midX + gap, lineY);
+                            ctx.lineTo(xEnd, lineY);
+                            ctx.stroke();
+
+                            const labelYOffset = 40;
+                            const pmTargetY = pmBar.y - labelYOffset;
+                            ctx.beginPath();
+                            ctx.moveTo(xStart, lineY);
+                            ctx.lineTo(xStart, pmTargetY);
+                            ctx.stroke();
+
+                            const realTargetY = realBar.y - labelYOffset;
+                            ctx.beginPath();
+                            ctx.moveTo(xEnd, lineY);
+                            ctx.lineTo(xEnd, realTargetY);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(xEnd - 5, realTargetY - 5);
+                            ctx.lineTo(xEnd, realTargetY);
+                            ctx.lineTo(xEnd + 5, realTargetY - 5);
+                            ctx.fill();
+
+                            ctx.font = 'lighter 20px Arial';
+                            ctx.textAlign = 'center';
+                            ctx.fillStyle = '#000';
+                            ctx.fillText(`${diff < 0 ? '-' : ''}${formattedDiff} ${unit}`, midX, lineY - 5);
+                            ctx.fillText(`(${percentDiff < 0 ? '-' : ''}${formattedPercent}%)`, midX, lineY + 15);
+
+                            ctx.restore();
+                        }
+                    }
+                ]
+            });
+            
+            // Forzar ajuste al tamaño del contenedor
+            requestAnimationFrame(() => {
+                if (window.modalChartInstance) {
+                    window.modalChartInstance.resize();
+                }
+            });
+        }
+
+        // Función para ocultar el modal
+        function hideChartModal() {
+            const modal = document.getElementById('kpiChartModal');
+            modal.style.display = 'none';
+            isModalVisible = false;
+            
+            // Destruir gráfico anterior si existe
+            if (window.modalChartInstance) {
+                window.modalChartInstance.destroy();
+                window.modalChartInstance = null;
+            }
+        }
+
+        // --- Event Listeners ---
+        
+        // Evento para mostrar el modal al hacer CLICK en la card
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.kpi-card');
+            
+            // Si se hace click en una card con datos de gráfico
+            if (card && card.dataset.chartData) {
+                // Si el modal ya está visible y se hace click en la misma card, ocultarlo
+                if (isModalVisible) {
+                    hideChartModal();
+                } else {
+                    showChartModal(card);
+                }
+                e.stopPropagation();
+            }
+            
+            // Si se hace click en el botón de cerrar
+            if (e.target.closest('.close-modal') || e.target.closest('.btn-close')) {
+                hideChartModal();
+            }
+        });
+
+        // Cerrar modal al hacer click fuera de él
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('kpiChartModal');
+            if (isModalVisible && modal && !modal.contains(e.target) && !e.target.closest('.kpi-card')) {
+                hideChartModal();
+            }
+        });
+
+        // Cerrar modal con tecla ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && isModalVisible) {
+                hideChartModal();
+            }
+        });
+    });
+// ====== KPI TOUR (auto-animación por scope) ======
+(function () {
+  const SCOPES = ['AMSA', 'MLP', 'CEN', 'ANT', 'CMZ'];
+
+  // ⏱️ Timings cómodos para pantalla continua
+  const STEP_DELAY_MS = 5500;         // pausa entre movimientos de tarjeta
+  const PASSES_PER_COMPANY = 2;       // cuántas “vueltas” por compañía
+  const SLIDES_PER_VIEW = 4;          // igual que moveCarousel()
+  const SCOPE_DWELL_START_MS = 1800;  // espera inicial al cambiar de scope (para que el ojo se adapte)
+  const SCOPE_GAP_MS = 1200;          // respiro al cambiar de compañía
+
+  let playing = false;
+  let token = { cancel: false };
+
+  const $play = document.getElementById('kpiTourPlay');
+  const $pause = document.getElementById('kpiTourPause');
+
+  function delay(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+  function setButtons() {
+    if ($play && $pause) {
+      $play.disabled = playing;
+      $pause.disabled = !playing;
+      $play.classList.toggle('btn-outline-primary', !playing);
+      $play.classList.toggle('btn-secondary', playing);
+      $pause.classList.toggle('btn-outline-secondary', !playing);
+      $pause.classList.toggle('btn-primary', playing);
+    }
+  }
+
+  async function runScope(scope, passes, stopToken) {
+    // Cambio de scope (click programático) — no pausa por nuestro filtro e.isTrusted
+    document.getElementById('btn' + scope)?.click();
+
+    // Espera inicial para que el cambio de scope no sea brusco
+    await delay(SCOPE_DWELL_START_MS);
+    if (stopToken.cancel) return;
+
+    const wrapper = document.getElementById(`wrapper-${scope}`);
+    if (!wrapper) return;
+
+    const totalSlides = wrapper.querySelectorAll('.kpi-carousel-slide').length;
+    const lastIndex = Math.max(0, totalSlides - SLIDES_PER_VIEW);
+
+    // reset a inicio
+    carouselState[scope] = 0;
+    wrapper.style.transform = 'translateX(0%)';
+
+    // Cantidad de pasos: ir 0→lastIndex (inclusive) por cada “pass”
+    const stepsPerPass = Math.max(1, lastIndex + 1);
+    const totalSteps = Math.max(1, passes * stepsPerPass);
+
+    for (let s = 0; s < totalSteps; s++) {
+      if (stopToken.cancel) return;
+      await delay(STEP_DELAY_MS);
+      if (stopToken.cancel) return;
+      moveCarousel(scope, +1); // 1 tarjeta por vez → más suave y “menos robótico”
+    }
+
+    // Pequeña pausa al terminar el scope antes de saltar al siguiente
+    await delay(SCOPE_GAP_MS);
+  }
+
+  async function startTour() {
+    if (playing) return;
+    playing = true;
+    token = { cancel: false };
+    setButtons();
+
+    while (!token.cancel) {
+      for (const scope of SCOPES) {
+        if (token.cancel) break;
+        await runScope(scope, PASSES_PER_COMPANY, token);
+      }
+    }
+
+    playing = false;
+    setButtons();
+  }
+
+  function pauseTour() {
+    if (!playing) return;
+    token.cancel = true;
+  }
+
+  // Botones Play/Pause
+  $play?.addEventListener('click', startTour);
+  $pause?.addEventListener('click', pauseTour);
+
+  // Solo pausar si el evento fue del usuario
+  const onUserPause = (e) => { if (e.isTrusted) pauseTour(); };
+
+  // Prev/Next del carrusel
+  document.querySelectorAll('.carousel-nav-btn').forEach(btn => {
+    btn.addEventListener('click', onUserPause);
+    btn.addEventListener('pointerdown', onUserPause);
+  });
+
+  // Botones de scope (AMSA/MLP/CEN/ANT/CMZ)
+  SCOPES.forEach(s => {
+    const el = document.getElementById('btn' + s);
+    el?.addEventListener('click', onUserPause);
+    el?.addEventListener('pointerdown', onUserPause);
+  });
+})();
+
+// Ejecuta la cola de inicialización de mini-charts cuando Chart esté listo
+(function bootKpiChartsWhenReady() {
+    function runQueue() {
+      try {
+        if (window.Chart && window.ChartDataLabels && !window.__CDL_REGISTERED__) {
+          try { Chart.register(ChartDataLabels); window.__CDL_REGISTERED__ = true; } catch(_) {}
+        }
+        const q = window.__KPI_CHART_QUEUE__;
+        if (Array.isArray(q)) while (q.length) { const fn = q.shift(); try { fn && fn(); } catch(e){ console.error('[boot] init error', e);} }
+      } catch (e) { console.error('[boot] queue error', e); }
+    }
+    function ready(){ return !!window.Chart; }
+    (function waitLoop(tries=0){ if (ready()) return runQueue(); setTimeout(()=>waitLoop(tries+1), Math.min(50+tries*25, 250)); })();
+  })();
+
+(function(){
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      if (typeof e.target.__initMiniChart === 'function') {
+        try { e.target.__initMiniChart(); } catch(err) { console.error('[mini] init fail', err); }
+      }
+    }
+  }, {rootMargin: '100px'});
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.KPI_LAZY) return;
+    document.querySelectorAll('canvas[data-role="kpi-mini"]').forEach(cv => io.observe(cv));
+  });
+})();
+
+</script>
+<script src="{{ url_for('static', filename='js/components/ShowHidePlans.js') }}"></script>
+{% if has_perm(Permission.HOME_MENU_OPCIONES.value) %}
+<script src="{{ url_for('static', filename='js/components/UserDashboardConfig.js') }}"></script>
+{% endif %}
+{% endblock %}

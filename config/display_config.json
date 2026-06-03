@@ -1,0 +1,1413 @@
+{
+    "kpi_formats": {
+        "Cu Fino Producido": {
+            "decimals": 0,
+            "unit": "t",
+            "unit_calc": "t",
+            "icon": "industry",
+            "color": "primary",
+            "thousands_separator": true,
+            "categoy": "Producción"
+        }
+       
+    },
+    "table_formats": {
+        "indicators": { 
+            "PUERTO_CU_FINO_FILTRADO_PAGABLE": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "MLP"
+                }
+            },
+            "PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Cu Fino Producido"
+            },
+            "ERA_TOTAL_CEN_TOTAL_MINA": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "CEN"
+                }
+            },
+            "ERA_TOTAL_CEN_TOTAL_PLANTA": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "CEN"
+                }
+            },
+            
+            "ERA_EXTRACCION_TOTAL_MLP": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "MLP"
+                }
+            },
+            "PLANTA_CONCENTRADORA_TRATAMIENTO": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Tratamiento"
+            },
+            "RENDIMIENTO": {
+                "decimals": 0,
+                "unit": "tph",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Rendimiento"
+            },
+            "COEFICIENTE_DE_MARCHA": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Coef. Marcha"
+            },
+            "PLANTA_CONCENTRADORA_LEY_CU": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley de Cu"
+            },
+            "PLANTA_CONCENTRADORA_RECUPERACION_CU": {
+                "decimals": 1,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Recuperación"
+            },
+            "MOVIMIENTO_MINA_MLP": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO_MLP": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "EXTRACCION_MINA_F9SE": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 9"
+            },
+            "EXTRACCION_MINA_F10N": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 10"
+            },
+            "EXTRACCION_MINA_F11W": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 11"
+            },
+            "EXTRACCION_MINA_F12N": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 12"
+            },
+            "ERA_TOTAL_EXTRACCION_ESPERANZA": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "Súlfuros"
+                }
+            },
+            "MINERAL_TRATADO": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Tratamiento"
+            },
+            "CHANCADO_RENDIMIENTO": {
+                "decimals": 0,
+                "unit": "tph",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Rendimiento"
+            },   
+            "SAG_RENDIMIENTO": {
+                "decimals": 0,
+                "unit": "tph",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Rendimiento SAG"
+            },   
+            "ERA_TOTAL_RENDIMIENTO_CEN": {
+                "decimals": 0,
+                "unit": "tph",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Rendimiento*"
+            },
+            "CHANCADO_COEFICIENTE_DE_MARCHA": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"CM. CH. 2°/3°"
+            },
+            "SAG_COEFICIENTE_DE_MARCHA": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"CM. SAG"
+            },
+            "LEY_CU": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley de Cu"
+            },
+            "RECUPERACION_CU": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Recuperación"
+            },
+            "CON_CU_FINO_PRODUCIDO": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Cu Fino Producido"
+            },
+            "MS_CU_FINO_PAGABLE_FILTRADO": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "CuFP"
+                }
+            },
+            "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "Esperanza Sur"
+                }
+            },
+            "ERA_TOTAL_EXTRACCION_ENCUENTRO": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "Encuentro"
+                }
+            },
+			
+            "ERA_TOTAL_EXTRACCION_RAJO_OXIDOS": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "Óxidos"
+                }
+            },
+            "MET_MINERAL_APILADO": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Apilado"
+            },
+            "MET_LEY_CUT": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuT Apilado"
+            },
+            "MET_LEY_CUS": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuS Apilado"
+            },
+            "MET_MINERAL_BENEFICIADO": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Beneficiado"
+            },
+            "MET_LEY_DE_BENEFICIO": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuT Beneficiado"
+            },
+            "BENEFICIO_MET_LEY_CUS": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuS Beneficiado"
+            },
+            "MET_PRODUCCION_DE_COBRE": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "OX"
+                }
+            },
+            "ERA_TOTAL_EXTRACCION_OXE": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "OXE"
+                }
+            },
+            "ERA_TOTAL_MOVIMIENTO_OXE": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO OXE": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "EXTRACCION OXE F04": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Fase 4"
+            },
+            "OXE_PRODUCCION_DE_COBRE": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "OXE"
+                }
+            },
+            "PRODUCCION_DE_COBRE_HIDRO": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Total Cátodos"
+            },
+            "ERA_PRODUCCION_DE_COBRE_HIDRO": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Total Cátodos"
+            },
+            "ERA_TOTAL_MOVIMIENTO_OXIDOS": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO OXIDOS": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "EXTRACCION OXIDOS LLA F02": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Llano 2"
+            },
+            "EXTRACCION OXIDOS LLA F03": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Llano 3"
+            },
+            "ERA_TOTAL_MOVIMIENTO_ESPERANZA_SUR": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO ESPERANZA SUR": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "EXTRRACCION ESPERANZA SUR F03": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 3"
+            },
+            "EXTRACCION ESPERANZA SUR F04": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 4"
+            },
+            "EXTRACCION ESPERANZA SUR F05": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 5"
+            },
+            "EXTRACCION ESPERANZA SUR F06": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category": "Mina",
+                "visual_name": "Fase 6"
+            },
+            "ERA_TOTAL_MOVIMIENTO_ESPERANZA": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO ESPERANZA": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "EXTRRACCION ESPERANZA F07": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 7"
+            },
+            "EXTRRACCION ESPERANZA F10": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 10"
+            },
+            "EXTRACCION ENCUENTRO SULFUROS F01": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 1"
+            },
+            "EXTRACCION ENCUENTRO SULFUROS F02": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 2"
+            },
+            "PRODUCCION_CATODOS": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "ANT"
+                }
+            },
+            "ERA_PRODUCCION_CATODOS": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "ANT"
+                }
+            },
+            "CHANCADO_TONELAJE": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Apilado"
+            },
+            "LEY_CUT_APILADO": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuT Apilado"
+            },
+            "MINERAL_APILADO_LEY_CUS": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuS Apilado"
+            },
+            "MINERAL_BENEFICIADO": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Beneficiado"
+            },
+            "MINERAL_BENEFICIADO_LEY_CUT": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuT Beneficiado"
+            },
+            "MINERAL_BENEFICIADO_LEY_CUS": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuS Beneficiado"
+            },
+            "PRODUCCION_COBRE_FLUJO_PLS": {
+                "decimals": 2,
+                "unit": "gpl",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"PLS"
+            },
+            "FLUJO_PLS_SX_DIA": {
+                "decimals": 0,
+                "unit": "m3/h",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Flujo PLS"
+            },
+            "EFICIENCIA_SX_EXT": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Eficiencia SX"
+            },
+            "ERA_EXTRACCION_TOTAL_ANT": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "ANT"
+                }
+            },
+            "MOVIMIENTO_TOTAL_TONELAJE": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO_TONELAJE": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "EXTRACCION_FASE_5": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 5"
+            },
+            "EXTRACCION_FASE_6": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 6"
+            },
+            "EXTRACCION_FASE_7": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 7"
+            },
+            "EXTRACCION_FASE_11": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 11"
+            },
+            "PRODUCCION_COBRE_TOTAL_PRODUCCION": {
+                "decimals": 0,
+                "unit": "t",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Producción Cu",
+                "contextual_names": {
+                    "AMSA": "CMZ"
+                }
+            },
+            "APILADO_HL": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Apilado HL"
+            },
+            "LEY_APILADO_HL_CUT": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuT Apilado HL"
+            },
+            "LEY_APILADO_HL_CUS": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuS Apilado HL"
+            },
+            "MINERAL_BENEFICIADO_HL": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Beneficiado HL"
+            },
+            "MINERAL_BENEFICIADO_HL_CUT": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuT Beneficiado HL"
+            },
+            "LEY_BENEFICIADO_HL_CUS": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Ley CuS Beneficiado HL"
+            },
+            "PRODUCCION_COBRE_FLUJO_PLS_CMZ": {
+                "decimals": 2,
+                "unit": "gpl",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"PLS"
+            },
+            "FLUJO_PLS": {
+                "decimals": 0,
+                "unit": "m3/h",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Flujo PLS"
+            },
+            "EFICIENCIA_SX": {
+                "decimals": 2,
+                "unit": "%",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Eficiencia SX"
+            },
+            "APILADO_DL": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":"Mineral Apilado DL"
+            },
+            "ERA_EXTRACCION_TOTAL_CMZ": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Extracción",
+                "contextual_names": {
+                    "AMSA": "CMZ"
+                }
+            },
+            "MOVIMIENTO_MINA_CMZ": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Movimiento Mina"
+            },
+            "REMANEJO_CMZ": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Remanejo"
+            },
+            "FASE_8": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 8"
+            },
+            "FASE_9": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 9E"
+            },
+            "FASE_9W": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 9W"
+            },
+            "FASE_12": {
+                "decimals": 0,
+                "unit": "kt",
+                "thousands_separator": true,
+                "category":"Mina",
+                "visual_name":"Fase 12"
+            },
+            "default": {
+                "decimals": 0,
+                "unit": "",
+                "thousands_separator": true,
+                "category":"Planta",
+                "visual_name":""
+            }
+        },
+        "columns": {
+            "DAY PM": {
+                "type": "numeric"
+            },
+            "DAY REAL": {
+                "type": "numeric"
+            },
+            "DAY R-PM": {
+                "type": "numeric"
+            },
+            "DAY R/PM": {
+                "type": "numeric"
+            },
+            "DAY Ind": {
+                "type": "numeric",
+                "show_sign": true
+            },
+            "WTD PM": {
+                "type": "numeric"
+            },
+            "WTD REAL": {
+                "type": "numeric"
+            },
+            "WTD R-PM": {
+                "type": "numeric"
+            },
+            "WTD R/PM": {
+                "type": "numeric"
+            },
+            "WTD Ind": {
+                "type": "numeric",
+                "show_sign": true
+            },
+            "MTD BUDGET": {
+                "type": "numeric"
+            },
+            "MTD FORECAST": {
+                "type": "numeric"
+            },            
+            "MTD OUTLOOK": {
+                "type": "numeric"
+            },
+            "MTD PM": {
+                "type": "numeric"
+            },
+            "MTD REAL": {
+                "type": "numeric"
+            },
+            "MTD R-PM": {
+                "type": "numeric"
+            },
+            "MTD R/PM": {
+                "type": "numeric"
+            },
+            "MTD Ind": {
+                "type": "numeric",
+                "show_sign": true
+            },
+            "YTD BUDGET": {
+                "type": "numeric"
+            },
+            "YTD FORECAST": {
+                "type": "numeric"
+            },            
+            "YTD OUTLOOK": {
+                "type": "numeric"
+            },
+            "YTD REAL": {
+                "type": "numeric"
+            },
+            "YTD R-BG": {
+                "type": "numeric"
+            },
+            "YTD R/BG": {
+                "type": "numeric"
+            },
+            "YTD Ind": {
+                "type": "numeric",
+                "show_sign": true
+            }
+
+        },
+        "kpi_groups": {
+            "ERA_EXTRACCION_TOTAL_MLP": {
+                "AMSA": ["EXTRACCION_MINA_F9SE", "EXTRACCION_MINA_F10N", "EXTRACCION_MINA_F11W", "EXTRACCION_MINA_F12N"],
+                "MLP": ["EXTRACCION_MINA_F9SE", "EXTRACCION_MINA_F10N", "EXTRACCION_MINA_F11W", "EXTRACCION_MINA_F12N"],
+                "default": null
+            },
+            "EXTRACCION TOTAL": {
+                "AMSA": ["ERA_TOTAL_EXTRACCION_RAJO_OXIDOS", "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR", "ERA_TOTAL_EXTRACCION_OXE", "ERA_TOTAL_EXTRACCION_ESPERANZA"],
+                "default": null
+            },
+			"ERA_TOTAL_EXTRACCION_ENCUENTRO": {
+                "AMSA": ["EXTRACCION ENCUENTRO SULFUROS F01", "EXTRACCION ENCUENTRO SULFUROS F02"],
+                "CEN": ["EXTRACCION ENCUENTRO SULFUROS F01", "EXTRACCION ENCUENTRO SULFUROS F02"],
+                "default": null
+            },
+            "ERA_TOTAL_EXTRACCION_ESPERANZA": {
+                "AMSA": ["EXTRRACCION ESPERANZA F07", "EXTRRACCION ESPERANZA F10"],
+                "CEN": ["EXTRRACCION ESPERANZA F07", "EXTRRACCION ESPERANZA F10"],
+                "default": null
+            },
+            "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR": {
+                "AMSA": ["EXTRRACCION ESPERANZA SUR F03", "EXTRACCION ESPERANZA SUR F04", "EXTRACCION ESPERANZA SUR F05", "EXTRACCION ESPERANZA SUR F06"],
+                "CEN": ["EXTRRACCION ESPERANZA SUR F03", "EXTRACCION ESPERANZA SUR F04", "EXTRACCION ESPERANZA SUR F05", "EXTRACCION ESPERANZA SUR F06"],
+                "default": null
+            },
+            "ERA_TOTAL_EXTRACCION_OXE": {
+                "AMSA": ["EXTRACCION OXE F04"],
+                "CEN": ["EXTRACCION OXE F04"],
+                "default": null
+            },
+            "ERA_TOTAL_EXTRACCION_RAJO_OXIDOS": {
+                "AMSA": ["EXTRACCION OXIDOS LLA F02", "EXTRACCION OXIDOS LLA F03"],
+                "CEN": ["EXTRACCION OXIDOS LLA F02", "EXTRACCION OXIDOS LLA F03"],
+                "default": null
+            },
+            "ERA_EXTRACCION_TOTAL_ANT": {
+                "AMSA": ["EXTRACCION_FASE_5", "EXTRACCION_FASE_6", "EXTRACCION_FASE_7", "EXTRACCION_FASE_11"],
+                "ANT": ["EXTRACCION_FASE_5", "EXTRACCION_FASE_6", "EXTRACCION_FASE_7", "EXTRACCION_FASE_11"],
+                "default": null
+            },
+            "ERA_EXTRACCION_TOTAL_CMZ": {
+                "AMSA": ["FASE_8", "FASE_9", "FASE_9W", "FASE_12"],
+                "CMZ": ["FASE_8", "FASE_9", "FASE_9W", "FASE_12"],
+                "default": null
+            },
+            "ERA_TOTAL_CEN_TOTAL_PLANTA": {
+                "AMSA": ["MS_CU_FINO_PAGABLE_FILTRADO", "MET_PRODUCCION_DE_COBRE", "OXE_PRODUCCION_DE_COBRE"],
+                "default": null
+            },
+            "ERA_TOTAL_CEN_TOTAL_MINA": {
+                "AMSA": ["ERA_TOTAL_EXTRACCION_RAJO_OXIDOS", "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR", "ERA_TOTAL_EXTRACCION_OXE", "ERA_TOTAL_EXTRACCION_ESPERANZA", "ERA_TOTAL_EXTRACCION_ENCUENTRO"],
+                "default": null
+            }
+            
+        },
+        "sub_headers": [
+            {
+                "after": "HEADER_PLANTA",  
+                "label": "Súlfuros",
+                "category": "Planta",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "MS_CU_FINO_PAGABLE_FILTRADO",  
+                "label": "MET",
+                "category": "Planta",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "MET_PRODUCCION_DE_COBRE",  
+                "label": "OXE",
+                "category": "Planta",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "HEADER_MINA",  
+                "label": "Rajo Óxidos",
+                "category": "Mina",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "ERA_TOTAL_EXTRACCION_RAJO_OXIDOS",  
+                "label": "Esperanza Sur",
+                "category": "Mina",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR",  
+                "label": "Rajo OXE",
+                "category": "Mina",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "ERA_TOTAL_EXTRACCION_OXE",  
+                "label": "Rajo Súlfuros",
+                "category": "Mina",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "ERA_TOTAL_EXTRACCION_ESPERANZA",  
+                "label": "Rajo Encuentro",
+                "category": "Mina",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "EXTRACCION ENCUENTRO SULFUROS F02",  
+                "label": "CEN TOTAL",
+                "category": "Mina",  
+                "color": "#000000",
+                "scope": "CEN"
+            },
+            {
+                "after": "PRODUCCION_COBRE_TOTAL_PRODUCCION",  
+                "label": "Área Húmeda",
+                "category": "Planta",  
+                "color": "#000000",
+                "scope": "CMZ"
+            },
+            {
+                "after": "PRODUCCION_CATODOS",  
+                "label": "Área Húmeda",
+                "category": "Planta",  
+                "color": "#000000",
+                "scope": "ANT"
+            }
+
+        ],
+        "totals": {
+			"ERA_EXTRACCION_TOTAL_ANT": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["ANT"],
+                "unidad": "kt",
+                "include": ["EXTRACCION_FASE_5","EXTRACCION_FASE_6","EXTRACCION_FASE_7","EXTRACCION_FASE_11"],
+                "render": false
+            },
+			"ERA_EXTRACCION_TOTAL_CMZ": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CMZ"],
+                "unidad": "kt",
+                "include": ["FASE_8", "FASE_9", "FASE_9W", "FASE_12"],
+                "render": false
+            },
+			"ERA_EXTRACCION_TOTAL_MLP": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["MLP"],
+                "unidad": "kt",
+                "include": ["EXTRACCION_MINA_F9SE", "EXTRACCION_MINA_F10N", "EXTRACCION_MINA_F11W", "EXTRACCION_MINA_F12N"],
+                "render": false
+            },
+            "ERA_TOTAL_EXTRACCION_RAJO_OXIDOS": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "kt",
+                "include": ["EXTRACCION OXIDOS LLA F02","EXTRACCION OXIDOS LLA F03"],
+                "render": false
+            },
+            "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "kt",
+                "include": ["EXTRRACCION ESPERANZA SUR F03", "EXTRACCION ESPERANZA SUR F04", "EXTRACCION ESPERANZA SUR F05", "EXTRACCION ESPERANZA SUR F06"],
+                "render": false
+            },
+            "ERA_TOTAL_EXTRACCION_OXE": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "kt",
+                "include": ["EXTRACCION OXE F04"],
+                "render": false
+            },
+            "ERA_TOTAL_EXTRACCION_ESPERANZA": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "kt",
+                "include": ["EXTRRACCION ESPERANZA F07", "EXTRRACCION ESPERANZA F10"],
+                "render": false
+            },
+			"ERA_TOTAL_EXTRACCION_ENCUENTRO": {
+                "label": "",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "kt",
+                "include": ["EXTRACCION ENCUENTRO SULFUROS F01", "EXTRACCION ENCUENTRO SULFUROS F02"],
+                "render": false
+            },
+            "ERA_TOTAL_MOVIMIENTO_OXIDOS": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": ["ERA_TOTAL_EXTRACCION_RAJO_OXIDOS", "REMANEJO OXIDOS"],
+                "render": false
+            },
+            "ERA_TOTAL_MOVIMIENTO_ESPERANZA_SUR": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": ["ERA_TOTAL_EXTRACCION_ESPERANZA_SUR", "REMANEJO ESPERANZA SUR"],
+                "render": false
+            },
+            "ERA_TOTAL_MOVIMIENTO_OXE": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": ["ERA_TOTAL_EXTRACCION_OXE", "REMANEJO OXE"],
+                "render": false
+            },
+            "ERA_TOTAL_RENDIMIENTO_CEN": {
+                "label": "",
+                "visual_name": "Rendimiento ERA",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": ["CHANCADO_RENDIMIENTO", "SAG_RENDIMIENTO"],
+                "render": false
+            },
+            "ERA_TOTAL_MOVIMIENTO_ESPERANZA": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": ["ERA_TOTAL_EXTRACCION_ESPERANZA", "REMANEJO ESPERANZA"],
+                "render": false
+            },
+            "ERA_TOTAL_CEN_TOTAL_PLANTA": {
+                "label": "Total",
+                "visual_name": "Producción Cu",
+                "category": "Planta",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": ["MS_CU_FINO_PAGABLE_FILTRADO", "MET_PRODUCCION_DE_COBRE", "OXE_PRODUCCION_DE_COBRE"],
+                "render": true
+            },
+            "ERA_TOTAL_CEN_TOTAL_MINA": {
+                "label": "Total",
+                "visual_name": "Extracción",
+                "category": "Mina",
+                "scope": ["CEN"],
+                "unidad": "kt",
+                "include": ["ERA_TOTAL_EXTRACCION_RAJO_OXIDOS", "ERA_TOTAL_EXTRACCION_ESPERANZA_SUR","ERA_TOTAL_EXTRACCION_OXE","ERA_TOTAL_EXTRACCION_ESPERANZA","ERA_TOTAL_EXTRACCION_ENCUENTRO"],
+                "render": true
+            },
+            "TOTAL_EXTRACCION_AMSA": {
+                "label": "Total",
+                "visual_name": "AMSA",
+                "category": "Mina",
+                "scope": ["AMSA"], 
+                "unidad": "kt",
+                "include": [
+                    "ERA_EXTRACCION_TOTAL_MLP",
+                    "ERA_TOTAL_CEN_TOTAL_MINA",
+                    "ERA_EXTRACCION_TOTAL_ANT",
+                    "ERA_EXTRACCION_TOTAL_CMZ"
+                ],
+                "render": true
+            },     
+            "ERA_TOTAL_REMANEJO_CEN": {
+                "label": "",
+                "visual_name": "Remanejo",
+                "category": "Mina",
+                "scope": ["CEN"], 
+                "unidad": "t",
+                "include": [
+                    "REMANEJO OXE",
+                    "REMANEJO OXIDOS",
+                    "REMANEJO ESPERANZA SUR",
+                    "REMANEJO ESPERANZA"
+                ],
+                "render": true
+            },
+            "ERA_TOTAL_MOVIMIENTO_CEN": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["CEN"], 
+                "unidad": "t",
+                "include": [
+                    "ERA_TOTAL_MOVIMIENTO_OXE",
+                    "ERA_TOTAL_MOVIMIENTO_OXIDOS",
+                    "ERA_TOTAL_MOVIMIENTO_ESPERANZA_SUR",
+                    "ERA_TOTAL_MOVIMIENTO_ESPERANZA"
+                ],
+                "render": true
+            },
+            "TOTAL_PRODUCCION_AMSA": {
+                "label": "Total",
+                "visual_name": "AMSA *",
+                "category": "Planta",
+                "scope": ["AMSA"],
+                "unidad": "t",
+                "include": [
+                    { "id": "PUERTO_CU_FINO_FILTRADO_PAGABLE", "weight": 1 },
+                    { "id": "ERA_TOTAL_CEN_TOTAL_PLANTA", "weight": 1 },
+                    { "id": "PRODUCCION_CATODOS", "weight": 1 },
+                    { "id": "PRODUCCION_COBRE_TOTAL_PRODUCCION", "weight": 0.5 }
+                ],
+                "render": true
+            },
+            "TOTAL_FINO_PRODUCIDO_AMSA": {
+                "label": "",
+                "visual_name": "AMSA",
+                "category": "Planta",
+                "scope": ["AMSA"],
+                "unidad": "t",
+                "include": [
+                    { "id": "CON_CU_FINO_PRODUCIDO", "weight": 1 },
+                    { "id": "PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO", "weight": 1 },
+                    { "id": "MET_PRODUCCION_DE_COBRE", "weight": 1 },
+					{ "id": "OXE_PRODUCCION_DE_COBRE", "weight": 1 },
+                    { "id": "PRODUCCION_CATODOS", "weight": 1 },
+                    { "id": "PRODUCCION_COBRE_TOTAL_PRODUCCION", "weight": 0.5 }
+                ],
+                "render": false
+            },
+			"CEN_RAZON_INVENTARIO": {
+				"label": "",
+				"visual_name": "Razón Inventario",
+				"category": "Planta",
+				"scope": ["CEN"],
+				"unidad": "", 
+				"operation": "division",
+				"numerator": "MS_CU_FINO_PAGABLE_FILTRADO",
+				"denominator": "CON_CU_FINO_PRODUCIDO",
+				"render": false
+			},
+			"MLP_RAZON_INVENTARIO": {
+				"label": "",
+				"visual_name": "Razón Inventario",
+				"category": "Planta",
+				"scope": ["MLP"],
+				"unidad": "", 
+				"operation": "division",
+				"numerator": "PUERTO_CU_FINO_FILTRADO_PAGABLE",
+				"denominator": "PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO",
+				"render": false
+			},
+			"ERA_CEN_TRATAMIENTO_POR_LEY": {
+				"label": "",
+				"visual_name": "Tratamiento por Ley",
+				"category": "Planta",
+				"scope": ["CEN"],
+				"unidad": "", 
+				"operation": "multiplication",
+				"operands": ["LEY_CU","MINERAL_TRATADO"],
+				"render": false
+			},
+			"ERA_CEN_RECUPERACION_CU_CALCULADA": {
+				"label": "",
+				"visual_name": "Recuperación",
+				"category": "Planta",
+				"scope": ["CEN"],
+				"unidad": "", 
+				"operation": "division",
+				"numerator": "CON_CU_FINO_PRODUCIDO",
+				"denominator": "ERA_CEN_TRATAMIENTO_POR_LEY",
+				"render": false
+			},
+            "ERA_PRODUCCION_DE_COBRE_HIDRO": {
+                "label": "",
+                "visual_name": "Total Cátodos",
+                "category": "Planta",
+                "scope": ["CEN"],
+                "unidad": "t",
+                "include": [
+                    { "id": "MET_PRODUCCION_DE_COBRE", "weight": 1 },
+                    { "id": "OXE_PRODUCCION_DE_COBRE", "weight": 1 }
+                ],
+                "render": false
+            },
+            "ERA_TOTAL_MOVIMIENTO_MLP": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["MLP"],
+                "unidad": "kt",
+                "include": ["ERA_EXTRACCION_TOTAL_MLP", "REMANEJO_MLP"],
+                "render": true
+            },
+            "ERA_TOTAL_MOVIMIENTO_CMZ": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["CMZ"],
+                "unidad": "kt",
+                "include": ["ERA_EXTRACCION_TOTAL_CMZ", "REMANEJO_CMZ"],
+                "render": true
+            },
+            "ERA_TOTAL_MOVIMIENTO_ANT": {
+                "label": "",
+                "visual_name": "Movimiento Mina",
+                "category": "Mina",
+                "scope": ["ANT"],
+                "unidad": "kt",
+                "include": ["ERA_EXTRACCION_TOTAL_ANT", "REMANEJO_TONELAJE"],
+                "render": true
+            },
+            "ERA_FINO_RECUPERABLE_ANT": {
+                "label": "",
+                "visual_name": "Fino Recuperable",
+                "category": "Mina",
+                "scope": ["ANT"],
+                "unidad": "t",
+                "include": ["ERA_EXTRACCION_TOTAL_ANT", "REMANEJO_TONELAJE"],
+                "render": false
+            },
+            "ERA_FINO_RECUPERABLE_CMZ": {
+                "label": "",
+                "visual_name": "Fino Recuperable",
+                "category": "Planta",
+                "scope": ["CMZ"],
+                "unidad": "t",
+                "operation": "multiplication",
+				"operands": ["MINERAL_BENEFICIADO_HL","MINERAL_BENEFICIADO_HL_CUT","RECUPERACION_METALURGICA",0.1],
+                "render": false,
+				"fill_zeros": true
+            },
+            "ERA_RAZON_INVENTARIO_CMZ": {
+                "label": "",
+                "visual_name": "Razón Inventario CMZ",
+                "category": "Planta",
+                "scope": ["CMZ"],
+                "unidad": "t",
+                "operation": "subtraction",
+				"operands": ["PRODUCCION_COBRE_TOTAL_PRODUCCION","ERA_FINO_RECUPERABLE_CMZ"],
+                "render": false,
+				"fill_zeros": true
+            }
+        },
+        "kpi_cards": {
+            "TOTAL_EXTRACCION_AMSA": {
+                "cia": "AMSA",
+                "title_override": "Extracción AMSA",
+                "icon": "mountain",
+                "color": "steel",
+                "unit": "kt",
+                "visible": true
+            },
+            "TOTAL_FINO_PRODUCIDO_AMSA": {
+                "cia": "AMSA",
+                "title_override": "Cu Fino Producido AMSA",
+                "icon": "cubes",
+                "color": "primary",
+                "unit": "t",
+
+                "visible": true
+            },
+            "TOTAL_PRODUCCION_AMSA": {
+                "cia": "AMSA",
+                "title_override": "Producción AMSA",
+                "icon": "cubes",
+                "color": "primary",
+                "unit": "t",
+
+                "visible": true
+            },
+            "ERA_EXTRACCION_TOTAL_MLP": {
+                "cia": "MLP",
+                "title_override": "Extracción",
+                "icon": "mountain",
+                "color": "warning",
+				"unit": "kt",
+                "visible": true
+            },
+            "PLANTA_CONCENTRADORA_CU_FINO_PRODUCIDO": {
+                "cia": "MLP",
+                "title_override": "Cu Fino Producido",
+                "icon": "industry",
+                "color": "primary",
+				"unit": "t",
+                "visible": true
+            },
+            "PUERTO_CU_FINO_FILTRADO_PAGABLE": {
+                "cia": "MLP",
+                "title_override": "Producción",
+                "icon": "truck",
+                "color": "indigo",
+				"unit": "t",
+                "visible": true 
+            },
+            "ERA_TOTAL_CEN_TOTAL_MINA": { 
+                "cia": "CEN",
+                "title_override": "Extracción Total",
+                "icon": "mountain",
+                "color": "steel",
+				"unit": "kt",
+                "visible": true
+            },
+            "ERA_TOTAL_CEN_TOTAL_PLANTA": { 
+                "cia": "CEN",
+                "title_override": "Producción Total",
+                "icon": "mountain",
+                "color": "steel",
+				"unit": "t",
+                "visible": true
+            },
+            "CON_CU_FINO_PRODUCIDO": {
+                "cia": "CEN",
+                "title_override": "Cu Fino Producido",
+                "icon": "industry",
+                "color": "slate",
+				"unit": "t",
+                "visible": true
+            },
+            "MS_CU_FINO_PAGABLE_FILTRADO": {
+                "cia": "CEN",
+                "title_override": "Cu Filtrado Pagable",
+                "icon": "industry",
+                "color": "slate",
+				"unit": "t",
+                "visible": true
+            },
+            "ERA_PRODUCCION_DE_COBRE_HIDRO": {
+                "cia": "CEN",
+                "title_override": "Total Cátodos",
+                "icon": "industry",
+                "color": "slate",
+				"unit": "t",
+                "visible": true
+            },
+            "ERA_EXTRACCION_TOTAL_ANT": {
+                "cia": "ANT",
+                "title_override": "Extracción",
+                "icon": "mountain",
+                "color": "steel",
+				"unit": "kt",
+                "visible": true
+            },
+            "PRODUCCION_CATODOS": {
+                "cia": "ANT",
+                "title_override": "Cátodos",
+                "icon": "industry",
+                "color": "primary",
+				"unit": "t",
+                "visible": true
+            },
+            "ERA_EXTRACCION_TOTAL_CMZ": {
+                "cia": "CMZ",
+                "title_override": "Extracción",
+                "icon": "mountain",
+                "color": "steel",
+				"unit": "kt",
+                "visible": true
+            },
+            "PRODUCCION_COBRE_TOTAL_PRODUCCION": {
+                "cia": "CMZ",
+                "title_override": "Producción Cu",
+                "icon": "industry",
+                "color": "primary",
+				"unit": "t",
+                "visible": true
+            }
+        }
+    }
+}

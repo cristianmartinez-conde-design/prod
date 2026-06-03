@@ -1,0 +1,24 @@
+{# Global formatting helper functions #}
+{% macro format_number(value, format) %}
+    {# Round the value if decimals is 0 #}
+    {% if format.decimals == 0 %}
+        {% set value = value|round|int %}
+    {% endif %}
+
+    {# First format the number with decimals and commas for thousands #}
+    {% set formatted = '{:,.{prec}f}'.format(value, prec=format.decimals) %}
+    
+    {% if format.thousands_separator %}
+        {# Convert to Chilean format:
+           1. Replace commas with temp '@' (1,234.56 -> 1@234.56)
+           2. Replace dots with commas (1@234.56 -> 1@234,56)
+           3. Replace '@' with dots (1@234,56 -> 1.234,56) #}
+        {{ formatted.replace(',', '@').replace('.', ',').replace('@', '.') }}
+    {% else %}
+        {{ formatted }}
+    {% endif %}
+{% endmacro %}
+
+{% macro format_percentage(value) %}
+    {{ '%.1f'|format(value) }}%
+{% endmacro %} 

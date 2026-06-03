@@ -1,0 +1,1304 @@
+{% extends "base.html" %}
+
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/more_actions.css') }}">
+<style>
+
+    
+.tabla-container {
+  max-height: 700px;
+  overflow-y: auto;
+  /* border: 1px solid #ccc; */
+  position: relative;
+  margin-top: 10px;
+}
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: separate;   /* 👈 importante: permite bordes entre celdas */
+  border-spacing: 0;           /* sin espacio extra entre celdas */
+}
+
+.tabla-datos th, 
+.tabla-datos td {
+  padding: 8px 12px;
+  border: 1px solid #fff;      /* 👈 bordes blancos entre las celdas */
+  border-bottom: 1px solid #ededed; /* línea gris clara entre filas */
+  text-align: left;
+  color: #333;
+}
+
+/* 🔒 Header fijo */
+.tabla-datos thead th {
+  position: sticky;
+  top: 0;
+  background-color: #005d70;   /* gris suave para distinguir el encabezado */
+  z-index: 2;
+  border: 1px solid #fff;      /* mantiene los bordes blancos */
+  box-shadow: 0 2px 2px white;
+  color: white;
+
+}
+
+.tabla-datos tr:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* color tenue */
+  transition: background-color 0.2s ease;
+}
+
+/* Scrollbar opcional */
+.tabla-container::-webkit-scrollbar {
+  width: 8px;
+}
+.tabla-container::-webkit-scrollbar-thumb {
+  background: #ffffff;
+  border-radius: 4px;
+}
+
+/* A */
+
+.table th {
+    background-color: #005d70;
+    color: white;    
+    /* border-color: #ffffff;
+    border-style: solid;
+    border-width: 2px; */
+}
+
+
+.scroll-table {
+    max-width: 100%;
+    max-height: 700px;
+    overflow: auto;
+    background-color: white;
+}
+
+/* Fila superior del header (ej. "Mensual", "Anual") */
+.scroll-table thead tr:first-child th {
+    position: sticky;
+    top: 0;
+    background-color: #005d70;
+    z-index: 3; /* más alto para quedar sobre la fila inferior */
+    box-shadow: 0 2px 0 0 white; /* simula el espacio */
+
+}
+
+/* Fila inferior del header (ej. "Real", "Presupuesto") */
+.scroll-table thead tr:nth-child(2) th {
+    position: sticky;
+    top: 35px; /* ajusta según la altura de la primera fila */
+    background-color: #005d70;
+    z-index: 2;
+}
+
+/* Pequeña sombra para separar encabezados del cuerpo */
+.scroll-table thead th {
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Contenedor principal */
+.main-container {
+    background-color: #f8f9fa;
+    padding: 20px;
+}
+
+/* Filas superiores (gráficos) */
+.top-row {
+    margin-bottom: 20px;
+}
+
+/* Contenedor con fondo blanco y sombra */
+.content-box {
+    padding: 15px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Placeholder para gráficos */
+.grafico-placeholder {
+    height: 300px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+/* Ajuste para filas inferiores */
+.bottom-row {
+    margin-top: 20px;
+}
+
+/* Encabezados centrados */
+.table thead th {
+    text-align: center;
+    vertical-align: middle;
+    border-color: #ffffff;
+    border-style: solid;
+    border-width: 2px;
+}
+
+.gt-tarjeta-superior {
+    flex: 0 0 auto;
+    width: 35%;
+}
+
+.gt-tarjeta-placeholder {
+    height: 100px;
+    /* background-color: #eee; */
+    border-radius: 6px;
+}
+
+.gt-tarjeta-texto {
+    text-size-adjust: 12px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+
+.gt-tarjeta-contenido {
+    text-size-adjust: 12px;
+    background-color: #eee;
+    border-radius: 6px;
+}
+
+.kpi-carousel-slide {
+    min-width: 25%; /* 4 tarjetas por vista (100% / 4) */
+    max-width: 25%;
+    padding: 0 0.5rem; /* Espaciado entre tarjetas */
+    box-sizing: border-box;
+}
+
+.gt-badge-mtd {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #2e7d32;
+
+}
+
+
+.gt-kpi-value {
+    display: flex;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    align-items: center;
+    margin-left: 10px;
+}
+
+.gt-kpi-target, .gt-kpi-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: gray;
+}
+
+.gt-metrics-container {
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.gt-kpi-title {
+    width: 200px;
+    flex: 1;
+    color: #000000;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: none;
+    line-height: 1.3;
+}
+
+ /* prueba para el boton expandible */
+.btn-toggle {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: 12px;
+  padding: 0;
+  width: 20px;
+  text-align: center;
+}
+
+.btn-toggle::before {
+    content: none !important; 
+}
+
+.btn{
+    margin: 10px;
+}
+
+.nivel-2 td {
+  background-color: #f9f9f9;
+}
+
+.gt-menu-botones-selector{
+    display: flex;
+    justify-content: end;
+    margin-bottom: 10px;
+}
+
+.gt-vis-gastos{
+    margin-right: 0px;
+    margin-left: 0px;
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
+.box-selecciones{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+.gt-titulo-tablas{
+    color: #000000;
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: none;
+    line-height: 1.3;
+    margin-left: 10px;
+}
+
+
+/* Contenedor de la Cápsula */
+.gt-toggle-capsula {
+    display: flex; /* Asegura que los botones estén uno al lado del otro */
+    border: 1px solid #005d70; /* Borde de la cápsula (usamos el azul principal de Bootstrap) */
+    border-radius: 8px; /* Borde muy redondeado (estilo cápsula) */
+    overflow: hidden; /* Esto es crucial para que el borde se vea limpio */
+    margin-bottom: 10px;
+}
+
+/* Estilo Base de los Botones */
+.gt-btn-capsula {
+    /* Reseteamos estilos de botón por defecto */
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    flex-grow: 1; /* Hace que ambos botones ocupen el mismo espacio */
+    transition: all 0.3s ease; /* Transición suave para el cambio de color */
+    
+    /* Estado Desactivado: Fondo Blanco, Letras Azules */
+    background-color: white;
+    color: #005d70; /* Color azul de texto */
+    font-weight: bold; 
+}
+
+/* Estilo del Botón ACTIVADO */
+.gt-btn-capsula.active {
+    /* Estado Activado: Fondo Azul, Letras Blancas */
+    background-color: #005d70; /* Color azul de fondo */
+    color: white; /* Color blanco de texto */
+}
+
+/* Evitar que el botón activo muestre un borde de enfoque feo */
+.gt-btn-capsula:focus {
+    box-shadow: none;
+}
+
+
+
+/* Estilo para el Botón/Enlace de Redirección Individual */
+.gt-btn-capsula-redirect {
+    /* Base de Apariencia */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none; /* Quita el subrayado del enlace */
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease; 
+
+    /* Forma de Cápsula y Borde */
+    border: 1px solid #005d70; /* Borde del mismo color que el fondo */
+    border-radius: 8px; /* Borde muy redondeado */
+    padding: 8px 20px; /* Tamaño */
+    
+    /* Colores (Estado Activo Consistente) */
+    background-color: #005d70; /* Fondo Azul */
+    color: white; /* Texto Blanco */
+}
+
+/* Efecto Hover para darle vida */
+.gt-btn-capsula-redirect:hover {
+    background-color: #005d70c5; /* Un azul ligeramente más oscuro */
+    border-color: #005d70c5;
+    color: white;
+}
+
+.gt-btn-capsula-redirect-detalle {
+
+    border: 1px solid #A6A6A6; /* Borde del mismo color que el fondo */
+    background-color: #A6A6A6; /* Fondo Azul */
+}
+
+/* Efecto Hover para darle vida */
+.gt-btn-capsula-redirect-detalle:hover {
+    background-color: #a6a6a6d4; /* Un azul ligeramente más oscuro */
+    border-color: #a6a6a6d4;
+    color: white;
+}
+
+.gt-kpi-header{
+
+    min-height: 40px;
+}
+
+.gt-estilo-tarjeta{
+
+display: flex;
+flex-direction: column;
+
+}
+
+
+
+.gt-subtitulo-tarjeta{
+
+font-size: 12px;
+color: #333;
+font-weight: 500;
+}
+
+.gt-porcentaje-tarjeta{
+
+    margin-left: 35px;
+}
+
+.gt-kpi-value-separator { width:2px; height:30px; background:#dee2e6; align-self:center; margin-left: 15px; margin-right: 15px;}
+
+
+.gt-kpi-period-badge {
+    font-size: 0.65em;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 12px;
+    margin: 4px 0;
+    display: inline-block;
+}
+.gt-badge-mtd {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #2e7d32;
+}
+
+.gt-badge-ytd {
+    background-color: rgba(25, 118, 210, 0.2);
+    color: #1565c0;
+}
+
+/* Badge diff */
+.gt-kpi-diff-badge { font-size:1rem; font-weight:700; padding:4px 8px; border-radius:12px; white-space:nowrap; flex-shrink:0; margin-left: 25px;}
+.gt-kpi-diff-badge.positive { background: rgba(76,175,80,0.15); color:#2e7d32; }
+.gt-kpi-diff-badge.negative { background: rgba(244,67,54,0.15); color:#d32f2f; }
+
+
+.gt-kpi-title-container{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 200px;
+
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid main-container">
+    
+    <div class="gt-menu-botones-selector box-selecciones">
+        <div class="gt-toggle-capsula"> 
+            <button id="btnTabla1" class="gt-btn-capsula active">
+                Real vs Presupuesto
+            </button>
+            <button id="btnTabla2" class="gt-btn-capsula">
+                Real vs Outlook 6+6
+            </button>
+        </div>
+    </div>
+        <div id="tarjetas-ppto" class="gt-tarjeta-superior">
+                {% set ns = namespace(mtd=0, ytd=0) %}
+
+                {% for dato in datos_totales_tabla %}
+                    {% if dato.Origen == 'Interno' %}
+                        {# Modifica el namespace en lugar de la variable local #}
+                        {% set ns.mtd = dato["Diferencia Porcentual Mensual"] %}
+                        {% set ns.ytd = dato["Diferencia Porcentual YTD"] %}
+                    {% endif %}
+                {% endfor %}
+
+                {# Luego, usa los valores del namespace #}
+                {% set vl_total_int_mtd = ns.mtd | replace('%', '') | float %}
+                {% set vl_total_int_ytd = ns.ytd | replace('%', '') | float %}
+                    <div class="kpi-carousel-container">
+                        <div class="kpi-carousel-wrapper">
+                                <div class="kpi-carousel-slide">
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container gt-kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Gasto Mensual
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <span class="gt-kpi-period-badge gt-badge-mtd">
+                                                            MTD
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="valor-tarjeta-mil">{{ valor_real_mtd }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">Real</label>
+
+                                                    </div>
+
+                                                    <div class="gt-kpi-value-separator"></div>
+
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="gt-kpi-plan valor-tarjeta-mil">{{ valor_ppto_mtd }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">Ppto</label>
+
+                                                    </div>
+                                                    <div>
+                                                        <span class="gt-kpi-diff-badge {% if vl_total_int_mtd < 0 %}positive{% else %}negative{% endif %}">{{vl_total_int_mtd}}%</span>
+                                                        
+                                                    </div>
+
+
+                                                </div>
+
+                                            </div>                                    
+                                        </div>
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container gt-kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Gasto Anual
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <span class="gt-kpi-period-badge gt-badge-ytd">
+                                                            YTD
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="valor-tarjeta-mil">{{ valor_real_ytd }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">Real</label>
+
+                                                    </div>
+
+                                                    <div class="gt-kpi-value-separator"></div>
+
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="gt-kpi-plan valor-tarjeta-mil">{{ valor_ppto_ytd }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">Ppto</label>
+
+                                                    </div>
+                                                    <div>
+
+                                                        <span class="gt-kpi-diff-badge {% if vl_total_int_ytd < 0 %}positive{% else %}negative{% endif %}">{{vl_total_int_ytd}}%</span>
+                                                        
+                                                    </div>
+
+                                                </div>
+
+                                            </div>                                    
+                                        </div>
+
+                                </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+        <div id="tarjetas-o66" class="gt-tarjeta-superior"  style="display: none;">
+                {% set nso = namespace(mtd=0, ytd=0) %}
+
+                {% for dato in datos_totales_o66_tabla %}
+                    {% if dato.Origen == 'Interno' %}
+                        {# Modifica el namespace en lugar de la variable local #}
+                        {% set nso.mtd = dato["Diferencia Porcentual Mensual"] %}
+                        {% set nso.ytd = dato["Diferencia Porcentual YTD"] %}
+                    {% endif %}
+                {% endfor %}
+
+                {# Luego, usa los valores del namespace #}
+                {% set vl_total_int_mtd_o66 = nso.mtd | replace('%', '') | float %}
+                {% set vl_total_int_ytd_o66 = nso.ytd | replace('%', '') | float %}
+
+                    <div class="kpi-carousel-container">
+                        <div class="kpi-carousel-wrapper">
+                                <div class="kpi-carousel-slide">
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container gt-kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Gasto Mensual (O6+6)
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <span class="gt-kpi-period-badge gt-badge-mtd">
+                                                            MTD
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="valor-tarjeta-mil">{{ valor_real_mtd_o66 }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">Real</label>
+
+                                                    </div>
+
+                                                    <div class="gt-kpi-value-separator"></div>
+
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="gt-kpi-plan valor-tarjeta-mil">{{ valor_o66_mtd }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">O6+6</label>
+
+                                                    </div>
+                                                    <div>
+
+                                                        <span class="gt-kpi-diff-badge {% if vl_total_int_mtd_o66 < 0 %}positive{% else %}negative{% endif %}">{{vl_total_int_mtd_o66}}%</span>
+                                                        
+                                                    </div>
+
+
+                                                </div>
+
+                                            </div>                                    
+                                        </div>
+                                    <div class="gt-metrics-container">
+                                        <div class="content-box">
+                                            <div id="grafico2" class="gt-tarjeta-placeholder">
+
+                                                <div class="kpi-header gt-kpi-header">
+                                                    <!-- Contenedor exclusivo para el título y la etiqueta de período -->
+                                                    <div class="kpi-title-container gt-kpi-title-container">
+                                                        <h6 class="gt-kpi-title">
+                                                            Gasto Anual (O6+6)
+                                                        </h6>
+                                                        <!-- Etiqueta MTD/YTD MOVIDA DENTRO DEL CONTENEDOR DE TÍTULO -->
+                                                        <span class="gt-kpi-period-badge gt-badge-ytd">
+                                                            YTD
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                                <div class="gt-kpi-value">
+
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="valor-tarjeta-mil">{{ valor_real_ytd_o66 }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">Real</label>
+
+                                                    </div>
+
+                                                    <div class="gt-kpi-value-separator"></div>
+
+                                                    <div class="gt-estilo-tarjeta">
+                                                        <span class="gt-kpi-plan valor-tarjeta-mil">{{ valor_o66_ytd }}</span>
+                                                        <label class="gt-subtitulo-tarjeta">O6+6</label>
+
+                                                    </div>
+                                                    <div>
+
+                                                        <span class="gt-kpi-diff-badge {% if vl_total_int_ytd_o66 < 0 %}positive{% else %}negative{% endif %}">{{vl_total_int_ytd_o66}}%</span>
+                                                        
+                                                    </div>
+
+
+
+                                                </div>
+
+
+
+
+                                            </div>                                    
+                                        </div>
+
+                                </div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gt-menu-botones-selector box-selecciones">
+        <span>*Valores en miles de dólares</span>
+        <div>
+
+            <a href="/gastos-por-gerencia" class="gt-btn-capsula-redirect" style="margin-right: 10px;">
+                Gastos por Gerencia
+            </a>
+
+            <a href="/gastos-contratos" class="gt-btn-capsula-redirect" style="margin-right: 10px;">
+                Contratos
+            </a>
+
+            <a href="/gastos-detalles" class="gt-btn-capsula-redirect gt-btn-capsula-redirect-detalle">
+                Detalles
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Tabla de ppto -->
+    <!-- TABLA CON LOS DATOS INTERNOS -->
+    <div id="tablas-ppto" style="display: block;">
+        <div class="row bottom-row">
+            <div class="col-12">
+                <div class="scroll-table content-box">
+                    <span class="gt-titulo-tablas">Ceco Interno + Distribuibles</span>
+                    <div class="tabla-container">
+                    <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <table class="tabla-datos">
+                            <thead>
+                                <tr>
+                                    {% for grupo in grupos_columnas_int %}
+                                        <th colspan="{{ grupo.subcolumnas|length }}" class="text-center">
+                                            {{ grupo.titulo }}
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    {% for grupo in grupos_columnas_int %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <th>{{ subcol.etiqueta }}</th>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in datos_rvp_int %}
+                                <tr>
+                                    {% for grupo in grupos_columnas_int %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td>{{ fila[subcol.nombre] }}</td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <!-- Fila de totales -->
+                            <tfoot>
+                                {% for fila in datos_totales_tabla if fila.Origen == "Interno" %}
+                                <tr>
+                                    {% for grupo in grupos_columnas_int %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td><strong>{{ fila[subcol.nombre] }}</strong></td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA CON LOS DATOS DISTRIBUIBLES -->
+        <div class="row bottom-row">
+            <div class="col-12">
+                <div class="scroll-table content-box">
+                    <span class="gt-titulo-tablas">Distribuibles por Compañía</span>
+                    <div class="tabla-container">
+                        <table class="tabla-datos">
+                            <thead>
+                                <tr>
+                                <!-- Columna extra para el botón -->
+                                <th></th>
+                                {% for grupo in grupos_columnas_dist %}
+                                    <th colspan="{{ grupo.subcolumnas|length }}" class="text-center">
+                                    {{ grupo.titulo }}
+                                    </th>
+                                {% endfor %}
+                                </tr>
+                                <tr>
+                                <th></th> <!-- Encabezado vacío para la columna del botón -->
+                                {% for grupo in grupos_columnas_dist %}
+                                    {% for subcol in grupo.subcolumnas %}
+                                    <th>{{ subcol.etiqueta }}</th>
+                                    {% endfor %}
+                                {% endfor %}
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for fila in datos_rvp_dist if fila.nivel == 1 %}
+                                <!-- Fila nivel 1 -->
+                                <tr class="nivel-1" data-id="{{ fila.Compañía }}">
+                                    <!-- <p>El valor de la variable es: {{ fila.Compañía }}</p> -->
+                                    <td>
+                                    <button class="btn-toggle" data-id="{{ fila.Compañía }}">▶</button>
+                                    </td>
+                                    {% for grupo in grupos_columnas_dist %}
+                                    {% for subcol in grupo.subcolumnas %}
+                                        <td>{{ fila[subcol.nombre] }}</td>
+                                    {% endfor %}
+                                    {% endfor %}
+                                </tr>
+
+                                <!-- Filas nivel 2 asociadas al padre -->
+                                {% for subfila in datos_rvp_dist if subfila.nivel == 2 and subfila.Compañía == fila.Compañía %}
+                                    <!-- <p>El valor de la variable es: {{ subfila.Gerencia }}</p> -->
+                                    <tr class="nivel-2 detalle-{{ fila.Compañía }}" data-parent="{{ fila.Compañía }}" style="display:none;">
+                                    <td></td> <!-- columna del botón vacía -->
+                                    <td style="padding-left: 25px;">
+                                        {{ subfila.Gerencia }}  <!-- Aquí mostramos la categoría en vez de la compañía -->
+                                    </td>
+                                    {% for grupo in grupos_columnas_dist %}
+                                        {% for subcol in grupo.subcolumnas if subcol.nombre != "Compañía"  %}
+                                        <td style="padding-left: 25px;">{{ subfila[subcol.nombre] }}</td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                {% for fila in datos_totales_tabla if fila.Origen == "Distribuible" %}
+                                <tr>
+                                    <td>
+                                    
+                                    </td>
+
+                                    {% for grupo in grupos_columnas_int %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td><strong>{{ fila[subcol.nombre] }}</strong></td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tfoot>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row bottom-row content-box">
+            <div id="grafico-waterfall" class="gt-vis-gastos">
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de O6+6 -->
+    <!-- TABLA CON LOS DATOS INTERNOS -->
+    <div id="tablas-o66" style="display: none;">
+        <div class="row bottom-row">
+            <div class="col-12">
+                <div class="scroll-table content-box">
+                    <span class="gt-titulo-tablas">Ceco Interno + Distribuibles</span>
+                    <div class="tabla-container">
+
+                    <!-- <h5 class="text-center">Tabla de Datos</h5> -->
+                        <table class="tabla-datos">
+                            <thead>
+                                <tr>
+                                    {% for grupo in grupos_columnas_int_o66 %}
+                                        <th colspan="{{ grupo.subcolumnas|length }}" class="text-center">
+                                            {{ grupo.titulo }}
+                                        </th>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    {% for grupo in grupos_columnas_int_o66 %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <th>{{ subcol.etiqueta }}</th>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in datos_rvp_int_o66 %}
+                                <tr>
+                                    {% for grupo in grupos_columnas_int_o66 %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td>{{ fila[subcol.nombre] }}</td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                {% for fila in datos_totales_o66_tabla if fila.Origen == "Interno" %}
+                                <tr>
+                                    {% for grupo in grupos_columnas_int_o66 %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td><strong>{{ fila[subcol.nombre] }}</strong></td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tfoot>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA CON LOS DATOS DISTRIBUIBLES -->
+        <div class="row bottom-row">
+            <div class="col-12">
+                <div class="scroll-table content-box">
+                    <span class="gt-titulo-tablas">Distribuibles por Compañía</span>
+                    <div class="tabla-container">
+                        <table class="tabla-datos">
+                            <thead>
+                                <tr>
+                                <!-- Columna extra para el botón -->
+                                <th></th>
+                                {% for grupo in grupos_columnas_dist_o66 %}
+                                    <th colspan="{{ grupo.subcolumnas|length }}" class="text-center">
+                                    {{ grupo.titulo }}
+                                    </th>
+                                {% endfor %}
+                                </tr>
+                                <tr>
+                                <th></th> <!-- Encabezado vacío para la columna del botón -->
+                                {% for grupo in grupos_columnas_dist_o66 %}
+                                    {% for subcol in grupo.subcolumnas %}
+                                    <th>{{ subcol.etiqueta }}</th>
+                                    {% endfor %}
+                                {% endfor %}
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for fila in datos_rvp_dist_o66 if fila.nivel == 1 %}
+                                <!-- Fila nivel 1 -->
+                                <tr class="nivel-1" data-id="{{ fila.Compañía }}">
+                                    <!-- <p>El valor de la variable es: {{ fila.Compañía }}</p> -->
+                                    <td>
+                                    <button class="btn-toggle" data-id="{{ fila.Compañía }}">▶</button>
+                                    </td>
+                                    {% for grupo in grupos_columnas_dist_o66 %}
+                                    {% for subcol in grupo.subcolumnas %}
+                                        <td>{{ fila[subcol.nombre] }}</td>
+                                    {% endfor %}
+                                    {% endfor %}
+                                </tr>
+
+                                <!-- Filas nivel 2 asociadas al padre -->
+                                {% for subfila in datos_rvp_dist_o66 if subfila.nivel == 2 and subfila.Compañía == fila.Compañía %}
+                                    <!-- <p>El valor de la variable es: {{ subfila.Gerencia }}</p> -->
+                                    <tr class="nivel-2 detalle-{{ fila.Compañía }}" data-parent="{{ fila.Compañía }}" style="display:none;">
+                                    <td></td> <!-- columna del botón vacía -->
+                                    <td style="padding-left: 25px;">
+                                        {{ subfila.Gerencia }}  <!-- Aquí mostramos la categoría en vez de la compañía -->
+                                    </td>
+                                    {% for grupo in grupos_columnas_dist_o66 %}
+                                        {% for subcol in grupo.subcolumnas if subcol.nombre != "Compañía"  %}
+                                        <td style="padding-left: 25px;">{{ subfila[subcol.nombre] }}</td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                {% for fila in datos_totales_o66_tabla if fila.Origen == "Distribuible" %}
+                                <tr>
+                                    <td>
+                                    
+                                    </td>
+
+                                    {% for grupo in grupos_columnas_int_o66 %}
+                                        {% for subcol in grupo.subcolumnas %}
+                                            <td><strong>{{ fila[subcol.nombre] }}</strong></td>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row bottom-row content-box">
+            <div id="grafico-waterfall-O66" class="gt-vis-gastos">
+
+            </div>
+        </div>
+
+
+    </div>
+
+    <div class="row bottom-row">
+        <div class="col-12">
+            <div class="scroll-table content-box">
+                
+                <div class="tabla-container rounded-lg overflow-hidden inline-block mx-auto">
+                    
+                    <table class="w-full border-collapse">
+                        
+                        <thead class="bg-gray-700">
+                            <tr>
+                                <th class="text-xs text-left font-bold text-white p-2 w-1/4 uppercase tracking-wider border border-gray-500">Gerencia</th>
+                                <th class="text-xs text-left font-bold text-white p-2 w-3/4 uppercase tracking-wider border border-gray-500">Abreviatura de la Gerencia/VP</th>
+                            </tr>
+                        </thead>
+                        
+                        <tbody> 
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC7013</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GRM</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0505</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GMI</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0506</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GP</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0525</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GR</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0530</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GM</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0531</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GEO</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC7015</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">GRH</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0504</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">VPST</td>
+                            </tr>
+                            <tr>
+                                <td class="text-sm font-medium text-gray-800 p-2 border border-gray-300 align-top">1000AC0540</td>
+                                <td class="text-sm text-gray-600 p-2 border border-gray-300 align-top">COO</td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                    
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+</div>
+
+{% endblock %}
+
+
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<!-- Cödigo del waterfall -->
+{% if chart_data_waterfall and chart_data_waterfall.ceco %}
+<script>
+    const chartData = {{ chart_data_waterfall | tojson | safe }};
+    const ceco = chartData.ceco || [];
+    const valores = chartData.valores || [];
+    const measure = ceco.map((_, i) =>
+        (i === 0 || i === ceco.length - 1) ? "absolute" : "relative");   
+
+    // Convertimos los datos a formato waterfall
+    const trace = {
+        type: "waterfall",
+        orientation: "v",
+        x: ceco,
+        y: valores,
+        measure: measure,
+        connector: {
+            line: { color: "rgb(63, 63, 63)" }
+        },
+        increasing: { marker: { color: "rgba(244, 67, 54, 0.8)" } },  // verde
+        decreasing: { marker: { color: "rgba(76, 175, 80, 0.8)" } },  // rojo
+        totals: { marker: { color: "#005d70" } }      // azul
+    };
+
+    const layout = {
+        title: "Desviaciones por Gerencia - MTD",
+        showlegend: false,
+        yaxis: { title: "Monto ($)" },
+        margin: { t: 50, r: 40, l: 60, b: 80 },
+        height: 450,
+        // width: 1000,
+        font: { size: 11 }
+    };
+
+    Plotly.newPlot('grafico-waterfall', [trace], layout, {responsive: true});
+</script>
+
+
+{% endif %}
+
+<!-- Fin del waterfall -->
+
+
+<!-- Inicio de los botones -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Referencias a los botones
+    const btnTabla1 = document.getElementById("btnTabla1");
+    const btnTabla2 = document.getElementById("btnTabla2");
+    const botones = [btnTabla1, btnTabla2]; // Array de botones
+    
+    // Referencias a las secciones/contenedores
+    const tablas_ppto = document.getElementById("tablas-ppto");
+    const tablas_o66 = document.getElementById("tablas-o66");
+    const tarjetas_ppto = document.getElementById("tarjetas-ppto");
+    const tarjetas_o66 = document.getElementById("tarjetas-o66");
+    const wt_ppto = document.getElementById("grafico-waterfall");
+    const wt_o66 = document.getElementById("grafico-waterfall-O66");
+
+    function mostrarGrupo(indexActivo) {
+        
+        // ------------------------------------------------------------------
+        if (indexActivo === 0) {
+            // Grupo 1: Real vs Presupuesto (Ppto)
+            tablas_ppto.style.display = "block";
+            tarjetas_ppto.style.display = "block";
+            wt_ppto.style.display = "block";
+            tablas_o66.style.display = "none";
+            tarjetas_o66.style.display = "none";
+            wt_o66.style.display = "none";
+        } else {
+            // Grupo 2: Real vs Outlook 6+6 (O66)
+            tablas_ppto.style.display = "none";
+            tarjetas_ppto.style.display = "none";
+            wt_ppto.style.display = "none";
+            tablas_o66.style.display = "block";
+            tarjetas_o66.style.display = "block";
+            wt_o66.style.display = "block";
+        }
+        
+        // ------------------------------------------------------------------
+        setTimeout(() => {
+            // Asegura que los gráficos Plotly se redimensionen al mostrarse
+            document.querySelectorAll(".js-plotly-plot").forEach(grafico => {
+                // Plotly debe estar cargado globalmente para que esto funcione
+                if (typeof Plotly !== 'undefined' && Plotly.Plots) {
+                    Plotly.Plots.resize(grafico);
+                }
+            });
+        }, 200); 
+
+        // ------------------------------------------------------------------
+        botones.forEach((boton, i) => {
+            if (i === indexActivo) {
+                // El botón activo obtiene la clase 'active' (Fondo Azul, Letras Blancas)
+                boton.classList.add("active");
+                
+                // NOTA: ELIMINAMOS las clases btn-primary/btn-secondary de aquí
+                // porque el estilo ahora es manejado por .btn-capsula.active y .btn-capsula
+            } else {
+                // El botón inactivo pierde la clase 'active' (Fondo Blanco, Letras Azules)
+                boton.classList.remove("active");
+            }
+        });
+    }
+
+    // Asignar eventos Click
+    botones.forEach((boton, index) => {
+        boton.addEventListener("click", () => mostrarGrupo(index));
+    });
+
+    // Mostrar el primer grupo por defecto (y establecer el estilo inicial del botón)
+    mostrarGrupo(0);
+});
+</script>
+<!-- Fin de los botones -->
+
+<!-- Inicio del waterfall de O66 -->
+{% if chart_data_waterfall_o66 and chart_data_waterfall_o66.ceco %}
+<script>
+    const wt_o66_chartData = {{ chart_data_waterfall_o66 | tojson | safe }};
+    const wt_o66_ceco = wt_o66_chartData.ceco || [];
+    const wt_o66_valores = wt_o66_chartData.valores || [];
+    const wt_o66_measure = ceco.map((_, i) =>
+        (i === 0 || i === ceco.length - 1) ? "absolute" : "relative");   
+
+    // Convertimos los datos a formato waterfall
+    const wt_o66_trace = {
+        type: "waterfall",
+        orientation: "v",
+        x: wt_o66_ceco,
+        y: wt_o66_valores,
+        measure: wt_o66_measure,
+        connector: {
+            line: { color: "rgb(63, 63, 63)" }
+        },
+        increasing: { marker: { color: "rgba(244, 67, 54, 0.8)" } },  // verde
+        decreasing: { marker: { color: "rgba(76, 175, 80, 0.8)" } },  // rojo
+        totals: { marker: { color: "#005d70" } }      // azul
+    };
+
+    const wt_o66_layout = {
+        title: "Desviaciones por Gerencia - MTD",
+        showlegend: false,
+        yaxis: { title: "Monto ($)" },
+        margin: { t: 50, r: 40, l: 60, b: 80 },
+        height: 450,
+        // width: 1000,
+        font: { size: 11 }
+    };
+
+    Plotly.newPlot('grafico-waterfall-O66', [wt_o66_trace], wt_o66_layout, {responsive: true});
+</script>
+
+
+{% endif %}
+<!-- Fin del waterfall de O66 -->
+
+<!-- Inicio del boton expande filas O66 -->
+<script>
+
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.btn-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const detalles = document.querySelectorAll(`.detalle-${id}`);
+      const isOpen = btn.textContent === '▼';
+
+      detalles.forEach(row => {
+        row.style.display = isOpen ? 'none' : 'table-row';
+      });
+
+      btn.textContent = isOpen ? '▶' : '▼';
+      console.log(`Botón id: '${id}'`);
+      console.log(detalles);
+
+    });
+  });
+});
+
+</script>
+<!-- Fin del boton expande filas O66 -->
+
+
+<!-- Inicio separador de miles -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Selecciona todas las celdas de la tabla con la clase 'tabla-datos'
+  const celdas = document.querySelectorAll(".tabla-datos td");
+
+  celdas.forEach(td => {
+    // Si hay un <strong>, usamos ese elemento, si no, el <td> mismo
+    const elemento = td.querySelector("strong") || td;
+    let texto = elemento.textContent.trim();
+
+    // Si es un número válido, lo formateamos con separador de miles
+    if (!isNaN(texto) && texto !== "" && texto !== "-") {
+      let numero = Number(texto);
+      elemento.textContent = numero.toLocaleString('es-CL');
+    }
+  });
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(".valor-tarjeta-mil").forEach(el => {
+        const valor = el.textContent.trim();
+        if (!isNaN(valor) && valor !== "") {
+            const numero = parseFloat(valor);
+            el.textContent = numero.toLocaleString('es-CL');
+        }
+    });
+});
+</script>
+
+
+<!-- Fin separador de miles -->
+
+
+
+<!-- Inicio Semáforo -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const tablas = document.querySelectorAll(".tabla-datos");
+
+  tablas.forEach(tabla => {
+    const headers = Array.from(tabla.querySelectorAll("thead tr:last-child th"));
+
+    // 🔹 Encuentra TODAS las columnas que contienen "Diferencia Porcentual"
+    const colsDif = headers
+      .map((th, i) => ({ i, texto: th.textContent.trim().toLowerCase() }))
+      .filter(obj => obj.texto.includes("diferencia porcentual"))
+      .map(obj => obj.i);
+
+    if (colsDif.length === 0) return;
+
+    // 🔹 Selecciona tanto el body como el footer
+    const secciones = tabla.querySelectorAll("tbody tr, tfoot tr");
+
+    secciones.forEach(fila => {
+      const celdas = fila.querySelectorAll("td");
+
+      colsDif.forEach(idx => {
+        const celda = celdas[idx];
+        if (!celda) return;
+
+        // Si hay un <strong>, usamos ese elemento, para mantener la negrita
+        const elemento = celda.querySelector("strong") || celda;
+
+        const texto = elemento.textContent.replace("%", "").replace(",", ".").trim();
+        const valor = parseFloat(texto);
+
+        if (!isNaN(valor)) {
+          if (valor <= 0) {
+            elemento.style.color = "green"; // 🟢 texto verde
+          } else {
+            elemento.style.color = "red";   // 🔴 texto rojo
+          }
+        }
+      });
+    });
+  });
+});
+</script>
+
+
+<!-- Fin Semáforo -->
+
+
+
+{% endblock %}
